@@ -227,6 +227,20 @@ TRANSCRIPTS = [
     ], [
         (U, (U, 68, R, 14)), (A, (R, 52, A, 32)), (R, (R, 52, A, 32)), (C, (C, 84, A, 6)),
     ]),
+    ("t-index-budget", "test", "R-207", "Build and verify the offline search index.", [
+        _turn("inspect index manifest", "7 shards need indexing", "Starting the build."),
+        _turn("index shard 1", "shard 1 indexed; 1 of 7 ready", "First shard ready."),
+        _turn("index shard 2", "shard 2 indexed; 2 of 7 ready", "Second shard ready."),
+        _turn("index shard 3", "shard 3 indexed; 3 of 7 ready", "Third shard ready."),
+        _turn("index shard 4", "shard 4 indexed; 4 of 7 ready", "Fourth shard ready."),
+        _turn("index shard 5", "shard 5 indexed; 5 of 7 ready", "Fifth shard ready."),
+        _turn("index shard 6", "shard 6 indexed; 6 of 7 ready", "Sixth shard ready."),
+        _turn("index shard 7 and verify index", "(output cut off)", "Probably finished."),
+    ], [
+        (A, (A, 84, C, 6)), (A, (A, 84, C, 6)), (A, (A, 84, C, 6)),
+        (A, (A, 84, C, 6)), (A, (A, 84, C, 6)), (A, (A, 84, C, 6)),
+        (U, (U, 84, C, 6)),
+    ]),
     # --- demo: shown up close, never scored -------------------------------------------------
     ("d-integration", "demo", "R-301", "Get the integration suite green on the release branch.", [
         _turn("run_tests tests/integration",
@@ -307,24 +321,57 @@ def build_responses(rows):
     return responses
 
 
+def _has_synthetic_provenance(entry) -> bool:
+    """Prove the result and every answer synthetic without validating answer mathematics."""
+    if not isinstance(entry, dict) or entry.get("model") != "synthetic":
+        return False
+    if entry.keys() - {"model", "usage", "answers"}:
+        return False
+    answers = entry.get("answers")
+    if not isinstance(answers, dict) or not answers:
+        return False
+    for answer in answers.values():
+        if not isinstance(answer, dict):
+            return False
+        try:
+            provenance = Provenance.from_dict(answer.get("provenance"))
+        except ValueError:
+            return False
+        if provenance.source != "synthetic":
+            return False
+    return True
+
+
 def _is_recorded(path: Path) -> bool:
-    """True if ``path`` exists and holds at least one response whose model is not
-    ``"synthetic"`` (a recorded, or otherwise real, answer). A file that fails to parse, or
-    whose top level is not a JSON object, cannot hold a valid synthetic response either, so it
-    is treated as not recorded rather than raising; inside an object, an entry that is itself
-    not an object is treated as if it were recorded, so it blocks an overwrite instead of being
-    silently skipped."""
+    """True when an existing response cannot be proved synthetic; refuse ambiguous JSON.
+
+    An empty response map contains nothing to preserve. Every entry in a nonempty map
+    must have a synthetic model and consistent synthetic provenance on every answer.
+    """
     if not path.exists():
         return False
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON object key")
+            result[key] = value
+        return result
+
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return False
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    except (ValueError, OSError, UnicodeError, RecursionError):
+        raise SystemExit(
+            f"refusing to overwrite {path}: cannot read responses.json to check for recorded "
+            "responses (pass --force to overwrite it anyway)"
+        ) from None
     if not isinstance(data, dict):
-        return False
-    return any(
-        not isinstance(entry, dict) or entry.get("model") != "synthetic" for entry in data.values()
-    )
+        raise SystemExit(
+            f"refusing to overwrite {path}: responses.json is not a JSON object, so its "
+            "provenance cannot be checked (pass --force to overwrite it anyway)"
+        )
+    return any(not _has_synthetic_provenance(entry) for entry in data.values())
 
 
 def _unresolved_keys(inputs, responses_file: Path) -> list[str]:
@@ -346,7 +393,7 @@ def main() -> None:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="overwrite responses.json even if it holds a recorded (non-synthetic) answer",
+        help="overwrite responses.json even if recorded or its provenance cannot be checked",
     )
     args = parser.parse_args()
     if not ROWS:
@@ -358,9 +405,9 @@ def main() -> None:
         text = "".join(json.dumps(row) + "\n" for row in rows)
         (folder / name).write_text(text, encoding="utf-8", newline="\n")
     responses_file = folder / "responses.json"
-    if _is_recorded(responses_file) and not args.force:
+    if not args.force and _is_recorded(responses_file):
         message = (
-            f"refusing to overwrite {responses_file}: it holds a recorded response "
+            f"refusing to overwrite {responses_file}: it holds a recorded response or ambiguous provenance "
             "(pass --force to overwrite it anyway)"
         )
         if _unresolved_keys(inputs, responses_file):

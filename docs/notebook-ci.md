@@ -444,6 +444,9 @@ with the one the job just produced from scratch. Exit 0 means they agree. The ru
    `text/plain`, streams, tables, every other output type (including `image/svg+xml`). The executor makes these byte-stable (`coalesce_streams`, no timings, fixed
    metadata, LF); differences are reported as `notebook.cells[i].outputs[j]...: committed X, fresh
    Y`, at most a dozen.
+   Separately, the number of outputs holding a non-empty `image/*` value (PNG, JPEG or SVG) may not
+   be lower in the fresh run than in the committed notebook (`image outputs dropped: N committed, M in
+   the fresh run`, #655); the command line always prints both counts.
 3. **The figures are compared by what they show.** PNG and JPEG bytes differ with the matplotlib version, the
    platform even at one version, and the pixel size, so equal bytes are not required, but ignoring the
    images would let a changed teaching chart pass. Each pair is therefore compared as follows
@@ -645,7 +648,8 @@ The notebook job installs under `.github/constraints-notebooks.txt`, which pins 
 `jupyter_client`, `nbclient`, `nbformat`, `scikit-learn`, `scipy`) to the versions the committed
 template outputs were produced with. Without it every job would take the latest release, and a
 release that changes a `repr`, prints a warning to stderr, or moves figure geometry by more than a
-grid cell would turn every notebook red at once on `main`. `pyproject.toml` stays unpinned, and the
+grid cell would turn every notebook red at once on `main`. `pyproject.toml` does not pin these: its
+core dependencies are unbounded, and only the `ml` extra's scikit-learn is bounded, not pinned. The
 constraints apply to the notebook execution job only.
 
 **Authors install with the same file.** Text outputs are compared exactly against CI's pinned
@@ -746,13 +750,14 @@ multimodal track. Check the repository's usage report for totals over time.
 
 ## The recipe guard allowlist
 
-`tests/test_recipe_guard.py` (#165) parametrises ten contract rules across fourteen per-recipe
-check ids — the current scaffold shape, no private issue citations, the strong-form
+`tests/test_recipe_guard.py` (#165) parametrises one test per check id per recipe; the check table at
+the top of that module has one row per check id (a test keeps it complete) and is the list, which
+is not counted here, so this sentence cannot go stale. The rules include the current scaffold shape, no private issue citations, the strong-form
 `test_stored_answers_are_not_all_right`, every printed metric line's disclosure label (both that
 a validation line carries both labels and that any metric line carries at least the pipeline-check
-one), figure disclosure labels, print-what-you-plot, Next-steps links both forward (a link resolves)
+one), figure disclosure labels, print-what-you-plot, a committed image in every `plot_*` cell, Next-steps links both forward (a link resolves)
 and inbound (every recipe is linked from some other recipe), the review outcome value and reason
-string, the README sources and live budget note, and the README install line — over every
+string, the README sources and live budget note, the README install line, and more — each over every
 published recipe at once, so each is enforced by `Tests (py3.10)`/`Tests (py3.14)` on every pull
 request rather than re-derived by a reviewer by hand — except the inbound half of the Next-steps
 check, `next_steps_inbound_links` (#203): a new recipe's own pull request can never satisfy it (no
@@ -775,6 +780,40 @@ cannot go stale in that direction either (one check narrower since #203: a
 `next_steps_inbound_links` entry is now caught only at the next close-out, not by per-PR CI); and
 a foundation pull request that adds a stricter guard check may add the entries that check newly
 reveals, never one for a check that already existed and already passed.
+
+`glossary_first_use_links` (#211) is such a check. It reads each recipe's README and notebook markdown
+with a Markdown parser and requires the first use of each lexicon term in `docs/recipe-template.md`
+to be the link `../../docs/glossary.md#anchor` to an anchor `docs/glossary.md` defines (first use is the
+first markdown cell in notebook order that uses the term; the README is checked on its own). The
+recipes whose first uses were already unlinked when it landed are its allowlist entries, which a
+sweep removes recipe by recipe. What stays with a reviewer, and is not checked: that the sentence
+actually defines the term, everyday senses of a lexicon word that the check's short named list
+(a customer review, some risk of, test coverage, support outside a sentence naming precision, recall
+or F1) does not cover (the check fails closed there: a reviewer judges a spurious flag and rewords the
+sentence, not a miss), an inflection other than the plural of gold label, business threshold and
+confidence gate, and a term used only in a heading, a quotation or a code cell. A code span that is
+exactly one of the recipe's declared label values (a dict's keys, or the items of a tuple, list or
+set, in the `LABELS` of its `helpers.py`, read without importing it) is that value, not a lexicon
+term, so recipe 06's topic label `support` is not the metric (#723). Inside a link to a file named
+`glossary.md` it is the term, because the link shows that is what the author means, and its link is
+checked as usual; inside any other link, such as one to `helpers.py`, it is still the label. The same
+word in prose, or as a code span in a recipe that declares no such label, is still the term. Two
+limits follow. In a recipe whose `LABELS` contains a lexicon term, an exact code span of that term
+outside a link to a file named `glossary.md` is never checked, even where it means the metric. And
+only a module-level `LABELS` in `helpers.py` is read (a literal, or names bound to one): label values
+declared under another name, starred, unpacked or computed are not exempt, so the check fails closed
+there.
+
+`glossary_link_anchors` (#211) covers the links that check does not read. Every Markdown link in a
+recipe's README or notebook markdown cells that resolves to `docs/glossary.md#anchor` must name an
+anchor the glossary defines (GitHub's slug of one of its headings), whatever the link text and
+wherever it sits, so a link to `#confidence` or `#provenance` is resolved as well as a lexicon
+first use. A root-relative `/docs/glossary.md#anchor` link resolves from the repository root, and a
+query string before the fragment is ignored. A link to a file named `glossary.md` (in any case)
+that does not resolve to `docs/glossary.md`, such as `../docs/glossary.md#x` from a recipe folder or
+`../../docs/GLOSSARY.md#x`, fails whether or not it has a fragment, since it was meant for the
+glossary and lands nowhere (#723). Not checked: a link with no fragment that resolves to the
+glossary, an external URL, a bare path in prose and an HTML `<a href>`. Every recipe passed it when it landed, so it has no allowlist entries.
 
 ## Local commands
 

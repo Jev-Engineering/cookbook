@@ -68,6 +68,50 @@ arm_b = AuditedBackend(get_backend(fixtures="fixtures/b.json"), label="arm-b")
 print(audit_json(arm_a, arm_b))
 ```
 
+### Declared replay-only comparison lanes
+
+Owner decision [#371](https://github.com/Jev-Engineering/cookbook/issues/371#issuecomment-6545320824)
+permits a separately declared replay-only lane alongside an audited live-capable lane:
+
+```python
+from jev_cookbook import AuditedBackend, ReplayBackend, audit_json, get_backend
+
+current = AuditedBackend(get_backend(fixtures="fixtures/responses.json"), label="current")
+saved = AuditedBackend(
+    ReplayBackend.from_json("fixtures/responses-saved.json"), label="saved", replay_only=True
+)
+```
+
+The final code cell is `print(audit_json(current, saved))`. Each lane still has a ledger;
+there is no unaudited exception. The shared wrapper accepts only an exact `ReplayBackend`
+for `replay_only=True`, snapshots its validated answers, and refuses subsequent setting changes.
+It never consults live configuration or a recorder. A fake backend with `mode="recorded"`, a
+live backend and a replay subclass are rejected before delegation. Ordinary audited backends
+retain their existing settings and forwarding behavior.
+
+The guard requires the spelling above: direct imports, a top-level binding, an explicit literal
+label, literal `True`, and `ReplayBackend.from_json` with one literal recipe-relative path.
+Aliases, computed paths, keyword expansion, other constructors and raw replay objects are not
+accepted. The path must match the declaration and resolve inside the recipe. This is a narrow
+notebook convention, not a sandbox for arbitrary Python or a proof about unseen helper code.
+
+Declare the saved lane with `"replay_only": true` alongside its `requests`, `fixtures`, and
+optional `distinct` and `profile`. Its `at_most` must equal `requests`: saved answers cannot
+change the branch. Both live-capable and replay-only lanes must exercise exactly their declared
+fixture inventories, and repeated logical calls must be declared. Replay-only calls are excluded
+from the live total, worst-case total and per-backend cap. Their logical counts remain visible
+in the generated README note and final audit. Existing declarations and audit entries without
+replay-only lanes keep their previous format.
+
+A replay-only audit entry adds `"replay_only": true` and a `source` object with `mode`, `model`
+and `recorded_dates`, derived from the saved answers and checked against the declared fixture
+file. Synthetic answers stay synthetic; saved recorded answers keep their original model and
+capture dates. Replaying a recorded answer is not new inference, and its stored usage is not
+newly incurred usage. No runtime latency, HTTP attempts, price or paid call is inferred from
+this ledger. Print each result's lane label and own mode beside any report; do not relabel the
+saved lane from the current lane's mode. Synthetic comparisons remain pipeline checks. The
+separate model-comparison rules, recording requirements and review gates still apply.
+
 The live budget belongs to one backend object (`JEV_COOKBOOK_LIVE_MAX_REQUESTS` is the cap of
 each, not of the run), so a second backend is a second budget and is named, counted and declared
 as such rather than merged into one number.
@@ -137,7 +181,7 @@ what the run is billed.
 The recipe guard (`readme_budget_note_matches_request_audit`) ties the final output to the shared
 wrapper's direct construction and print, recomputes every count, rejects failed calls, and checks
 the execution against the declaration: calls, distinct requests, the exact fixture inventory
-(extra unused and missing fixtures both fail), and any profile. **A request decided twice fails on
+(extra unused and missing fixtures both fail), and any profile. What the ledger's keys are pinned to: with `fixtures` declared, every `replay_key` must be one of that file's keys and every key must be used. With `fixtures: null` (a scripted lane, which has no stored answers to compare against), the guard checks only that each key is 64 lowercase hex characters and that the counts agree with the key list. A well-formed but wrong key passes the guard there, and only the fresh-kernel notebook check, which requires the committed text output to equal a fresh run's, catches it. **A request decided twice fails on
 its own and names its replay key**, unless the declaration says how many repeats are intended.
 The declaration, an audited notebook and the rendered paragraph come together or not at all:
 a README holding the paragraph with neither of the others, a declaration with no audit line, and
@@ -148,17 +192,15 @@ constructions above, one top-level binding per audited backend, and the final st
 Rejected, because each is a backend the ledger cannot see: protected-name rebinding; detached
 summary strings; importing `get_backend`, `ReplayBackend`, `ScriptedBackend`, `LiveBackend` or
 `AuditedBackend` under another name; any other use of those names or of `.get_backend` and the like
-as an attribute (so `ReplayBackend.from_json(...)` is rejected as well as `ReplayBackend(...)`);
+as an attribute (except the declared replay-only form above);
 a string equal to one of them; a `getattr` whose attribute is not written out as a string literal
 (`getattr(backend, "recorded_dates", ())`, the measured cell's own line, is allowed; `getattr(m, name)`
 and `getattr(m, "get_" + "backend")` are not); and `globals`, `eval`, `exec`, `__import__`,
 `importlib`, `vars`, `__builtins__`, `operator.attrgetter`/`methodcaller`, `.getattr`,
 `__getattr__`, `__getattribute__` and `__dict__`, which can reach one without naming it. That list
 is not exhaustive: a lookup primitive outside it, fed a name assembled at run time, is not seen,
-and nothing here proves otherwise. This is deliberate: a backend of any kind
-that is not wrapped is not counted, so an audited notebook has no unaudited lane yet, including a
-never-live `ReplayBackend` comparison lane (how such a lane is declared is open and belongs to the
-first recipe that needs it). `one_backend_per_budget` separately fails a recipe with more
+and nothing here proves otherwise. Every lane must be wrapped and counted, including
+a replay-only comparison lane, which uses the explicit validated declaration above. `one_backend_per_budget` separately fails a recipe with more
 `get_backend` call sites than audited backends, counting aliases, attributes, bare references and
 `getattr` strings; a call reached many times through one site is only visible to the ledger.
 
@@ -288,6 +330,9 @@ A result never mixes synthetic and recorded answers; a synthetic
 result's model is always `"synthetic"`; for a recorded result every answer's provenance model
 equals the result's model. Each class has `to_dict()` / `from_dict()` (`answer_from_dict` for
 answers).
+`result.recorded_date` is the common capture date of its recorded answers, or `None` for a
+synthetic result. Recorded answers in one result must share one date. This accessor adds no
+field to the stored-response format.
 
 Provenance: `Provenance.synthetic()` (no model, no date) or `Provenance.recorded(model, "YYYY-MM-DD")`
 (the model string the API returned, and the date; both required; the model cannot be
@@ -423,7 +468,7 @@ across Python versions, and name no such guarantee for the rest of the API, `shu
 included. A script that calls `rng.random()` is reproducible on every supported Python for
 exactly that reason; a script that called `rng.shuffle()` would not be.
 
-A script that needs a per-item order -- which candidate to list first, say -- should reach for
+A script that needs a per-item order — which candidate to list first, say — should reach for
 `jev_cookbook.fixtures.stable_permutation`/`stable_shuffle` (`docs/fixtures.md`, "Per-item
 option order") instead of `rng.shuffle()`: build the index or value order from a seed key of
 your own (not from `rng`, which is already committed to `(seed, replay_key)` for the answers
@@ -462,12 +507,13 @@ automated check sets. Recipe 50 is the pattern: `get_backend` for `jev` only, `R
 for the other lanes, and one responses file per lane (see
 [fixtures.md](fixtures.md#comparison-recipes-responses-tagjson)).
 
-Decision (#290): nothing enforces this. A check could count `get_backend` calls in a recipe, but
+For legacy unaudited notebooks, decision (#290) remains guidance only. A check could count `get_backend` calls in a recipe, but
 a count cannot tell whether a second backend was meant to go live, so it would stand in for
 intent the source does not carry; a recipe may also legitimately call it once or twice. The rule
 is guidance, read here, in the `get_backend` docstring and in [live.md](live.md), and held by
 review. An explicit keyword on `get_backend` that separates "may go live" from "never live" would
-be a public API change and a separately reviewed design.
+be a public API change and a separately reviewed design. Audited comparison notebooks instead
+use the replay-only wrapper and declaration above, implementing owner decision #371.
 
 ## Backend attributes
 

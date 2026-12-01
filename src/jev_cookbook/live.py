@@ -12,7 +12,6 @@ touches the network. The SDK is imported (and ``TYPESAFE_API_KEY`` read) only wh
 
 from __future__ import annotations
 
-import base64
 import datetime
 import inspect
 import json
@@ -24,11 +23,12 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from copy import deepcopy
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from ._canonical import plain_json
+from ._canonical import finite_number, is_iso_date, plain_json, recorded_answer_dates
 from .answers import DecisionResult, Provenance, Usage, answer_from_dict
 from .backends import (
     LIVE_ENV,
@@ -36,9 +36,9 @@ from .backends import (
     FixtureError,
     LiveBackendUnavailable,
     ReplayBackend,
-    _check_assets,
     _check_request,
     _check_result,
+    _request_key,
     replay_key,
 )
 from .questions import Box, Question
@@ -56,6 +56,7 @@ __all__ = [
     "RecordReport",
     "dump_responses",
     "live_backend_from_env",
+    "load_ledger_latencies",
     "load_ledger_latency",
     "merge_responses",
     "record",
@@ -79,7 +80,7 @@ SDK_LOGGER = "typesafe_sdk"
 # extra_headers, state, questions, model, response_model, ...) can change what is sent or how
 # many times, so it is rejected rather than forwarded.
 ALLOWED_REQUEST_KWARGS = frozenset({"provider", "timeout"})
-BOX_MODELS = frozenset({"jev-1.14.0", "jev-preview"})
+BOX_MODELS = frozenset({"jev-1.14.0"})
 
 
 class LiveConfigError(LiveBackendUnavailable):
@@ -94,6 +95,8 @@ class LiveCallError(RuntimeError):
     """A request failed. ``status`` and ``request_id`` are set when the API answered.
 
     A timeout or a connection error has neither, because no response came back.
+    ``experimental_headers`` snapshots the experimental headers passed to the client.
+    ``latency_seconds`` is that failed attempt's time, or ``None`` if it was not measurable.
     """
 
     def __init__(
@@ -103,11 +106,15 @@ class LiveCallError(RuntimeError):
         status: int | None = None,
         request_id: str | None = None,
         error_type: str = "",
+        experimental_headers: Mapping[str, str] | None = None,
+        latency_seconds: float | None = None,
     ) -> None:
         super().__init__(message)
         self.status = status
         self.request_id = request_id
         self.error_type = error_type
+        self.experimental_headers = dict(experimental_headers or {})
+        self.latency_seconds = latency_seconds
 
 
 class LiveResponseError(ValueError):
@@ -116,7 +123,9 @@ class LiveResponseError(ValueError):
     The call was made and counted. ``response`` holds the parsed JSON body when there was
     one, so the orchestrator can inspect it; nothing is loosened to make it pass.
     ``request_id`` is the response's ``x-typesafe-request-id`` when it had one: the paid call
-    can be found by it even though nothing was recorded.
+    can be found by it even though nothing was recorded. ``experimental_headers`` snapshots
+    the experimental headers passed to the client on that attempt. ``latency_seconds`` is
+    that attempt's time, or ``None`` if it was not measurable.
     """
 
     def __init__(
@@ -125,10 +134,14 @@ class LiveResponseError(ValueError):
         *,
         response: Mapping[str, Any] | None = None,
         request_id: str | None = None,
+        experimental_headers: Mapping[str, str] | None = None,
+        latency_seconds: float | None = None,
     ) -> None:
         super().__init__(message)
         self.response = response
         self.request_id = request_id
+        self.experimental_headers = dict(experimental_headers or {})
+        self.latency_seconds = latency_seconds
 
 
 class RecordConflict(ValueError):
@@ -142,6 +155,19 @@ class RecordConflict(ValueError):
     saved_to: Path | None = None
 
 
+class _FrozenHeaders(dict):  # type: ignore[type-arg]
+    """A read-only ``dict`` snapshot that still copies, pickles and converts like a dict."""
+
+    def _read_only(self, *args: Any, **kwargs: Any) -> None:
+        raise TypeError("experimental_headers is a read-only snapshot")
+
+    __setitem__ = __delitem__ = __ior__ = _read_only  # type: ignore[assignment]
+    clear = pop = popitem = setdefault = update = _read_only  # type: ignore[assignment]
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        return (type(self), (dict(self),))
+
+
 @dataclass(frozen=True)
 class CallRecord:
     """Ledger line for one successful call (no key, no state, no answers).
@@ -149,7 +175,10 @@ class CallRecord:
     ``latency_seconds`` is the wall-clock time of the HTTP attempt that produced the response,
     measured by the backend's clock around the ``client.system_one`` call (see ``LiveBackend``),
     or ``None`` when the clock gave no usable reading. It is never part of a stored response or
-    a replay key.
+    a replay key. ``experimental_headers`` snapshots the experimental header names and values
+    passed to the client on the answering attempt; ``None`` means unknown for older callers.
+    The mapping is stored as a read-only copy and left out of the hash, so a record stays
+    hashable and a caller's dict (or a later change to it) cannot rewrite the snapshot.
     """
 
     replay_key: str
@@ -160,6 +189,13 @@ class CallRecord:
     images: int = 0
     distinct_images: int = 0
     latency_seconds: float | None = None
+    experimental_headers: Mapping[str, str] | None = field(default=None, hash=False)
+
+    def __post_init__(self) -> None:
+        if self.experimental_headers is not None:
+            object.__setattr__(
+                self, "experimental_headers", _FrozenHeaders(self.experimental_headers)
+            )
 
 
 def _secret_variants(*raw: str | None) -> tuple[str, ...]:
@@ -183,17 +219,30 @@ def _scrub(text: str, secrets: Iterable[str]) -> str:
 
 
 def _redact_data(data: Any, secrets: tuple[str, ...]) -> Any:
-    """Copy parsed JSON with the key removed from every string and key."""
-    if isinstance(data, str):
-        return _redact(data, secrets)
-    if isinstance(data, Mapping):
-        return {
-            (_redact(k, secrets) if isinstance(k, str) else k): _redact_data(v, secrets)
-            for k, v in data.items()
-        }
-    if isinstance(data, list):
-        return [_redact_data(v, secrets) for v in data]
-    return data
+    """Copy parsed JSON with secrets removed, without recursing on a deep invalid body."""
+    pending: list[tuple[Any, Any]] = []
+    copies: dict[int, Any] = {}
+
+    def copy(value: Any) -> Any:
+        if isinstance(value, str):
+            return _redact(value, secrets)
+        if not isinstance(value, (Mapping, list)):
+            return value
+        if id(value) not in copies:
+            target: Any = {} if isinstance(value, Mapping) else []
+            copies[id(value)] = target
+            pending.append((value, target))
+        return copies[id(value)]
+
+    result = copy(data)
+    while pending:
+        original, target = pending.pop()
+        if isinstance(original, Mapping):
+            for key, value in original.items():
+                target[_redact(key, secrets) if isinstance(key, str) else key] = copy(value)
+        else:
+            target.extend(copy(value) for value in original)
+    return result
 
 
 def _wire_variants(*raw: str | None) -> tuple[str, ...]:
@@ -271,16 +320,21 @@ def _today_utc() -> str:
 def _elapsed_seconds(start: Any, end: Any) -> float | None:
     """Seconds from one clock reading to the next, or ``None`` when that is not a measurement.
 
-    A difference that is not a finite number, or is negative, is reported as missing and never
-    clamped or guessed, so a broken or injected clock cannot put an invented latency on disk.
+    Readings must be finite floats in seconds, as returned by ``time.perf_counter``. Integer
+    clocks such as ``time.perf_counter_ns`` are refused, rather than treated as seconds.
+    An unusable or negative difference is reported as missing and never clamped or guessed.
     A valid difference is rounded to nine decimal places (a nanosecond), which removes
     floating-point subtraction noise such as ``0.20000000000000018``.
     """
-    try:
-        seconds = float(end - start)
-    except Exception:  # any clock failure, e.g. decimal.InvalidOperation: never lose the response
+    if type(start) is not float or type(end) is not float:
         return None
-    return round(seconds, 9) if math.isfinite(seconds) and seconds >= 0 else None
+    if not (math.isfinite(start) and math.isfinite(end)):
+        return None
+    try:
+        seconds = finite_number(end - start, "latency_seconds")
+    except ValueError:
+        return None
+    return round(seconds, 9)
 
 
 def _import_sdk() -> Any:
@@ -381,10 +435,23 @@ def _parse_response(
 ) -> tuple[DecisionResult, str | None]:
     """Turn an API response into a recorded ``DecisionResult`` (validated, not loosened)."""
     rid = _request_id(response)
+    data = None
     try:
         data = _response_json(response)
+        return _parse_response_data(data, questions, date, rid)
     except LiveResponseError as exc:
-        raise LiveResponseError(str(exc), response=exc.response, request_id=rid) from None
+        problem = (str(exc), exc.response)
+    except (ValueError, TypeError, ArithmeticError, RecursionError) as exc:
+        # JSON decoding, provenance and numeric validation reject malformed data through
+        # this one boundary. Keep the parsed body when available, and detach the raw error.
+        problem = (f"the API response fails validation ({type(exc).__name__}): {exc}", data)
+    raise LiveResponseError(problem[0], response=problem[1], request_id=rid) from None
+
+
+def _parse_response_data(
+    data: dict[str, Any], questions: Mapping[str, Question], date: str, rid: str | None
+) -> tuple[DecisionResult, str | None]:
+    """Validate decoded data; the caller normalizes expected malformed-data exceptions."""
     model = data.get("model")
     if type(model) is not str or not model:
         raise LiveResponseError("response has no model string", response=data, request_id=rid)
@@ -402,12 +469,14 @@ def _parse_response(
             raise LiveResponseError(
                 f"answer {name!r} is not an object", response=data, request_id=rid
             )
-        fields = {
+        fields_by_type = {
             "noul": ("noul",),
             "choice": ("choice", "probabilities", "confidence"),
             "score": ("score", "probabilities", "confidence", "legend"),
             "box": ("box", "confidence"),
-        }.get(raw.get("type"))
+        }
+        kind = raw.get("type")
+        fields = fields_by_type.get(kind) if type(kind) is str else None
         if fields is None:
             raise LiveResponseError(
                 f"answer {name!r} has an unknown type {raw.get('type')!r}",
@@ -522,22 +591,33 @@ class LiveBackend:
     ...) could change what is sent or how many times. The backend always passes its own no-retry
     policy per call when the client's ``system_one`` takes ``retry=``.
 
+    Request options are deep-copied at construction and must support copying. One logical
+    call snapshots its questions/state and constructs stable transport kwargs once, lazily in
+    its first counted attempt. Every attempt gets an independent deep copy and fresh headers,
+    so caller or transport mutations cannot rewrite a retry or response-validation snapshot.
+
     The budget: at most ``max_requests`` attempts (each retry counts; a timeout counts as
     spent). A request over the budget raises ``BudgetExceeded`` before anything is sent.
     ``max_retries`` retries (default 2) apply to HTTP 408/429/5xx, connection errors and
     timeouts, with exponential backoff (``sleep`` is injectable).
 
     Latency: every HTTP attempt is timed with ``clock`` (default ``time.perf_counter``, a
-    monotonic clock; injectable for tests). The clock is read once immediately before
+    monotonic clock returning float seconds; injectable for tests). Integer readings, including
+    ``time.perf_counter_ns``, are refused as measurements. The clock is read once immediately before
     ``client.system_one`` is called and once immediately after it returns or raises, so the
     window holds what the client does inside that one call. It starts after the budget check
     and the request has been built, and it ends before the cookbook validates the response,
     before the backoff sleep and before any ledger write. The answering attempt's seconds are on
     its ``CallRecord`` and in ``last_latency_seconds``; each failed attempt that was retried
-    carries its own in ``last_retried``. Seconds are rounded to a nanosecond. A reading that is
-    not a finite, non-negative number of seconds is stored as ``None``, and so is the latency of
-    an attempt when the clock raises.
+    carries its own in ``last_retried``. Seconds are rounded to a nanosecond. Non-float or
+    non-finite readings, negative or non-finite differences, and a clock that raises leave the
+    attempt's latency as ``None`` without losing the response.
     Latency is never part of a stored response or a replay key.
+
+    ``last_retried``, ``last_request_id`` and ``last_latency_seconds`` are shared convenience
+    views, meaningful only with serialized use of this backend. Finish a call and read its
+    views before starting another. The recorder also requires exclusive use of its backend
+    during recording; its attempt counts and retry list use backend-wide state.
     """
 
     mode = "live"
@@ -559,7 +639,7 @@ class LiveBackend:
         if type(model) is not str or not model.strip():
             raise ValueError("model must be a non-empty string such as 'jev-latest'")
         if not callable(clock):
-            raise TypeError("clock must be a callable returning seconds")
+            raise TypeError("clock must be a callable returning float seconds")
         for name, value in (("images", images), ("long_context", long_context)):
             if type(value) is not bool:
                 raise TypeError(f"{name} must be a bool")
@@ -582,7 +662,7 @@ class LiveBackend:
                 "many requests are made, which the budget cannot see. Allowed: "
                 f"{sorted(ALLOWED_REQUEST_KWARGS)}."
             )
-        self._request_kwargs = dict(request_kwargs or {})
+        self._request_kwargs = deepcopy(dict(request_kwargs or {}))
         self._sleep = sleep
         self._today = today
         self._clock = clock
@@ -667,14 +747,19 @@ class LiveBackend:
     def last_retried(self) -> tuple[dict[str, Any], ...]:
         """The failed attempts the latest ``decide`` call retried past, oldest first.
 
-        Each is ``{error_type, http_status, request_id, latency_seconds}`` (scrubbed;
-        ``latency_seconds`` is that attempt's wall-clock time, or ``None``). Reset at the start of
+        Each holds ``error_type``, ``http_status``, ``request_id``, ``latency_seconds`` and
+        ``experimental_headers`` (scrubbed; seconds are that attempt's wall-clock time, or
+        ``None``). Reset at the start of
         every call, so it describes that call whether it then succeeded or raised.
+        Meaningful only with serialized backend use; another call can reset or overwrite it.
         """
-        return tuple(dict(r) for r in self._retried)
+        return tuple(
+            {**r, "experimental_headers": dict(r["experimental_headers"])} for r in self._retried
+        )
 
     @property
     def last_request_id(self) -> str | None:
+        """Latest successful request's ID; meaningful only with serialized backend use."""
         return self._records[-1].request_id if self._records else None
 
     @property
@@ -687,6 +772,7 @@ class LiveBackend:
         value is reset at the start of every ``decide`` call and again before each attempt, so a
         call stopped by the budget after earlier attempts reports ``None``, as its ledger line
         does; those earlier attempts keep their seconds in ``last_retried``.
+        Meaningful only with serialized backend use; another call can reset or overwrite it.
         """
         return self._last_latency
 
@@ -754,15 +840,21 @@ class LiveBackend:
             self._retried = []
             self._last_latency = None
         plain_state, checked = _check_request(state, questions)
-        key = replay_key(plain_state, checked, assets=assets)
-        checked_assets = _check_assets(plain_state, checked, assets)
+        decoded_assets: dict[str, bytes] = {}
+        key, checked_assets = _request_key(plain_state, checked, assets, decoded=decoded_assets)
+        # Questions contain mutable JSON even though their dataclasses are frozen. Keep the
+        # retry payload and response validation on a snapshot after replay_key's iterative
+        # depth check, so a mutated deep/cyclic question fails before recursive copying.
+        checked = deepcopy(checked)
         has_box = any(isinstance(q, Box) for q in checked.values())
         needs_images = bool(checked_assets) or has_box
         if needs_images and not self.images:
             raise LiveConfigError("image assets and Box questions require LiveBackend(images=True)")
         if has_box and self.requested_model not in BOX_MODELS:
             raise LiveConfigError(
-                "Box requires model='jev-1.14.0' (pinned) or 'jev-preview'; "
+                "Box requires the pinned model='jev-1.14.0'; the moving aliases 'jev-latest' "
+                "and 'jev-preview' are refused even though TypeSafe's SDK examples use "
+                "'jev-preview', because the cookbook pins the verified version instead; "
                 f"got {self.requested_model!r}"
             )
         asset_kwargs = {}
@@ -780,19 +872,15 @@ class LiveBackend:
                 raise LiveConfigError("image assets require typesafe-sdk>=0.7.5,<0.8")
             # The public API keeps official JSON assets for deterministic offline replay.
             # SDK 0.7.5 expects Image values and emits multipart uploads for these bytes.
-            asset_kwargs["assets"] = {
-                ref: sdk.Image(base64.b64decode(asset["data_base64"], validate=True))
-                for ref, asset in checked_assets.items()
-            }
+            asset_kwargs["assets"] = {ref: sdk.Image(data) for ref, data in decoded_assets.items()}
         headers = {}
         if needs_images:
             headers["TypeSafe-Danger-Zone-Images"] = "true"
         if self.long_context:
             headers["TypeSafe-Danger-Zone-Long-Context"] = "true"
         call_extra = self._call_extra.copy()
-        if headers:
-            call_extra["extra_headers"] = headers
         payload = {name: _question_payload(q) for name, q in checked.items()}
+        call_kwargs: dict[str, Any] | None = None
         attempt = 0
         # Errors are raised after their `except` block has ended, so neither `__cause__` nor
         # `__context__` carries the SDK exception (its message may echo the key).
@@ -803,19 +891,31 @@ class LiveBackend:
             failure: Exception | None = None
             delay = 0.0
             started: Any = None
+            experimental_headers: dict[str, str] = {}
             try:
                 # ``dict(...)`` keyword form, not a ``{**a, **b}`` literal: a keyword given twice
                 # still raises ``TypeError`` instead of one value silently replacing the other.
-                call_kwargs = dict(
-                    state=plain_json(plain_state, "state"),
-                    questions=payload,
-                    model=self.requested_model,
-                    **asset_kwargs,
-                    **self._request_kwargs,
-                    **call_extra,
-                )
+                # Build lazily inside the counted attempt so a construction error keeps the
+                # same wrapped failure/accounting contract. Normalize the state only once.
+                if call_kwargs is None:
+                    call_kwargs = deepcopy(
+                        dict(
+                            state=plain_json(plain_state, "state"),
+                            questions=payload,
+                            model=self.requested_model,
+                            **asset_kwargs,
+                            **self._request_kwargs,
+                            **call_extra,
+                        )
+                    )
+                # The transport gets its own mutable copy, so it cannot alter the snapshot
+                # used by a retry or the caller's questions/options. Headers are per attempt.
+                attempt_kwargs = deepcopy(call_kwargs)
+                if headers:
+                    attempt_kwargs["extra_headers"] = headers.copy()
+                experimental_headers = headers.copy()
                 started = self._read_clock()
-                response = self._client.system_one(**call_kwargs)
+                response = self._client.system_one(**attempt_kwargs)
             except Exception as exc:
                 latency = None
                 if started is not None:
@@ -834,6 +934,7 @@ class LiveBackend:
                                 "http_status": note.status,
                                 "request_id": note.request_id,
                                 "latency_seconds": latency,
+                                "experimental_headers": experimental_headers,
                             }
                         )
                 elif _is_validation_error(exc):
@@ -846,6 +947,8 @@ class LiveBackend:
                     self._last_latency = latency
                 break
             if failure is not None:
+                failure.experimental_headers = dict(experimental_headers)
+                failure.latency_seconds = latency
                 raise failure
             self._sleep(delay)
         date = self._today()
@@ -870,9 +973,21 @@ class LiveBackend:
                 _redact(problem[0], self._secrets),
                 response=_redact_data(problem[1], self._secrets),
                 request_id=_redact(rid, self._secrets) if rid else None,
+                experimental_headers=experimental_headers,
+                latency_seconds=latency,
             )
         self._note_success(
-            CallRecord(key, result.model, rid, result.usage, date, images, distinct_images, latency)
+            CallRecord(
+                key,
+                result.model,
+                rid,
+                result.usage,
+                date,
+                images,
+                distinct_images,
+                latency,
+                experimental_headers,
+            )
         )
         return result
 
@@ -1059,17 +1174,17 @@ def record(
     format, so it lives there). A request that fails validation never becomes a ``decide`` call:
     ``record`` raises before any call and writes no line for it. A success is
     ``{replay_key: {status: "recorded", request_id, model, date, input_tokens, output_tokens,
-    latency_seconds, attempts, retried}}``, plus ``images`` and ``distinct_images`` (counts only)
-    when the call carried image assets. A call that produced nothing to record
+    latency_seconds, experimental_headers, attempts, retried}}``, plus ``images`` and
+    ``distinct_images`` (counts only) when the call carried image assets. A call that produced nothing to record
     (``invalid_response``, ``error``, ``timeout``, ``budget_stopped``) is
     ``{replay_key + "!failed-N": {status, error_type, http_status, request_id, model, date,
-    latency_seconds, attempts, retried}}`` with no image counts, written
+    latency_seconds, experimental_headers, attempts, retried}}`` with no image counts, written
     before the error is re-raised. A ``decide`` call refused before anything was sent
     (``ImageRequestTooLarge``, ``LiveConfigError``) is ``status: "error"`` with ``error_type``
     the exception's class name and ``attempts`` 0.
     ``attempts`` is the HTTP attempts that call spent (0 when nothing was sent) and ``retried``
-    lists ``{error_type, http_status, request_id, latency_seconds}`` for each failed attempt it
-    retried past, on both kinds of line. ``latency_seconds`` is the wall-clock time of one HTTP
+    lists ``{error_type, http_status, request_id, latency_seconds, experimental_headers}`` for each
+    failed attempt it retried past, on both kinds of line. ``latency_seconds`` is the wall-clock time of one HTTP
     attempt (see ``LiveBackend``): on a ``recorded`` line the attempt that produced the response,
     on a failed line the attempt that ended the call (null when that call sent nothing), and
     null wherever the clock gave no usable reading. It lives only in this ledger, never in the
@@ -1134,6 +1249,9 @@ def record(
                 "input_tokens": rec.usage.input_tokens,
                 "output_tokens": rec.usage.output_tokens,
                 "latency_seconds": rec.latency_seconds,
+                "experimental_headers": (
+                    None if rec.experimental_headers is None else dict(rec.experimental_headers)
+                ),
                 "attempts": backend.requests_made - attempts_before,
                 "retried": list(backend.last_retried),
             }
@@ -1217,7 +1335,8 @@ def _ledger_failure(
         "request_id": getattr(exc, "request_id", None),
         "model": backend.requested_model,
         "date": backend._today(),
-        "latency_seconds": backend.last_latency_seconds,
+        "latency_seconds": getattr(exc, "latency_seconds", None),
+        "experimental_headers": dict(getattr(exc, "experimental_headers", {})),
         "attempts": attempts,
         "retried": list(backend.last_retried),
     }
@@ -1259,44 +1378,97 @@ def load_ledger_latency(
     holds a latency that is not a finite, non-negative number.
 
     Pass the ``DecisionResult`` replayed for the key as ``result`` to check that the ledger line
-    describes that response: its ``model`` must equal ``result.model`` and its ``date`` the date
-    of the result's recorded answers, otherwise ``ValueError`` (an old ledger kept after the
-    response was recorded again). The check runs whether or not the line holds a latency. Two
-    recordings of one request with the same model on the same day share a replay key and cannot be
+    describes that response: the result must contain at least one recorded answer, the line's
+    ``model`` must equal ``result.model`` and its ``date`` the date of the result's recorded
+    answers, otherwise ``ValueError`` (an old ledger kept after the response was recorded again).
+    An answer missing provenance raises ``TypeError``. The check runs whether or not the line
+    holds a latency. Two recordings of one request with the same model on the same day share a
+    replay key and cannot be
     told apart, so keep one ledger per arm. Pass
     the latency to ``vision.run_record`` as ``measured_latency_seconds`` with ``capture_date=``
     the returned ``date``.
     """
     if type(replay_key) is not str:
         raise TypeError("replay_key must be a str")
+    return load_ledger_latencies(ledger_path, (replay_key,), results={replay_key: result})[
+        replay_key
+    ]
+
+
+def load_ledger_latencies(
+    ledger_path: str | os.PathLike[str],
+    replay_keys: Iterable[str],
+    *,
+    results: Mapping[str, Any] | None = None,
+) -> dict[str, LedgerLatency | None]:
+    """Read selected keys from one parsed ledger snapshot, in caller order.
+
+    ``replay_keys`` is an iterable of unique strings, not a single string. Duplicate requested
+    keys raise ``ValueError``. ``results`` is an optional mapping from selected keys to the
+    results to cross-check, with the same model/date/provenance rules as
+    :func:`load_ledger_latency`. Missing results or explicit ``None`` skip that cross-check;
+    a results key outside the selection raises ``ValueError``.
+
+    The whole file is parsed exactly once per invocation, even for an empty selection. JSON
+    decoding errors, duplicate keys anywhere in the file, and a non-object top level are
+    refused. Python's decoder accepts non-standard NaN/Infinity constants; numeric validation
+    rejects them only in selected current entries, not in unselected or historical values.
+    Semantic validation applies only to selected current entries: an unknown key raises
+    ``KeyError``; failed-only/non-recorded entries return ``None``; a malformed recorded entry
+    raises rather than supplying a partial return value. Null/missing latency retains the
+    recorded date/model. Superseded and retried timings never substitute for the current line.
+    No parsed data is cached between invocations; call again to read a newer snapshot.
+    """
+    if isinstance(replay_keys, (str, bytes)):
+        raise TypeError("replay_keys must be an iterable of strings, not a single string")
+    keys = tuple(replay_keys)
+    if any(type(key) is not str for key in keys):
+        raise TypeError("each replay key must be a str")
+    if len(set(keys)) != len(keys):
+        raise ValueError("replay_keys must not contain duplicate keys")
+    if results is not None and not isinstance(results, Mapping):
+        raise TypeError("results must be a mapping of selected replay keys to results")
+    checked_results = dict(results) if results is not None else {}
+    if any(type(key) is not str for key in checked_results):
+        raise TypeError("each results key must be a str")
+    if checked_results.keys() - set(keys):
+        raise ValueError("results keys must be selected replay keys")
     path = Path(ledger_path)
     if not path.exists():
         raise FileNotFoundError(f"no ledger file at {path}")
     ledger = _load_responses(path)
+    return {key: _ledger_latency(path, ledger, key, checked_results.get(key)) for key in keys}
+
+
+def _ledger_latency(
+    path: Path, ledger: Mapping[str, Any], replay_key: str, result: Any
+) -> LedgerLatency | None:
+    """Apply the single-key contract to an already parsed snapshot."""
     line = ledger.get(replay_key)
     if line is None and not any(key.startswith(replay_key + "!failed-") for key in ledger):
         raise KeyError(f"{path} has no line for replay key {replay_key}")
     if not isinstance(line, dict) or line.get("status") != "recorded":
         return None
-    # Imported here: jev_cookbook.style loads matplotlib, and importing live must stay light.
-    from .style import _is_iso_date
-
     date, model = line.get("date"), line.get("model")
-    if not (_is_iso_date(date) and isinstance(model, str) and model):
+    if not (is_iso_date(date) and isinstance(model, str) and model):
         raise ValueError(
             f"{path}: the recorded line for {replay_key} needs a YYYY-MM-DD date and a text model"
         )
     if result is not None:
-        from .vision import _recorded_dates
-
         if getattr(result, "model", None) != model:
             raise ValueError(
                 f"{path}: the ledger line for {replay_key} was recorded with {model!r}, but the "
                 f"result is from {getattr(result, 'model', None)!r}; the ledger does not describe "
                 "this response"
             )
-        dates = _recorded_dates(result)
-        if dates and dates != {date}:
+        if type(result) is DecisionResult:
+            recorded_date = result.recorded_date
+            if recorded_date is None:
+                raise ValueError("result must contain at least one recorded answer with provenance")
+            dates = {recorded_date}
+        else:
+            dates = recorded_answer_dates(result)
+        if dates != {date}:
             raise ValueError(
                 f"{path}: the ledger line for {replay_key} is dated {date}, but the result's "
                 f"recorded answers are dated {sorted(dates)}; the ledger does not describe this "
@@ -1306,14 +1478,14 @@ def load_ledger_latency(
     if seconds is None:
         return LedgerLatency(None, date, model)
     try:
-        usable = type(seconds) in (int, float) and math.isfinite(seconds) and seconds >= 0
-    except OverflowError:  # an integer too large for a float
-        usable = False
-    if not usable:
+        if type(seconds) not in (int, float):
+            raise ValueError("not a JSON number")
+        seconds = finite_number(seconds, "latency_seconds")
+    except ValueError:
         raise ValueError(
             f"{path}: latency_seconds for {replay_key} must be a finite, non-negative number"
-        )
-    return LedgerLatency(float(seconds), date, model)
+        ) from None
+    return LedgerLatency(seconds, date, model)
 
 
 def live_backend_from_env(

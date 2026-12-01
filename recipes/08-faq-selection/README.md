@@ -14,20 +14,17 @@ customer's question text, and nothing else), the stored answer text for each FAQ
 never writes it, only picks the identifier), and the rule that returns a confident real match's
 stored answer, reports `no_match` as a final result whatever its confidence (there is no stored
 answer a confidence check could protect there), and sends anything else uncertain to an explicit
-`review` outcome. The notebook shows three typed answers up close (a question that could be
+[`review`](../../docs/glossary.md#review) outcome. The notebook shows three typed answers up close (a question that could be
 `change_email` or `password_reset`, a question no FAQ addresses, and a validation question whose
 stored answer is simply wrong), then the rule, then an evaluation that reports
-top-1 accuracy, `no_match`'s own precision and recall, and a selective accuracy, coverage and
-risk computed from what the rule itself did -- not from reapplying a threshold the rule's
+top-1 [accuracy](../../docs/glossary.md#accuracy), `no_match`'s own [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall), and a selective accuracy, [coverage](../../docs/glossary.md#coverage) and
+[risk](../../docs/glossary.md#risk) computed from what the rule itself did — not from reapplying a threshold the rule's
 `no_match` branch never uses.
 
 ## Run it offline
 
-From the repository root, in an environment with
-`pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python 3.14; this is the install
-the `Notebook (<recipe>)` CI job uses, and the one that reproduces the committed notebook outputs
-byte for byte, see [docs/recipe-template.md](../../docs/recipe-template.md) step 6; `".[dev]"`
-alone is enough for the fixture and test commands below, which do not re-execute the notebook):
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/08-faq-selection
@@ -38,6 +35,12 @@ pytest recipes/08-faq-selection
 The notebook needs no network and no API key. It runs with this folder as its working directory,
 replays the stored answers in `fixtures/responses.json`, and imports only the standard library and
 `jev_cookbook`. Its first output says which mode ran.
+
+Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
+`Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
+3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
+[docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
 
@@ -65,7 +68,7 @@ The committed run replays 40 invented customer questions with hand-written (synt
 four wrong on purpose and in different ways. One is in `validation` itself: a cancellation
 question read as a billing-date question, confidently enough that it is what drives the frozen
 threshold up to exclude it. The other three are in `test`: one wrong and confident through the
-confidence gate (a different cancellation question read as a billing-date question), one wrong
+[confidence gate](../../docs/glossary.md#confidence-gate) (a different cancellation question read as a billing-date question), one wrong
 and confident through the un-gated `no_match` branch (an export question read as having no match
 at all), and one wrong but caught by the gate (a question about automatic trial conversion read
 as a billing-date question, at too low a confidence to be reported). Its top-1 accuracy, confusion
@@ -77,7 +80,7 @@ or what it costs. This recipe has no recorded fixtures.
 
 This recipe's pull request changes only `recipes/08-faq-selection/`. The root `README.md` is
 generated: its catalog tables are regenerated inside this same pull request by a separate
-integration worker, once this branch is handed over to them -- never by the recipe builder's own
+integration worker, once this branch is handed over to them — never by the recipe builder's own
 commits. While this recipe remains unpublished and that handover has not yet happened,
 `Catalog (README is current)` is expected to be red on its pull request, which is not a defect to
 fix here; once the catalog is regenerated for it, the check turns green and stays that way. No

@@ -6,6 +6,7 @@ Windows cannot create on disk (symlinks, executables, submodules) are written st
 index with ``git update-index --cacheinfo``.
 """
 
+import ast
 import importlib.util
 import json
 import shutil
@@ -807,6 +808,32 @@ def test_head_catalog_cannot_assign_itself_a_recipe_issue(repo):
     )
 
 
+def test_head_catalog_swapping_two_assigned_issues_cannot_move_one_to_its_recipe(repo):
+    # The base catalog (synthetic here) assigns 99 -> #901 and 100 -> #902. The head catalog swaps
+    # them, so that #902 would belong to recipe 99. The check reads only the base catalog, so the
+    # branch of recipe 99 is refused for closing recipe 100's issue; were the head catalog read,
+    # that check would pass and only the catalog/ path rejection would remain. The branch
+    # mismatch must be the only rejection reason.
+    base = json.loads(json.dumps(CATALOG))
+    by_rank = {r["rank"]: r for r in base["recipes"]}
+    moved, owner = by_rank[99]["slug"], by_rank[100]["slug"]
+    by_rank[99]["issue"], by_rank[100]["issue"] = 901, 902
+    repo.put("catalog/recipes.json", json.dumps(base))
+    repo.commit("synthetic assigned base")
+    repo.git("branch", "-f", "main", "HEAD")
+    swapped = json.loads(json.dumps(base))
+    for recipe in swapped["recipes"]:
+        if recipe["rank"] == 99:
+            recipe["issue"] = 902
+        elif recipe["rank"] == 100:
+            recipe["issue"] = 901
+    repo.put("catalog/recipes.json", json.dumps(swapped, indent=2) + "\n")
+    result = run_check(repo, branch=f"recipe/{moved}", body="Closes #902")
+    fragment = f"is not recipe/{owner}, the recipe closed by #902"
+    assert len(result[0]) == 1, result[0]
+    assert fragment in result[0][0], result[0]
+
+
 @pytest.mark.parametrize("issue", [1, True, 0, -1, "401"])
 def test_ambiguous_or_invalid_base_assignments_fail_closed(repo, issue):
     assign_in_base(repo, 100, issue)
@@ -888,3 +915,131 @@ def test_the_scope_check_and_the_asset_checker_agree_on_which_suffixes_are_image
     assets = load("check_recipe_assets_for_scope_test", REPO / "tools" / "check_recipe_assets.py")
     assert scope.IMAGE_SUFFIXES == assets.IMAGE_SUFFIXES
     assert set(assets.ALLOWED_SUFFIXES) <= set(scope.IMAGE_SUFFIXES)
+
+
+# CommonMark 0.31.2 defines line endings as CRLF, LF or CR, not str.splitlines' set.
+@pytest.mark.parametrize(
+    "separator", ["\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"]
+)
+def test_fence_non_line_separators_do_not_invent_an_opening_fence(separator):
+    text = f"Intro{separator}~~~\nCloses #1\n~~~"
+    assert scope.without_code_fences(text) == f"Intro{separator}~~~\nCloses #1"
+    assert scope.closing_issues(text, "o/r") == {1}
+
+
+@pytest.mark.parametrize(
+    "separator", ["\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"]
+)
+def test_fence_non_line_separators_do_not_invent_a_closing_fence(separator):
+    text = f"~~~\ncontent{separator}~~~\nCloses #1\n~~~\nCloses #2"
+    assert scope.without_code_fences(text) == "Closes #2"
+    assert scope.closing_issues(text, "o/r") == {2}
+
+
+@pytest.mark.parametrize(
+    "separator", ["\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"]
+)
+def test_fence_parser_preserves_non_line_separators_in_ordinary_prose(separator):
+    text = f"Intro{separator}ordinary prose\nCloses #1"
+    assert scope.without_code_fences(text) == text
+    assert scope.closing_issues(text, "o/r") == {1}
+
+
+@pytest.mark.parametrize("ending", ["\n", "\r", "\r\n"])
+def test_fence_parser_recognizes_real_line_endings_at_both_boundaries(ending):
+    text = ending.join(["Intro", "~~~", "Closes #1", "~~~", "Closes #2"])
+    assert scope.without_code_fences(text) == "Intro\nCloses #2"
+    assert scope.closing_issues(text, "o/r") == {2}
+    unclosed = ending.join(["Intro", "~~~", "Closes #1"])
+    assert scope.without_code_fences(unclosed) == "Intro"
+    assert scope.closing_issues(unclosed, "o/r") == set()
+    assert scope.without_code_fences(f"Intro{ending}") == "Intro"
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    ["\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029", "\xa0", "\u2003"],
+)
+def test_fence_close_rejects_non_ascii_whitespace(suffix):
+    text = f"~~~\n~~~{suffix}\nCloses #1\n~~~\nCloses #2"
+    assert scope.without_code_fences(text) == "Closes #2"
+    assert scope.closing_issues(text, "o/r") == {2}
+
+
+@pytest.mark.parametrize("suffix", ["", " ", "\t", " \t "])
+@pytest.mark.parametrize("ending", ["\n", "\r", "\r\n"])
+def test_fence_close_accepts_ascii_spaces_and_tabs(suffix, ending):
+    text = ending.join(["~~~", "Closes #1", f"~~~{suffix}", "Closes #2"])
+    assert scope.without_code_fences(text) == "Closes #2"
+    assert scope.closing_issues(text, "o/r") == {2}
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("<!--\n~~~\n-->\n\nCloses #1", "<!--\n~~~\n-->\n\nCloses #1"),
+        ("- ~~~\n  Closes #2\n  ~~~\n\nCloses #1", "\nCloses #1"),
+        ("> ~~~\n> Closes #2\n> ~~~\n\nCloses #1", "\nCloses #1"),
+        ("- ~~~\n  Closes #2\n\nCloses #1", "Closes #1"),
+        ("> ~~~\n> Closes #2\n\nCloses #1", "\nCloses #1"),
+        ("~~~\nCloses #2", ""),
+        ("Intro\r\n~~~\r\nCloses #2\r\n~~~\r\nCloses #1\r\n", "Intro\nCloses #1"),
+        ("Intro\u2028~~~\nCloses #1\n~~~", "Intro\u2028~~~\nCloses #1"),
+        ("~~~\n~~~\u2028\nCloses #2\n~~~\nCloses #1", "Closes #1"),
+        ("<div>\n~~~\n</div>\n\nCloses #1", "<div>\n~~~\n</div>\n\nCloses #1"),
+        # Indented code is not a fence and stays visible (the helper removes fenced code only).
+        ("    ~~~\n    Closes #1\n    ~~~", "    ~~~\n    Closes #1\n    ~~~"),
+        # Past the preset's nesting limit the parser stops, so fenced text stays visible.
+        (
+            "> " * 25 + "~~~\n" + "> " * 25 + "Closes #1",
+            "> " * 25 + "~~~\n" + "> " * 25 + "Closes #1",
+        ),
+    ],
+)
+def test_opt_in_fence_context_uses_parser_ranges(monkeypatch, text, expected):
+    monkeypatch.setattr(scope, "COMMONMARK_FENCE_CONTEXT", True)
+    assert scope.without_code_fences(text) == expected
+
+
+def test_default_scope_fence_mode_does_not_import_the_optional_parser(monkeypatch):
+    import builtins
+
+    original_import = builtins.__import__
+
+    def forbid_parser(name, *args, **kwargs):
+        assert not name.startswith("markdown_it"), "default scope must stay stdlib-only"
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", forbid_parser)
+    assert scope.COMMONMARK_FENCE_CONTEXT is False
+    assert scope.without_code_fences("~~~\nCloses #2\n~~~\nCloses #1") == "Closes #1"
+
+
+def test_opt_in_fence_context_does_not_fallback_if_dependency_is_missing(monkeypatch):
+    import builtins
+
+    original_import = builtins.__import__
+
+    def missing_parser(name, *args, **kwargs):
+        if name == "markdown_it":
+            raise ModuleNotFoundError("synthetic absent optional parser")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(scope, "COMMONMARK_FENCE_CONTEXT", True)
+    monkeypatch.setattr(builtins, "__import__", missing_parser)
+    with pytest.raises(ModuleNotFoundError, match="synthetic absent optional parser"):
+        scope.without_code_fences("~~~\nCloses #2")
+
+
+def test_scope_tool_imports_only_the_standard_library_at_module_level():
+    """The Scope workflow runs this file from the base branch with nothing installed, so the
+    optional parser may be imported only inside the opt-in function, never at module level."""
+    tree = ast.parse(TOOL.read_text("utf-8"))
+    imported = set()
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            imported |= {alias.name.split(".")[0] for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.level == 0:
+            imported.add((node.module or "").split(".")[0])
+    assert imported, "no top-level imports found; the check would be vacuous"
+    assert imported <= set(sys.stdlib_module_names), imported - set(sys.stdlib_module_names)

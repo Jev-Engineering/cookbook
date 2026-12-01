@@ -2,17 +2,18 @@
 
 **Recipe 31** · Level 3 (Intermediate) · Decision type: `Noul`
 
-Assess a small patch for separate authentication, input-validation, and data-loss concerns to prioritize human review using explicit rules.
+Assess a small patch for separate authentication, input-validation, and data-loss concerns to prioritize human code review using explicit rules.
 
 ## What it teaches
 
-Jev supplies three narrow judgments over one patch, sent together in one request: a typed `Noul` for "this patch weakens or bypasses an authentication check," a second for "this patch leaves external input unvalidated," and a third for "this patch risks permanent data loss." The fixtures cover every one of the eight combinations the three propositions can take, so every pair of them is exercised in all four of its own combinations -- each alone, both at once, and neither -- and include three lookalikes, one per concern: a patch that genuinely has that one concern, described next to a reassuring, specific-sounding comment (a ticket number, a claim that a gateway or the platform already handles it) that the diff itself does not actually show. Python owns everything else: a business threshold chosen per concern (by F1, on `validation`), one confidence gate shared by all three (chosen on their pooled decisions by a minimum-coverage objective, never a 1.0 accuracy target), and a single tested function, `helpers.review_priority`, that composes the three label decisions into one of three review priorities -- `urgent`, `elevated` or `routine` -- or an explicit `review` outcome that lands in a simulated `ReviewQueue`, sorted least-confident first. The evaluation reports precision and recall for each concern on its own, and, at the level of the whole patch, how often the composed review priority matches the patch's gold combination of concerns. `tests/test_helpers.py` proves all three concerns independently consequential directly, by flipping one stored decision at a time on real fixtures and checking the composed priority changes.
+Jev supplies three narrow judgments over one patch, sent together in one request: a typed `Noul` for "this patch weakens or bypasses an authentication check," a second for "this patch leaves external input unvalidated," and a third for "this patch risks permanent data loss." The fixtures cover every one of the eight combinations the three propositions can take, so every pair of them is exercised in all four of its own combinations — each alone, both at once, and neither — and include three lookalikes, one per concern: a patch that genuinely has that one concern, described next to a reassuring, specific-sounding comment (a ticket number, a claim that a gateway or the platform already handles it) that the diff itself does not actually show. Python owns everything else: a [business threshold](../../docs/glossary.md#business-threshold) chosen per concern (by [F1](../../docs/glossary.md#f1), on `validation`), one [confidence gate](../../docs/glossary.md#confidence-gate) shared by all three (chosen on their pooled decisions by a minimum-coverage objective, never a 1.0 [accuracy](../../docs/glossary.md#accuracy) target), and a single tested function, `helpers.review_priority`, that composes the three label decisions into one of three code-review priorities — `urgent`, `elevated` or `routine` — or an explicit [`review`](../../docs/glossary.md#review) outcome that lands in a simulated `ReviewQueue`, sorted least-confident first. The evaluation reports [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall) for each concern on its own, and, at the level of the whole patch, how often the composed code-review priority matches the patch's gold combination of concerns. `tests/test_helpers.py` proves all three concerns independently consequential directly, by flipping one stored decision at a time on real fixtures and checking the composed priority changes.
 
 **This recipe prioritises which patches a human reviewer looks at first. It is not a security scanner**: it finds nothing Python and Jev were not each explicitly asked to check, and a `routine` priority is not a statement that a patch is safe.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/31-patch-risk-triage
@@ -25,7 +26,7 @@ The notebook runs from this folder with no network and no API key, replaying `fi
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -57,11 +58,11 @@ it reports, here and in the notebook.
 
 The committed run replays 40 invented patches with hand-written (synthetic) answers, covering
 every one of the eight combinations the three concerns can take. Five `validation` patches are
-sent to review by the shared confidence gate; on `test`, three patches -- the lookalike written
-for each concern -- clear the gate on all three concerns and are confidently wrong: each one's
+sent to review by the shared confidence gate; on `test`, three patches — the lookalike written
+for each concern — clear the gate on all three concerns and are confidently wrong: each one's
 composed priority reads `routine` when the gold combination carries exactly that one concern.
-On `test` the composed review priority reports coverage 0.8421, accuracy among answered 0.8125,
-and risk among answered 0.1875, and matches gold exactly on 0.8125 of the 16 patches it answers;
+On `test` the composed code-review priority reports [coverage](../../docs/glossary.md#coverage) 0.8421, accuracy among answered 0.8125,
+and [risk](../../docs/glossary.md#risk) among answered 0.1875, and matches gold exactly on 0.8125 of the 16 patches it answers;
 each concern's own business rule (no gate) scores precision 1.0000, recall 0.8889 and F1 0.9412
 on the same split. These numbers, the threshold sweep, and the pooled confidence-only view check
 that the pipeline works; they say nothing about how Jev performs, how fast it is, or what it

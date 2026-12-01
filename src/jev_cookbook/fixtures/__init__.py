@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import codecs
 import json
+import math
 import os
 import re
 from collections import defaultdict
@@ -152,6 +153,7 @@ class Example:
     replay_keys: tuple[str, ...]
     state: Any = None
     fields: Mapping[str, Any] | None = None
+    replay_lanes: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
 
 def fixtures_dir(recipe_dir: PathLike | None = None) -> Path:
@@ -332,6 +334,19 @@ def _read_inputs(path: Path) -> tuple[list[Example], list[Problem], bool]:
         if repeat:
             problems.append(repeat)
             continue
+        lanes = row.get("replay_lanes", [])
+        names = [lane["responses"] for lane in lanes]
+        lane_keys = {key for lane in lanes for key in lane["keys"]}
+        if lanes and (len(names) != len(set(names)) or lane_keys != set(row["replay_keys"])):
+            problems.append(
+                Problem(
+                    name,
+                    "replay_lanes needs unique response names and exactly the replay_keys union",
+                    number,
+                    row["id"],
+                )
+            )
+            continue
         examples.append(
             Example(
                 id=row["id"],
@@ -339,6 +354,7 @@ def _read_inputs(path: Path) -> tuple[list[Example], list[Problem], bool]:
                 replay_keys=tuple(row["replay_keys"]),
                 state=row.get("state"),
                 fields=row.get("fields"),
+                replay_lanes=tuple((lane["responses"], tuple(lane["keys"])) for lane in lanes),
             )
         )
     return examples, problems, readable
@@ -594,12 +610,15 @@ def _box_label_places(label: Any) -> list[tuple[_LabelPath, Any]]:
                     parts.append(key)
                 found.append((tuple(reversed(parts)), node))
                 continue
-            children = list(node.items())
+            # JSON objects are dicts; retain support for other Mapping implementations.
+            children = (
+                reversed(node.items()) if type(node) is dict else reversed(tuple(node.items()))
+            )
         elif isinstance(node, list):
-            children = list(enumerate(node))
+            children = ((key, node[key]) for key in range(len(node) - 1, -1, -1))
         else:
             continue
-        pending.extend((child, (link, key)) for key, child in reversed(children))
+        pending.extend((child, (link, key)) for key, child in children)
     return found
 
 
@@ -637,7 +656,13 @@ def _check_box_labels(
                 gold_box(box_label)
             except ValueError as exc:
                 where = f" at {_label_path(path)}" if path else ""
-                problems.append(Problem(name, f"malformed Box label{where}: {exc}", line, ident))
+                message = f"malformed Box label{where}: {exc}"
+                if not path:
+                    message += (
+                        "; 'present' is reserved at the top level of a label for the Box format; "
+                        "use a different question name when storing answers by name"
+                    )
+                problems.append(Problem(name, message, line, ident))
     return problems
 
 
@@ -648,7 +673,8 @@ def _check_responses(
     problems: list[Problem] = []
     referenced: set[str] = set()
     for e in examples:
-        for key in e.replay_keys:
+        keys = dict(e.replay_lanes).get(Path(name).name, ()) if e.replay_lanes else e.replay_keys
+        for key in keys:
             referenced.add(key)
             if key not in responses:
                 msg = f"no response for replay key {key} of this example"
@@ -674,6 +700,69 @@ def _check_provenance_agreement(parsed: Mapping[str, DecisionResult], name: str)
     models = sorted({r.model for r in parsed.values()})
     if len(models) > 1:
         problems.append(Problem(name, f"responses come from more than one model: {models}"))
+    return problems
+
+
+# The review label `evaluation.transition_metrics` refuses as gold by default.
+_TRANSITION_REVIEW_LABEL = "uncertain"
+
+
+def _transition_label_problem(label: Any) -> str | None:
+    """Why ``label`` is not a gold transition label (``docs/fixtures.md``, "Transition labels")."""
+    if not isinstance(label, Mapping) or "transition" not in label:
+        return "label is not a transition label ({'transition': ...})"
+    extra = sorted(set(label) - {"transition", "seconds"})
+    if extra:
+        return f"transition label has a key other than 'transition' and 'seconds': {extra}"
+    name = label["transition"]
+    if not isinstance(name, str) or not name:
+        return f"'transition' must be a non-empty string, found {name!r}"
+    if name == _TRANSITION_REVIEW_LABEL:
+        return f"'transition' is the review label {name!r}; a gold label is a resolved transition"
+    if "seconds" in label:
+        seconds = label["seconds"]
+        if isinstance(seconds, bool) or not isinstance(seconds, int | float):
+            return (
+                f"'seconds' must be a number (leave the key out for a label with no time), "
+                f"found {seconds!r}"
+            )
+        try:
+            finite = math.isfinite(seconds)
+        except OverflowError:  # JSON integers can exceed the float range.
+            finite = False
+        if not finite or seconds < 0:
+            return f"'seconds' must be a finite number, 0 or more, found {seconds!r}"
+    return None
+
+
+def _check_transition_labels(
+    labels: dict[str, Any], label_lines: dict[str, int], name: str
+) -> list[Problem]:
+    """A file whose labels are transition labels must use the gold format everywhere.
+
+    A top-level label object with a ``transition`` key and no ``present`` key declares the
+    format. Once declared, the file must use well-formed transition labels. The Box check
+    handles labels with a top-level ``present`` key and reports any mix of the two formats.
+    """
+    declared = next(
+        (
+            ident
+            for ident, label in labels.items()
+            if isinstance(label, Mapping) and "transition" in label and "present" not in label
+        ),
+        None,
+    )
+    if declared is None:
+        return []
+    problems: list[Problem] = []
+    for ident, label in labels.items():
+        if isinstance(label, Mapping) and "present" in label:
+            continue  # a Box label: the Box check reports this file's mix of formats
+        problem = _transition_label_problem(label)
+        if problem is not None:
+            if problem.startswith("label is not"):
+                problem += f" but other labels in this file are (for example id {declared!r})"
+            problems.append(Problem(name, problem, label_lines[ident], ident))
     return problems
 
 
@@ -801,9 +890,40 @@ def validate_recipe(recipe_dir: PathLike | None = None) -> Report:
         problems += _check_examples(examples, labels if labels_ok else None, label_lines, names)
         if labels_ok:
             problems += _check_box_labels(labels, label_lines, names[1])
+            problems += _check_transition_labels(labels, label_lines, names[1])
     if replays and None not in responses_files:
         # Listed keys need the default file; with no key listed it is simply not needed.
         problems.append(Problem(_display(folder / RESPONSES_FILE), "file is missing"))
+    if any(e.replay_lanes for e in examples):
+        expected = {path.name for path in responses_files.values()}
+        for e in examples:
+            if {name for name, _ in e.replay_lanes} != expected:
+                problems.append(
+                    Problem(
+                        _display(inputs_path),
+                        "replay_lanes must name every response file exactly once on every example",
+                        ident=e.id,
+                    )
+                )
+        # Apply the existing complete-request-set split protection to each declared
+        # lane as well as the shared union; differing unions must not hide a repeated arm.
+        owners: dict[tuple[str, tuple[str, ...]], Example] = {}
+        for e in examples:
+            if e.split not in LABELED_SPLITS:
+                continue
+            for name, keys in e.replay_lanes:
+                if not keys:
+                    continue
+                first = owners.setdefault((name, tuple(sorted(keys))), e)
+                if first.split != e.split:
+                    problems.append(
+                        Problem(
+                            _display(inputs_path),
+                            f"{name} repeats the complete request set of {first.id!r} "
+                            "in a different split",
+                            ident=e.id,
+                        )
+                    )
     scanned = [inputs_path, labels_path, *responses_files.values()]
     for path in responses_files.values():
         raw, parsed, more, usable = _read_responses(path)

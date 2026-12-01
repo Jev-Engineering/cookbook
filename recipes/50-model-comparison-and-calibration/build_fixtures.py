@@ -8,20 +8,12 @@ Every response here is synthetic and deliberately imperfect, for all three backe
 wrong answers, and the adversarial, conflicting and stateful cases the use case names. See
 docs/fixtures.md ("Comparison recipes") and recipes/_template/build_fixtures.py.
 
-Three backends answer the SAME requests (docs/fixtures.md: "every replay key listed in
-inputs.jsonl must be present in every responses file"): ``jev`` (the default, untagged
-``responses.json``), ``atlas-compact`` (``responses-atlas.json``) and ``northstar-7b``
-(``responses-north.json``), two fabricated decision-adapter stand-ins (CONTRIBUTING.md
-section 5: fabricated names only). Each row asks request A (always: a category Choice and two
-Noul propositions, together) and, when the row's task design calls for it, request B (a Score
-rating specificity). Whether request B exists for a row is a property of that row, authored once
-in ROWS and agreed by every backend's own spec (``_row_needs_b``) -- it is never read off the
-gold label: a scored row's design happens to ask for request B exactly when its gold category is
-not ``other``, but ``d03`` is a demo row with no gold at all and does ask for one. All three
-backends get a stored answer for every key the row's design calls for, even on a row where one
-backend's OWN category answer would not have asked for it -- the notebook, not the fixtures,
-decides at run time whether a given backend's own path actually fetches request B (see
-``helpers.needs_followup``).
+Three backends share input examples and typed questions: jev, atlas-compact and northstar-7b.
+The latter two are fabricated stand-ins, not services. Request A always runs; each arm asks
+request B only when its own category answer needs a follow-up. The shared replay_keys retain
+the task design's union. Explicit replay_lanes lists each arm's reachable keys, so an arm
+that answers OTHER neither stores nor claims to exercise an unreachable request B.
+The input IDs, fields, split and gold labels are independent of these per-arm paths.
 
 Generating inputs and labels is kept separate from generating responses, on purpose: once a
 responses file holds even one recorded answer (provenance "recorded", captured from a real Jev
@@ -65,10 +57,9 @@ BACKEND_TAGS = {"jev": None, "atlas-compact": "atlas", "northstar-7b": "north"}
 #   answers: {backend_name: {"a": (category, cat_top_p, verifiable_p, names_control_p),
 #                             "b": (level, level_top_p) or None}}
 #
-# "a" always exists; "b" exists for a backend exactly when this row's OWN gold design calls
-# for request B (gold category != other) -- every backend gets a stored answer for it, whether
-# or not that backend's own category answer would itself have asked for it (see the module
-# docstring). cat_top_p/level_top_p is the probability mass on the named option/level; the
+# "a" always exists; authored "b" values describe the shared task-design union. A value is
+# emitted only when that arm's category reaches B; replay_lanes states that path explicitly.
+# cat_top_p/level_top_p is the probability mass on the named option/level; the
 # remaining mass splits evenly across the other three. Noul probabilities are the probability
 # of "yes" directly -- there is no separate confidence to target (docs/glossary.md#confidence).
 # --------------------------------------------------------------------------------------------
@@ -444,8 +435,27 @@ def build_inputs_and_labels(rows):
         keys = [replay_key(helpers.build_state(fields), QUESTIONS_A)]
         if _row_needs_b(row):
             keys.append(replay_key(helpers.build_state(fields), QUESTIONS_B))
+        lanes = []
+        for name, tag in BACKEND_TAGS.items():
+            category, probability, _, _ = row["answers"][name]["a"]
+            answer = ChoiceAnswer.from_probabilities(
+                _choice_probs(category, probability), Provenance.synthetic()
+            )
+            lane_keys = [keys[0]]
+            if helpers.needs_followup(answer):
+                if len(keys) != 2:
+                    raise ValueError(f"{name}: {row['id']} reaches B outside the task design")
+                lane_keys.append(keys[1])
+            filename = "responses.json" if tag is None else f"responses-{tag}.json"
+            lanes.append({"responses": filename, "keys": lane_keys})
         inputs.append(
-            {"id": row["id"], "split": row["split"], "fields": fields, "replay_keys": keys}
+            {
+                "id": row["id"],
+                "split": row["split"],
+                "fields": fields,
+                "replay_keys": keys,
+                "replay_lanes": lanes,
+            }
         )
         if row["gold"] is not None:
             labels.append({"id": row["id"], "label": row["gold"]})
@@ -471,7 +481,11 @@ def build_responses(rows, backend="jev"):
             "names_control": NoulAnswer(names_p, Provenance.synthetic()),
         }
         responses[key_a] = DecisionResult(answers_a, "synthetic").to_dict()
-        if spec["b"] is not None:
+        # Emit only the requests this arm's own saved category can reach. ROWS retains
+        # the shared input design; replay_lanes declares this per-arm inventory.
+        if helpers.needs_followup(answers_a["category"]):
+            if spec["b"] is None:
+                raise ValueError(f"{backend}: {row['id']} reaches request B without an answer")
             level, level_top_p = spec["b"]
             key_b = replay_key(helpers.build_state(fields), QUESTIONS_B)
             answer_b = ScoreAnswer.from_probabilities(
@@ -483,24 +497,57 @@ def build_responses(rows, backend="jev"):
     return responses
 
 
+def _has_synthetic_provenance(entry) -> bool:
+    """Prove the result and every answer synthetic without validating answer mathematics."""
+    if not isinstance(entry, dict) or entry.get("model") != "synthetic":
+        return False
+    if entry.keys() - {"model", "usage", "answers"}:
+        return False
+    answers = entry.get("answers")
+    if not isinstance(answers, dict) or not answers:
+        return False
+    for answer in answers.values():
+        if not isinstance(answer, dict):
+            return False
+        try:
+            provenance = Provenance.from_dict(answer.get("provenance"))
+        except ValueError:
+            return False
+        if provenance.source != "synthetic":
+            return False
+    return True
+
+
 def _is_recorded(path: Path) -> bool:
-    """True if ``path`` exists and holds at least one response whose model is not
-    ``"synthetic"`` (a recorded, or otherwise real, answer). A file that fails to parse, or
-    whose top level is not a JSON object, cannot hold a valid synthetic response either, so it
-    is treated as not recorded rather than raising; inside an object, an entry that is itself
-    not an object is treated as if it were recorded, so it blocks an overwrite instead of being
-    silently skipped."""
+    """True when an existing response cannot be proved synthetic; refuse ambiguous JSON.
+
+    An empty response map contains nothing to preserve. Every entry in a nonempty map
+    must have a synthetic model and consistent synthetic provenance on every answer.
+    """
     if not path.exists():
         return False
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON object key")
+            result[key] = value
+        return result
+
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return False
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    except (ValueError, OSError, UnicodeError, RecursionError):
+        raise SystemExit(
+            f"refusing to overwrite {path}: cannot read responses.json to check for recorded "
+            "responses (pass --force to overwrite it anyway)"
+        ) from None
     if not isinstance(data, dict):
-        return False
-    return any(
-        not isinstance(entry, dict) or entry.get("model") != "synthetic" for entry in data.values()
-    )
+        raise SystemExit(
+            f"refusing to overwrite {path}: responses.json is not a JSON object, so its "
+            "provenance cannot be checked (pass --force to overwrite it anyway)"
+        )
+    return any(not _has_synthetic_provenance(entry) for entry in data.values())
 
 
 def _unresolved_keys(inputs, responses_file: Path) -> list:
@@ -520,9 +567,9 @@ def _unresolved_keys(inputs, responses_file: Path) -> list:
 def _write_responses_file(folder: Path, tag, rows, backend: str, force: bool) -> int:
     name = "responses.json" if tag is None else f"responses-{tag}.json"
     responses_file = folder / name
-    if _is_recorded(responses_file) and not force:
+    if not force and _is_recorded(responses_file):
         raise SystemExit(
-            f"refusing to overwrite {responses_file}: it holds a recorded response "
+            f"refusing to overwrite {responses_file}: it holds a recorded response or ambiguous provenance "
             "(pass --force to overwrite it anyway)"
         )
     responses = build_responses(rows, backend)
@@ -535,7 +582,7 @@ def main() -> None:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="overwrite every responses*.json even if one holds a recorded (non-synthetic) answer",
+        help="overwrite every responses*.json even if recorded or its provenance cannot be checked",
     )
     args = parser.parse_args()
     if not ROWS:
@@ -547,9 +594,9 @@ def main() -> None:
         text = "".join(json.dumps(row) + "\n" for row in rows)
         (folder / name).write_text(text, encoding="utf-8", newline="\n")
     responses_file = folder / "responses.json"
-    if _is_recorded(responses_file) and not args.force:
+    if not args.force and _is_recorded(responses_file):
         message = (
-            f"refusing to overwrite {responses_file}: it holds a recorded response "
+            f"refusing to overwrite {responses_file}: it holds a recorded response or ambiguous provenance "
             "(pass --force to overwrite it anyway)"
         )
         if _unresolved_keys(inputs, responses_file):

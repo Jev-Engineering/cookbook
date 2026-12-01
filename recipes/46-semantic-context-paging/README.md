@@ -6,11 +6,12 @@ Judge stored context chunks for relevance to the current task so Python can reta
 
 ## What it teaches
 
-A context store keeps small chunks (ticket messages, runbook steps, code comments, monitoring alerts) that an assistant might need for the task in front of it right now, but only a few can stay "hot" at once. Jev rates every chunk's relevance to the current task on a four-level `Score` rubric; Python turns that rating, plus a fixed retention budget, into a retain / page-out / rehydrate decision, enforced in `helpers.py`. The budget cap is proven never to be exceeded over hundreds of synthesized Score answers built so the cap is actually exercised — more than the 3-slot budget's worth of candidates compete for it on 180 of 300 fuzzed iterations, not merely generated and left unexercised — and content and source links are proven to survive paging losslessly through an actual JSON serialise/rebuild round trip, including a chunk paged out twice and rehydrated once. The notebook compares the resulting recall of the chunks a task actually needs, under the budget, against the baseline the use case names — keeping the most recently added chunks — and walks through a three-turn session where a chunk is paged out and later rehydrated.
+A context store keeps small chunks (ticket messages, runbook steps, code comments, monitoring alerts) that an assistant might need for the task in front of it right now, but only a few can stay "hot" at once. Jev rates every chunk's relevance to the current task on a four-level `Score` rubric; Python turns that rating, plus a fixed retention budget, into a retain / page-out / rehydrate decision, enforced in `helpers.py`. The budget cap is proven never to be exceeded over hundreds of synthesized Score answers built so the cap is actually exercised — more than the 3-slot budget's worth of candidates compete for it on 180 of 300 fuzzed iterations, not merely generated and left unexercised — and content and source links are proven to survive paging losslessly through an actual JSON serialise/rebuild round trip, including a chunk paged out twice and rehydrated once. The notebook compares the resulting [recall](../../docs/glossary.md#recall) of the chunks a task actually needs, under the budget, against the baseline the use case names — keeping the most recently added chunks — and walks through a three-turn session where a chunk is paged out and later rehydrated.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/46-semantic-context-paging
@@ -23,7 +24,7 @@ The notebook runs from this folder with no network and no API key, replaying `fi
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -48,7 +49,7 @@ This notebook makes exactly **69** calls in live mode: one request for each of t
 A recorded recipe states the model version the API returned, the capture date and N for every number
 it reports, here and in the notebook.
 
-Every answer in this recipe is synthetic: the offline run replays hand-written answers written for this recipe, so every number the notebook reports — the recall comparison against the recency baseline, the rubric-level agreement, the retention-decision accuracy — is a check that the pipeline works, not evidence about how Jev actually performs. The notebook labels each such number accordingly next to where it is printed. The recency baseline itself makes zero model calls by construction; it is a fixed, non-constant Python rule (rank by how recently a chunk was added), not a thing this notebook measures Jev against unfairly — the fixture pools are built so the baseline genuinely wins on some tasks and loses on others, and the notebook's evaluation section states which.
+Every answer in this recipe is synthetic: the offline run replays hand-written answers written for this recipe, so every number the notebook reports — the recall comparison against the recency baseline, the rubric-level agreement, the retention-decision [accuracy](../../docs/glossary.md#accuracy) — is a check that the pipeline works, not evidence about how Jev actually performs. The notebook labels each such number accordingly next to where it is printed. The recency baseline itself makes zero model calls by construction; it is a fixed, non-constant Python rule (rank by how recently a chunk was added), not a thing this notebook measures Jev against unfairly — the fixture pools are built so the baseline genuinely wins on some tasks and loses on others, and the notebook's evaluation section states which.
 
 ## Pull request rules
 

@@ -6,11 +6,12 @@ Classify recorded tool outcomes as complete, partial, failed, or unverifiable us
 
 ## What it teaches
 
-A tool run leaves behind a record: what it reported, its exit code, a slice of its stdout and stderr, and the artefacts it listed. Jev reads the original request together with that evidence and names one of four outcomes — `complete`, `partial`, `failed`, or `unverifiable` — asked to judge from the evidence as a whole, not from the reported status alone. Python gates every outcome on confidence with no exemption, then composes the accepted outcome into a next step: `complete` is logged as an accepted handoff, `partial`/`failed` are both logged as a scheduled retry naming which, and `unverifiable` (and anything below the confidence gate) goes to a review queue for a person to decide. The evaluation scores both the raw judgment and that composed next step against the gold label.
+A tool run leaves behind a record: what it reported, its exit code, a slice of its stdout and stderr, and the artefacts it listed. Jev reads the original request together with that evidence and names one of four outcomes — `complete`, `partial`, `failed`, or `unverifiable` — asked to judge from the evidence as a whole, not from the reported status alone. Python gates every outcome on confidence with no exemption, then composes the accepted outcome into a next step: `complete` is logged as an accepted handoff, `partial`/`failed` are both logged as a scheduled retry naming which, and `unverifiable` (and anything below the [confidence gate](../../docs/glossary.md#confidence-gate)) goes to a [review](../../docs/glossary.md#review) queue for a person to decide. The evaluation scores both the raw judgment and that composed next step against the [gold label](../../docs/glossary.md#gold-label).
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/29-tool-outcome-verification
@@ -23,7 +24,7 @@ The notebook runs from this folder with no network and no API key, replaying `fi
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live

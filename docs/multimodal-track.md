@@ -28,7 +28,11 @@ The catalog retains all forty proposals, including negative, unknown and review 
 the task needs them. Multiframe recipes use chronologically ordered PNG or JPEG still frames;
 Python owns decoding, sampling, timestamps and duration calculations. Localization recipes ask
 for one target rectangle per `Box` question and check whether the target is present before using
-the coordinates. The upstream image and Box contracts are in [S09: Images](https://docs.typesafe.ai/images)
+the coordinates: an entry that lists `Noul` pairs the Box with a Companion Noul (the pairing is in
+S10; the name is from the [Companion Noul pattern](https://docs.typesafe.ai/patterns/companion-noul)
+page), while ranks 80 and 83 check presence through their `Choice`. See
+[Presence, confidence and evaluation](vision.md#presence-confidence-and-evaluation). The upstream
+image and Box contracts are in [S09: Images](https://docs.typesafe.ai/images)
 and [S10: Box](https://docs.typesafe.ai/primitives/box).
 
 ## Suggested first additions
@@ -111,11 +115,11 @@ measured 262k-token inference. Follow the evidence and disclosure requirements i
 
 ## Official references
 
-These source IDs match the catalog entries reviewed on October 15, 2026:
+These source IDs match the catalog entries re-reviewed on November 22, 2026:
 
 | Source | Reference | Implementation topic |
 | --- | --- | --- |
 | S09 | [TypeSafe AI: Images](https://docs.typesafe.ai/images) | PNG/JPEG assets, image references, comparisons and ordered still frames. |
-| S10 | [TypeSafe AI: Box](https://docs.typesafe.ai/primitives/box) | One bounding rectangle, normalized coordinates, confidence and absent-target checks. |
-| S11 | [TypeSafe AI: Models and long context](https://docs.typesafe.ai/models) | Versioned models, moving aliases and the opt-in long-context limit. |
+| S10 | [TypeSafe AI: Box](https://docs.typesafe.ai/primitives/box) | One bounding rectangle, normalized coordinates, confidence, absent-target checks and guidance for several instances. |
+| S11 | [TypeSafe AI: Models and long context](https://docs.typesafe.ai/models) | Versioned models, moving aliases, rate limits and the opt-in long-context limit. |
 | S12 | [TypeSafe AI: Jev 1.14 release](https://typesafe.ai/blog/jev-1-14) | The October 14 release and the experimental image, Box and long-context capabilities. |

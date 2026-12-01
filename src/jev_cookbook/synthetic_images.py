@@ -19,7 +19,6 @@ from __future__ import annotations
 import base64
 import functools
 import hashlib
-import importlib
 import inspect
 import io
 import json
@@ -29,6 +28,7 @@ import re
 import secrets
 import struct
 import unicodedata
+import zlib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -39,6 +39,7 @@ from typing import Any
 import PIL
 from PIL import Image, ImageChops, ImageDraw, features
 
+from ._generator_refs import GENERATOR, package_generator_problem, source_mentions
 from .vision import IMAGE_LIMITS, resolve_asset_path, validate_image_asset
 
 __all__ = [
@@ -80,6 +81,7 @@ __all__ = [
     "text_scripts",
     "text_width",
     "write_asset",
+    "write_assets",
     "write_png",
 ]
 
@@ -788,8 +790,7 @@ class Canvas:
         return drawn
 
     def _refuse_used_name(self, name: str | None) -> None:
-        """Refuse a duplicate ``name``; drawers that call it before drawing refuse up front, and
-        ``_record`` calls it after drawing for the rest (#539)."""
+        """Refuse an occupied ``name`` before a drawer changes pixels, its ledger or its RNG."""
         if name is not None and name in self.objects:
             raise ValueError(f"the name {name!r} is already used on this canvas")
 
@@ -834,6 +835,7 @@ class Canvas:
         **attrs: Any,
     ) -> Drawn:
         """A rectangle ``w`` x ``h`` with its top-left pixel at ``(x, y)``."""
+        self._refuse_used_name(name)
         _int(x, "x"), _int(y, "y"), _int(w, "w", minimum=1), _int(h, "h", minimum=1)
         if fill is None and outline is None:
             raise ValueError("a rectangle needs a fill, an outline or both")
@@ -878,8 +880,7 @@ class Canvas:
         bounds = None
         inner = (x, y, w, h)
         # Resolve every colour that will be used before the first pixel is drawn, so a bound,
-        # type, colour or duplicate-``name`` refusal draws nothing (other drawers still check the
-        # name after drawing; #539). The fill is resolved only when there is an interior to paint
+        # type, colour or duplicate-``name`` refusal draws nothing. The fill is resolved only when there is an interior to paint
         # (no outline, or one that leaves at least 1 x 1 inside it). A ring with no interior never
         # uses its fill, so any fill is accepted there, ``None`` and an unknown name included.
         self._refuse_used_name(name)
@@ -937,6 +938,7 @@ class Canvas:
         **attrs: Any,
     ) -> Drawn:
         """A Bresenham line drawn with a ``width`` x ``width`` square brush (centred, rounding up)."""
+        self._refuse_used_name(name)
         for value, label in ((x0, "x0"), (y0, "y0"), (x1, "x1"), (y1, "y1")):
             if abs(_int(value, label)) > _MAX_COORDINATE:
                 raise ValueError(
@@ -982,6 +984,7 @@ class Canvas:
         kind: str = "text",
     ) -> Drawn:
         """One line of text in the built-in font; ``(x, y)`` is the top-left of the first cell."""
+        self._refuse_used_name(name)
         _int(x, "x"), _int(y, "y")
         scale = _scale(scale)
         folded = _fold(text)
@@ -1005,6 +1008,7 @@ class Canvas:
         self, box: Any, text: str, colour: Any = "ink", scale: int = 2, *, name: str | None = None
     ) -> Drawn:
         """Text centred in ``box`` (a Drawn or pixel rectangle); ValueError if it does not fit."""
+        self._refuse_used_name(name)
         left, top, right, bottom = self._target(box)
         width, height = text_width(text, scale), GLYPH_HEIGHT * scale
         if width > right - left or height > bottom - top:
@@ -1038,6 +1042,7 @@ class Canvas:
         ``lines`` must be a sequence, not a one-shot iterator: an iterator that yields a visible
         line raises TypeError before anything is drawn.
         """
+        self._refuse_used_name(name)
         if isinstance(lines, str) or not lines:
             raise ValueError("lines must be a non-empty sequence of strings")
         pitch = (GLYPH_HEIGHT + _int(leading, "leading", minimum=0)) * _scale(scale)
@@ -1045,6 +1050,8 @@ class Canvas:
         visible = [i for i, f in enumerate(folded) if any(_GLYPHS[c] for c in f)]
         if not visible:
             raise ValueError("the text block has no visible character (only spaces)")
+        for i in visible:
+            self._refuse_used_name(_sub(name, f"line{i}"))
         parts = tuple(
             self.text(x, y + i * pitch, lines[i], colour, scale, name=_sub(name, f"line{i}"))
             for i in visible
@@ -1069,6 +1076,7 @@ class Canvas:
         scale: int = 2,
     ) -> Drawn:
         """A named shape, optionally with a centred label; its Drawn is the gold box of ``name``."""
+        self._refuse_used_name(name)
         if shape not in _SHAPES:
             raise ValueError(f"shape must be one of {_SHAPES}")
         if shape == "rect":
@@ -1105,6 +1113,7 @@ class Canvas:
         name: str | None = None,
     ) -> Drawn:
         """A round approval-style stamp: a ring in ``colour`` around centred text."""
+        self._refuse_used_name(name)
         ring = self.ellipse(x, y, w, h, paper, outline=colour, outline_width=3)
         label = self.centered_text((x + 6, y + 6, x + w - 6, y + h - 6), text, colour, scale)
         return self._record(name, "stamp", ring.pixels, (ring, label), text=label.attrs["text"])
@@ -1125,6 +1134,7 @@ class Canvas:
         It never reads as a name. The box is the extent of the strokes (2 pixels wide), which
         stays inside the area.
         """
+        self._refuse_used_name(name)
         _int(strokes, "strokes", minimum=2)
         if w < 20 or h < 10:
             raise ValueError("a signature needs at least 20x10 pixels")
@@ -1209,12 +1219,15 @@ class Canvas:
     ) -> Drawn:
         """A window with a title bar and three control squares. ``attrs["content"]`` is the
         pixel rectangle below the title bar, inside the frame."""
+        self._refuse_used_name(name)
         _int(title_height, "title_height", minimum=GLYPH_HEIGHT * scale + 4)
         control = title_height - 10
         if w < 160 or h < title_height + 40:
             raise ValueError("a window needs at least 160 pixels across and title_height + 40 down")
         if text_width(title, scale) > w - 20 - 3 * (control + 4):
             raise ValueError(f"the title {title!r} does not fit the title bar")
+        for part in ("body", "title_bar", "close", "maximize", "minimize"):
+            self._refuse_used_name(_sub(name, part))
         body = self.rect(
             x, y, w, h, "white", outline="dark", name=_sub(name, "body"), kind="window-body"
         )
@@ -1280,6 +1293,7 @@ class Canvas:
         name: str | None = None,
     ) -> Drawn:
         """A button; ``style`` is 'primary', 'secondary', 'danger' or 'disabled'."""
+        self._refuse_used_name(name)
         styles = {
             "primary": ("blue", "white", "dark"),
             "secondary": ("white", "ink", "mid"),
@@ -1315,6 +1329,7 @@ class Canvas:
     ) -> Drawn:
         """A text field. ``label`` is drawn above it (outside the returned box); ``masked``
         shows one asterisk per character; an empty ``value`` shows ``placeholder`` in grey."""
+        self._refuse_used_name(name)
         edge, width = ("red", 2) if invalid else (("blue", 2) if focused else ("mid", 1))
         shown = "*" * len(value) if masked else value
         content = shown or placeholder
@@ -1371,6 +1386,7 @@ class Canvas:
         ``dim_backdrop`` (a brightness percent such as 55) darkens everything already drawn
         before the dialog goes on; the dialog's box excludes the backdrop.
         """
+        self._refuse_used_name(name)
         title_height, button_height = 26, 30
         widths = [max(80, text_width(b, scale) + 24) for b in buttons]
         row = sum(widths) + 10 * (len(widths) - 1)
@@ -1383,6 +1399,8 @@ class Canvas:
             or text_width(title, scale) > w - 20
         ):
             raise ValueError("the dialog's title, message and buttons do not fit its size")
+        for index in range(len(buttons)):
+            self._refuse_used_name(_sub(name, f"button{index}"))
         if dim_backdrop is not None:
             self.lighting(dim_backdrop)
         body = self.rect(x, y, w, h, "white", outline="ink", outline_width=2, kind="dialog-body")
@@ -1502,6 +1520,7 @@ class Canvas:
     ) -> Drawn:
         """Eight spokes around ``(cx, cy)``; spoke ``phase`` is darkest and the rest fade to
         ``track``. Two phases of one spinner differ only in which spoke is dark."""
+        self._refuse_used_name(name)
         _int(radius, "radius", minimum=10)
         phase = _int(phase, "phase") % 8
         inner, thickness = (radius * 4) // 10, max(2, radius // 6)
@@ -1537,6 +1556,7 @@ class Canvas:
         name: str | None = None,
     ) -> Drawn:
         """A progress or health bar. The filled part is ``floor(fraction * (w - 2))`` pixels."""
+        self._refuse_used_name(name)
         share = _fraction(fraction, "fraction")
         if w < 6 or h < 4:
             raise ValueError("a bar needs at least 6x4 pixels")
@@ -1570,6 +1590,7 @@ class Canvas:
         :func:`fictional_name`; they are pronounceable nonsense and not cleared against real
         trademarks, so a reviewer rejects any that happens to match a real brand.
         """
+        self._refuse_used_name(name)
         rng = Rng(style_seed)
         text = _fold(text if text is not None else fictional_name(style_seed))
         emblem = emblem if emblem is not None else rng.choice(_EMBLEMS)
@@ -1635,6 +1656,7 @@ class Canvas:
         in the left 40 percent and the end in the right 40 percent of the target, both at least
         10 percent in from the top and bottom, so the scratch never leaves the target.
         """
+        self._refuse_used_name(name)
         left, top, right, bottom = self._target(target)
         tw, th = right - left, bottom - top
         if tw < 40 or th < 40:
@@ -1666,6 +1688,7 @@ class Canvas:
     ) -> Drawn:
         """Radial shading: an ellipse inside ``target`` whose centre is darkened by up to
         ``depth_percent`` and fades to nothing at its rim. The box is the pixels that changed."""
+        self._refuse_used_name(name)
         left, top, right, bottom = self._target(target)
         tw, th = right - left, bottom - top
         if tw < 30 or th < 30:
@@ -1700,6 +1723,7 @@ class Canvas:
         """Remove a drawn part by painting its rectangle with ``fill`` (default: the canvas
         background). The part's name leaves the ledger; the returned Drawn (kind
         'missing-part') is the box where the part should have been."""
+        self._refuse_used_name(name)
         left, top, right, bottom = self._target(part)
         before = self.image.crop((left, top, right, bottom))
         self._fill(left, top, right, bottom, _colour(fill if fill is not None else self.background))
@@ -1723,6 +1747,7 @@ class Canvas:
 
     def blur(self, radius: int, *, region: Any = None, name: str | None = None) -> Drawn:
         """Separable integer box blur, window ``2 * radius + 1``, edges clamped to the region."""
+        self._refuse_used_name(name)
         radius = _int(radius, "radius", minimum=1)
         if radius > 20:
             raise ValueError("radius must be at most 20")
@@ -1739,6 +1764,7 @@ class Canvas:
         """Add noise of about ``-amount..amount`` per channel from the canvas's random stream
         (a byte modulo ``2 * amount + 1``, so very slightly uneven); ``grey`` adds the same
         value to the three channels. Results clamp to 0..255."""
+        self._refuse_used_name(name)
         amount = _int(amount, "amount", minimum=1)
         if amount > 127:
             raise ValueError("amount must be at most 127")
@@ -1771,6 +1797,7 @@ class Canvas:
         """Scale brightness to ``brightness_percent`` (100 = unchanged, halves round up). With a
         ``gradient_percent`` the percent rises left to right by that many points across the
         region, centred on ``brightness_percent`` (a shadow or glare)."""
+        self._refuse_used_name(name)
         _int(brightness_percent, "brightness_percent", minimum=0)
         _int(gradient_percent, "gradient_percent")
         rect = self._region(region)
@@ -1808,6 +1835,7 @@ class Canvas:
         """Cover ``fraction`` of ``target`` from one ``side`` ('left', 'right', 'top', 'bottom')
         with a solid patch of ``round_half_up(fraction * extent)`` pixels. The returned Drawn is
         the patch; the target keeps its own gold box (it is still there, partly hidden)."""
+        self._refuse_used_name(name)
         left, top, right, bottom = self._target(target)
         share = _fraction(fraction, "fraction")
         if side not in ("left", "right", "top", "bottom"):
@@ -1896,16 +1924,87 @@ class RegenerationMismatch(ValueError):
 def _check_png(data: bytes) -> None:
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):
         raise ValueError("not a PNG")
-    position, names = 8, []
-    while position < len(data):
-        (length,) = struct.unpack(">I", data[position : position + 4])
-        names.append(data[position + 4 : position + 8])
-        position += 12 + length
-    stray = [n.decode("ascii", "replace") for n in names if n not in _PNG_CHUNKS]
-    if stray or position != len(data):
-        raise ValueError(f"the PNG holds chunks beyond IHDR, IDAT and IEND: {stray}")
     if len(data) > MAX_ASSET_BYTES:
         raise ValueError(f"the PNG is {len(data)} bytes; a recipe asset may hold {MAX_ASSET_BYTES}")
+    position, chunks = 8, []
+    while position < len(data):
+        if position + 12 > len(data):
+            raise ValueError("truncated PNG chunk")
+        (length,) = struct.unpack(">I", data[position : position + 4])
+        end = position + 12 + length
+        if end > len(data):
+            raise ValueError("PNG chunk runs past the file")
+        name = data[position + 4 : position + 8]
+        body = data[position + 8 : end - 4]
+        (crc,) = struct.unpack(">I", data[end - 4 : end])
+        if zlib.crc32(name + body) != crc:
+            raise ValueError("invalid PNG chunk CRC")
+        chunks.append((name, body))
+        position = end
+    names = [name for name, _body in chunks]
+    stray = [n.decode("ascii", "replace") for n in names if n not in _PNG_CHUNKS]
+    if stray:
+        raise ValueError(f"the PNG holds chunks beyond IHDR, IDAT and IEND: {stray}")
+    if (
+        len(chunks) < 3
+        or names[0] != b"IHDR"
+        or names[-1] != b"IEND"
+        or any(name != b"IDAT" for name in names[1:-1])
+        or len(chunks[0][1]) != 13
+        or chunks[-1][1]
+    ):
+        raise ValueError("PNG must have one IHDR, consecutive IDAT chunks and one empty IEND")
+    width, height, depth, colour, compression, filtering, interlace = struct.unpack(
+        ">IIBBBBB", chunks[0][1]
+    )
+    # Palette PNGs require PLTE, which this kit's stricter chunk contract already excludes.
+    formats = {0: (1, {1, 2, 4, 8, 16}), 2: (3, {8, 16}), 4: (2, {8, 16}), 6: (4, {8, 16})}
+    if (
+        colour not in formats
+        or depth not in formats[colour][1]
+        or not width
+        or not height
+        or compression
+        or filtering
+        or interlace not in (0, 1)
+    ):
+        raise ValueError("invalid PNG IHDR fields")
+    # Match the file contract's exact filtered-row length, including all Adam7 passes.
+    passes = (
+        (
+            (0, 0, 8, 8),
+            (4, 0, 8, 8),
+            (0, 4, 4, 8),
+            (2, 0, 4, 4),
+            (0, 2, 2, 4),
+            (1, 0, 2, 2),
+            (0, 1, 1, 2),
+        )
+        if interlace
+        else ((0, 0, 1, 1),)
+    )
+    expected = 0
+    for x, y, dx, dy in passes:
+        columns, rows = -(-(width - x) // dx), -(-(height - y) // dy)
+        if columns > 0 and rows > 0:
+            expected += rows * (1 + (columns * formats[colour][0] * depth + 7) // 8)
+    # Same bounded asset inflation backstop as tools/check_recipe_assets.py.
+    if expected > 32 * 1024 * 1024:
+        raise ValueError("PNG header exceeds the asset inflation limit")
+    inflater = zlib.decompressobj()
+    try:
+        inflated = inflater.decompress(b"".join(body for _name, body in chunks[1:-1]), expected + 1)
+    except zlib.error as exc:
+        raise ValueError("invalid PNG IDAT zlib stream") from exc
+    if (
+        len(inflated) != expected
+        or not inflater.eof
+        or inflater.unused_data
+        or inflater.unconsumed_tail
+    ):
+        raise ValueError(
+            "PNG IDAT must contain exactly one complete image stream with no trailing data"
+        )
 
 
 def encode_png(image: Image.Image) -> bytes:
@@ -2038,9 +2137,57 @@ def write_asset(
     1 MiB cap. A rejected image raises ``ValueError`` and leaves nothing on disk; a file is
     written to a temporary name and renamed, so a failure part-way leaves none either.
     """
+    return _store(image, _asset_target(recipe_dir, path), overwrite)
+
+
+def _asset_target(recipe_dir: Any, path: str) -> Path:
     if not isinstance(path, str) or not _ASSET_PATH.match(path):
         raise ValueError("path must look like 'assets/name.png' (forward slashes, lowercase .png)")
-    return _store(image, resolve_asset_path(path, root=recipe_dir), overwrite)
+    return resolve_asset_path(path, root=recipe_dir)
+
+
+def write_assets(
+    images: Iterable[tuple[Canvas, str, str]], recipe_dir: Any, *, overwrite: bool = False
+) -> list[tuple[str, dict[str, Any]]]:
+    """Validate a batch of ``(canvas, asset_path, description)`` before saving any PNG.
+
+    Return each status and manifest entry in input order. Paths, images, byte policy and
+    provenance are checked for every item first; duplicate destinations are refused. Manifest
+    hashes describe the selected saved bytes, including existing equal-pixel bytes retained by
+    a noncanonical encoder. Custom generators are checked against the original recipe folder.
+
+    A validation error or :class:`RegenerationMismatch` changes no destination. Installation
+    then replaces each changed PNG atomically, as :func:`write_asset` does. This is not a batch
+    filesystem transaction: an I/O failure, interruption or concurrent filesystem change can
+    still leave an installed prefix. Prepared bytes are retained only for this invocation.
+    """
+    prepared = []
+    destinations = set()
+    for canvas, path, description in images:
+        if not isinstance(canvas, Canvas):
+            raise TypeError("each image must be a Canvas")
+        target = _asset_target(recipe_dir, path)
+        if target in destinations:
+            raise ValueError(f"duplicate image destination: {path}")
+        destinations.add(target)
+        data, status = _prepare_write(canvas, target, overwrite)
+        if canvas.generator is None or canvas.parameters is None:
+            raise ValueError(
+                "call provenance(generator, parameters) first, or use an example scene"
+            )
+        entry = _manifest_entry(
+            recipe_dir,
+            path,
+            canvas.generator,
+            canvas.parameters,
+            description,
+            "CC0-1.0",
+            data=data,
+        )
+        prepared.append((target, data, status, entry))
+    for target, data, status, _entry in prepared:
+        _write_prepared(target, data, status)
+    return [(status, entry) for _target, _data, status, entry in prepared]
 
 
 def write_png(image: Image.Image | Canvas, target: Any, *, overwrite: bool = False) -> str:
@@ -2050,6 +2197,11 @@ def write_png(image: Image.Image | Canvas, target: Any, *, overwrite: bool = Fal
 
 
 def _store(image: Image.Image | Canvas, target: Path, overwrite: bool) -> str:
+    data, status = _prepare_write(image, target, overwrite)
+    return _write_prepared(target, data, status)
+
+
+def _prepare_write(image: Image.Image | Canvas, target: Path, overwrite: bool) -> tuple[bytes, str]:
     if isinstance(image, Canvas):
         image = image.image
     data = encode_png(image)  # raises before anything exists on disk
@@ -2057,10 +2209,32 @@ def _store(image: Image.Image | Canvas, target: Path, overwrite: bool) -> str:
     if target.exists():
         existing = target.read_bytes()
         if existing == data:
-            return "unchanged"
+            return existing, "unchanged"
         if not overwrite:
-            return _compare(existing, data, target.name)
+            # Validate structure and bound inflation before decoding pixels for comparison.
+            try:
+                _check_png(existing)
+                validate_image_asset(
+                    {
+                        "type": "image",
+                        "format": "png",
+                        "data_base64": base64.b64encode(existing).decode("ascii"),
+                    }
+                )
+            except ValueError as exc:
+                raise RegenerationMismatch(
+                    f"{target.name}: the committed file cannot be read as an image under the "
+                    f"recipe PNG contract ({exc}); nothing written. Replace it deliberately "
+                    "with overwrite=True (and then rebuild the manifest hash and replay_keys)"
+                ) from exc
+            return existing, _compare(existing, data, target.name)
         status = "rewritten"
+    return data, status
+
+
+def _write_prepared(target: Path, data: bytes, status: str) -> str:
+    if status in ("unchanged", "kept-committed-bytes"):
+        return status
     target.parent.mkdir(parents=True, exist_ok=True)
     # A unique sibling name, so os.replace is a rename on one filesystem. It is created with
     # O_EXCL and mode 0o666, so the process umask decides the permissions (0644 normally), as for
@@ -2079,20 +2253,17 @@ def _store(image: Image.Image | Canvas, target: Path, overwrite: bool) -> str:
 
 
 def _check_generator(recipe_dir: Path, generator: str) -> None:
+    if not isinstance(generator, str) or not GENERATOR.fullmatch(generator):
+        raise ValueError("generator must be 'script.py:function' or 'jev_cookbook.module:function'")
     module, _, function = generator.partition(":")
     if module.endswith(".py"):
-        script = recipe_dir / module
-        if not script.is_file() or function not in script.read_text("utf-8"):
+        script = resolve_asset_path(module, root=recipe_dir)
+        if source_mentions(script, function) is not True:
             raise ValueError(f"{module} is not a script in the recipe that mentions {function!r}")
-    elif module.startswith("jev_cookbook."):
-        try:
-            target = getattr(importlib.import_module(module), function, None)
-        except ImportError as exc:
-            raise ValueError(f"{module} cannot be imported") from exc
-        if not callable(target):
-            raise ValueError(f"{generator} does not name a function")
     else:
-        raise ValueError("generator must be 'script.py:function' or 'jev_cookbook.module:function'")
+        problem = package_generator_problem(module, function)
+        if problem:
+            raise ValueError(problem)
 
 
 def manifest_entry(
@@ -2106,15 +2277,31 @@ def manifest_entry(
     """One ``assets-manifest.json`` entry for the saved file (docs/fixtures.md).
 
     The hash, format and size are read from the file; the five attestations are the true ones
-    for a generated image (``synthetic`` only). ``generator`` must exist: a ``script.py:function``
-    in the recipe that mentions the function, or a function of a ``jev_cookbook`` module. The
-    current directory does not matter.
+    for a generated image (``synthetic`` only). ``generator`` names a readable UTF-8 recipe
+    script or installed regular ``jev_cookbook`` source module mentioning the name as a word.
+    This source check never imports the generator and does not establish that it is callable.
+    Namespace packages and zip installs are unsupported. The current directory does not matter.
     """
+    return _manifest_entry(recipe_dir, path, generator, parameters, description, licence)
+
+
+def _manifest_entry(
+    recipe_dir: Any,
+    path: str,
+    generator: str,
+    parameters: Mapping[str, Any],
+    description: str,
+    licence: str,
+    *,
+    data: bytes | None = None,
+) -> dict[str, Any]:
+    """Shared metadata validation for an existing file or a prepared batch's selected bytes."""
     root = Path(recipe_dir)
     _check_generator(root, generator)
     if not isinstance(description, str) or not description.strip():
         raise ValueError("description must say what the image shows")
-    data = (root / path).read_bytes()
+    if data is None:
+        data = (root / path).read_bytes()
     with Image.open(io.BytesIO(data)) as image:
         fmt, (width, height) = image.format, image.size
     return {

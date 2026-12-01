@@ -103,9 +103,15 @@ here too.
 
 `label` is any JSON value except `null`: a string, number, boolean, list, or object (for several
 labels). The key `present` marks a [Box label](#box-labels): a label object that has it at
-its top is read as a Box label, and so is a nested object whose only keys are `present` and
-`box`. Every `train`, `validation` and
+its top is read as a Box label, and so is a nested object with a `present` key and no key
+other than `present` and `box`. Every `train`, `validation` and
 `test` example needs exactly one label; a label whose `id` is not in the inputs is an error.
+
+`present` is reserved at the top level of a label for the Box format, including when its
+value is malformed or the object has extra keys. When storing answers by question name,
+use a different name such as `visible` for a separate presence question and nest the Box
+label under its own question name. The [image example](backends.md#images-and-box) uses
+`visible` for the Noul question and `button` for the Box question.
 
 ### Box labels
 
@@ -151,6 +157,13 @@ every split the recipe ships (`train` included):
 {"id": "t12", "label": {"target": {"present": true, "box": {"top": 0.25, "bottom": 0.75, "left": 0.125, "right": 0.625}}, "rubric": 3}}
 ```
 
+A separate presence answer and a nested Box label can disagree: for example,
+`{"visible": true, "button": {"present": false}}` is structurally valid. The fixture
+validator does not compare `visible` with `button.present`. The recipe's helper chooses
+the question or label key its evaluation reads, and its tests must make that choice
+explicit. An evaluation of the `button` Box reads `gold_box(label["button"])`; a separate
+Noul evaluation reads `label["visible"]`. Neither answer silently overrides the other.
+
 Store the gold box once, for the whole image, as a full-image Box label. A recipe that tiles
 the image does not store a tile choice beside it: a stored tile name can disagree with the box
 (for an absent target there is no right tile at all, only "no match"), and with overlapping
@@ -168,15 +181,20 @@ A recipe that scores a transition over an ordered frame sequence ([vision](visio
 ```
 
 - `transition` is a non-empty string naming the transition. A prediction is the right transition when its name equals this one. It is a resolved label: `evaluation.transition_metrics` raises `ValueError` on a gold label that is one of its review labels (`uncertain` by default).
-- `seconds` is a finite number, 0 or more: **elapsed seconds since the start of the sequence** (never Unix time), the `timestamp_seconds` of the first frame of the full-rate sequence in which the new state is visible, the convention of `frames.transition_time`. A label that has no time, such as `unchanged`, has no `seconds` key. It does not carry a `null` one.
-- The object has no other key. In particular it has no `present` key, which is reserved for Box labels (above).
+- `seconds` is a nonnegative number that converts to a finite float. It records **elapsed seconds since the start of the sequence**, using the `timestamp_seconds` of the first frame of the full-rate sequence in which the new state is visible, the convention of `frames.transition_time`. A label that has no time, such as `unchanged`, omits `seconds`.
+- The object has no other key. In particular it has no `present` key: a top-level `present` key makes the label a Box label (above).
 - One transition per example. A sequence with several transitions becomes several examples, each with its own label ([evaluation](evaluation.md#transitions)).
 
 `(label["transition"], label.get("seconds"))` is the `(label, seconds_or_None)` pair that `evaluation.transition_metrics` takes for gold ([evaluation](evaluation.md#transitions)).
 
-**What the validator checks.** Nothing that is specific to this format. A transition label gets the checks every label gets (for example, the line must be valid JSON, so a line with `NaN` is an error, and every example in a labelled split needs a label). A negative, non-finite (`1e400`, which JSON reads as `inf`), string, boolean or `null` `seconds`, a missing or empty `transition`, an extra key and a review label all pass `python -m jev_cookbook.fixtures validate`. The one interaction is the `present` key: a label object that has one at its top, or a nested object whose only keys are `present` and `box`, is checked as a Box label, and once any label in the file is a Box label at the top, a label that is not one is an error, so a file that mixes top-level Box labels and transition labels fails. Transition labels beside labels that nest a Box label under a key pass. Extending the validator to check this format is tracked in #396.
+**What the validator checks.** A label object with a top-level `transition` key and no `present` key declares the transition format. When both `inputs.jsonl` and `labels.jsonl` are readable and a loaded label declares the format, `python -m jev_cookbook.fixtures validate` checks each loaded label and reports these problems.
 
-The recipe's own test therefore decodes every split it ships (`train` included) and checks the key set exactly. Scoring the decoded pairs with `transition_metrics` already raises `ValueError` for a negative, non-finite, string or boolean `seconds` and for a review label; it does not notice an empty or non-string `transition`, a `null` `seconds` (read as "no time") or an extra key.
+- a label that is not a transition label (a string, a list, or an object without `transition`, such as `{"seconds": 2.5}`), naming the first label that declares the format;
+- a key other than `transition` and `seconds`;
+- a `transition` that is not a non-empty string, or that is `uncertain`, the review label `evaluation.transition_metrics` refuses as gold by default;
+- a `seconds` value that is anything other than a JSON number, such as a string, a boolean, or `null`. The validator also rejects a decoded number that is negative or cannot convert to a finite float, such as `1e400` (which JSON reads as `inf`) or an integer outside the float range. Since `seconds` measures elapsed time from the start of the sequence, its minimum is 0.
+
+A top-level `present` key assigns a label to the Box check, even if the label also has a `transition` key. In a file with a top-level Box label, the Box check reports any transition labels. In a file that declares the transition format, the transition check reports a label such as `{"target": {"present": false}}` because it lacks a top-level `transition` key. When a recipe supplies its own `uncertain_labels`, `transition_metrics` raises `ValueError` if any of them appears as a gold label.
 
 ## Nesting limit
 
@@ -237,6 +255,7 @@ rule (letters, digits, `_`, `.`, `-`, up to 64 characters). Each file is a norma
 file validated by the rules above, so one provenance and one model per file; different files may
 name different models. Because a comparison answers the same requests, **every replay key listed
 in `inputs.jsonl` must be present in every responses file**, and none may hold a key nobody lists.
+The explicit branching-comparison extension below is the only exception to sharing that inventory.
 Never mix two models in one file; that is what the extra files are for.
 
 ```python
@@ -255,6 +274,29 @@ Keep `responses.json` for the live lane and give each always-offline lane its ow
 `responses_path(recipe_dir=None, tag=None)` and `load_responses(recipe_dir=None, tag=None)` take
 the tag; a tag that breaks the id rule is a `ValueError`.
 
+#### Branching comparison inventories
+
+A comparison whose arms take different dependent-request paths may add `replay_lanes` to each
+input row. It is an explicit list of objects with exactly `responses` (the response filename)
+and `keys` (that arm's ordered request keys for this example). For example, an arm whose own
+category skips a follow-up lists only its first key; the other arms list both keys.
+
+Once any input uses this extension, every input must name every response file exactly once.
+The union of its lane keys must equal its existing `replay_keys`; that common union preserves
+the task's identity, split-leak checks and label association. Duplicate lane names, repeated
+keys within a lane, extra fields, unsafe filenames, an undeclared response file, missing lane
+keys and response keys not listed by their own lane are errors. Each response file is checked
+against its own full inventory, including the default `responses.json`. The ordered lists
+state the intended path; fixture validation does not execute helpers to establish that path.
+A recipe test must execute its policy with the stored answers and compare each exercised key
+set with the declared inventory, and an audited recipe also checks exact executed inventories.
+
+With no `replay_lanes`, the existing rule is unchanged: every response file must contain every
+shared `replay_keys` entry. This extension never changes response provenance, the question or
+state used in a key, the example ID, split or gold labels. It does not turn synthetic answers
+into model evidence or permit unused answers in a lane. A recorded file retains the recorder's
+existing overwrite protections.
+
 ## Secrets
 
 Each file, and each JSON string inside it, is scanned for key- and token-shaped strings with the
@@ -268,9 +310,15 @@ leaked-credential report). What the scanner flags and exempts:
 
 - **Key-name and header style values.** `authorization: <value>` (8 or more characters),
   `Bearer <value>` (16 or more) and `<name> = <value>` or `<name>: <value>` (16 or more letters,
-  digits and `_ - . / + =`, with at least one letter and one digit), where `<name>` contains
-  `api_key`, `api-key`, `apikey`, `secret`, `token`, `password`, `passwd`, `access_key`,
-  `access-key` or `credential`. These three rules **exempt a value that contains a marker**:
+  digits and `_ - . / + =`, with at least one letter and one digit). The assignment name is
+  read with digits and underscores removed, then checked for `secret`, `token`, `password`
+  (or `passwd`), `credential`, or `api` or `access` followed anywhere later by `key`.
+  Thus `api1_key`, `api__key`, `api_v2_key`, `access_aws_key` and `pass_word` still name a
+  secret. Header-style hyphens are treated as underscores (`api-key`, `access-key`). Matching
+  has no word boundaries: ordinary names such as `capital_keys`, `rapid_monkey`,
+  `bypass_word_filter` and `photo_kennel` also qualify and can produce false positives.
+  `key_api` does not qualify because `key` comes first. These three rules
+  **exempt a value that contains a marker**:
   `your`, `example`, `xxx`, `redacted`, `placeholder`, `changeme`, `dummy`, `<`, `>`, `{`, `}`,
   `$`, `...`, `…` or `***` (in any case). `password: EXAMPLE-Summer2024Holiday` passes.
 - **Vendor-shaped strings are always flagged, marker or not:** `sk-` followed by 20 or more
@@ -283,10 +331,13 @@ leaked-credential report). What the scanner flags and exempts:
   `EXAMPLE_` but goes on as a long mixed run of this kind is flagged by this rule, marker or not.
   The one exception: a bare `name=VALUE` assignment (both sides runs joined by `_`, the
   value also by `.`, where a run is letters of one case optionally followed by digits, as in
-  `STAGE1` or `SHA256`, or digits alone; no quotes, and a name that does not contain api key,
-  secret, token, password, access key or credential), such as the keyword arguments
-  `startup_timeout=KERNEL_START_TIMEOUT` and `instructions=_STAGE1_INSTRUCTIONS`, is not scored
-  by this rule.
+  `STAGE1` or `SHA256`, or digits alone; no quotes, and a name that does not name a secret
+  under the same digit-and-underscore normalization and ordered `api`/`access` ... `key`
+  rule above), such as the keyword arguments `startup_timeout=KERNEL_START_TIMEOUT` and
+  `instructions=_STAGE1_INSTRUCTIONS`, is not scored by this rule. Bare `key`, `key_id`,
+  `signature`, `session`, `nonce` and `salt` are deliberately not secret names. `key` occurs
+  in code for sort keys, dictionary keys and objects (`key=lambda`, `key=value`); the other
+  bare names are excluded for the same reason, without claiming they occur in the repository.
 
 So write a fake credential that is short (under the lengths above), low-entropy (a repeated chunk
 or plain words), or clearly not vendor-prefixed; truncate prefixes (`sk-...` is under the length
@@ -346,7 +397,17 @@ recorded run, on the held-out `test` split, could measure that
 ([CONTRIBUTING.md](../CONTRIBUTING.md), section 2). The same holds when the order *is* shuffled
 per item: a table of where the gold option landed afterwards describes the fixtures (whether the
 shuffle broke the link between position and label), and is printed, if at all, as that and with
-the pipeline-check label, never as evidence about the model.
+the pipeline-check label, never as evidence about the model. The recipe guard
+(`fixed_order_choice_position_statistic`) fails a recipe that prints a first-option or
+gold-position statistic from a code cell (a name, keyword or string literal, or a stored text
+output) unless the recipe really calls or imports `stable_permutation` or `stable_shuffle`,
+found by parsing its notebook code and `*.py` files, so a comment, docstring or string that only
+names one exempts nothing. One real use exempts the whole recipe, even when it also lists another
+`Choice` in a fixed order, so the reviewer still checks that case. Printed text counts as a gold
+position when "gold", an optional "match" and "position" are separated by `-`, `_` or repeated
+spaces ("gold-match position", "gold_position"), and so does the phrase "position of the gold"
+(not "gold standard", "goldfish" or "golden"). A name such as `gold_pos` or `gold_match_pos` counts
+too.
 
 When a per-item order is wanted, two different things go wrong if it does not come from the
 seed key:
@@ -378,10 +439,23 @@ shown = stable_shuffle(f"{recipe}:{example_id}", candidates)  # the candidates, 
 
 For a binary choice such as which of two candidates is shown first, use `n = 2`:
 `stable_permutation(seed_key, 2)[0] == 0` says the first candidate keeps its place.
-`stable_permutation`/`stable_shuffle` live in the shared package precisely so every recipe's
-per-item order is derived the same documented-stable way; recipe 12's `shuffled_candidates`
-(candidate order via `stable_shuffle`) and recipe 23's `assign_first_shown` (a pairwise side via
-`stable_permutation(..., 2)`) are the two shapes this takes in practice.
+`stable_permutation`/`stable_shuffle` live in the shared package so every recipe's per-item
+order uses the same documented-stable construction. Recipes importing either helper are listed
+below, with functions that demonstrate their use. The inventory is checked against recipe
+imports and function bodies by
+`tests/test_docs_facts.py`.
+
+| Recipe source | Function | Shared helper |
+| --- | --- | --- |
+| `recipes/12-thesaurus-word-selection/build_fixtures.py` | `shuffled_candidates` | `stable_shuffle` |
+| `recipes/23-pairwise-answer-evaluation/helpers.py` | `assign_first_shown` | `stable_permutation` |
+| `recipes/27-function-selection/helpers.py` | `option_order_for` | `stable_shuffle` |
+| `recipes/32-regression-test-selection/build_fixtures.py` | `build_rows` | `stable_permutation` |
+| `recipes/32-regression-test-selection/build_fixtures.py` | `_demo_rows` | `stable_permutation` |
+| `recipes/57-evidence-graph-updates/helpers.py` | `option_order` | `stable_shuffle` |
+
+The candidate-order functions reorder candidates within their examples; `assign_first_shown` uses
+`stable_permutation(..., 2)` to assign a pairwise side.
 
 ## Writing fixtures
 
@@ -536,6 +610,16 @@ and checked against the schema by `tests/test_fixtures_assets.py`):
 | `attestations` | All five keys, as booleans: `synthetic` true; `real_photo`, `real_brand`, `real_person`, `third_party_content` false. They state that the image is drawn by code and contains no real photograph, brand or logo, person, or third-party artwork or screenshot. |
 | `shared_across_splits` | Optional boolean, default `false`; see the last rule below. |
 
+The validator and `synthetic_images.manifest_entry` use the same source-word check for both forms:
+the UTF-8 source must mention the name as a whole word. A comment or constant can satisfy that
+check; it is not proof of a callable or that the code drew the image. Recipe script paths must stay
+inside the recipe directory: an escaping symlink is rejected before its source is read. Recipe tests
+and review establish the generator's behavior. Package targets must be regular source files in the
+installed `jev_cookbook` directory, with `__init__.py` in every package directory. Namespace
+packages and zip installs are unsupported. The check reads source without importing the target or
+its parents. Within one validation each source and name is read once; a later validation reads it
+again.
+
 Each failure is one line, `path: [rule] message`, naming the image (or the manifest, or
 `fixtures/inputs.jsonl` and the example id for a `fields` problem):
 
@@ -556,12 +640,13 @@ Each failure is one line, `path: [rule] message`, naming the image (or the manif
 
 A **`fields` image path** is any string value in `fields`, at any depth and under any key, that
 has no whitespace and starts with `assets/`, except, in a recipe without images (no file under
-`assets/` and no manifest), a plain word path made of segments of letters, digits, `_` and `-`
+`assets/` and no manifest), a plain word path made of segments of ASCII letters, digits, `_` and `-`
 only (`assets/equity`, `assets/v2/draft`), which is text there. In a recipe that has images (a
 file under `assets/`, or a manifest) a string that ends in `.png`, `.jpg` or `.jpeg` (any case)
-and contains a `/` or a backslash is one too, so a typo such as `../x.png`, `fixtures/x.png`, `./assets/x.png`,
-`assets\x.png` or `C:/x.png` is reported rather than ignored. Every such string must be written
-`assets/<name>.png` (or `.jpg`, `.jpeg`) with forward slashes and equal a manifest `path` exactly,
+and contains a `/` or a backslash is one too, so a typo such as `../x.png`, `fixtures/x.png`,
+`./assets/x.png`, `assets\x.png` or `C:/x.png` is reported rather than ignored. Every such string
+must be written `assets/<name>.png` (or `.jpg`, `.jpeg`) with forward slashes and equal a manifest
+`path` exactly,
 whichever operating system runs the validator; anything else is an `asset-path` failure. A bare
 file name (`IMG_2041.JPG`), a URL in a recipe without images, and a prose sentence that mentions
 `chart.png` are not paths. In a text-only recipe a value such as `assets/equity` is therefore not a
@@ -733,13 +818,46 @@ fixtures, not on whoever wrote the fragile line. Two operations to avoid on floa
 
 Rounding the stored value (`round(x, 10)`) also hides the difference, because one unit in the last
 place does not survive it, but prefer a construction that is deterministic to a rounding that
-truncates the output: rounding hides the problem rather than removing it. Nothing checks this
-today; it is a rule for the builder and the reviewer.
+truncates the output: rounding hides the problem rather than removing it.
+
+`tests/test_recipe_guard.py::test_fixture_arithmetic_uses_deterministic_operations` checks the
+AST of every `recipes/*/build_fixtures.py`, including unpublished recipes and the template:
+
+- A builtin `sum()` call needs mechanically integer-producing elements and an integer start:
+  integer/bool literals, `len`/`int`/`bool` calls, integer-only arithmetic, those expressions in
+  a literal collection or comprehension, or `range` with literal integer expressions. Bare
+  names, annotations and unknown collections do not establish integer values; use a loop.
+- A `sum()` in the numeric expression directly passed to builtin `round(expr, digits)` is
+  permitted when `digits` is a literal integer from 0 through 10, preserving existing rounded
+  generators. This is a syntactic exception, not proof that rounding removes every possible
+  difference at every magnitude. A binding or another function between the sum and the round
+  receives no exception.
+- `**` and builtin `pow()` are rejected when either operand has float evidence from literal
+  arithmetic, even inside `round()`. This includes `0.35 ** k` and `(1 / 3) ** k`. Powers through
+  names (`decay ** k`), annotations, attributes and function results are outside this detector.
+
+Builtin spellings and direct `builtins` imports (including import aliases) are recognized.
+A binding anywhere in the file disables recognition of that spelling conservatively; dynamic
+aliases, star imports and numerical-library calls are outside resolution. Comments and string
+literals are ignored. The guard enforces this bounded syntax policy; the builder and reviewer
+still check the broader arithmetic rule and byte stability on both CI interpreters. Recipes
+08, 11, 13, 18 and 22 use an explicit left-to-right loop for their remaining probability mass;
+response fixtures and their existing evidence are preserved.
 
 A generator that writes `responses.json` should not be able to silently replace a `recorded`
 answer with a synthetic one: once a response's provenance is `recorded`, regenerating fixtures
 should refuse to overwrite it without an explicit override. The scaffold's `build_fixtures.py`
 (and the template's) does this by checking the existing file before writing and requiring
-`--force` to overwrite a recorded one; generating `inputs.jsonl`/`labels.jsonl` stays separate
-from generating `responses.json` so the first two can always be regenerated safely. See
+`--force` to overwrite a recorded one. An existing response file that cannot be read as a JSON
+object with unique keys at every nesting depth is also preserved. Each response must have
+model `"synthetic"`, contain a nonempty `answers` object, and have valid synthetic provenance
+on every answer: source `"synthetic"`, with model and date absent or null. Unknown provenance
+fields or response fields outside `model`, `usage`, and `answers` leave provenance ambiguous
+and require `--force`. An empty root object contains no responses to preserve and can be
+regenerated; an entry with no answers cannot prove synthetic provenance. These checks protect
+provenance, while the fixture validator checks the full answer format and mathematics.
+Inspect or restore a refused file, or explicitly pass `--force` to replace it with synthetic
+answers. Generating
+`inputs.jsonl`/`labels.jsonl` stays separate from generating `responses.json`, so the first two
+are regenerated even when the response file is refused. See
 [docs/recipe-template.md](recipe-template.md).

@@ -7,20 +7,21 @@ Label candidate entity pairs with an allowed relationship type or no-supported-r
 ## What it teaches
 
 A knowledge-graph candidate is an entity pair with one or more retrieved evidence passages. Jev
-answers one `Choice` per passage -- which of four fixed relationship types, if any, that single
-passage states holds between the two entities, with `no_supported_relation` as the fallback --
+answers one `Choice` per passage — which of four fixed relationship types, if any, that single
+passage states holds between the two entities, with `no_supported_relation` as the fallback —
 and never decides whether the relationship is true, only whether this passage supports it.
-Python owns everything else: a confidence gate on each passage, and a deterministic rule that
+Python owns everything else: a [confidence gate](../../docs/glossary.md#confidence-gate) on each passage, and a deterministic rule that
 composes every passage decision for one entity pair into a single task-level label, sending the
-pair to review when the evidence disagrees or when any passage was not confident enough to
+pair to [review](../../docs/glossary.md#review) when the evidence disagrees or when any passage was not confident enough to
 trust. The hard case this recipe is built around is a pair that is related in exactly the way
-this recipe's own fixtures establish elsewhere, but whose passage here does not say so -- the
-gold label follows the passage in front of Jev, never what the pair's relationship happens to be
+this recipe's own fixtures establish elsewhere, but whose passage here does not say so — the
+[gold label](../../docs/glossary.md#gold-label) follows the passage in front of Jev, never what the pair's relationship happens to be
 in the world.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/34-evidence-relationship-labels
@@ -33,7 +34,7 @@ The notebook runs from this folder with no network and no API key, replaying `fi
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -66,7 +67,7 @@ A recorded recipe states the model version the API returned, the capture date an
 it reports, here and in the notebook.
 
 The offline run replays synthetic answers written for this recipe, so every number the notebook
-prints -- per question and at the task level -- is a check that the confidence gate and the
+prints — per question and at the task level — is a check that the confidence gate and the
 composition behave as designed on this fixture set, not a measurement of how Jev performs.
 
 ## Pull request rules

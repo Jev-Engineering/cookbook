@@ -31,7 +31,7 @@ from typing import Any
 
 from jev_cookbook import Choice, Noul
 from jev_cookbook.evaluation import select_confidence_threshold, select_threshold
-from jev_cookbook.fixtures import stable_permutation
+from jev_cookbook.fixtures import stable_shuffle
 from jev_cookbook.simulation import ReviewQueue, Store, Transactor
 
 # No ``from __future__ import annotations`` here: load_helpers removes this module from
@@ -114,7 +114,7 @@ def edge_key(person: str, org: str) -> str:
     return f"edge:{person}|{RELATION}|{org}"
 
 
-_NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv"}
+_NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv", "phd"}
 _PUNCTUATION = ".,;:!?\"'()"
 _PARENTHETICALS = re.compile(r"\([^()]*\)")
 
@@ -125,7 +125,7 @@ def _bare(word: str) -> str:
 
 
 def _without_suffixes(words: list[str]) -> list[str]:
-    """``words`` without trailing generational suffixes (``Jr.``, ``Jr.'s``, ``III``)."""
+    """``words`` without trailing name suffixes (``Jr.``, ``Jr.'s``, ``III``, ``PhD``)."""
     while words and _bare(words[-1]) in _NAME_SUFFIXES:
         words = words[:-1]
     return words
@@ -135,14 +135,29 @@ def candidates(mention: str) -> list[str]:
     """The people Python shortlists for a mention: everyone whose surname is the mention's
     surname, in id order. The surname is the last word, after dropping every parenthetical
     (``(chemist)``, wherever it stands), punctuation around the word, a trailing possessive
-    (``'s`` or ``\u2019s``) and a generational suffix (``Jr.``, possessive or not); in the
-    "Surname, Given" form it is the last word before the comma, again without a suffix. An empty
-    or blank mention has no candidates, and ``ask_first`` sends no request for it. Jev never adds
-    a candidate; it only chooses among these or ``no_match``."""
+    (``'s`` or ``\u2019s``) and a name suffix (``Jr.`` or ``PhD``, possessive or not). A known
+    surname before a comma handles "Surname, Given" and trailing appositives; a descriptor
+    starting with "the " before a comma allows the surname after it ("the architect, Iris
+    Calloway"). Conflicting known surnames and unrecognised comma prefixes have no candidates.
+    An empty or blank mention has no candidates, and ``ask_first`` sends no request for it. Jev
+    never adds a candidate; it only chooses among these or ``no_match``."""
     text = _PARENTHETICALS.sub(" ", mention.replace("\u2019", "'"))
     words = _without_suffixes(text.split())
-    if words and "," in " ".join(words).rstrip(",;: "):
-        words = _without_suffixes(" ".join(words).split(",")[0].split())
+    text = " ".join(words).rstrip(",;: ")
+    if "," in text:
+        before, after = text.split(",", 1)
+        left, right = _without_suffixes(before.split()), _without_suffixes(after.split())
+        surnames = {name.split()[-1].lower() for name, _, _ in PEOPLE.values()}
+        left_name = _bare(left[-1]) if left else ""
+        right_name = _bare(right[-1]) if right else ""
+        if left_name in surnames:
+            if right_name in surnames and right_name != left_name:
+                return []
+            words = left
+        elif before.lower().startswith("the ") and "," not in after:
+            words = right
+        else:
+            return []
     surname = _bare(words[-1]) if words else ""
     if not surname:
         return []
@@ -154,9 +169,7 @@ def option_order(example_id: str, mention: str) -> list[str]:
     ``f"{SLUG}:{example_id}"``, so the shown order comes from neither the data nor the id order.
     It holds only the shortlisted people: ``build_first_questions`` appends ``no_match`` after
     them, and ``ask_first`` sends no request at all when the shortlist is empty."""
-    pool = candidates(mention)
-    order = stable_permutation(f"{SLUG}:{example_id}", len(pool))
-    return [pool[i] for i in order]
+    return list(stable_shuffle(f"{SLUG}:{example_id}", candidates(mention)))
 
 
 def describe(person: str) -> str:
@@ -250,15 +263,16 @@ class Settings:
     ended: float | None = None
 
 
-def _is_answered(answer: Any) -> bool:
+def is_answered(answer: Any) -> bool:
     """Whether a request was actually answered: a request the budget could not pay for (``None``)
-    or a mention with no candidate (``UNMATCHED``) has no probability."""
+    or a mention with no candidate (``UNMATCHED``) has no probability. Empty mappings are
+    answered."""
     return answer is not None and answer != UNMATCHED
 
 
 def _answered(first: list[Any], gold: list[dict[str, Any]]) -> tuple[list[Any], list[Any]]:
     """The (answer, gold) pairs whose request was actually answered."""
-    pairs = [(a, g) for a, g in zip(first, gold, strict=True) if _is_answered(a)]
+    pairs = [(a, g) for a, g in zip(first, gold, strict=True) if is_answered(a)]
     return [a for a, _ in pairs], [g for _, g in pairs]
 
 
@@ -267,7 +281,7 @@ def reaches_conflict_check(first: Any, gate: float) -> bool:
     request was answered, its entity confidence is at or above the gate, and it is not
     ``no_match``. The conflict threshold is fitted, and reported, on exactly these rows."""
     return (
-        _is_answered(first)
+        is_answered(first)
         and first["entity"].confidence >= gate
         and first["entity"].choice != NO_MATCH
     )
@@ -451,8 +465,11 @@ def ask_second(
 ) -> dict[str, Any]:
     """Request 2 for every example whose request 1 the rule lets through (``decide_first``
     returns ``None``): ``{example id: DecisionResult or None}``. The state names the person
-    request 1 chose, which is why this is a separate, later request."""
+    request 1 chose, which is why this is a separate, later request. ``None`` thresholds allow
+    calibration; a final nonfinite request-2 threshold skips the request without spending."""
     out = {}
+    if any(t is not None and not math.isfinite(t) for t in (settings.supported, settings.ended)):
+        return out
     for e in examples:
         if decide_first(first[e.id], settings) is not None:
             continue
@@ -492,7 +509,7 @@ def _answers_dict(first: Any, second: Any) -> dict[str, Any]:
     plain ``{name: answer}`` mapping (the notebook's counterfactual rows use one)."""
     out = {}
     for result in (first, second):
-        if result is not None and result != UNMATCHED:
+        if is_answered(result):
             for name in result.keys():
                 out[name] = result[name].to_dict()
     return out
@@ -534,10 +551,10 @@ def decide(example: Any, first: Any, second: Any, settings: Settings) -> Decisio
         return early
     person = first["entity"].choice
     answers = _answers_dict(first, second)
-    if second is None:
-        return Decision(example.id, REVIEW, REASON_BUDGET, person, target, answers=answers)
     if not (math.isfinite(settings.supported) and math.isfinite(settings.ended)):
         return Decision(example.id, REVIEW, REASON_NOT_FITTED, person, target, answers=answers)
+    if second is None:
+        return Decision(example.id, REVIEW, REASON_BUDGET, person, target, answers=answers)
     if second["supported"].noul < settings.supported:
         return Decision(example.id, REJECTED, REASON_UNSUPPORTED, person, target, answers=answers)
     replace = second["ended"].noul >= settings.ended
@@ -579,7 +596,8 @@ def baseline_decide(example: Any) -> Decision:
     """Keyword baseline. Entity: the one candidate whose full name appears as whole words in one
     excerpt, else ``not_matched``. No conflict check. Supported: the proposed organisation's name
     appears as whole words in one excerpt. Ended: the current employer's name and one of
-    ``ENDED_CUES`` (from a word boundary) both appear in the same excerpt."""
+    ``ENDED_CUES`` (from a word boundary) both appear in the same excerpt, with the employer
+    matched as whole words."""
     fields = example.fields
     named = [
         p
@@ -593,9 +611,9 @@ def baseline_decide(example: Any) -> Decision:
     if not any(_names(ORGANISATIONS[target], e["text"]) for e in fields["excerpts"]):
         return Decision(example.id, REJECTED, REASON_UNSUPPORTED, person, target)
     current = PEOPLE[person][2]
-    employer = ORGANISATIONS[current].lower()
+    employer = ORGANISATIONS[current]
     replace = any(
-        employer in e["text"].lower() and _ENDED_PATTERN.search(e["text"].lower())
+        _names(employer, e["text"]) and _ENDED_PATTERN.search(e["text"].lower())
         for e in fields["excerpts"]
     )
     judged = edge_key(person, current) if replace else None
@@ -636,7 +654,14 @@ def current_edges(state: dict[str, Any], person: str) -> list[str]:
 
 
 def validate_update(view: Any, params: Any) -> list[str] | None:
-    """Checks on the proposal itself, before it is staged."""
+    """Checks on the proposal itself, before it is staged.
+
+    A replacement must identify the existing employment edge it removes. ``run_updates``
+    seeds exactly one employer per person and preserves it on successful replacements.
+    Direct callers can supply a graph with no employer: ``graph_invariant`` permits at most
+    one. Refusing ``replace=True, remove=None`` keeps such a replacement from becoming an
+    insertion; that defensive case is not produced by the normal seeded sequence.
+    """
     problems = []
     if person_key(params["person"]) not in view:
         problems.append(f"no person {params['person']}")

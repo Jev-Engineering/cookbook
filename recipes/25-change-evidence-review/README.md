@@ -2,15 +2,16 @@
 
 **Recipe 25** · Level 3 (Intermediate) · Decision type: `Noul`
 
-Check whether a proposed change includes sufficient implementation, validation, and rollback evidence so a deterministic checklist can identify review gaps.
+Check whether a proposed change includes sufficient implementation, validation, and rollback evidence so a deterministic checklist can identify evidence gaps.
 
 ## What it teaches
 
-Jev supplies three narrow judgments over one change record, sent together in one request: a typed `Noul` for "this record supplies sufficient implementation evidence," a second for "sufficient validation evidence," and a third for "sufficient rollback evidence." The fixtures cover every one of the eight combinations the three propositions can take, so every pair of them is exercised in all four of its own combinations -- each alone, both at once, and neither -- and include the use case's own named hard case: a record that mentions a rollback plan without describing one. Python owns everything else: a business threshold chosen per proposition (by F1, on `validation`), one confidence gate shared by all three (chosen on their pooled decisions), and a single tested function, `helpers.review_checklist`, that composes the three label decisions into one of three outcomes -- `ready`, `gaps` naming exactly which evidence types are missing, or an explicit `review` outcome that lands in a simulated `ReviewQueue`, sorted least-confident first. The evaluation reports precision and recall for each proposition on its own, and, at the level of the whole change record, how often the composed gap list matches the record's gold combination of evidence types exactly. `tests/test_helpers.py` proves all three propositions independently consequential directly, by flipping one stored decision at a time on real fixtures and checking the composed outcome changes.
+Jev supplies three narrow judgments over one change record, sent together in one request: a typed `Noul` for "this record supplies sufficient implementation evidence," a second for "sufficient validation evidence," and a third for "sufficient rollback evidence." The fixtures cover every one of the eight combinations the three propositions can take, so every pair of them is exercised in all four of its own combinations — each alone, both at once, and neither — and include the use case's own named hard case: a record that mentions a rollback plan without describing one. Python owns everything else: a [business threshold](../../docs/glossary.md#business-threshold) chosen per proposition (by [F1](../../docs/glossary.md#f1), on `validation`), one [confidence gate](../../docs/glossary.md#confidence-gate) shared by all three (chosen on their pooled decisions), and a single tested function, `helpers.review_checklist`, that composes the three label decisions into one of three outcomes — `ready`, `gaps` naming exactly which evidence types are missing, or an explicit [`review`](../../docs/glossary.md#review) outcome that lands in a simulated `ReviewQueue`, sorted least-confident first. The evaluation reports [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall) for each proposition on its own, and, at the level of the whole change record, how often the composed gap list matches the record's gold combination of evidence types exactly. `tests/test_helpers.py` proves all three propositions independently consequential directly, by flipping one stored decision at a time on real fixtures and checking the composed outcome changes.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/25-change-evidence-review
@@ -23,7 +24,7 @@ The notebook runs from this folder with no network and no API key, replaying `fi
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -54,12 +55,12 @@ it reports, here and in the notebook.
 
 The committed run replays 40 invented change records with hand-written (synthetic) answers,
 covering every one of the eight combinations the three propositions can take. Six `validation`
-change records are sent to review by the shared confidence gate, including the three records --
-one per proposition -- that mention an evidence type without describing it; on `test`, one such
+change records are sent to review by the shared confidence gate, including the three records —
+one per proposition — that mention an evidence type without describing it; on `test`, one such
 record (a mention of a rollback plan with no description) clears the gate on all three
 propositions and is confidently wrong: its composed outcome reads `ready` when the gold
 combination has a gap on rollback evidence alone. On `test` the composed checklist reports
-coverage 0.6842, accuracy among answered 0.9231, risk among answered 0.0769, and a gap-list match
+[coverage](../../docs/glossary.md#coverage) 0.6842, [accuracy](../../docs/glossary.md#accuracy) among answered 0.9231, [risk](../../docs/glossary.md#risk) among answered 0.0769, and a gap-list match
 of 0.9231 among the 13 records it answered; each proposition's own business rule (no gate) scores
 F1 0.9000 (implementation and rollback evidence) or F1 0.9474 (validation evidence) on the same
 split. These numbers, the threshold sweep, and the pooled confidence-only view check that the

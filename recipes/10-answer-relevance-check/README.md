@@ -6,15 +6,12 @@ Judge whether a candidate response addresses the user's question so a notebook c
 
 ## What it teaches
 
-Jev supplies one narrow judgment, a typed `Noul` over a single proposition Python writes: "this response addresses the question the user actually asked." Python owns everything else: the question and response text, an identifier that never reaches the model, the business threshold that turns a probability into a relevant/not-relevant decision (chosen on `validation` with `select_threshold`, then frozen), and a separate confidence gate (`noul_confidence`, distance from an even split, chosen on `validation` with a coverage floor) that sends a pair to an explicit `review` outcome instead of a forced guess. The notebook shows four typed answers up close -- a clearly relevant pair, a clearly off-topic pair, a pair that only partly addresses its question, and a pair where a fluent, confident-sounding response answers a different question from the one asked -- then the rule, a simulated `ReviewQueue` for the pairs it is not confident enough to decide, and an evaluation that reports precision and recall across the full threshold sweep plus the confidence gate's own coverage-versus-accuracy curve: on this fixture set the gate genuinely raises accuracy on the pairs it still decides, by catching one kind of near-even mistake, while still missing a fluent, confidently-wrong response the confidence formula cannot tell apart from a confidently-right one.
+Jev supplies one narrow judgment, a typed `Noul` over a single proposition Python writes: "this response addresses the question the user actually asked." Python owns everything else: the question and response text, an identifier that never reaches the model, the [business threshold](../../docs/glossary.md#business-threshold) that turns a probability into a relevant/not-relevant decision (chosen on `validation` with `select_threshold`, then frozen), and a separate [confidence gate](../../docs/glossary.md#confidence-gate) (`noul_confidence`, distance from an even split, chosen on `validation` with a [coverage](../../docs/glossary.md#coverage) floor) that sends a pair to an explicit [`review`](../../docs/glossary.md#review) outcome instead of a forced guess. The notebook shows four typed answers up close — a clearly relevant pair, a clearly off-topic pair, a pair that only partly addresses its question, and a pair where a fluent, confident-sounding response answers a different question from the one asked — then the rule, a simulated `ReviewQueue` for the pairs it is not confident enough to decide, and an evaluation that reports [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall) across the full threshold sweep plus the confidence gate's own coverage-versus-accuracy curve: on this fixture set the gate genuinely raises [accuracy](../../docs/glossary.md#accuracy) on the pairs it still decides, by catching one kind of near-even mistake, while still missing a fluent, confidently-wrong response the confidence formula cannot tell apart from a confidently-right one.
 
 ## Run it offline
 
-From the repository root, in an environment with
-`pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python 3.14; this is the install
-the `Notebook (<recipe>)` CI job uses, and the one that reproduces the committed notebook outputs
-byte for byte, see [docs/recipe-template.md](../../docs/recipe-template.md) step 6; `".[dev]"`
-alone is enough for the fixture and test commands below, which do not re-execute the notebook):
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/10-answer-relevance-check
@@ -23,6 +20,12 @@ pytest recipes/10-answer-relevance-check
 ```
 
 The notebook runs from this folder with no network and no API key, replaying `fixtures/`.
+
+Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
+`Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
+3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
+[docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
 
@@ -52,7 +55,7 @@ answers, some wrong on purpose: a fluent response that confidently answers a dif
 from the one asked (one per split, stored well clear of the confidence gate, so the gate cannot
 catch it), a raw-decision mistake near the business threshold (one per split, stored close enough
 to an even split that the gate does catch it), and three pairs per split held close to an even
-split with gold labels not all one way. Its precision, recall, the threshold sweep, and the
+split with [gold labels](../../docs/glossary.md#gold-label) not all one way. Its precision, recall, the threshold sweep, and the
 confidence gate's own coverage-versus-accuracy curve check that the pipeline works; they say
 nothing about how Jev performs, how fast it is, or what it costs. This recipe has no recorded
 fixtures.

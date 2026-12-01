@@ -19,9 +19,14 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
-from ._canonical import MAX_DEPTH, canonical_image_format, canonical_json, check_depth, plain_json
+from ._canonical import (
+    MAX_DEPTH,
+    canonical_image_format,
+    canonical_json,
+    check_question_depth,
+    plain_json,
+)
 from .answers import (
-    RECORDED_SOURCE,
     SYNTHETIC_MODEL,
     SYNTHETIC_SOURCE,
     Answer,
@@ -95,22 +100,35 @@ def _check_request(
     return plain_json(state, "state", max_depth=MAX_DEPTH), checked
 
 
-def _string_values(value: Any):
-    """Only values can carry image references; object keys stay text."""
+def _string_values(value: Any, *, include_keys: bool = False):
+    """Yield strings in traversal order, optionally including object keys before their values.
+
+    Only values can carry image references, so keys stay excluded by default.
+    """
     if isinstance(value, str):
         yield value
     elif isinstance(value, Mapping):
-        for part in value.values():
-            yield from _string_values(part)
+        for key, part in value.items():
+            if include_keys:
+                yield from _string_values(key, include_keys=True)
+            yield from _string_values(part, include_keys=include_keys)
     elif isinstance(value, (list, tuple)):
         for part in value:
-            yield from _string_values(part)
+            yield from _string_values(part, include_keys=include_keys)
 
 
 def _check_assets(
-    state: Any, questions: Mapping[str, Question], assets: Assets | None
+    state: Any,
+    questions: Mapping[str, Question],
+    assets: Assets | None,
+    *,
+    decoded: dict[str, bytes] | None = None,
 ) -> dict[str, dict[str, Any]]:
-    """Validate public raw image dictionaries without importing the optional SDK."""
+    """Validate raw image dictionaries, optionally retaining bytes for the current request.
+
+    The optional output is filled only after the complete asset mapping passes validation.
+    No bytes are cached between requests and the optional SDK is never imported here.
+    """
     if assets is not None and not isinstance(assets, Mapping):
         raise TypeError("assets must be a mapping of reference string -> image asset")
     if not assets:
@@ -124,6 +142,7 @@ def _check_assets(
         values.extend(_string_values(question.instructions))
         values.extend(_string_values(getattr(question, "criteria", None)))
     checked = {}
+    decoded_assets = {}
     reference_bytes = 0
     for ref, asset in assets.items():
         if type(ref) is not str or not ref.strip():
@@ -148,8 +167,12 @@ def _check_assets(
             "format": canonical_image_format(asset["format"]),
             "sha256": hashlib.sha256(data).hexdigest(),
         }
+        if decoded is not None:
+            decoded_assets[ref] = data
     if reference_bytes > 65536:
         raise ValueError("all asset references together must be at most 65536 UTF-8 bytes")
+    if decoded is not None:
+        decoded.update(decoded_assets)
     return checked
 
 
@@ -167,18 +190,30 @@ def replay_key(
     Text-only requests retain their original keys.
     """
     plain_state, checked = _check_request(state, questions)
+    key, _ = _request_key(plain_state, checked, assets)
+    return key
+
+
+def _request_key(
+    plain_state: Any,
+    checked: Mapping[str, Question],
+    assets: Assets | None,
+    *,
+    decoded: dict[str, bytes] | None = None,
+) -> tuple[str, dict[str, dict[str, Any]]]:
+    """Key and validated assets for a request already checked by ``_check_request``.
+
+    Live dispatch uses the same validation and key path as replay, retaining decoded bytes
+    only for that call's SDK conversion. Question depth checks and the key envelope stay shared.
+    """
     questions_json = {}
     for name in sorted(checked):
         content = checked[name].to_dict()
         # Each part of a question is limited on its own, outermost container = level 1, like
         # the state; the {"type", "instructions", "criteria"} wrapper is not the caller's level.
-        check_depth(content.get("instructions"), f"question {name!r} instructions", MAX_DEPTH)
-        criteria = content.get("criteria")
-        parts = criteria.items() if isinstance(criteria, dict) else enumerate(criteria or ())
-        for label, part in parts:
-            check_depth(part, f"question {name!r} criteria[{label!r}]", MAX_DEPTH)
+        check_question_depth(content, name)
         questions_json[name] = content
-    checked_assets = _check_assets(plain_state, checked, assets)
+    checked_assets = _check_assets(plain_state, checked, assets, decoded=decoded)
     payload = {"v": KEY_VERSION, "state": plain_state, "questions": questions_json}
     if checked_assets:
         # Keep the original envelope byte-for-byte for all text-only requests. Hash image
@@ -192,7 +227,7 @@ def replay_key(
             for ref, asset in sorted(checked_assets.items())
         }
     # The envelope adds levels of its own, so the payload as a whole is not limited.
-    return hashlib.sha256(canonical_json(payload).encode("ascii")).hexdigest()
+    return hashlib.sha256(canonical_json(payload).encode("ascii")).hexdigest(), checked_assets
 
 
 @runtime_checkable
@@ -273,12 +308,9 @@ class ReplayBackend:
         self.model: str = models.pop()
         self.recorded_dates: tuple[str, ...] = tuple(
             sorted(
-                {
-                    a.provenance.date
-                    for r in self._results.values()
-                    for a in r.answers.values()
-                    if a.provenance.source == RECORDED_SOURCE and a.provenance.date
-                }
+                recorded_date
+                for recorded_date in {r.recorded_date for r in self._results.values()}
+                if recorded_date is not None
             )
         )
 

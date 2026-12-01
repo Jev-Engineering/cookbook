@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import base64
 import decimal
+import io
 import json
 import subprocess
 import sys
+import threading
 import traceback
 import types
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 
 import pytest
 
@@ -17,6 +22,7 @@ from jev_cookbook import (
     Choice,
     ChoiceAnswer,
     DecisionResult,
+    FixtureError,
     LiveBackend,
     LiveBackendUnavailable,
     LiveCallError,
@@ -640,6 +646,7 @@ def test_record_writes_an_optional_request_id_sidecar(tmp_path):
             "input_tokens": 7,
             "output_tokens": None,
             "latency_seconds": 0.25,
+            "experimental_headers": {},
             "attempts": 1,
             "retried": [],
         }
@@ -786,6 +793,7 @@ def test_failure_on_the_second_call_leaves_a_ledger_with_the_first_request_id(tm
         "model": "jev-latest",
         "date": DAY,
         "latency_seconds": 0.125,
+        "experimental_headers": {},
         "attempts": 1,
         "retried": [],
     }
@@ -1016,12 +1024,14 @@ def test_sidecar_attempts_add_up_to_requests_made_and_keep_retried_request_ids(t
             "http_status": None,
             "request_id": None,
             "latency_seconds": 1.0,
+            "experimental_headers": {},
         },
         {
             "error_type": "ApiError",
             "http_status": 500,
             "request_id": "req-err-500",
             "latency_seconds": 2.0,
+            "experimental_headers": {},
         },
     ]
     assert side[keys[0]]["retried"] == [] and side[keys[2] + "!failed-1"]["retried"] == []
@@ -1049,6 +1059,7 @@ def test_a_failed_call_after_retries_lists_them_on_the_failed_line(tmp_path):
             "http_status": 502,
             "request_id": "req-err-502",
             "latency_seconds": 0.5,
+            "experimental_headers": {},
         }
     ]
     assert line["latency_seconds"] == 0.25
@@ -1240,6 +1251,89 @@ def test_a_keyword_given_twice_to_the_client_call_is_still_an_error():
     assert client.calls == []
 
 
+@pytest.mark.parametrize("part", ["instructions", "criteria"])
+@pytest.mark.parametrize("shape", ["deep", "cyclic"])
+def test_mutated_deep_or_cyclic_questions_fail_before_copying_or_spending(part, shape):
+    question = Noul(instructions={"rule": "shallow"}, criteria={"true": "shallow"})
+    if shape == "deep":
+        nested = "leaf"
+        for _ in range(5000):
+            nested = [nested]
+    else:
+        nested = []
+        nested.append(nested)
+    if part == "instructions":
+        question.instructions["rule"] = nested
+    else:
+        question.criteria["true"] = nested
+    backend, client = make()
+    with pytest.raises(ValueError, match="nested deeper than 64 levels") as error:
+        backend.decide("state", {"q": question})
+    assert "question 'q'" in str(error.value)
+    assert client.calls == [] and backend.requests_made == 0
+    assert backend.ledger()["failed_attempts"] == 0 and backend.records == ()
+    assert backend.last_retried == () and backend.last_latency_seconds is None
+
+
+def test_retries_normalize_once_and_isolate_mutable_payloads_options_and_headers(monkeypatch):
+    snapshots, builds = [], []
+    state = {"document": {"parts": ["original"]}}
+    questions = {**deepcopy(QUESTIONS), "billing": Noul(instructions={"rule": ["billing"]})}
+    options = {"timeout": {"connect": 5.0}, "provider": "offline-provider"}
+    original_state, original_questions = deepcopy(state), deepcopy(questions)
+    real_plain = live_module.plain_json
+
+    def plain(value, *args, **kwargs):
+        builds.append(deepcopy(value))
+        return real_plain(value, *args, **kwargs)
+
+    monkeypatch.setattr(live_module, "plain_json", plain)
+
+    class MutatingClient:
+        def system_one(self, **kwargs):
+            snapshots.append(deepcopy(kwargs))
+            kwargs["state"]["document"]["parts"].append("transport")
+            kwargs["questions"]["billing"]["instructions"]["rule"].append("transport")
+            kwargs["timeout"]["connect"] = 99.0
+            kwargs["extra_headers"].clear()
+            kwargs["extra_headers"]["Authorization"] = "offline-placeholder"
+            if len(snapshots) == 1:
+                assert state == original_state and questions == original_questions
+                # Simulate caller edits while the first attempt is in flight.
+                state["document"]["parts"].append("caller")
+                questions["billing"].instructions["rule"].append("caller")
+                questions["tone"].criteria["caller-option"] = None
+                options["timeout"]["connect"] = 77.0
+                raise ApiError(503)
+            return Resp(api_body())
+
+    backend = LiveBackend(
+        "jev-latest",
+        client=MutatingClient(),
+        request_kwargs=options,
+        long_context=True,
+        today=lambda: DAY,
+        sleep=lambda _: None,
+        clock=clock_of(0.0, 0.25, 1.0, 1.5),
+    )
+    options["timeout"]["connect"] = 6.0  # constructor keeps its own options snapshot
+    key = replay_key(state, questions)
+    result = backend.decide(state, questions)
+    assert result.model == MODEL
+    assert snapshots[0] == snapshots[1]
+    assert snapshots[1]["state"] == original_state
+    assert snapshots[1]["questions"]["billing"]["instructions"] == {"rule": ["billing"]}
+    assert snapshots[1]["timeout"] == {"connect": 5.0}
+    assert snapshots[1]["extra_headers"] == {"TypeSafe-Danger-Zone-Long-Context": "true"}
+    assert builds == [original_state]
+    assert state == {"document": {"parts": ["original", "caller"]}}
+    assert questions["billing"].instructions == {"rule": ["billing", "caller"]}
+    assert backend.records[0].replay_key == key
+    assert backend.requests_made == 2 and backend.last_latency_seconds == 0.5
+    assert backend.last_retried[0]["latency_seconds"] == 0.25
+    assert backend.last_retried[0]["experimental_headers"] == snapshots[1]["extra_headers"]
+
+
 def test_each_attempt_is_timed_and_the_backoff_sleep_is_outside_every_window():
     events = []
     readings = iter([0.0, 0.5, 1.0, 3.0])
@@ -1278,7 +1372,12 @@ def _raising_clock():
     "make_clock, expected",
     [
         (lambda: clock_of(1.0, 3.5), 2.5),
-        (lambda: clock_of(5, 7), 2.0),
+        (lambda: clock_of(5.0, 7.0), 2.0),
+        (lambda: clock_of(5, 7), None),
+        (lambda: clock_of(0, 250_000_000), None),  # perf_counter_ns-style readings
+        (lambda: clock_of(1.0, 2), None),
+        (lambda: clock_of(False, True), None),
+        (lambda: clock_of(decimal.Decimal("1.0"), decimal.Decimal("1.25")), None),
         (lambda: clock_of(2.0, 2.0), 0.0),
         (lambda: clock_of(0.1, 0.3), 0.2),  # 0.3 - 0.1 is 0.19999999999999998 before rounding
         (lambda: clock_of(5.0, 4.0), None),
@@ -1305,6 +1404,25 @@ def test_latency_is_none_unless_the_clock_gives_a_finite_non_negative_difference
 def test_the_clock_must_be_callable():
     with pytest.raises(TypeError, match="callable"):
         LiveBackend("jev-latest", client=FakeClient(), clock=5)
+
+
+@pytest.mark.parametrize("readings", [(0, 250_000_000), (1.0, 2), (float("inf"), 1.0)])
+def test_invalid_clock_readings_preserve_recorded_responses_without_claiming_timing(
+    tmp_path, readings
+):
+    backend, _ = make(Resp(api_body()), clock=clock_of(*readings))
+    path, ledger = tmp_path / "r.json", tmp_path / "ledger.json"
+    report = record(backend, [(STATE, QUESTIONS)], path, ledger_path=ledger)
+    key = replay_key(STATE, QUESTIONS)
+    result = ReplayBackend.from_json(path).decide(STATE, QUESTIONS)
+    assert report.written == (key,)
+    assert result.model == MODEL and result["billing"].noul == 0.97
+    assert result.usage == Usage(120, 0)
+    assert all(a.provenance == Provenance.recorded(MODEL, DAY) for a in result.answers.values())
+    assert backend.requests_made == 1 and len(backend.records) == 1
+    assert backend.last_latency_seconds is None
+    assert backend.records[0].latency_seconds is None
+    assert json.loads(ledger.read_text())[key]["latency_seconds"] is None
 
 
 def test_a_call_record_built_without_a_latency_has_none():
@@ -1415,8 +1533,26 @@ def test_a_key_the_ledger_has_never_seen_is_an_error_not_unmeasured(tmp_path):
 
 
 def _recorded(model=MODEL, date=DAY):
-    answer = types.SimpleNamespace(provenance=types.SimpleNamespace(date=date))
-    return types.SimpleNamespace(model=model, answers={"q": answer})
+    return DecisionResult({"q": NoulAnswer(0.5, Provenance.recorded(model, date))}, model)
+
+
+@pytest.mark.parametrize("latency", [None, 0.5])
+@pytest.mark.parametrize(
+    "answers", [{}, {"q": NoulAnswer(0.5, SYN)}], ids=["empty", "synthetic-only"]
+)
+def test_load_ledger_latency_requires_a_recorded_answer_to_cross_check(tmp_path, latency, answers):
+    path = write_ledger(tmp_path, {"k": {**LEDGER_LINE, "latency_seconds": latency}})
+    result = types.SimpleNamespace(model=MODEL, answers=answers)
+    with pytest.raises(ValueError, match="at least one recorded answer"):
+        live_module.load_ledger_latency(path, "k", result=result)
+
+
+@pytest.mark.parametrize("latency", [None, 0.5])
+def test_load_ledger_latency_explains_missing_answer_provenance(tmp_path, latency):
+    path = write_ledger(tmp_path, {"k": {**LEDGER_LINE, "latency_seconds": latency}})
+    result = types.SimpleNamespace(model=MODEL, answers={"q": types.SimpleNamespace()})
+    with pytest.raises(TypeError, match="answer must provide provenance"):
+        live_module.load_ledger_latency(path, "k", result=result)
 
 
 def test_the_result_must_be_the_response_the_ledger_line_describes(tmp_path):
@@ -1476,3 +1612,656 @@ def test_load_ledger_latency_refuses_a_missing_file_and_a_non_text_key(tmp_path)
         live_module.load_ledger_latency(tmp_path / "nope.json", "k")
     with pytest.raises(TypeError):
         live_module.load_ledger_latency(write_ledger(tmp_path, {}), 5)
+
+
+def _batch_latency(path, key, *, result=None):
+    return live_module.load_ledger_latencies(path, [key], results={key: result})[key]
+
+
+def test_batch_ledger_loader_parses_once_in_requested_order_and_does_not_cache(
+    tmp_path, monkeypatch
+):
+    path = write_ledger(
+        tmp_path,
+        {
+            "a": {**LEDGER_LINE, "latency_seconds": 0.25},
+            "b": dict(LEDGER_LINE),
+            "c": {**LEDGER_LINE, "latency_seconds": 0},
+            "failed!failed-1": {"status": "timeout", "latency_seconds": 99},
+            "unselected": {"status": "recorded", "date": "bad", "latency_seconds": -1},
+        },
+    )
+    parses = []
+    real_load = live_module.json.load
+
+    def load(*args, **kwargs):
+        parses.append(1)
+        return real_load(*args, **kwargs)
+
+    monkeypatch.setattr(live_module.json, "load", load)
+    keys = ["c", "a", "failed", "b"]
+    found = live_module.load_ledger_latencies(path, iter(keys), results={"a": _recorded()})
+    assert list(found) == keys and parses == [1]
+    assert found == {
+        "c": live_module.LedgerLatency(0.0, DAY, MODEL),
+        "a": live_module.LedgerLatency(0.25, DAY, MODEL),
+        "failed": None,
+        "b": live_module.LedgerLatency(None, DAY, MODEL),
+    }
+    assert "load_ledger_latencies" in live_module.__all__
+    path.write_text(json.dumps({"a": {**LEDGER_LINE, "latency_seconds": 0.75}}))
+    assert live_module.load_ledger_latencies(path, ["a"])["a"].latency_seconds == 0.75
+    assert parses == [1, 1] and found["a"].latency_seconds == 0.25
+
+
+@pytest.mark.parametrize("loader", [live_module.load_ledger_latency, _batch_latency])
+@pytest.mark.parametrize("seconds", [None, 0, 0.25])
+def test_single_and_batch_loaders_share_current_line_and_result_checks(tmp_path, loader, seconds):
+    line = {
+        **LEDGER_LINE,
+        "latency_seconds": seconds,
+        "superseded": [{"latency_seconds": 99}],
+        "retried": [{"latency_seconds": -1}],
+    }
+    path = write_ledger(tmp_path, {"k": line, "k!failed-1": {"latency_seconds": 88}})
+    expected = live_module.LedgerLatency(None if seconds is None else float(seconds), DAY, MODEL)
+    assert loader(path, "k", result=_recorded()) == expected
+    with pytest.raises(ValueError, match="recorded with"):
+        loader(path, "k", result=_recorded(model="jev-1.14.0"))
+    with pytest.raises(ValueError, match="dated"):
+        loader(path, "k", result=_recorded(date="2026-11-01"))
+    with pytest.raises(ValueError, match="at least one recorded answer"):
+        loader(path, "k", result=types.SimpleNamespace(model=MODEL, answers={}))
+    with pytest.raises(ValueError, match="at least one recorded answer"):
+        loader(
+            path,
+            "k",
+            result=types.SimpleNamespace(model=MODEL, answers={"q": NoulAnswer(0.5, SYN)}),
+        )
+    with pytest.raises(TypeError, match="provenance"):
+        loader(path, "k", result=types.SimpleNamespace(model=MODEL, answers={"q": object()}))
+
+
+@pytest.mark.parametrize("loader", [live_module.load_ledger_latency, _batch_latency])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"latency_seconds": True},
+        {"latency_seconds": -1},
+        {"latency_seconds": "1"},
+        {"latency_seconds": float("nan")},
+        {"latency_seconds": float("inf")},
+        {"latency_seconds": 10**400},
+        {"date": "2026-02-30"},
+        {"date": "20261031"},
+        {"model": ""},
+        {"model": None},
+    ],
+)
+def test_single_and_batch_loaders_refuse_malformed_selected_recordings(tmp_path, loader, change):
+    path = write_ledger(tmp_path, {"k": {**LEDGER_LINE, **change}})
+    with pytest.raises(ValueError):
+        loader(path, "k")
+
+
+@pytest.mark.parametrize("loader", [live_module.load_ledger_latency, _batch_latency])
+def test_single_and_batch_loaders_keep_unknown_failed_and_unmeasured_distinct(tmp_path, loader):
+    path = write_ledger(tmp_path, {"k!failed-1": {"status": "error"}, "other": dict(LEDGER_LINE)})
+    assert loader(path, "k") is None
+    assert loader(path, "other") == live_module.LedgerLatency(None, DAY, MODEL)
+    with pytest.raises(KeyError):
+        loader(path, "unknown")
+    with pytest.raises(FileNotFoundError):
+        loader(tmp_path / "absent.json", "k")
+    for line in (5, {"status": "error"}, {"status": "unknown"}):
+        assert loader(write_ledger(tmp_path, {"k": line}), "k") is None
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        '{"k": {}, "k": {}}',
+        '{"k": {"date": "one", "date": "two"}}',
+        '{"unselected": {"x": 1, "x": 2}, "k": {}}',
+        "[]",
+    ],
+)
+def test_batch_ledger_rejects_global_duplicate_json_keys_and_non_object_root(tmp_path, source):
+    path = tmp_path / "ledger.json"
+    path.write_text(source)
+    with pytest.raises(FixtureError):
+        live_module.load_ledger_latencies(path, ["k"])
+
+
+@pytest.mark.parametrize(
+    "keys,results,error",
+    [
+        (["k", "k"], None, ValueError),
+        ("k", None, TypeError),
+        ([True], None, TypeError),
+        (["k"], [], TypeError),
+        (["k"], {"other": _recorded()}, ValueError),
+        (["k"], {1: _recorded()}, TypeError),
+    ],
+)
+def test_batch_ledger_validates_key_selection_and_result_mapping(tmp_path, keys, results, error):
+    with pytest.raises(error):
+        live_module.load_ledger_latencies(
+            write_ledger(tmp_path, {"k": LEDGER_LINE}), keys, results=results
+        )
+
+
+def test_batch_ledger_empty_selection_still_checks_the_snapshot(tmp_path):
+    path = write_ledger(tmp_path, {"unselected": {"status": "recorded", "date": "bad"}})
+    assert live_module.load_ledger_latencies(path, []) == {}
+    path.write_text("[]")
+    with pytest.raises(FixtureError):
+        live_module.load_ledger_latencies(path, [])
+
+
+# -- experimental-header provenance: fake clients only, with no optional SDK ----------------
+
+
+@pytest.mark.parametrize("images", [False, True])
+@pytest.mark.parametrize("long_context", [False, True])
+def test_experimental_headers_record_the_text_request_not_the_images_permission(
+    tmp_path, images, long_context
+):
+    backend, client = make(images=images, long_context=long_context)
+    path, ledger = tmp_path / "r.json", tmp_path / "ledger.json"
+    record(backend, [(STATE, QUESTIONS)], path, ledger_path=ledger)
+    expected = {"TypeSafe-Danger-Zone-Long-Context": "true"} if long_context else {}
+    key = replay_key(STATE, QUESTIONS)
+    assert client.calls[0].get("extra_headers", {}) == expected
+    assert backend.records[0].experimental_headers == expected
+    assert json.loads(ledger.read_text())[key]["experimental_headers"] == expected
+    # Identical answers/provenance and replay keys under every flag setting.
+    plain, _ = make()
+    plain_path = tmp_path / "plain.json"
+    record(plain, [(STATE, QUESTIONS)], plain_path)
+    assert path.read_bytes() == plain_path.read_bytes()
+    assert ReplayBackend.from_json(path).decide(STATE, QUESTIONS).model == MODEL
+
+
+def test_experimental_headers_follow_mixed_image_and_text_requests_without_the_sdk(
+    tmp_path, monkeypatch
+):
+    from PIL import Image
+
+    data = io.BytesIO()
+    Image.new("RGB", (280, 280), "pink").save(data, format="PNG")
+    assets = {
+        "offline-photo": {
+            "type": "image",
+            "format": "png",
+            "data_base64": base64.b64encode(data.getvalue()).decode("ascii"),
+        }
+    }
+    monkeypatch.setattr(live_module, "_import_sdk", lambda: types.SimpleNamespace(Image=bytes))
+    backend, client = make(images=True, long_context=True)
+    requests = [
+        ({"document": "text before"}, QUESTIONS),
+        ({"document": "offline-photo"}, QUESTIONS, assets),
+        ({"document": "text after"}, QUESTIONS),
+    ]
+    ledger = tmp_path / "ledger.json"
+    record(backend, requests, tmp_path / "r.json", ledger_path=ledger)
+    long_only = {"TypeSafe-Danger-Zone-Long-Context": "true"}
+    both = {**long_only, "TypeSafe-Danger-Zone-Images": "true"}
+    expected = [long_only, both, long_only]
+    assert [call["extra_headers"] for call in client.calls] == expected
+    assert [rec.experimental_headers for rec in backend.records] == expected
+    side = json.loads(ledger.read_text())
+    assert [side[rec.replay_key]["experimental_headers"] for rec in backend.records] == expected
+    assert client.calls[1]["assets"] == {"offline-photo": data.getvalue()}
+
+
+def test_experimental_headers_are_per_attempt_snapshots_not_client_header_mappings(tmp_path):
+    sent = []
+
+    class MutatingClient:
+        def system_one(self, **kwargs):
+            sent.append(dict(kwargs["extra_headers"]))
+            # Synthetic arbitrary headers must never become recorder metadata; mutating the
+            # dictionary retained by the client must not rewrite an earlier attempt's snapshot.
+            kwargs["extra_headers"].clear()
+            kwargs["extra_headers"]["Authorization"] = "offline-placeholder"
+            backend.long_context = False
+            if len(sent) == 1:
+                raise ApiError(503)
+            return Resp(api_body())
+
+    backend = LiveBackend(
+        "jev-latest",
+        client=MutatingClient(),
+        long_context=True,
+        today=lambda: DAY,
+        sleep=lambda _: None,
+    )
+    ledger = tmp_path / "ledger.json"
+    record(backend, [(STATE, QUESTIONS)], tmp_path / "r.json", ledger_path=ledger)
+    expected = {"TypeSafe-Danger-Zone-Long-Context": "true"}
+    assert sent == [expected, expected]
+    assert backend.records[0].experimental_headers == expected
+    line = json.loads(ledger.read_text())[replay_key(STATE, QUESTIONS)]
+    assert line["experimental_headers"] == expected
+    assert line["retried"][0]["experimental_headers"] == expected
+    assert "Authorization" not in ledger.read_text()
+    retry = backend.last_retried[0]
+    retry["experimental_headers"].clear()
+    assert backend.last_retried[0]["experimental_headers"] == expected
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        ApiError(400),
+        ValidationError({"model": MODEL}, "answers"),
+        Resp({"model": MODEL, "answers": {}}),
+    ],
+)
+def test_failed_attempts_keep_experimental_headers_on_the_exception_and_sidecar(tmp_path, outcome):
+    backend, client = make(outcome, long_context=True)
+    ledger = tmp_path / "ledger.json"
+    with pytest.raises((LiveCallError, LiveResponseError)) as error:
+        record(backend, [(STATE, QUESTIONS)], tmp_path / "r.json", ledger_path=ledger)
+    expected = {"TypeSafe-Danger-Zone-Long-Context": "true"}
+    assert client.calls[0]["extra_headers"] == expected
+    assert error.value.experimental_headers == expected
+    assert list(json.loads(ledger.read_text()).values())[0]["experimental_headers"] == expected
+
+
+LONG_HEADERS = {"TypeSafe-Danger-Zone-Long-Context": "true"}
+
+
+def test_call_record_stays_hashable_with_experimental_headers(tmp_path):
+    backend, _ = make(long_context=True)
+    record(backend, [(STATE, QUESTIONS)], tmp_path / "r.json")
+    rec = backend.records[0]
+    assert rec.experimental_headers == LONG_HEADERS
+    assert isinstance(hash(rec), int)
+    assert len({rec, rec}) == 1
+    unknown = live_module.CallRecord("k", MODEL, None, Usage(), DAY)
+    assert isinstance(hash(unknown), int)
+
+
+def test_recorded_experimental_headers_are_read_only_and_detached_from_the_caller():
+    source = dict(LONG_HEADERS)
+    rec = live_module.CallRecord("k", MODEL, None, Usage(), DAY, experimental_headers=source)
+    source["X"] = "y"
+    source.clear()
+    assert rec.experimental_headers == LONG_HEADERS
+    with pytest.raises(TypeError):
+        rec.experimental_headers["X"] = "y"  # type: ignore[index]
+    with pytest.raises(TypeError):
+        rec.experimental_headers.clear()  # type: ignore[union-attr]
+    assert rec.experimental_headers == LONG_HEADERS
+
+
+def test_backend_record_headers_cannot_be_rewritten_through_the_public_records(tmp_path):
+    backend, _ = make(ApiError(503), long_context=True)
+    ledger = tmp_path / "ledger.json"
+    record(backend, [(STATE, QUESTIONS)], tmp_path / "r.json", ledger_path=ledger)
+    rec = backend.records[0]
+    with pytest.raises(TypeError):
+        rec.experimental_headers["X"] = "y"  # type: ignore[index]
+    assert backend.records[0].experimental_headers == LONG_HEADERS
+    assert backend.last_retried[0]["experimental_headers"] == LONG_HEADERS
+
+
+def _frozen_with_every_mutator(headers):
+    for mutate in (
+        lambda h: h.__setitem__("X", "y"),
+        lambda h: h.__delitem__(next(iter(h))),
+        lambda h: h.clear(),
+        lambda h: h.pop(next(iter(h))),
+        lambda h: h.popitem(),
+        lambda h: h.setdefault("X", "y"),
+        lambda h: h.update({"X": "y"}),
+        lambda h: h.__ior__({"X": "y"}),
+    ):
+        with pytest.raises(TypeError):
+            mutate(headers)
+        assert headers == LONG_HEADERS
+
+
+def test_backend_record_converts_copies_and_pickles_like_a_plain_record(tmp_path):
+    import copy
+    import dataclasses
+    import pickle
+
+    backend, _ = make(long_context=True)
+    record(backend, [(STATE, QUESTIONS)], tmp_path / "r.json")
+    rec = backend.records[0]
+    _frozen_with_every_mutator(rec.experimental_headers)
+    assert dataclasses.asdict(rec)["experimental_headers"] == LONG_HEADERS
+    assert LONG_HEADERS in dataclasses.astuple(rec)
+    for clone in (copy.deepcopy(rec), copy.copy(rec), pickle.loads(pickle.dumps(rec))):
+        assert clone == rec and hash(clone) == hash(rec)
+        assert clone.experimental_headers == LONG_HEADERS
+        _frozen_with_every_mutator(clone.experimental_headers)
+    assert json.dumps(rec.experimental_headers) == json.dumps(LONG_HEADERS)
+
+
+def test_call_record_equality_includes_experimental_headers():
+    base = ("k", MODEL, None, Usage(), DAY)
+    long = live_module.CallRecord(*base, experimental_headers=LONG_HEADERS)
+    assert long == live_module.CallRecord(*base, experimental_headers=dict(LONG_HEADERS))
+    assert long != live_module.CallRecord(*base, experimental_headers={})
+    assert live_module.CallRecord(*base, experimental_headers={}) != live_module.CallRecord(*base)
+    assert hash(long) == hash(live_module.CallRecord(*base, experimental_headers={}))
+
+
+def test_retry_then_success_attempt_snapshots_are_independent(tmp_path):
+    backend, _ = make(ApiError(503), ApiError(503), long_context=True)
+    ledger = tmp_path / "ledger.json"
+    record(backend, [(STATE, QUESTIONS)], tmp_path / "r.json", ledger_path=ledger)
+    assert len(backend.last_retried) == 2
+    first, second = backend.last_retried
+    assert first["experimental_headers"] is not second["experimental_headers"]
+    first["experimental_headers"]["X"] = "first"
+    assert backend.last_retried[1]["experimental_headers"] == LONG_HEADERS
+    assert backend.last_retried[0]["experimental_headers"] == LONG_HEADERS
+    assert backend.records[0].experimental_headers == LONG_HEADERS
+    line = json.loads(ledger.read_text())[replay_key(STATE, QUESTIONS)]
+    assert line["experimental_headers"] == LONG_HEADERS
+    assert [r["experimental_headers"] for r in line["retried"]] == [LONG_HEADERS] * 2
+
+
+def test_retry_then_failure_exception_headers_do_not_alias_earlier_attempts(tmp_path):
+    backend, _ = make(ApiError(503), ApiError(400), long_context=True)
+    ledger = tmp_path / "ledger.json"
+    with pytest.raises(LiveCallError) as error:
+        record(backend, [(STATE, QUESTIONS)], tmp_path / "r.json", ledger_path=ledger)
+    assert error.value.experimental_headers == LONG_HEADERS
+    error.value.experimental_headers["X"] = "mutated"
+    error.value.experimental_headers.clear()
+    assert backend.last_retried[0]["experimental_headers"] == LONG_HEADERS
+    line = list(json.loads(ledger.read_text()).values())[0]
+    assert line["experimental_headers"] == LONG_HEADERS
+    assert line["retried"][0]["experimental_headers"] == LONG_HEADERS
+
+
+def test_experimental_headers_are_empty_when_budget_prevents_the_final_attempt(tmp_path):
+    backend, client = make(ApiError(503), long_context=True, max_requests=1)
+    ledger = tmp_path / "ledger.json"
+    with pytest.raises(BudgetExceeded):
+        record(backend, [(STATE, QUESTIONS)], tmp_path / "r.json", ledger_path=ledger)
+    assert len(client.calls) == 1
+    line = list(json.loads(ledger.read_text()).values())[0]
+    assert line["experimental_headers"] == {}
+    assert line["retried"][0]["experimental_headers"] == {
+        "TypeSafe-Danger-Zone-Long-Context": "true",
+    }
+
+
+def test_legacy_header_provenance_stays_unknown_and_survives_overwrite(tmp_path):
+    old_record = live_module.CallRecord("k", MODEL, None, Usage(), DAY)
+    assert old_record.experimental_headers is None
+    backend, _ = make()
+    ledger = tmp_path / "ledger.json"
+    record(backend, [(STATE, QUESTIONS)], tmp_path / "r.json", ledger_path=ledger)
+    key = replay_key(STATE, QUESTIONS)
+    old = json.loads(ledger.read_text())
+    del old[key]["experimental_headers"]  # a sidecar written before header provenance
+    ledger.write_text(json.dumps(old))
+    assert live_module.load_ledger_latency(ledger, key).model == MODEL
+    record(backend, [(STATE, QUESTIONS)], tmp_path / "r.json", ledger_path=ledger, overwrite=True)
+    line = json.loads(ledger.read_text())[key]
+    assert line["experimental_headers"] == {}
+    assert line["superseded"] == [old[key]]
+    assert "experimental_headers" not in line["superseded"][0]
+
+
+@pytest.mark.parametrize("malformed_type", [[], {}, [SECRET], {"echo": SECRET}])
+@pytest.mark.parametrize("sdk_shaped_response", [False, True])
+def test_malformed_answer_types_keep_failure_header_provenance_and_redaction(
+    tmp_path, clean_env, malformed_type, sdk_shaped_response
+):
+    clean_env.setenv("TYPESAFE_API_KEY", SECRET)
+    body = api_body()
+    body["answers"]["billing"]["type"] = malformed_type
+    response = Resp(body, "req-malformed") if sdk_shaped_response else body
+    backend, client = make(response, long_context=True, clock=clock_of(0.0, 0.25))
+    path, ledger = tmp_path / "r.json", tmp_path / "ledger.json"
+    with pytest.raises(LiveResponseError, match="answer 'billing' has an unknown type") as error:
+        record(backend, [(STATE, QUESTIONS)], path, ledger_path=ledger)
+    expected_headers = {"TypeSafe-Danger-Zone-Long-Context": "true"}
+    assert client.calls[0]["extra_headers"] == expected_headers
+    assert error.value.experimental_headers == expected_headers
+    assert error.value.latency_seconds == 0.25
+    assert error.value.request_id == ("req-malformed" if sdk_shaped_response else None)
+    assert error.value.response["answers"]["billing"]["type"] == json.loads(
+        json.dumps(malformed_type).replace(SECRET, "[redacted]")
+    )
+    assert SECRET not in everything_said_about(error.value)[0]
+    assert error.value.__cause__ is None and error.value.__context__ is None
+    line = json.loads(ledger.read_text())[replay_key(STATE, QUESTIONS) + "!failed-1"]
+    assert line["status"] == "invalid_response" and line["error_type"] == "LiveResponseError"
+    assert line["experimental_headers"] == expected_headers
+    assert line["request_id"] == error.value.request_id
+    assert line["latency_seconds"] == 0.25
+    assert SECRET not in ledger.read_text()
+    assert backend.requests_made == 1 and backend.ledger()["failed_attempts"] == 1
+    assert backend.records == () and not path.exists()
+
+
+# -- one malformed-data boundary: JSON conversion, provenance, answers and result ------------
+
+
+def boundary_body(case):
+    body = api_body()
+    body["echo"] = SECRET
+    if case == "reserved_model":
+        body["model"] = "synthetic"
+    elif case == "deep_reserved_model":
+        body["model"] = "synthetic"
+        for _ in range(600):
+            body["echo"] = [body["echo"]]
+    elif case == "huge_noul":
+        body["answers"]["billing"]["noul"] = 10**400
+    elif case == "huge_choice":
+        body["answers"]["tone"]["probabilities"]["calm"] = 10**400
+    elif case == "huge_score":
+        body["answers"]["urgency"]["score"] = 10**400
+    else:
+        body["answers"]["tone"]["choice"] = []
+    return body
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "reserved_model",
+        "deep_reserved_model",
+        "huge_noul",
+        "huge_choice",
+        "huge_score",
+        "choice_type",
+    ],
+)
+@pytest.mark.parametrize("sdk_shaped", [False, True])
+def test_malformed_data_boundary_keeps_paid_metadata_and_scrubbed_body(
+    tmp_path, clean_env, case, sdk_shaped
+):
+    clean_env.setenv("TYPESAFE_API_KEY", SECRET)
+    body = boundary_body(case)
+    backend, client = make(
+        Resp(body, "req-boundary") if sdk_shaped else body,
+        long_context=True,
+        clock=clock_of(0.0, 0.25),
+    )
+    path, ledger = tmp_path / "r.json", tmp_path / "ledger.json"
+    with pytest.raises(LiveResponseError) as error:
+        record(backend, [(STATE, QUESTIONS)], path, ledger_path=ledger)
+    expected = {"TypeSafe-Danger-Zone-Long-Context": "true"}
+    assert error.value.experimental_headers == client.calls[0]["extra_headers"] == expected
+    assert error.value.latency_seconds == 0.25
+    assert error.value.request_id == ("req-boundary" if sdk_shaped else None)
+    assert error.value.response is not None
+    echo = error.value.response["echo"]
+    while isinstance(echo, list):
+        echo = echo[0]
+    assert echo == "[redacted]"
+    assert SECRET not in everything_said_about(error.value)[0]
+    assert error.value.__cause__ is None and error.value.__context__ is None
+    line = json.loads(ledger.read_text())[replay_key(STATE, QUESTIONS) + "!failed-1"]
+    assert line["status"] == "invalid_response" and line["error_type"] == "LiveResponseError"
+    assert line["experimental_headers"] == expected and line["latency_seconds"] == 0.25
+    assert line["request_id"] == error.value.request_id and line["attempts"] == 1
+    assert backend.requests_made == 1 and backend.ledger()["failed_attempts"] == 1
+    assert backend.records == () and not path.exists()
+
+
+class MalformedJsonResponse:
+    request_id = "req-json-boundary"
+
+    def __init__(self, case):
+        self.case = case
+
+    def model_dump_json(self):
+        if self.case == "malformed_json":
+            return "{" + SECRET
+        if self.case == "invalid_encoding":
+            return b"\xff"
+        if self.case == "deep_json":
+            return "[" * 2000 + "0" + "]" * 2000
+        if self.case == "non_object":
+            return "[]"
+        if self.case == "wrong_dump_type":
+            return None
+        error = {
+            "value_error": ValueError,
+            "type_error": TypeError,
+            "overflow": OverflowError,
+            "recursion": RecursionError,
+        }[self.case]
+        raise error("offline serializer echoed " + SECRET)
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "malformed_json",
+        "invalid_encoding",
+        "deep_json",
+        "non_object",
+        "wrong_dump_type",
+        "value_error",
+        "type_error",
+        "overflow",
+        "recursion",
+    ],
+)
+def test_malformed_data_boundary_normalizes_sdk_serialization_and_json_decode_failures(
+    tmp_path, clean_env, case
+):
+    clean_env.setenv("TYPESAFE_API_KEY", SECRET)
+    backend, _ = make(MalformedJsonResponse(case), long_context=True, clock=clock_of(0.0, 0.25))
+    path, ledger = tmp_path / "r.json", tmp_path / "ledger.json"
+    with pytest.raises(LiveResponseError) as error:
+        record(backend, [(STATE, QUESTIONS)], path, ledger_path=ledger)
+    assert error.value.response is None and error.value.request_id == "req-json-boundary"
+    assert error.value.latency_seconds == 0.25
+    assert SECRET not in everything_said_about(error.value)[0]
+    assert error.value.__cause__ is None and error.value.__context__ is None
+    line = json.loads(ledger.read_text())[replay_key(STATE, QUESTIONS) + "!failed-1"]
+    assert line["status"] == "invalid_response" and line["request_id"] == "req-json-boundary"
+    assert line["experimental_headers"] == {"TypeSafe-Danger-Zone-Long-Context": "true"}
+    assert line["latency_seconds"] == 0.25 and line["attempts"] == 1
+    assert backend.ledger()["failed_attempts"] == 1 and not path.exists()
+
+
+# -- failed-attempt latency belongs to the exception, even when calls interleave -------------
+
+
+@pytest.mark.parametrize(
+    "outcome, error_type",
+    [
+        (ApiError(400), LiveCallError),
+        (TimeoutError("offline timeout"), LiveCallError),
+        (ValidationError({"model": MODEL}, "answers"), LiveResponseError),
+        (Resp({"model": MODEL, "answers": {}}), LiveResponseError),
+        ({"model": MODEL, "answers": {"billing": {"type": []}}}, LiveResponseError),
+        ({"model": MODEL, "answers": {"billing": {"type": {}}}}, LiveResponseError),
+        (boundary_body("reserved_model"), LiveResponseError),
+        (Resp(boundary_body("reserved_model")), LiveResponseError),
+        (boundary_body("huge_noul"), LiveResponseError),
+        (Resp(boundary_body("huge_noul")), LiveResponseError),
+        (MalformedJsonResponse("malformed_json"), LiveResponseError),
+    ],
+)
+@pytest.mark.parametrize("intervening_call", ["success", "refused"])
+def test_interleaved_failure_ledger_uses_the_exceptions_own_latency(
+    tmp_path, outcome, error_type, intervening_call
+):
+    failed = threading.Event()
+    resume = threading.Event()
+    first_thread_clock = clock_of(0.0, 0.25)
+    main_thread_clock = clock_of(10.0, 19.0)
+    main_thread = threading.get_ident()
+    backend, _ = make(
+        outcome,
+        Resp(api_body()),
+        max_retries=0,
+        clock=lambda: (
+            main_thread_clock if threading.get_ident() == main_thread else first_thread_clock
+        )(),
+    )
+    decide = backend.decide
+    raised = []
+
+    def pause_failed_decide(state, questions, **kwargs):
+        try:
+            return decide(state, questions, **kwargs)
+        except error_type as error:
+            if state == STATE:
+                raised.append(error)
+                failed.set()
+                assert resume.wait(5), "the intervening offline call did not finish"
+            raise
+
+    backend.decide = pause_failed_decide
+    ledger = tmp_path / "ledger.json"
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        future = executor.submit(
+            record,
+            backend,
+            [(STATE, QUESTIONS)],
+            tmp_path / "r.json",
+            ledger_path=ledger,
+        )
+        try:
+            assert failed.wait(5), "the offline failed attempt did not finish"
+            if intervening_call == "success":
+                backend.decide({"document": "other call"}, QUESTIONS)
+                assert backend.last_latency_seconds == 9.0
+                assert backend.records[0].latency_seconds == 9.0
+            else:
+                with pytest.raises(ValueError, match="non-empty"):
+                    backend.decide({"document": "other call"}, {})
+                assert backend.last_latency_seconds is None
+        finally:
+            resume.set()
+        with pytest.raises(error_type) as error:
+            future.result(timeout=5)
+    assert error.value is raised[0]
+    line = json.loads(ledger.read_text())[replay_key(STATE, QUESTIONS) + "!failed-1"]
+    assert line["latency_seconds"] == 0.25
+    assert error.value.latency_seconds == 0.25
+    assert backend.ledger()["failed_attempts"] == 1
+
+
+@pytest.mark.parametrize("error_type", [LiveCallError, LiveResponseError])
+def test_manually_constructed_live_errors_default_to_unknown_latency(error_type):
+    assert error_type("offline error").latency_seconds is None
+
+
+@pytest.mark.parametrize("readings", [(1.0, float("nan")), (5.0, 4.0), (0, 250_000_000), (1.0, 2)])
+def test_failed_attempt_exception_keeps_an_unmeasurable_latency_as_none(tmp_path, readings):
+    backend, _ = make(ApiError(400), clock=clock_of(*readings))
+    ledger = tmp_path / "ledger.json"
+    with pytest.raises(LiveCallError) as error:
+        record(backend, [(STATE, QUESTIONS)], tmp_path / "r.json", ledger_path=ledger)
+    assert error.value.latency_seconds is None
+    assert list(json.loads(ledger.read_text()).values())[0]["latency_seconds"] is None

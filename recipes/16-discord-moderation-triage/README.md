@@ -6,11 +6,12 @@ Classify sample Discord messages as allowed, review-needed, or potentially viola
 
 ## What it teaches
 
-Jev supplies one narrow judgment, a typed `Choice` over three fixed categories Python builds: `review_needed` (the explicit uncertain outcome, for a message whose tone or context a reader cannot be sure of), `potentially_violating`, and `allowed`. Python owns everything else: the community rule and message text Jev sees, the identifiers that never reach the model, and a rule (`helpers.moderate`) that applies one confidence gate to every category alike -- the standard three-path pattern -- before turning the category into one of four simulated moderation actions: `ignore`, `warn`, `hide`, or `escalate` to a person, through `jev_cookbook.simulation`'s `ActionLog` and `ReviewQueue`. `allowed` gets no exemption from the gate: a confidently wrong `allowed` answer leaves a message standing that a person never sees, which is a real consequence, not a free action. Nothing is ever posted, deleted, or sent to a real server. The notebook shows typed answers across this recipe's hard cases (sarcasm, a message that only quotes or reports someone else's abusive words, borderline banter, and a benign message with a trigger word), then the rule and the simulated queue it fills, then an evaluation that reports a confusion matrix, the separate cost of a false allow against a false flag, and the coverage, accuracy and risk the gate produces, chosen on `validation` over every category and frozen before `test`.
+Jev supplies one narrow judgment, a typed `Choice` over three fixed categories Python builds: `review_needed` (the explicit uncertain outcome, for a message whose tone or context a reader cannot be sure of), `potentially_violating`, and `allowed`. Python owns everything else: the community rule and message text Jev sees, the identifiers that never reach the model, and a rule (`helpers.moderate`) that applies one [confidence gate](../../docs/glossary.md#confidence-gate) to every category alike — the standard three-path pattern — before turning the category into one of four simulated moderation actions: `ignore`, `warn`, `hide`, or `escalate` to a person, through `jev_cookbook.simulation`'s `ActionLog` and `ReviewQueue`. `allowed` gets no exemption from the gate: a confidently wrong `allowed` answer leaves a message standing that a person never sees, which is a real consequence, not a free action. Nothing is ever posted, deleted, or sent to a real server. The notebook shows typed answers across this recipe's hard cases (sarcasm, a message that only quotes or reports someone else's abusive words, borderline banter, and a benign message with a trigger word), then the rule and the simulated queue it fills, then an evaluation that reports a confusion matrix, the separate cost of a false allow against a false flag, and the [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and [risk](../../docs/glossary.md#risk) the gate produces, chosen on `validation` over every category and frozen before `test`.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/16-discord-moderation-triage
@@ -23,7 +24,7 @@ The notebook runs from this folder with no network and no API key, replaying `fi
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -51,10 +52,10 @@ through with `BudgetExceeded`. Never put a key in a notebook, a fixture, or any 
 The committed run replays 41 invented Discord messages with hand-written (synthetic) answers, five
 wrong on purpose (the notebook derives this count, and which ones, from the fixtures rather than
 stating it, since this README's own text could drift from the fixtures where the notebook cannot):
-one wrong and confident on `validation`, which the confidence gate -- chosen over every category
-alike, `allowed` included -- is selected to exclude, and four more on `test`: two the gate catches
+one wrong and confident on `validation`, which the confidence gate — chosen over every category
+alike, `allowed` included — is selected to exclude, and four more on `test`: two the gate catches
 (one of them a false allow, caught now that `allowed` is gated like every other category instead
-of being exempt from it), and two it does not -- a false flag that clears the gate (an allowed
+of being exempt from it), and two it does not — a false flag that clears the gate (an allowed
 message wrongly hidden) and a false allow that clears it too (a message that actually violates
 the rule, read confidently as `allowed` and left standing: the cost of a false allow, which gating
 `allowed` does not make impossible, only subject to the same gate every other category gets). Its

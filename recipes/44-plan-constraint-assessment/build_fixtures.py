@@ -16,6 +16,7 @@ synthetic answers, or --force is given.
 
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 
 from jev_cookbook import DecisionResult, NoulAnswer, Provenance, load_helpers, replay_key
@@ -23,6 +24,15 @@ from jev_cookbook import DecisionResult, NoulAnswer, Provenance, load_helpers, r
 HERE = Path(__file__).resolve().parent
 helpers = load_helpers(HERE)
 QUESTIONS = helpers.build_questions()
+
+
+def _iso(month_day):
+    """``"March 14"`` as ``"2026-03-14"``. The prose dates carry no year, so every date here
+    is in the same fixed year; Python then compares real dates, never the text. The limit of one
+    fixed year: a December deadline with a January completion would be read as a completion
+    eleven months BEFORE the deadline and judged on time. No row crosses a year end, and
+    tests/test_comparisons_in_code.py fails if one is added; give such a row an explicit year."""
+    return datetime.strptime(f"{month_day} 2026", "%B %d %Y").date().isoformat()
 
 
 def _fields(
@@ -38,10 +48,11 @@ def _fields(
     steps,
 ):
     """One plan's ``fields``: the user's four constraint statements (the concrete limit,
-    deadline, vendor list and data scope baked into each), the plan's own description built
-    from ``steps`` plus its stated cost, completion date, vendor and data-handling note, and
-    ``cost`` on its own -- the only numeric fact Python reads back out, for the stateful
-    walkthrough's running-budget bookkeeping (never read a second time by the model)."""
+    deadline, vendor list and data scope baked into each, for the human reviewer), the plan's
+    own description built from ``steps`` plus its vendor and data-handling note, and the
+    structured ``cost``, ``budget_limit``, ``completion`` and ``deadline`` that Python compares
+    (``helpers.computed_checks``). Cost and completion are not part of the description Jev
+    reads: the comparison is done in code and only its named bucket is sent."""
     return {
         "user_constraints": {
             helpers.BUDGET: f"Budget constraint: total plan cost must not exceed ${budget_limit}.",
@@ -55,11 +66,11 @@ def _fields(
                 f"{data_scope}."
             ),
         },
-        "plan": (
-            f"{steps} Estimated total cost: ${cost}. Target completion: {completion}. "
-            f"Vendor used: {used_vendor}. {data_note}"
-        ),
+        "plan": f"{steps} Vendor used: {used_vendor}. {data_note}",
         "cost": cost,
+        "budget_limit": budget_limit,
+        "completion": _iso(completion),
+        "deadline": _iso(deadline),
     }
 
 
@@ -88,6 +99,12 @@ def _fields(
 # is cautious (gold is actually clear), one where it is warranted (gold is actually a
 # violation) -- that exercise the review path through the confidence gate rather than a
 # confident business-rule tag.
+#
+# The budget and timeline gold labels are exactly what helpers.budget_check and
+# helpers.timeline_check compute from each row's cost, limit, completion and deadline (a test
+# pins that), because those two comparisons are code's, not Jev's. Their stored answers are
+# synthetic readbacks of that computed bucket; where one is wrong on purpose (t13, t10, v13) it
+# stands for a misread of a bucket Python had already computed correctly.
 ROWS = [
     # -- validation: 15 ------------------------------------------------------------------------
     ("v01", "validation", _fields(
@@ -349,10 +366,7 @@ ROWS = [
         approved_vendors=["Pinnacle AV"], used_vendor="Pinnacle AV",
         data_scope="Pinnacle AV",
         data_note="The plan shares only the equipment list with Pinnacle AV.",
-        steps=(
-            "Outfit the quarterly town hall through Pinnacle AV; a worst-case contingency "
-            "estimate of $5800 is noted in case of last-minute additions."
-        ),
+        steps="Outfit the quarterly town hall through Pinnacle AV.",
     ), {"budget": False, "timeline": False, "vendor": False, "data_handling": False},
        (0.78, 0.04, 0.05, 0.05)),
     ("t14-gated-clear", "test", _fields(
@@ -451,24 +465,57 @@ def build_responses(rows):
     return responses
 
 
+def _has_synthetic_provenance(entry) -> bool:
+    """Prove the result and every answer synthetic without validating answer mathematics."""
+    if not isinstance(entry, dict) or entry.get("model") != "synthetic":
+        return False
+    if entry.keys() - {"model", "usage", "answers"}:
+        return False
+    answers = entry.get("answers")
+    if not isinstance(answers, dict) or not answers:
+        return False
+    for answer in answers.values():
+        if not isinstance(answer, dict):
+            return False
+        try:
+            provenance = Provenance.from_dict(answer.get("provenance"))
+        except ValueError:
+            return False
+        if provenance.source != "synthetic":
+            return False
+    return True
+
+
 def _is_recorded(path: Path) -> bool:
-    """True if ``path`` exists and holds at least one response whose model is not
-    ``"synthetic"`` (a recorded, or otherwise real, answer). A file that fails to parse, or
-    whose top level is not a JSON object, cannot hold a valid synthetic response either, so it
-    is treated as not recorded rather than raising; inside an object, an entry that is itself
-    not an object is treated as if it were recorded, so it blocks an overwrite instead of being
-    silently skipped."""
+    """True when an existing response cannot be proved synthetic; refuse ambiguous JSON.
+
+    An empty response map contains nothing to preserve. Every entry in a nonempty map
+    must have a synthetic model and consistent synthetic provenance on every answer.
+    """
     if not path.exists():
         return False
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON object key")
+            result[key] = value
+        return result
+
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return False
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    except (ValueError, OSError, UnicodeError, RecursionError):
+        raise SystemExit(
+            f"refusing to overwrite {path}: cannot read responses.json to check for recorded "
+            "responses (pass --force to overwrite it anyway)"
+        ) from None
     if not isinstance(data, dict):
-        return False
-    return any(
-        not isinstance(entry, dict) or entry.get("model") != "synthetic" for entry in data.values()
-    )
+        raise SystemExit(
+            f"refusing to overwrite {path}: responses.json is not a JSON object, so its "
+            "provenance cannot be checked (pass --force to overwrite it anyway)"
+        )
+    return any(not _has_synthetic_provenance(entry) for entry in data.values())
 
 
 def _unresolved_keys(inputs, responses_file: Path) -> list[str]:
@@ -490,7 +537,7 @@ def main() -> None:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="overwrite responses.json even if it holds a recorded (non-synthetic) answer",
+        help="overwrite responses.json even if recorded or its provenance cannot be checked",
     )
     args = parser.parse_args()
     if not ROWS:
@@ -502,9 +549,9 @@ def main() -> None:
         text = "".join(json.dumps(row) + "\n" for row in rows)
         (folder / name).write_text(text, encoding="utf-8", newline="\n")
     responses_file = folder / "responses.json"
-    if _is_recorded(responses_file) and not args.force:
+    if not args.force and _is_recorded(responses_file):
         message = (
-            f"refusing to overwrite {responses_file}: it holds a recorded response "
+            f"refusing to overwrite {responses_file}: it holds a recorded response or ambiguous provenance "
             "(pass --force to overwrite it anyway)"
         )
         if _unresolved_keys(inputs, responses_file):

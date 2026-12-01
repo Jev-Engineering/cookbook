@@ -6,11 +6,12 @@ Select retry, alternative method, or escalation from a bounded recovery catalog 
 
 ## What it teaches
 
-An agent's tool call has already failed. Jev picks one option from a fixed, bounded recovery catalog -- `retry`, `alternative_method`, or `escalate` -- given the execution history so far. Python owns every side effect and every limit: a `jev_cookbook.simulation.Budget` enforces a retry budget and a one-slot alternative-method budget, and a stop condition ends the episode the moment it escalates, whatever Jev answers and in whatever order. The property this recipe shows is that no sequence of answers can ever spend more of either budget than the limit allows, proved by an exhaustive sweep of every possible sequence rather than a sample.
+An agent's tool call has already failed. Jev picks one option from a fixed, bounded recovery catalog — `retry`, `alternative_method`, or `escalate` — given the execution history so far. Python owns every side effect and every limit: a `jev_cookbook.simulation.Budget` enforces a retry budget and a one-slot alternative-method budget, and a stop condition ends the episode the moment it escalates, whatever Jev answers and in whatever order. The property this recipe shows is that no sequence of answers can ever spend more of either budget than the limit allows, proved by an exhaustive sweep of every possible sequence rather than a sample.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/43-failure-recovery-selection
@@ -23,7 +24,7 @@ The notebook runs from this folder with no network and no API key, replaying `fi
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -56,9 +57,9 @@ it reports, here and in the notebook.
 
 The offline run replays synthetic answers written for this recipe, so its numbers check that the
 pipeline works, not how Jev performs. The evaluation covers: raw per-question agreement with the
-gold recovery label; the confidence-only selective-prediction view; the task-level view of what
+gold recovery label; the confidence-only [selective-prediction](../../docs/glossary.md#selective-prediction) view; the task-level view of what
 the budget-enforced system actually did (`retry`/`alternative_method` counted as answered,
-`escalate` -- chosen or forced -- and any low-confidence answer counted as review); and two
+`escalate` — chosen or forced — and any low-confidence answer counted as [review](../../docs/glossary.md#review)); and two
 zero-request baselines (always answer `retry`; a budget-only heuristic that reads the retry and
 alternative-method budget already used but nothing else) reported at the same cost-and-accuracy
 footing as Jev's own answers.

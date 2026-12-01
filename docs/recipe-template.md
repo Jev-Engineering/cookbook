@@ -70,9 +70,22 @@ threshold, confidence gate, review, gold label, coverage, risk, selective predic
 metrics in [glossary.md](glossary.md), accuracy, precision, recall, F1, support). Define a term
 the first time a recipe's own prose uses it — in a sentence, not a code comment — and link the
 matching entry in [glossary.md](glossary.md) there; a recipe that never uses a term need not
-define or link it. This template links the glossary where its own first lexicon term appears
-(`gold label`, in "Evaluation"); a recipe that reaches for more of the lexicon links each on its
-own first use the same way.
+define or link it. This template links each lexicon term it uses where that term first appears (`review` and
+`confidence gate` in "Python's part", `accuracy` and `gold label` in "Evaluation", and the same
+four in its README); a recipe that reaches for more of the lexicon links each on its own first
+use the same way. The recipe guard checks the link: for each of the terms above, the first
+use in the README and, separately, the first use in the notebook's markdown cells (taken in notebook
+order) must be a relative Markdown link of the form `../../docs/glossary.md#anchor` to an anchor
+that [glossary.md](glossary.md) defines. A later use may be bare, a bare path or a link that comes
+after the first use fails, and headings, code and quoted fixture text are not prose. Whether the
+sentence defines the term stays with the reviewer. Separately, every link to `glossary.md#anchor`
+in the README or a markdown cell, whatever its text and not only a lexicon first use (`#confidence`
+and `#provenance` too), must name an anchor [glossary.md](glossary.md) defines, and a link to a file
+named `glossary.md` that does not resolve to `docs/glossary.md` (a wrong folder depth or case)
+fails. A code span that is exactly one of the recipe's declared `LABELS` values in `helpers.py`
+(for a dict, its keys; a topic label `support`, say) is that label, not the lexicon term, unless it is
+inside a link to a file named `glossary.md`; outside one the guard does not check it, even where
+it means the metric.
 
 ### Choices the template makes for you
 
@@ -121,9 +134,9 @@ own first use the same way.
   printed literal is hand-written and nothing compares it to the call, and a value-only test pins
   the objective only if no other objective can reach that same value on this recipe's own pool —
   which is not something a value-only test checks, and two objectives have been found to coincide
-  on a real recipe's data. Parse the committed cell source instead -- the template's own
+  on a real recipe's data. Parse the committed cell source instead — the template's own
   `tests/test_helpers.py` has a worked example (its last test function, named for exactly this)
-  -- and tie an assertion to the keyword or objective string the call actually uses: a keyword
+  — and tie an assertion to the keyword or objective string the call actually uses: a keyword
   swap then changes the cell's committed source, so the assertion notices regardless of what
   value the swapped-in objective happens to select on this pool. If the selection lives behind
   a `helpers.py` wrapper rather than inline in the notebook cell, pin the wrapper function's own
@@ -137,12 +150,52 @@ own first use the same way.
      `read_text()`, `read_bytes()`, `open(...).read()`, `with open(...)`, any other `open` /
      `.open` / `.read` / `.readlines` call that names the file, or a function in the same test
      file that does one of those), or `inspect.getsource(helpers.<fn>)`, or a call to a
-     `helpers.py` function whose own body makes the selection call. A path under `tmp_path` is a
-     copy, not the committed file, so a read of it does not count.
-  2. **An extraction.** `name = _your_helper(source, ...)`, through a function defined in the
-     test file, followed by `assert name is not None`. That is the only truthiness check
-     credited here: a bare `assert name`, or any other check, is not. The strings in the call
-     are what is pinned.
+     `helpers.py` function whose own body makes the selection call. These do not count: an
+     `open` in a write or append mode (`"w"`, `"a"`, `"x"`, or a mode the guard cannot read,
+     such as `open(p, **kw)`), a path under `tmp_path`/`tmpdir`, a path made by `tempfile.*`
+     (also under `import tempfile as tf`) or the `shutil.copy*`/`move` family, or the destination
+     of such a copy (a test-made copy), a read that spells another recipe's folder (`"42-..."` or
+     `"100-..."`; locate your own from `__file__`), and a value rewritten by `.lower()`,
+     `.upper()`, `.casefold()`, `.swapcase()`, `.title()`, `.capitalize()` or `.translate()` on the
+     source, also through `map(str.lower, ...)`, `functools.partial(str.lower)`,
+     `getattr(x, "lower")` or `operator.methodcaller("lower")` (compare against the
+     untransformed source). A test that writes the committed file (`write_text`, `write_bytes`,
+     an `open` of it for writing) and reads it back credits nothing. A `def test_*` pytest does
+     not run is not credited: in a file other than `test_*.py` and `*_test.py`, in a file a
+     `conftest.py` `collect_ignore`/`collect_ignore_glob` names, in a module or class that sets
+     `__test__` to anything but `True`, in a `Test*` class that inherits an `__init__` or
+     `__test__` from a base defined in the same file, or an earlier `def` that a later `def` of
+     the same name replaces.
+  2. **An extraction.** `name = _your_helper(source, "<literal>", ...)`, through a function
+     defined in the test file, followed by the bare statement `assert name is not None` (or
+     `assert None is not name`). That is the only check credited here: a bare `assert name`, a
+     wrapped operand such as `(a or b) is not None`, or any other check is not. The route fails
+     closed, and credits an extraction only when all three of these hold:
+     1. `name` is bound exactly once in the test function (every kind of binding counts:
+        assignment, tuple unpacking, `for`, `with`, `except`, `:=`, comprehension, nested
+        `def`, import), by an unconditional top-level statement, and the assert is a later
+        top-level statement. A fallback such as `if name is None: name = _your_helper(...)` or
+        a `try`/`except` that assigns the same name, an assignment under `if False:`, a loop
+        that rebinds the name, or an assert placed before the assignment is not credited.
+     2. The first argument is the source, a name read from the committed file, and every other
+        argument is a plain positional string literal. A call with any keyword argument (even
+        `**kwargs`), a literal first argument, a name, `*args`, a concatenation, an f-string or
+        a nested call credits nothing.
+     3. The literals together name exactly one objective spelling, matched as a whole token (so
+        `"f1-gate"` names `f1`). Only that spelling is credited. A call that names two, as in
+        `_your_helper(source, "min_coverage", "target_accuracy")`, holds whichever the notebook
+        uses, so it pins neither, and the rule refuses it even when the two belong to different
+        functions, such as `"f1"` with `"min_coverage"`, or a literal like `"f1-gate"` (which
+        contains the token `f1`) together with another spelling. A call that names none is not
+        credited either. A direct pin (route 1) is the alternative for any shape refused here.
+
+     The selected helper must also contain no whole-token objective spelling in a literal
+     string. The guard conservatively refuses such a helper even when the literal is the
+     same spelling, a default, a docstring or an unreachable branch. A literal fallback in
+     the helper therefore cannot stand in for the spelling named at the call. Unrelated
+     helpers do not remove this helper's credit; a direct pin remains available when this
+     extraction shape is refused. This check does not evaluate computed strings, follow
+     global values or analyse transitive helper calls.
   3. **A production tie** (recipe 28's shape, which reads no file). A `helpers.py` function
      whose body makes the real selection call is compared with `==` to a local re-derivation
      computed with an explicit keyword, and a separate `!=` assert shows that re-derivation
@@ -171,7 +224,53 @@ own first use the same way.
   `with open(...)`, and those in a `for` over a non-empty literal tuple/list/set (no `else`, no
   `break`/`continue`/`return`), only up to the first `return`, `raise` or
   `pytest.skip`/`xfail`/`exit`/`fail` call. An assert under `if`, `try`, any other loop, or a
-  context manager such as `pytest.raises` is not credited.
+  context manager such as `pytest.raises` is not credited. For an extraction (`name = _helper(source, ...)` then
+  `assert name is not None`), nothing before the assert may end the test, and an assert inside a
+  `with` block is not credited.
+
+  **Limits of the check, recorded in #320.** The guard is a bounded syntax analysis. A pass is
+  never a proof that the objective is pinned, and it does not replace the recipe's own test of the
+  real objective plus a real-call mutation that turns that test red.
+
+  *Accepted wrong-accepts* (a green guard that proves nothing; each needs a manual review, and the
+  author must show that changing the actual objective fails the recipe's test):
+
+  | Residual form | What to do instead |
+  | --- | --- |
+  | A needle that reaches the value through a module-level name, a function parameter, a computed string (`"".join(["min", "_coverage"])`), an f-string split around a placeholder, `%`-formatting, or an alias of the container it is appended to; a nested helper's own bindings | Type the needle in the assert, against the committed source |
+  | One expression that both reads some other file and names the notebook (a read elsewhere in a compound expression credits the whole result) | Read the notebook in its own plain assignment |
+  | `push = parts.append; push(source.lower())` (a stored mutator callback loses its container) | Direct source-selection chain |
+  | `ops.get("pick")()` returning a stored source-normalising method; `f = str.lower` in one statement and `f(source)` in another | Compare against the untransformed source |
+  | `alias = parts; alias.clear(); all(...)` over `parts` (an alias empties the collection behind the non-empty reasoning) | Assert non-emptiness in the test; use the documented `any(...)` shape |
+  | `next(iter(mapping))` where only the mapping's values came from the source (yields keys) | Use the documented source-cell sequence |
+  | A copy placed under a root the guard does not recognise (not `tmp_path`, `tempfile`, `shutil.copy*`/`move`): `os.system("cp ...")`, `subprocess`, `Path.copy`, a literal destination path; symlinks, monkeypatches, opaque helper returns, injected or computed needles | Keep the committed-file read direct, and copy under `tmp_path` |
+  | Another recipe's folder named through a variable, a split string or an f-string (`other = "42-..."`, `"4" + "2-..."`) | Read your own folder from `__file__` |
+  | The committed file written through a path held in a variable, or in another function, before it is read | Write only to a `tmp_path` copy |
+  | `__test__` set without a plain `__test__ = ...` statement (`setattr(...)`, `TestPin.__test__ = False`, `globals()["__test__"] = ...`, tuple assignment) | Set `__test__` by a plain statement, or do not set it |
+  | A pin shadowed by a plain assignment (`test_pin = None`) rather than a later `def` | Do not rebind a test's name |
+  | A `re.sub` whose replacement is a lambda that lowercases | Compare against the untransformed source |
+  | Another recipe's notebook selected through the slug-as-data exemption (`p.name == "42-..."` inside `iterdir()`, or a dict-comprehension subscript) | Read your own folder from `__file__` |
+  | `__test__ = False` set in a plugin or `conftest.py` fixture hook, `pytest_ignore_collect`, `-k`/`--deselect`/`addopts`, or a `Test*` class that inherits an `__init__` from an imported base | Run the recipe's tests and confirm the pin test is collected |
+
+  *Wrong-rejects* (loud and safe: the guard refuses a pin that is real; rewrite the test into the
+  credited shape in the right-hand column):
+
+  | Refused shape | Shape to use instead |
+  | --- | --- |
+  | A path held in a variable: `nb = RECIPE / "notebook.ipynb"; source = nb.read_text()` (the read statement must name the file) | Name the file in the read: `source = (RECIPE / "notebook.ipynb").read_text("utf-8")` |
+  | A module-level read (`SOURCE = (...).read_text()` outside any test), or a fixture that returns the read | Read inside the test function, or through a helper function in the test file that is called there |
+  | `re.search("min_coverage", source)`, `re.findall`, `.find("min_coverage") != -1`, `.index` | `"min_coverage" in source` |
+  | `.startswith(...)`, `.endswith(...)` | `"min_coverage" in source` |
+  | A tuple-unpacked, annotated or walrus read: `source, n = ...`, `source: str = ...`, `assert (hit := ...)` | A plain single-target assignment `source = ...` |
+  | A self-referencing rebind: `text = text.strip()`; a name that is also bound by `+=`, a `for` target or a hand-typed value | Bind each stage to a new name |
+  | A hand-typed needle held in a name (`needle = "min_coverage"; assert needle in source`) | The needle typed in the assert |
+  | A `unittest.TestCase` not named `Test*`, a nested `Test*` class, an `__init__` in the class | A module-level `def test_...`, or a top-level `class Test...` with no `__init__` |
+  | An assert under `if`, `try`, a loop over a non-literal, or a context manager other than `open` (whether it runs, and which way it reads, depends on a context the guard cannot see) | A top-level statement of the test function |
+  | A `.lower()`-family call inside the read statement, even on a cell field (`c["cell_type"].lower() == "code"`), or on a comprehension variable | Compare the exact field value, or do the rewrite in a separate statement that does not build the source |
+  | A string shaped like a recipe folder (`"10-threshold"`) used as a path part or call argument in the read statement; a hard-coded own slug | Use the cell id as a subscript key or in a comparison, and locate your folder from `__file__` |
+  | A slug-shaped dict-literal key (`{"10-threshold": ...}`) in the read statement | Use the cell id as a subscript key or in a comparison |
+  | Any binding of `collect_ignore`/`collect_ignore_glob` in `conftest.py` other than one plain literal assignment (`.append`, `+=`, an annotation, a repeat): nothing in that folder is credited | One plain `collect_ignore = ["file.py"]`, or no `collect_ignore` |
+  | A `shutil.copy*`/`move` or `tempfile.*` call in the read statement or its binding | Do the copy in its own statement, and read the committed file in a different one |
 - **`evaluate_selective` reports the same split as the rule only when the rule's only review
   branch is that confidence gate — `route` here has three, so it is not that rule.**
   `helpers.py::route` sends a ticket to `review` for any of three reasons, in this order:
@@ -239,23 +338,14 @@ own first use the same way.
   before drawing it from the same `matrix` object; a sweep figure (`plot_threshold_sweep`,
   `plot_risk_coverage`) prints the swept rows (threshold, coverage, accuracy, risk, ...) the same
   way.
-- **A figure's title carries `{check}` only; a `validation` print line carries `{selection}{check}`.**
-  These are two different things: the printed *lines* a `validation` cell prints need both labels
-  (below), but a figure's *title* is always drawn from one split's numbers after that split's
-  selection is already done, so it carries only `{check}` — the pipeline-check disclosure — never
-  `{selection}` as well. The template's own confusion-matrix figure, `title=f"Test split, ... {check}"`,
-  is drawn from `test`, which is never a selection step, so this does not arise there; a recipe
-  that plots a `validation` figure (a threshold sweep used to justify the choice, say) still gives
-  its title only `{check}`, because the figure is read as a pipeline check in that run, not
-  additionally re-labelled as a selection step the way a printed number is. This rule covers the
-  evaluation chart helpers — `plot_confusion_matrix`, `plot_risk_coverage`, `plot_threshold_sweep`
-  — each of which summarises a whole split; it does not reach `plot_answer_probabilities` shown
-  for one answer up close (the template's own `title="One Choice answer"`), which is neither a
-  pipeline check nor a selection step on an aggregate and so need not carry one.
+- **Figure titles** follow the [figure title disclosure convention](notebook-style.md#figure-title-disclosure),
+  including its distinction between aggregate charts and one answer shown up close. That is the
+  single home for this rule; use it when adapting the template's figures.
 - **A number the selection forces says so.** A `validation` number that is fixed by how the threshold was chosen cannot come out otherwise, and labelling it "a selection step" says where it came from, not that. With `target_accuracy=1.0` the threshold is chosen so every answer that names a queue and clears it is right, so "right among those routed automatically" is all of them on `validation` by construction (and a risk of 0.0000 likewise). The template's `evaluation-md` says so in a short passage written for this template's objective; a recipe replaces it with what its own selection forces and does not copy it verbatim (under `min_coverage=x`, for example, coverage of at least x on `validation` is forced, and a different sentence is true), naming every `validation` number so forced, or saying that none is. (#222 gap 3; the published recipes that carry an undisclosed forced metric are swept separately.)
 - **A confusion-matrix column is as wide as the widest label or the widest count.** The template's `evaluation-matrix` cell sizes the columns with `max(width, len(str(matrix.matrix.max())))`, because a format spec never truncates and a count with more digits than the longest label would otherwise push its row out of line with the header. `tests/test_template_matrix_alignment.py` runs that cell on counts wider than every label.
 - **Nothing path-like is printed.** The hygiene scan fails notebook outputs that contain absolute
   paths, usernames or environment dumps.
+- **Write each question to the rules in [CONTRIBUTING.md](../CONTRIBUTING.md#3-questions-are-narrow-and-typed).** In your own words while you write it: a second request only when your code cannot build it before the first answer (otherwise ask together and ignore what you do not need); counting, colour or other numeric closeness, exact magnitudes between `Score` levels, and date or time comparison are done in Python, which passes a computed number or a named bucket; a `Noul` is worded so that a high value means the condition your code acts on holds, with no "free of" wording and any `true`/`false` description agreeing; and `state` holds only what the question needs, except the full-context arm of a recipe that compares full against focused context, which says so in its README ([S02](https://docs.typesafe.ai/primitives), [S07](https://docs.typesafe.ai/model-jaggedness), [Noul](https://docs.typesafe.ai/primitives/noul)).
 - **`Noul` propositions are statements** that can be true or false. The contract is stricter than
   TypeSafe's documentation, which also shows questions. **A recipe that asks more than one `Noul`
   proposition about the same state needs its fixture set to carry three more things, beyond what
@@ -299,6 +389,10 @@ own first use the same way.
   `pow()` is not pinned across builds). Rounding the stored value also hides a difference, but
   prefer a construction that is deterministic to one that truncates its output. The measured
   example, and the other operations to avoid, are in [fixtures.md](fixtures.md#floats-in-a-generator).
+  The recipe guard checks every builder's AST, permitting `sum()` only for recognized integer
+  syntax or a directly rounded expression with literal 0..10 decimal places. It also rejects
+  powers with literal-arithmetic float evidence; it does not infer numeric types through names
+  or functions. See the exact scope and remaining review work in that section of `fixtures.md`.
   The template's own `build_fixtures.py` stores hand-typed probabilities and does neither.
 - **Neighbour links are folder links, and every linked neighbour already exists on `main`.**
   "Next steps" links a neighbouring recipe as `../NN-slug/`. `tools/render_catalog.py` renders
@@ -312,10 +406,9 @@ own first use the same way.
   them to watch (recipes 38 and 40 each shipped a floor that moved nothing), which quantity to
   watch, and which way it moves; do not quote the resulting figures, which describe a run the
   notebook never performs and so are pinned by nothing. If a figure is worth quoting, print it
-  from a labelled side-computation cell or assert it in a test (no published recipe is the model
-  for this yet; recipe 40's Next steps prints one illustrative figure but its prose still quotes
-  others that no committed cell prints, and is being brought into line under #259), so it is in committed output or under a
-  test. The direction sentence follows the helper, not the parameter's name: raising
+  from a labelled side-computation cell or assert it in a test (recipe 40's Next steps is the
+  worked example: it prints one illustrative figure, the margin a floor of 0.85 selects, and its
+  prose quotes only that one), so it is in committed output or under a test. The direction sentence follows the helper, not the parameter's name: raising
   `select_confidence_threshold`'s `min_coverage` can only lower the threshold or leave it
   unchanged, and the response is piecewise constant, so test the exercise by running it
   ([evaluation.md](evaluation.md#selective-prediction)).
@@ -451,13 +544,13 @@ catalog is insufficient; the scope guard reads assignments from the base.
 
 ## From scaffold to a running notebook
 
-1. Create `recipe/NN-slug` from `main`; `python -m venv .venv`, activate, `pip install -e ".[dev]"`.
+1. Create `recipe/NN-slug` from `main`; `python -m venv .venv`, activate, `pip install -e ".[dev,ml]"`.
 2. `python tools/new_recipe.py NN`.
 3. Write `helpers.py`: the state, the questions (options built by Python), and the rules Python
    enforces. Write a test for each rule in `tests/test_helpers.py`; run `pytest recipes/NN-slug`.
-   If `helpers.py` trains a baseline with scikit-learn (the `ml` extra), install the extra too
-   (`pip install -e ".[dev,ml]"`): the `Tests` jobs install it, so it is available in `helpers.py`,
-   `build_fixtures.py` and `tests/`, as well as in notebook cells. Those jobs do not use the
+   The `ml` extra in step 1's install (scikit-learn) is what the `Tests` jobs install, so it is
+   available in `helpers.py`, `build_fixtures.py` and `tests/`, as well as in notebook cells,
+   whether or not your `helpers.py` trains a baseline. Those jobs do not use the
    notebook constraints (Python 3.10 cannot install them), so a test asserts properties of the
    trained model, never numbers that depend on the scikit-learn version
    ([development.md](development.md#continuous-integration)).
@@ -465,7 +558,13 @@ catalog is insufficient; the scope guard reads assignments from the base.
    `python recipes/NN-slug/build_fixtures.py`, then
    `python -m jev_cookbook.fixtures validate recipes/NN-slug`. Generating `inputs.jsonl` and
    `labels.jsonl` is separate from generating `responses.json`: once a response is `recorded`,
-   rerunning the script refuses to overwrite it unless you pass `--force`.
+   rerunning the script refuses to overwrite it unless you pass `--force`. An existing response
+   file that cannot be read as a JSON object with unique keys at every depth is also preserved.
+   Every response must have model `"synthetic"` and a nonempty answers object whose answers
+   all carry valid synthetic provenance; missing, contradictory, or unsupported provenance
+   requires `--force` too. See [the overwrite contract](fixtures.md#generators) for
+   the accepted fields. Inspect or restore a refused file, or explicitly pass `--force` to
+   replace it with synthetic answers.
 5. Work through `notebook.ipynb` section by section. The scaffold's setup, state, question and
    answer cells already run once steps 3 and 4 are done; replace each `TODO` and fill the
    `# TODO` code cells. Copy the template's evaluation cells as a starting point. As Evaluation
@@ -481,8 +580,8 @@ catalog is insufficient; the scope guard reads assignments from the base.
    cannot even install it (`numpy==2.5.3` needs Python 3.12 or newer), and CI compares text output
    byte for byte against its pinned stack. Install the way the `Notebook (<recipe>)` job does,
    `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python 3.14; `nbclient` and
-   `ipykernel` are core dependencies, so this alone is enough to execute a notebook — `.[dev]`
-   from step 1 is for `ruff` and `pytest`, which that job does not run), so the outputs you commit
+   `ipykernel` are core dependencies, so this alone is enough to execute a notebook — the `dev`
+   extra from step 1 adds `ruff` and `pytest`, which that job does not run), so the outputs you commit
    come from the same library versions; then `python tools/execute_notebook.py recipes/NN-slug`,
    and read the outputs.
 7. Run it twice: the second run must change nothing (`git diff --stat` empty after `git add`).
@@ -510,7 +609,7 @@ scripted scaffold changes:
 | File | Replay (default) | Scripted |
 | - | - | - |
 | `helpers.py` | `build_state`, `build_questions` | also `SEED` and `script(state, questions, rng)`, a `TODO` that returns `{question name: spec}` (see `Spec` in [backends.md](backends.md)) |
-| `build_fixtures.py` | `ROWS` of 5 fields, `answers_for`; `--force` is needed to overwrite a `recorded` `responses.json` | `ROWS` of 4 fields (no spec), no `answers_for`; writes `inputs.jsonl` and `labels.jsonl` with `"replay_keys": []`, and removes a stale `responses.json`; no `responses.json` ever exists, so there is nothing `--force` would protect |
+| `build_fixtures.py` | `ROWS` of 5 fields, `answers_for`; `--force` is needed to overwrite `responses.json` if it is recorded or its provenance cannot be checked | `ROWS` of 4 fields (no spec), no `answers_for`; writes `inputs.jsonl` and `labels.jsonl` with `"replay_keys": []`, and removes a stale `responses.json`; no `responses.json` ever exists, so there is nothing `--force` would protect |
 | setup cell | `AuditedBackend(get_backend(fixtures=responses_path()), label="main")` | `AuditedBackend(get_backend(script=helpers.script, seed=helpers.SEED), label="main")`; `run_header(..., backend=backend, n_examples=len(scored))` is the same |
 | `request_budget.json` | `"fixtures": "fixtures/responses.json"` | `"fixtures": null` (nothing to replay); `requests: 1` either way at scaffold time |
 | `measured` cell | follows `backend.mode` | the same line: `Provenance: scripted. Not measured live: a pipeline check, not a Jev result.` |
@@ -550,10 +649,12 @@ invented sign-in window (`jev_cookbook.synthetic_images.login_screen`; 6 `valida
 The command writes the files of the replay scaffold, then runs the new folder's own
 `build_fixtures.py` once. That script draws the images, saves them under the byte policy of
 [synthetic-images.md](synthetic-images.md#byte-stability-and-regeneration), and writes
-`assets-manifest.json` and `fixtures/`. `tools/new_recipe.py` itself needs only the standard
-library; that one step needs the installed package and Pillow, which the scaffolded
-`build_fixtures.py` imports (`pip install -e ".[dev]"`). If it fails, the folder is removed and the
-command exits with status 1.
+`assets-manifest.json` and `fixtures/`. The scaffold core needs only the standard library;
+image generation and its encoder check need the installed package and Pillow
+(`pip install -e ".[dev,ml]"`). After a successful image build, the command warns if the encoder
+is not canonical; regenerate new PNGs under the notebook constraints pin before committing.
+If the build fails, the folder is removed and the command exits with status 1. Its diagnostic
+retains complete stdout and stderr, including output captured before a timeout.
 
 | File | What the image scaffold adds to the replay scaffold |
 | - | - |
@@ -565,6 +666,26 @@ command exits with status 1.
 | `request_budget.json` | `requests: 14`, `fixtures: "fixtures/responses.json"`, and `profile: {"images": 14, "distinct_images": 14}` ([backends.md](backends.md#actual-calls-and-distinct-requests)): the notebook decides each of the 14 examples once, and the reference sits once in each state, so each request is one copy of one distinct image. A recipe that repeats a reference or sends more than one image per request changes these two numbers with the count. The README's paragraph is rendered from this file, as for every scaffold. |
 | `tests/test_helpers.py` | Tests of `locate` (each outcome and each reason, and a grid of probabilities and thresholds), the replay-key test with `assets=`, a test that redraws every shared-scene image from its manifest entry (`check_reproducible`), `test_stored_answers_are_not_all_right`, which re-derives the presence threshold and requires a wrong `test` answer at or above it, and a test that pins both thresholds' objective (`target_accuracy=1.0`) in the committed `python-rule` cell source. |
 | `tests/test_build_fixtures.py` | The text scaffold's three guards, run in a temporary folder that also holds a copy of `assets/` (the third also checks that the images and `assets-manifest.json` come back unchanged), and a fourth: a picture that differs from the committed file is refused, not rewritten. |
+
+The image builder's public functions accept optional keyword-only `canvases`, `keys`, or
+`canvas` arguments. `main()` passes these within one build so each image is drawn once and
+each request is encoded and keyed once. Calls without these arguments compute fresh values,
+including the fixture test's `build_responses(ROWS)` call. `write_images` must add exactly one canvas per row of `ROWS`, in order (`main()` asserts it), because the other functions index `canvases` and `keys` by row. Put synthetic answer customizations
+in `answers_for` and preserve its optional `canvas` argument: both fixture writing and
+independent response generation call that function.
+
+`write_images` draws each row once and passes the whole batch to `synthetic_images.write_assets`.
+Paths, images, byte-policy comparisons and provenance are validated before any destination PNG
+changes; a late refused row leaves existing assets, manifest and fixtures unchanged. A later
+I/O failure or interruption during installation can still leave a partial batch: replacement
+is atomic per file, with no whole-batch rollback guarantee.
+
+The manifest redraw test never skips an all-custom scene set. Shared scenes are redrawn from
+their entries; custom entries must name a function defined in `build_fixtures.py`, whose
+fixture/image regeneration test checks saved bytes. Moving a custom generator to a different
+script requires extending both that test and the manifest coverage assertion. Notebook
+composition also refuses a missing replacement cell ID, so a renamed anchor cannot silently
+drop an image-specific cell.
 
 **Why `tests/test_build_fixtures.py` differs.** A PNG's bytes depend on the Pillow and zlib that
 wrote them, and the bytes are part of the replay key of each request that carries a picture. The
@@ -619,7 +740,7 @@ the recipe folder as working directory, and writes the outputs back in place.
 - The kernel is the interpreter running the tool (`sys.executable`). The name `python3` is
   resolved to that interpreter, not to whichever `python3` kernelspec Jupyter finds first, so a
   user-level kernelspec cannot change what the committed outputs were made with. The tool needs
-  `ipykernel` installed in that interpreter, which `pip install -e ".[dev]"` provides.
+  `ipykernel` installed in that interpreter, which `pip install -e ".[dev,ml]"` provides.
 - Stream output is coalesced, so a printed line is never split into two outputs by a flush that
   lands between its text and its newline; without that, re-execution was not byte-identical under
   load. A kernel that dies (a crash, `os._exit`) fails the run with exit status 1 and leaves the

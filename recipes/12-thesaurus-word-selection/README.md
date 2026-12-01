@@ -15,16 +15,17 @@ reaches the model, and the rule that accepts the chosen option only when it was 
 *and* its `confidence` clears a threshold chosen on `validation` and then frozen. Unlike a Choice
 option that only ever means "the model could not decide," `keep_original` is a real, final answer
 here — it is the correct, scorable outcome whenever no candidate fits, and it is held to the same
-confidence gate as every other option rather than an automatic review, including when it is
+[confidence gate](../../docs/glossary.md#confidence-gate) as every other option rather than an automatic [review](../../docs/glossary.md#review), including when it is
 itself the wrong choice. The notebook shows three typed answers up close (a clear pick, a correct
 `keep_original`, and a wrong, confident pick), then the rule and the confidence sweep behind its
 threshold, then an evaluation that reports the share of selections inside each sentence's own
-acceptable set, how correctly the rule uses `keep_original`, and the coverage, accuracy and risk
+acceptable set, how correctly the rule uses `keep_original`, and the [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and [risk](../../docs/glossary.md#risk)
 the frozen threshold buys on `test`.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/12-thesaurus-word-selection
@@ -39,7 +40,7 @@ replays the stored answers in `fixtures/responses.json`, and imports only the st
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -73,7 +74,7 @@ moderate confidence (the threshold search on `validation` has to exclude it) and
 sentences are wrong at a confidence the frozen threshold does not catch, so the reported risk is
 non-zero: one names the wrong candidate, and one confidently answers `keep_original` when a real
 candidate fit — the fallback's own false-positive direction, which the `keep_original`
-precision/recall figures also report on. The share of selections inside each sentence's
+[precision](../../docs/glossary.md#precision)/[recall](../../docs/glossary.md#recall) figures also report on. The share of selections inside each sentence's
 acceptable set, the precision and recall of `keep_original`, and the coverage, accuracy and risk
 of the frozen rule all check that the pipeline works; they say nothing about how Jev performs, how
 fast it is, or what it costs. This recipe has no recorded fixtures.

@@ -6,11 +6,12 @@ Flag semantic mismatches between an approved task and a proposed tool action whi
 
 ## What it teaches
 
-A proposed tool action carries a binding -- the approval it claims to act under -- and Python checks that binding exactly: the approval must be the one actually on file for the action, active, with a use remaining, naming the right actor, the right tool and the right resource. That check reads no model answer and can refuse an action before one is ever asked for. Only once the binding holds does Jev answer two independent `Noul` propositions about whether the action's own text is a semantic fit for its approval's task; Python composes the binding check and the two propositions into one outcome, and the whole point of the recipe is the order: the model's answer can only ever add a hold, never grant an action Python has already refused, which a breakpoint-exact sweep of the full `[0, 1]` answer space proves rather than asserts.
+A proposed tool action carries a binding — the approval it claims to act under — and Python checks that binding exactly: the approval must be the one actually on file for the action, active, with a use remaining, naming the right actor, the right tool and the right resource. That check reads no model answer and can refuse an action before one is ever asked for. Only once the binding holds does Jev answer two independent `Noul` propositions about whether the action's own text is a semantic fit for its approval's task; Python composes the binding check and the two propositions into one outcome, and the whole point of the recipe is the order: the model's answer can only ever add a hold, never grant an action Python has already refused, which a breakpoint-exact sweep of the full `[0, 1]` answer space proves rather than asserts.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/41-approval-scope-review
@@ -23,7 +24,7 @@ The notebook runs from this folder with no network and no API key, replaying `fi
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -56,11 +57,11 @@ it reports, here and in the notebook.
 
 The offline run replays 35 hand-written (synthetic) requests with synthetic answers, some wrong
 on purpose: one on `test` confidently reads `intent_mismatch` as clear when gold says it is a
-mismatch, and because that reading clears both the business threshold and the confidence gate,
-it is confidently, wrongly executed — the one `test` mistake the task-level risk (`0.1000`)
+mismatch, and because that reading clears both the [business threshold](../../docs/glossary.md#business-threshold) and the [confidence gate](../../docs/glossary.md#confidence-gate),
+it is confidently, wrongly executed — the one `test` mistake the task-level [risk](../../docs/glossary.md#risk) (`0.1000`)
 reports, alongside two of thirty pooled business-rule decisions on `validation` that are wrong
 without ever being confidently executed. The business thresholds, the confidence gate, the
-precision and recall on each proposition, the task-level coverage, accuracy and risk, the
+[precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall) on each proposition, the task-level [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and risk, the
 baseline comparison and the exhaustive safety sweep are all checks that the pipeline works; they
 say nothing about how Jev performs, how fast it is, or what it costs.
 
@@ -68,6 +69,11 @@ On the synthetic `test` split, the whole rule (N=15) has coverage 0.6667, accura
 and risk 0.1000. Across the rows where the binding holds and the model's answers determine the
 outcome (N=8), coverage is 0.3750, accuracy is 0.6667 and risk is 0.3333. Of the 10 whole-set
 answers, Python denies seven and the composed rule labels three as executed.
+
+The coverage/risk plot compares `always_review`, the mechanism and `permission_only` as
+separate, unconnected policy points. They use different decision rules rather than successive
+thresholds of one rule, and each point reports its policy's own coverage and risk on the same
+`test` split.
 
 ## Pull request rules
 

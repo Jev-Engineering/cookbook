@@ -74,11 +74,28 @@ The backend requires `images=True` for image assets and Box questions, whatever
 `TypeSafe-Danger-Zone-Long-Context: true` on every request.
 The existing restriction on arbitrary `request_kwargs["extra_headers"]` still holds.
 
+Header provenance is recorded beside the response: `CallRecord.experimental_headers` holds the
+experimental names and values passed to the client on the answering attempt. The recorder's
+sidecar writes `experimental_headers` on every new success, failure and retried-attempt entry.
+It is `{}` when that attempt used neither header, or when nothing was sent (including a budget
+stop before a retry). The images entry follows the individual request, not the constructor's
+permission flag. Each retry snapshots its own headers.
+
+This metadata stays out of answer provenance, stored responses and replay keys: headers do not
+change the question. A replay or `merge_responses` therefore cannot enforce matching headers;
+keep the sidecar with the recording and use separate response files for experimental comparisons.
+A manually constructed `CallRecord` defaults to `experimental_headers=None` (unknown); new
+backend records always hold a dictionary, including `{}` when neither header was used.
+Older sidecars without `experimental_headers` still load, and overwriting keeps their entries
+under `superseded` without inventing metadata. A missing field on an old entry means the headers
+were not recorded, rather than proving none were sent.
+
 Pass raw image dictionaries using `decide(state, questions, assets=assets)` as described in
 [backends.md](backends.md#images-and-box). Before spending a request, the backend checks the
-assets, requires the images flag, and for a Box requires `jev-1.14.0` or `jev-preview`.
-Use the pinned `jev-1.14.0` for recordings. An unknown future version is refused for Box until
-support is verified; the text-only model behavior is unchanged. The API replaces references in
+assets, requires the images flag, and for a Box requires the pinned `jev-1.14.0`.
+The moving aliases `jev-latest` and `jev-preview` are refused for Box, as is `jev-1.13.0`, even
+though TypeSafe's SDK examples use `jev-preview`: the cookbook pins the version it verified. An
+unknown future version is refused for Box until support is verified; the text-only model behavior is unchanged. The API replaces references in
 string values; cookbook passes those strings through and converts assets into SDK `Image`
 objects for multipart upload. SDK 0.7.5 introduced this support
 ([changelog](https://docs.typesafe.ai/sdk/python/changelog)).
@@ -133,7 +150,8 @@ estimating tokens, and the cookbook has no estimator.
   response format, and `DecisionResult` rejects unknown fields, so it is kept beside the result:
   `backend.last_request_id`, `backend.request_ids`, `backend.records` (one `CallRecord` per
   successful call: replay key, model, request id, usage, date, `images` and `distinct_images`
-  (both 0 unless the call carried image assets) and `latency_seconds`, see [Latency](#latency))
+  (both 0 unless the call carried image assets), `experimental_headers` and `latency_seconds`,
+  see [Latency](#latency))
   and the recorder's optional sidecar.
 
 ## Budget guard
@@ -201,10 +219,20 @@ returning an SDK-style response. The backend requires no opt-in or key for it (i
 requests; a client without that parameter that retries inside itself is invisible to the budget,
 so build it with retries off.
 
+`request_kwargs` are copied when the backend is built. Each logical `decide` call snapshots
+its state, questions and options, and normalizes the state for transport once, before the first
+attempt is timed. Retries use that same request snapshot. The client receives an independent
+mutable copy per attempt, with fresh experimental headers, so mutating a payload cannot change
+the next retry or the caller's inputs. Injected clients should treat request payloads as
+read-only; values passed in `request_kwargs` must support deep copying.
+
 ## Latency
 
 Each HTTP attempt is timed with the backend's `clock` (default `time.perf_counter`, a monotonic
-clock; pass `clock=` to inject one in a test). The clock is read once immediately before
+clock; pass `clock=` to inject one in a test). An injected clock must return finite Python
+`float` readings in **seconds**, just as `time.perf_counter` does. Integer readings, including
+those from `time.perf_counter_ns`, are refused as measurements; convert nanoseconds to float
+seconds in your clock callable if needed. The clock is read once immediately before
 `client.system_one(...)` is called and once immediately after that call returns or raises. The
 difference, rounded to a nanosecond, is the attempt's `latency_seconds`.
 
@@ -222,6 +250,10 @@ call as seen from the machine that made it. It is not a server-side or model-onl
 Where it is kept:
 
 - `CallRecord.latency_seconds` and `backend.last_latency_seconds` hold the answering attempt's.
+- `LiveCallError.latency_seconds` and `LiveResponseError.latency_seconds` hold the failed
+  attempt's time. The recorder reads a failed line's latency from that exception, so another
+  call on the same backend cannot replace it before the ledger is written. Both default to
+  `None` for manually constructed errors; a call refused before sending also has no latency.
 - Each entry of `backend.last_retried` holds the `latency_seconds` of the failed attempt it
   describes.
 - The recorder's sidecar holds it on a `recorded` line (the answering attempt), on every entry of
@@ -231,11 +263,21 @@ Where it is kept:
   different clocks writes byte-identical response files.
 - `backend.ledger()`, the in-memory summary, has no latency field.
 
-A latency is null when the clock gave no usable reading: a difference that is negative or not
-finite, a clock that raises, or readings that cannot be subtracted. A call that took several
+A latency is null when either reading is not a finite `float`, the difference is negative or not
+finite, or the clock raises. Invalid timing does not discard the response or invent a duration.
+The caller supplies the unit: float readings in another unit cannot be identified by their type.
+A call that took several
 attempts has one latency for its answering attempt; the failed attempts' latencies are in
 `retried`, and the backoff between attempts is in none of them, so their sum is not the call's
 elapsed time.
+
+`last_latency_seconds`, `last_retried` and `last_request_id` are shared convenience views,
+meaningful only for serialized use of one backend: finish a call and read its views before
+starting another. `last_request_id` is the latest successful request's ID; it can still name an
+earlier success after a failed call. For a particular call's latency, the success record or
+raised exception retains its own measurement. Recording also requires exclusive use of the
+backend for the duration of `record`, as well as one writer per responses file: its attempt
+counts and retry list use backend-wide state.
 
 ### Reading a captured latency back
 
@@ -251,11 +293,37 @@ call; and `ValueError` for a latency that is not a finite, non-negative number, 
 YYYY-MM-DD date or a text model. The replay key does not include the model, so pass the replayed
 `DecisionResult` as `result`: the call raises `ValueError` unless the line's model equals
 `result.model` and its date is the date of the result's recorded answers, whether or not the line
-holds a latency. That catches an old ledger kept after the response was recorded again with another
+holds a latency. A result with no recorded answer raises `ValueError`, and an answer missing
+provenance raises `TypeError`, so a missing cross-check cannot count as a match.
+That catches an old ledger kept after the response was recorded again with another
 model or on another day, and one ledger shared by arms that differ in model or date. It cannot tell
 apart two recordings of the same request with the same model on the same day, which share a replay
 key, so keep one ledger per arm.
 [vision.md](vision.md#honest-accounting) shows the result feeding `run_record`.
+
+For several replay keys, use `load_ledger_latencies(ledger_path, replay_keys, *, results=None)`
+from `jev_cookbook.live`. It parses one file snapshot and returns a dictionary in the requested
+key order. Pass a mapping of selected keys to replayed results for the same model/date/provenance
+cross-check; missing results or `None` skip that check. Duplicate requested keys, non-string
+keys and results keys outside the selection are refused.
+
+```python
+from jev_cookbook.live import load_ledger_latencies
+
+captured = load_ledger_latencies(ledger, [key_a, key_b], results={key_a: result_a, key_b: result_b})
+# captured[key_a] is LedgerLatency, or None if that key has only failed/non-recorded entries.
+```
+
+Semantic checks apply only to selected current entries; an unrelated malformed recorded entry
+does not block a valid selected key. A selected malformed recorded entry raises, and an unknown
+key raises `KeyError`; no partial dictionary is returned after an error. JSON decoding errors,
+duplicate keys anywhere in the file and a non-object top level are refused even with an empty
+selection. Python's decoder accepts non-standard `NaN`/`Infinity` constants; numeric validation
+rejects them only in selected current entries, not in unselected or historical values.
+Missing/null latency preserves the selected entry's date/model;
+superseded and retried timings cannot replace it. No data is cached between calls: invoke the
+helper again to read an updated file. The single-key `load_ledger_latency` uses this same parser
+and validator.
 
 ## Recorder
 
@@ -310,8 +378,8 @@ report = record(
   record again with a pinned model). Pin the model to avoid this. The drift file lands next to the
   responses file, so the fixture validator will flag it as a stray file; that is intended, because
   it makes sure nobody commits it unnoticed.
-- One recorder per responses file: the merge is read-modify-write, and two recorders on one file
-  race.
+- One recorder per responses file, with exclusive use of its backend throughout `record`: the
+  merge is read-modify-write, and attempt counts and retry lists are shared backend state.
 - `RecordReport` lists `written`, `skipped` and `unchanged` keys, the number of attempts the
   backend made, and the returned model.
 - `ledger_path`: a JSON sidecar with one line for each call `record` makes to `decide` in this
@@ -325,21 +393,21 @@ report = record(
   there, and a path that is the same file as `responses_path` (including through a different
   spelling or a link). Never commit it as a fixture. It is rewritten atomically after every call.
   - A call that produced a response is `{replay_key: {status: "recorded", request_id, model, date,
-    input_tokens, output_tokens, latency_seconds, attempts, retried}}`, written before that
-    response is merged, so a merge conflict still leaves its request id. `request_id` is the id
+    input_tokens, output_tokens, latency_seconds, experimental_headers, attempts, retried}}`,
+    written before that response is merged, so a merge conflict still leaves its request id. `request_id` is the id
     of the answering attempt, and `latency_seconds` is that attempt's [latency](#latency).
     `attempts` is every HTTP attempt that call spent, the answering one included (1 when
     nothing was retried). `retried` lists the failed attempts it retried past, oldest first, as
-    `{error_type, http_status, request_id, latency_seconds}` (`http_status` and `request_id` are
-    null when the attempt got no response, for example a timeout; `latency_seconds` is that
+    `{error_type, http_status, request_id, latency_seconds, experimental_headers}` (`http_status`
+    and `request_id` are null when the attempt got no response, for example a timeout; `latency_seconds` is that
     attempt's own latency); it is `[]` when nothing was retried.
     `images` and `distinct_images` (the image copies and the distinct assets, counts only, never
     bytes or references) are added only when the call carried image assets; a text-only call's
     line has neither.
   - A call that produced nothing to record is written before the error is re-raised, as
     `{replay_key + "!failed-N": {status, error_type, http_status, request_id, model, date,
-    latency_seconds, attempts, retried}}`. `status` is `invalid_response` (the API answered but
-    the result failed validation, or contained the key), `error` (an HTTP or connection error, or any other
+    latency_seconds, experimental_headers, attempts, retried}}`. `status` is `invalid_response`
+    (the API answered but the result failed validation, or contained the key), `error` (an HTTP or connection error, or any other
     exception that ended the call, including a request refused before anything was sent),
     `timeout` or `budget_stopped`. `error_type`, `http_status` and `request_id` describe the last
     attempt (the one that ended the call; a timeout has no request id; for `budget_stopped`
@@ -385,6 +453,11 @@ ever fails them, `record` raises `LiveResponseError` naming the question and the
 example `confidence does not match the published Choice formula`) with the reported values, and
 attaches the parsed body as `.response`. Nothing is loosened and nothing is written for that
 response; the call is counted as spent. The orchestrator decides what to do next.
+
+Malformed responses remain failed calls: expected serialization, JSON decoding, provenance and
+numeric-validation errors become `LiveResponseError`. The error retains the request ID and a
+scrubbed parsed body when one was decoded; a body that could not be decoded has `response=None`.
+The sidecar records the failed attempt's headers and the failure counter includes that attempt.
 
 The first real recording confirms whether the API rounds its numbers at all. If it does not, the
 bounds should be tightened in their own reviewed change; if it rounds differently from two

@@ -11,14 +11,15 @@ apparent conflict. Jev reads both excerpts plus a temporal relationship Python a
 between their dates, and makes one `Choice`: a genuine factual disagreement, a difference
 explained by time, by the excerpts sharing a name but describing two different entities, by
 differing scope, or the named fallback, `not_conflicting`, for a pair that was never really in
-conflict. Python owns the state (including the computed temporal relationship), the confidence
-gate that decides which diagnoses are reported, and two zero-request baselines that show exactly
+conflict. Python owns the state (including the computed temporal relationship), the
+[confidence gate](../../docs/glossary.md#confidence-gate) that decides which diagnoses are reported, and two zero-request baselines that show exactly
 where Jev earns its keep against cheaper alternatives — and where, on this recipe's own
 fixtures, a cheap feature beats it instead.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/47-evidence-conflict-diagnosis
@@ -31,7 +32,7 @@ The notebook runs from this folder with no network and no API key, replaying `fi
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -64,7 +65,7 @@ A recorded recipe states the model version the API returned, the capture date an
 it reports, here and in the notebook.
 
 The offline run replays 36 invented excerpt pairs with hand-written (synthetic) answers, some
-wrong on purpose (one per scored split). Its accuracy, confusion matrix, and the baseline
+wrong on purpose (one per scored split). Its [accuracy](../../docs/glossary.md#accuracy), confusion matrix, and the baseline
 comparison check that the pipeline works; they say nothing about how Jev performs, how fast it
 is, or what it costs. This recipe has no recorded fixtures.
 

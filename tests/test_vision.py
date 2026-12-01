@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import dataclasses
 import datetime
 import hashlib
 import importlib.util
@@ -21,7 +22,7 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from jev_cookbook import Choice, Noul, Score, live, vision
+from jev_cookbook import Choice, Noul, NoulAnswer, Provenance, Score, live, vision
 from jev_cookbook._canonical import MAX_DEPTH, canonical_image_format
 from jev_cookbook.fixtures._scan import scan_text
 
@@ -705,6 +706,10 @@ def test_load_frames_rejects_empty_invalid_or_nonascending_times(image_path, tim
         vision.load_frames((timestamp, image_path) for timestamp in timestamps)
 
 
+def _accounting_answers(model="jev-test-model", date="2026-10-31"):
+    return {"q": NoulAnswer(0.5, Provenance.recorded(model, date))}
+
+
 @pytest.mark.parametrize("mode", ["synthetic", "scripted"])
 def test_run_record_does_not_turn_fixture_usage_into_measurements(mode):
     result = SimpleNamespace(
@@ -741,6 +746,7 @@ def test_run_record_reports_real_model_usage_and_only_explicit_measurements(mode
         usage=SimpleNamespace(input_tokens=50, output_tokens=8),
         latency_seconds=999,
         cost_usd=999,
+        answers=_accounting_answers(),
     )
     record = vision.run_record(result, mode=mode)
     assert record == {
@@ -759,7 +765,9 @@ def test_run_record_reports_real_model_usage_and_only_explicit_measurements(mode
 
 @pytest.mark.parametrize("usage", [None, {}, {"input_tokens": None, "output_tokens": None}])
 def test_run_record_preserves_unreported_token_counts_as_none(usage):
-    result = SimpleNamespace(source="recorded", model="jev-test-model", usage=usage)
+    result = SimpleNamespace(
+        source="recorded", model="jev-test-model", usage=usage, answers=_accounting_answers()
+    )
     record = vision.run_record(result, mode="recorded")
     assert record["input_tokens"] is None
     assert record["output_tokens"] is None
@@ -795,6 +803,7 @@ def test_run_record_validates_reported_token_counts(value):
         source="recorded",
         model="jev-test-model",
         usage={"input_tokens": value, "output_tokens": 8},
+        answers=_accounting_answers(),
     )
     with pytest.raises(ValueError):
         vision.run_record(result, mode="recorded")
@@ -803,7 +812,9 @@ def test_run_record_validates_reported_token_counts(value):
 @pytest.mark.parametrize("value", [True, -0.1, math.nan, math.inf])
 @pytest.mark.parametrize("field", ["measured_latency_seconds", "measured_cost_usd"])
 def test_run_record_rejects_invalid_explicit_measurements(value, field):
-    result = SimpleNamespace(source="recorded", model="jev-test-model", usage=None)
+    result = SimpleNamespace(
+        source="recorded", model="jev-test-model", usage=None, answers=_accounting_answers()
+    )
     with pytest.raises(ValueError):
         vision.run_record(result, mode="recorded", **{field: value})
 
@@ -819,6 +830,7 @@ RECORDED = SimpleNamespace(
     source="recorded",
     model="jev-1.13.0",
     usage=SimpleNamespace(input_tokens=50, output_tokens=8),
+    answers=_accounting_answers(model="jev-1.13.0"),
 )
 SIX_KEYS = {"mode", "model", "input_tokens", "output_tokens", "latency_seconds", "cost_usd"}
 
@@ -926,8 +938,9 @@ def test_measured_latency_flows_from_the_ledger_into_a_recorded_row(tmp_path):
 
 
 def _dated(date):
-    answer = SimpleNamespace(provenance=SimpleNamespace(date=date))
-    return SimpleNamespace(**vars(RECORDED), answers={"q": answer})
+    return SimpleNamespace(
+        **{**vars(RECORDED), "answers": _accounting_answers(model=RECORDED.model, date=date)}
+    )
 
 
 @pytest.mark.parametrize("mode", ["recorded", "live"])
@@ -939,6 +952,42 @@ def test_a_capture_date_must_be_the_date_on_the_recorded_answers(mode):
         vision.run_record(result, mode=mode, capture_date="2026-11-01")
     # Without a capture date nothing is compared.
     assert "capture_date" not in vision.run_record(result, mode=mode)
+
+
+@pytest.mark.parametrize("mode", ["recorded", "live"])
+@pytest.mark.parametrize("capture_date", [None, "1999-01-01"])
+@pytest.mark.parametrize(
+    "answers",
+    [{}, {"q": NoulAnswer(0.5, Provenance.synthetic())}],
+    ids=["empty", "synthetic-only"],
+)
+def test_run_record_requires_an_actual_recorded_answer(mode, capture_date, answers):
+    result = SimpleNamespace(**{**vars(RECORDED), "answers": answers})
+    with pytest.raises(ValueError, match="at least one recorded answer"):
+        vision.run_record(result, mode=mode, capture_date=capture_date)
+
+
+@pytest.mark.parametrize("mode", ["recorded", "live"])
+@pytest.mark.parametrize("capture_date", [None, "2026-10-31"])
+def test_run_record_explains_missing_answer_provenance(mode, capture_date):
+    result = SimpleNamespace(**{**vars(RECORDED), "answers": {"q": SimpleNamespace()}})
+    with pytest.raises(TypeError, match="answer must provide provenance"):
+        vision.run_record(result, mode=mode, capture_date=capture_date)
+
+
+@pytest.mark.parametrize("mode", ["recorded", "live"])
+@pytest.mark.parametrize("date", [None, "", "2026-13-01", "20261031", 20261031])
+def test_run_record_refuses_recorded_provenance_without_a_real_date(mode, date):
+    provenance = SimpleNamespace(source="recorded", model=RECORDED.model, date=date)
+    answers = {"q": SimpleNamespace(provenance=provenance)}
+    result = SimpleNamespace(**{**vars(RECORDED), "answers": answers})
+    with pytest.raises(ValueError, match="requires a YYYY-MM-DD date"):
+        vision.run_record(result, mode=mode)
+
+
+def test_run_record_refuses_a_result_without_answers():
+    with pytest.raises(ValueError, match="at least one recorded answer"):
+        vision.run_record(SimpleNamespace(source="recorded", model=RECORDED.model), mode="recorded")
 
 
 def _deep(levels):
@@ -986,6 +1035,24 @@ def test_context_size_has_exactly_two_keys_and_none_names_tokens():
     assert set(size) == {"characters", "utf8_bytes"}
     assert not any("token" in key.lower() for key in size)
     assert all(type(value) is int for value in size.values())
+
+
+def test_context_size_reuses_the_key_including_walker(monkeypatch):
+    walked = []
+    real_walker = vision._string_values
+
+    def walk(value, *, include_keys=False):
+        walked.append(include_keys)
+        yield from real_walker(value, include_keys=include_keys)
+
+    monkeypatch.setattr(vision, "_string_values", walk)
+    state = {"é": ["x", {"k": "x"}]}
+    assert vision.context_size(state, {"q": Noul(instructions={"i": "€"})}) == {
+        "characters": 7,
+        "utf8_bytes": 10,
+    }
+    assert walked == [True, True, True, True]
+    assert state == {"é": ["x", {"k": "x"}]}
 
 
 def test_context_size_of_one_question_plus_the_state_is_the_per_question_count():
@@ -1061,7 +1128,9 @@ def test_comparison_table_refuses_none_in_a_column_computed_locally(column):
 
 
 def test_comparison_table_prints_not_measured_wherever_a_value_is_none():
-    unreported = SimpleNamespace(source="recorded", model="jev-1.13.0", usage=None)
+    unreported = SimpleNamespace(
+        source="recorded", model="jev-1.13.0", usage=None, answers=RECORDED.answers
+    )
     rows = [
         {
             **_row(SimpleNamespace(source="synthetic"), "full", mode="synthetic", n=4),
@@ -1100,7 +1169,13 @@ def test_comparison_table_prints_not_measured_wherever_a_value_is_none():
 def test_comparison_table_reads_not_measured_for_a_none_in_each_measured_column(column):
     table = vision.comparison_table([{"mode": "recorded", column: None}])
     assert table.splitlines()[-1].split("  ")[-1].strip() == "not measured"
-    assert vision.comparison_table([{"mode": "recorded", column: 5}]).splitlines()[-1].endswith("5")
+    if column == "model":
+        with pytest.raises(ValueError, match="model"):
+            vision.comparison_table([{"mode": "recorded", column: 5}])
+    else:
+        row = {"mode": "recorded", "model": "jev-test-model", "capture_date": "2026-10-31", "n": 1}
+        cells = re.split(r"  +", vision.comparison_table([{**row, column: 5}]).splitlines()[-1])
+        assert cells[2] == "5"
 
 
 def test_comparison_table_shows_a_missing_key_as_a_dash_and_accepts_any_iterable():
@@ -1321,7 +1396,37 @@ def test_report_mixed_outcomes_by_hand():
         "hit_rate": 5,
         "false_positive_rate": 4,
         "correct_absent_rate": 4,
+        "review_rate": 9,
     }
+    # One present and one absent target went to review: 2 of all 9 examples.
+    assert report.n_review == 2
+    assert report.review_rate == pytest.approx(2 / 9)
+
+
+def test_review_rate_counts_both_sides_and_is_nan_only_without_examples():
+    report = vision.localization_report(
+        [ABSENT, ABSENT, PRESENT], [("review", None), ("review", None), ("review", None)]
+    )
+    assert (report.n_review, report.review_rate) == (3, 1.0)
+    report = vision.localization_report([PRESENT, ABSENT], [("located", SAME), ("absent", None)])
+    assert (report.n_review, report.review_rate) == (0, 0.0)
+    empty = dataclasses.replace(
+        report,
+        n_total=0,
+        n_present=0,
+        n_absent=0,
+        present_located=0,
+        correct_absents=0,
+        hits=0,
+        ious=(),
+    )
+    assert math.isnan(empty.review_rate)
+    # Reviews with no examples (possible only for a hand-built report): NaN, not ZeroDivisionError.
+    reviewed = vision.localization_report([PRESENT], [("review", None)])
+    assert reviewed.n_review == 1
+    inconsistent = dataclasses.replace(reviewed, n_total=0)
+    assert inconsistent.n_review == 1 and inconsistent.n_total == 0
+    assert math.isnan(inconsistent.review_rate)
 
 
 def test_report_all_absent_has_no_iou_and_no_invented_zero():
@@ -1468,6 +1573,7 @@ def test_report_prints_every_denominator_for_the_documented_example():
         "sent to review 1",
         "  false positive rate: 1/3 = 0.3333 (denominator 3: all absent targets)",
         "  correct absent rate: 1/3 = 0.3333 (denominator 3: all absent targets)",
+        "Sent to review, present and absent together: 2/7 = 0.2857 (denominator 7: all examples)",
     ]
 
 
@@ -2552,3 +2658,165 @@ def test_prepare_image_reports_damaged_exif_as_a_value_error():
     image.info["exif"] = b"Exif\x00\x00II*\x00"  # a header and nothing else
     with pytest.raises(ValueError, match="EXIF data is damaged"):
         vision.prepare_image(image)
+
+
+# --- model_comparison ----------------------------------------------------------------------
+
+
+def _arm(label, model, mode="recorded"):
+    if mode in ("synthetic", "scripted"):
+        return {
+            **vision.run_record(SimpleNamespace(source="synthetic"), mode=mode, n=1),
+            "label": label,
+        }
+    result = SimpleNamespace(
+        source="recorded",
+        model=model,
+        usage=RECORDED.usage,
+        answers=_accounting_answers(model=model),
+    )
+    dated = {"capture_date": "2026-10-31"} if mode == "recorded" else {}
+    return {**vision.run_record(result, mode=mode, n=1, **dated), "label": label}
+
+
+PINNED = {"old": "jev-1.13.0", "new": "jev-1.14.0"}
+
+
+def test_a_model_comparison_of_two_pinned_arms_with_different_models_passes_unchanged():
+    rows = [_arm("old", "jev-1.13.0"), _arm("new", "jev-1.14.0", mode="live")]
+    checked = vision.model_comparison(rows, PINNED)
+    assert checked == rows and checked is not rows
+    assert checked[0] is not rows[0]  # a new list of new rows; the input is not mutated
+    vision.comparison_table(checked)
+
+
+def test_a_model_comparison_refuses_two_arms_answered_by_the_same_model():
+    rows = [_arm("old", "jev-1.14.0"), _arm("new", "jev-1.14.0")]
+    same = {"old": "jev-1.14.0", "new": "jev-1.14.0"}
+    with pytest.raises(ValueError, match="'old' and 'new' were both answered by 'jev-1.14.0'"):
+        vision.model_comparison(rows, same)
+
+
+def test_a_model_comparison_refuses_arms_whose_responses_were_swapped():
+    rows = [_arm("old", "jev-1.14.0"), _arm("new", "jev-1.13.0")]
+    with pytest.raises(
+        ValueError, match="arm 'old' requested 'jev-1.13.0' but was answered by 'jev-1.14.0'"
+    ):
+        vision.model_comparison(rows, PINNED)
+
+
+def test_a_model_comparison_refuses_the_same_model_requested_for_both_arms_when_answers_differ():
+    rows = [_arm("old", "jev-1.13.0"), _arm("new", "jev-1.14.0")]
+    with pytest.raises(ValueError, match="arm 'old' requested 'jev-1.14.0' but was answered by"):
+        vision.model_comparison(rows, {"old": "jev-1.14.0", "new": "jev-1.14.0"})
+
+
+@pytest.mark.parametrize("returned", ["jev-latest", "jev-preview", "jev-1.14.0 ", "jev-9.9.9"])
+def test_a_model_comparison_refuses_an_arm_answered_by_other_than_its_pinned_request(returned):
+    rows = [_arm("old", "jev-1.13.0"), _arm("new", returned)]
+    with pytest.raises(
+        ValueError, match=f"arm 'new' requested 'jev-1.14.0' but was answered by '{returned}'"
+    ):
+        vision.model_comparison(rows, PINNED)
+
+
+@pytest.mark.parametrize(
+    "alias",
+    [
+        "jev-latest",
+        "jev-preview",
+        "jev-1.14",
+        "Jev-1.14.0",
+        "jev-1.14.0-rc1",
+        "xjev-1.14.0",
+        "",
+        None,
+    ],
+)
+def test_a_model_comparison_refuses_a_moving_or_unpinned_requested_model(alias):
+    rows = [_arm("old", "jev-1.13.0"), _arm("new", "jev-1.14.0")]
+    with pytest.raises(ValueError, match="needs a pinned model"):
+        vision.model_comparison(rows, {**PINNED, "new": alias})
+
+
+@pytest.mark.parametrize("mode", ["synthetic", "scripted"])
+def test_a_model_comparison_refuses_a_synthetic_or_scripted_arm(mode):
+    rows = [_arm("old", "jev-1.13.0"), _arm("new", None, mode=mode)]
+    with pytest.raises(ValueError, match="needs recorded or live rows"):
+        vision.model_comparison(rows, PINNED)
+
+
+@pytest.mark.parametrize(
+    "rows, requested, message",
+    [
+        ([], {}, "at least two arms"),
+        ([{"label": "old", "mode": "recorded", "model": "jev-1.13.0"}], PINNED, "at least two"),
+        (
+            [
+                {"mode": "recorded", "model": "a"},
+                {"label": "new", "mode": "recorded", "model": "b"},
+            ],
+            PINNED,
+            "non-empty text label",
+        ),
+        (
+            [{"label": "old", "mode": "recorded", "model": "a"}] * 2,
+            PINNED,
+            "labels must be unique",
+        ),
+        (
+            [
+                {"label": "old", "mode": "recorded", "model": "a"},
+                {"label": "x", "mode": "recorded"},
+            ],
+            PINNED,
+            "must name exactly the arms",
+        ),
+        (
+            [
+                {"label": "old", "mode": "recorded", "model": "jev-1.13.0"},
+                {"label": "new", "mode": "live"},
+            ],
+            PINNED,
+            "'new' has no returned model",
+        ),
+    ],
+)
+def test_a_model_comparison_refuses_malformed_arms(rows, requested, message):
+    with pytest.raises(ValueError, match=message):
+        vision.model_comparison(rows, requested)
+
+
+def test_the_documented_model_comparison_prints_what_the_docs_show_and_refuses_an_alias():
+    text = (_DOCS / "vision.md").read_text("utf-8")
+    text = text[text.index("### Comparing models\n") :]
+    start = text.index("from jev_cookbook.vision import comparison_table, model_comparison")
+    code = text[start : text.index("```", start)]
+    printed = text[text.index("```text\n", start) + len("```text\n") :]
+    printed = printed[: printed.index("```")]
+    usage = SimpleNamespace(input_tokens=61, output_tokens=0)
+    namespace = {
+        "old_result": SimpleNamespace(
+            source="recorded",
+            model="jev-1.13.0",
+            usage=usage,
+            answers=_accounting_answers(model="jev-1.13.0"),
+        ),
+        "new_result": SimpleNamespace(
+            source="recorded",
+            model="jev-1.14.0",
+            usage=usage,
+            answers=_accounting_answers(model="jev-1.14.0"),
+        ),
+    }
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        exec(compile(code, "docs/vision.md", "exec"), namespace)
+    assert out.getvalue() == printed
+
+    stated = " ".join(text[text.index("raises `ValueError: ") :].split("`")[1].split())
+    aliased = code.replace('"1.14": "jev-1.14.0"', '"1.14": "jev-latest"')
+    assert aliased != code
+    with pytest.raises(ValueError) as caught:
+        exec(compile(aliased, "docs/vision.md", "exec"), namespace)
+    assert f"ValueError: {caught.value}" == stated

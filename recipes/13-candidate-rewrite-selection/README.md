@@ -11,22 +11,23 @@ candidate-rewrite identifiers, `candidate_1`, `candidate_2` and `candidate_3`, a
 fallback `no_suitable_rewrite` the use case names for an item where none of the three candidates
 both preserves the original sentence's meaning and matches the requested tone. The three
 candidates are generated ahead of time by ordinary Python, from fixed, fabricated candidate sets
--- never by calling a text model -- and Python deliberately varies which position holds the
+— never by calling a text model — and Python deliberately varies which position holds the
 correct rewrite (when one exists) across the fixture set, because a `Choice`'s option order is
 part of its replay key and jev-1.13 is documented to lean toward whichever option comes first.
 Python owns everything else: which candidate sits at which position, the rule that returns a
 confident candidate's own text, keeps the original sentence unchanged whenever Jev says no
 candidate fits (whatever its confidence, since there is no stored rewrite a confidence check
-could protect there), and sends anything else uncertain to an explicit `review` outcome instead
+could protect there), and sends anything else uncertain to an explicit [`review`](../../docs/glossary.md#review) outcome instead
 of guessing. The notebook shows three typed answers up close (an item where two candidates both
 keep the meaning and only one matches the tone, an item where no candidate fits, and a
 `validation` item whose stored answer is simply wrong), then the rule, then an evaluation that
-reports top-1 accuracy, `no_suitable_rewrite`'s own precision and recall, and a selective
-coverage, accuracy and risk computed from what the rule actually did.
+reports top-1 [accuracy](../../docs/glossary.md#accuracy), `no_suitable_rewrite`'s own [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall), and a selective
+[coverage](../../docs/glossary.md#coverage), accuracy and [risk](../../docs/glossary.md#risk) computed from what the rule actually did.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/13-candidate-rewrite-selection
@@ -39,7 +40,7 @@ The notebook runs from this folder with no network and no API key, replaying `fi
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for
 the `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt`
 (Python 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to
-execute the notebook -- `.[dev]` above is for `ruff` and `pytest`, which that job does not run;
+execute the notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run;
 see [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -68,7 +69,7 @@ through with `BudgetExceeded`. Never put a key in a notebook, a fixture, or any 
 The committed run replays 40 invented sentence-rewrite items with hand-written (synthetic)
 answers, four of them wrong on purpose and in different ways. One is in `validation` itself: a
 refund-refusal rewrite read as acceptably sympathetic when it is actually flat and neutral,
-confidently enough that it is what drives the frozen confidence gate up to exclude it (two
+confidently enough that it is what drives the frozen [confidence gate](../../docs/glossary.md#confidence-gate) up to exclude it (two
 genuinely correct but low-confidence items are swept up with it, the coverage cost of that
 choice). The other three are in `test`: one wrong and confident through the gate (a late-fee
 refusal read the same flat way), one wrong and not confident through the un-gated

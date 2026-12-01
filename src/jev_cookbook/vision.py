@@ -1,7 +1,8 @@
 """Local images, rectangle geometry and small, explicit vision evaluation helpers.
 
 Images are raw HTTP asset dictionaries, never SDK objects. Geometry accepts normalized
-edge mappings or objects with a ``box`` attribute; no answer classes are imported.
+edge mappings or objects with a ``box`` attribute. Accounting accepts typed results or
+compatible objects with answer provenance.
 """
 
 from __future__ import annotations
@@ -13,20 +14,32 @@ import io
 import math
 import re
 import struct
-from collections.abc import Iterable, Iterator, Mapping
+import unicodedata
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 from numbers import Integral, Real
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from PIL import Image, ImageDraw, UnidentifiedImageError
 
-from ._canonical import MAX_DEPTH, canonical_image_format, check_depth
+from ._canonical import (
+    canonical_image_format,
+    check_question_depth,
+    is_iso_date,
+    recorded_answer_dates,
+)
+from ._canonical import finite_number as _number
+from ._paths import AssetPathError, resolve_asset_path
+from .answers import DecisionResult
 from .backends import _check_request, _string_values
 from .evaluation import sum_usage
-from .style import INK, PAPER, PINK, _is_iso_date
+from .style import INK, PAPER, PINK
+
+if TYPE_CHECKING:
+    from .live import LedgerLatency
 
 __all__ = [
     "DEFAULT_MAX_TILES",
@@ -57,6 +70,7 @@ __all__ = [
     "load_frames",
     "localization_metrics",
     "localization_report",
+    "model_comparison",
     "normalized_box",
     "normalized_to_pixels",
     "preflight_image_request",
@@ -133,6 +147,21 @@ def _image_format(data: bytes) -> str:
     return fmt
 
 
+def _decode_base64(encoded: str) -> bytes:
+    """Decode correctly padded base64, with the same rule on every supported Python version.
+
+    Require complete groups of four and allow ``=`` only in the final two positions, even when
+    Python's strict decoder permits excess padding. This lets :func:`_encoded_size` calculate
+    the decoded length of accepted strings. Unused trailing bits may be nonzero.
+    """
+    if len(encoded) % 4 or encoded.find("=", 0, -2) != -1:
+        raise ValueError("data_base64 must be standard base64 without whitespace")
+    try:
+        return base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("data_base64 must be standard base64 without whitespace") from exc
+
+
 def validate_image_asset(asset: Mapping[str, Any]) -> bytes:
     """Validate a raw image asset and return its original encoded bytes.
 
@@ -150,48 +179,11 @@ def validate_image_asset(asset: Mapping[str, Any]) -> bytes:
         raise ValueError("data_base64 must be a base64 string")
     if len(encoded) > 4 * ((_MAX_IMAGE_BYTES + 2) // 3):
         raise ValueError("image exceeds the 16 MiB file limit")
-    try:
-        data = base64.b64decode(encoded, validate=True)
-    except (binascii.Error, ValueError) as exc:
-        raise ValueError("data_base64 must be standard base64 without whitespace") from exc
+    data = _decode_base64(encoded)
     detected = _image_format(data)
     if detected != declared:
         raise ValueError("declared image format does not match the image bytes")
     return data
-
-
-class AssetPathError(ValueError):
-    """An asset path is absolute, a URL, or resolves (through ``..`` or a symlink) outside its root."""
-
-
-def resolve_asset_path(path: str | Path, *, root: str | Path) -> Path:
-    """Resolve ``path`` (relative to ``root``) to a real file path that must stay inside ``root``.
-
-    Use this, or the ``root=`` argument of the loaders that call it, for any path that comes
-    from data such as a fixture ``fields`` value. Absolute paths, drive-qualified paths, URLs,
-    and relative paths that leave ``root`` through ``..`` or through a symlink all raise
-    :class:`AssetPathError` (a ``ValueError``) before any file is opened. Symlinks are followed
-    first and the *real* path is compared to the real ``root``, so a link inside the recipe
-    folder that points outside it is refused; ``assets/../assets/a.png`` stays allowed.
-    A contained path that does not exist is still returned (resolved), so opening it raises
-    ``FileNotFoundError``.
-    """
-    text = str(path)
-    if "://" in text or text.startswith("data:"):
-        raise AssetPathError("image_asset requires a local file path, not a URL")
-    relative = Path(path)
-    if relative.is_absolute() or relative.anchor:
-        raise AssetPathError(f"asset path {text!r} must be relative to the recipe folder")
-    try:
-        base = Path(root).resolve()
-        resolved = (base / relative).resolve()
-    except (OSError, RuntimeError) as exc:  # symlink loop, unreadable component
-        raise AssetPathError(f"asset path {text!r} cannot be resolved") from exc
-    if not resolved.is_relative_to(base):
-        raise AssetPathError(
-            f"asset path {text!r} resolves outside the recipe folder {str(root)!r}"
-        )
-    return resolved
 
 
 def image_asset(path: str | Path, *, root: str | Path | None = None) -> dict[str, str]:
@@ -276,6 +268,20 @@ class ImageRequestProfile:
     def __post_init__(self) -> None:
         object.__setattr__(self, "per_question", MappingProxyType(dict(self.per_question)))
 
+    def __hash__(self) -> int:
+        # The generated ``__hash__`` would hash the ``per_question`` proxy, which is unhashable.
+        # Equality compares that mapping without regard to order, so the hash must too.
+        return hash(
+            (
+                self.distinct_assets,
+                self.distinct_bytes,
+                self.copies,
+                self.expanded_bytes,
+                self.state_copies,
+                frozenset(self.per_question.items()),
+            )
+        )
+
 
 class ImageRequestTooLarge(ValueError):
     """A request's images exceed an aggregate cap; raised before anything is sent."""
@@ -287,9 +293,10 @@ def _encoded_size(asset: Mapping[str, Any]) -> int:
         encoded = asset["data_base64"]
     except (KeyError, TypeError):
         raise ValueError("image asset needs data_base64") from None
-    if not isinstance(encoded, str) or len(encoded) % 4:
+    padding = len(encoded) - len(encoded.rstrip("=")) if isinstance(encoded, str) else 0
+    if not isinstance(encoded, str) or len(encoded) % 4 or padding > 2:
         raise ValueError("data_base64 must be a padded base64 string")
-    return len(encoded) // 4 * 3 - (len(encoded) - len(encoded.rstrip("=")))
+    return len(encoded) // 4 * 3 - padding
 
 
 def image_request_profile(
@@ -356,35 +363,60 @@ def preflight_image_request(profile: ImageRequestProfile) -> None:
     not added here, and the request-body cap (JSON, base64 text and multipart framing) is not
     modelled at all.
     """
-    mib = 1024 * 1024
+    # With encoded file sizes every distinct asset counted here is also counted at least once in
+    # ``expanded_bytes``, so ``expanded_bytes >= distinct_bytes`` always holds and this first
+    # check can fire only when the expanded check below would fire too. It decides which message
+    # is shown; it is not independent coverage of the API's distinct-image cap, which the API
+    # measures after processing and this module cannot see.
     if profile.distinct_bytes > REQUEST_IMAGE_LIMITS["distinct_bytes"]:
         raise ImageRequestTooLarge(
             f"the request's {profile.distinct_assets} distinct image(s) are "
-            f"{profile.distinct_bytes / mib:.1f} MiB, over the 32 MiB cap on all images in a "
+            f"{_bytes_text(profile.distinct_bytes)}, over the "
+            f"{_cap_text(REQUEST_IMAGE_LIMITS['distinct_bytes'])} cap on all images in a "
             "request; use fewer or smaller images. Nothing was sent."
         )
     if profile.expanded_bytes > REQUEST_IMAGE_LIMITS["expanded_bytes"]:
         raise ImageRequestTooLarge(
             f"the request expands to {profile.copies} image copies of "
-            f"{profile.expanded_bytes / mib:.1f} MiB, over the 32 MiB cap on the expanded request "
+            f"{_bytes_text(profile.expanded_bytes)}, over the "
+            f"{_cap_text(REQUEST_IMAGE_LIMITS['expanded_bytes'])} cap on the expanded request "
             f"(each use of a reference adds the image again; {profile.state_copies} in the state, "
-            f"per question {dict(profile.per_question)}). Put a shared image in the state once "
-            "and refer to it by path, or use fewer references. Nothing was sent."
+            f"{_question_copies_text(profile.per_question)}). Put a shared image in the state "
+            "once and refer to it by path, or use fewer references. Nothing was sent."
         )
 
 
-def _number(value: Any, name: str, *, unit: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, Real):
-        raise ValueError(f"{name} must be a finite number")
-    try:
-        number = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} must be a finite number") from exc
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be a finite number")
-    if number < 0 or (unit and number > 1):
-        raise ValueError(f"{name} must be {'in [0, 1]' if unit else 'non-negative'}")
-    return number
+def _cap_text(cap: int) -> str:
+    """A cap as exact bytes with its MiB size, both taken from the limit: "33,554,432-byte (32 MiB)"."""
+    return f"{cap:,}-byte ({cap / (1024 * 1024):g} MiB)"
+
+
+def _bytes_text(size: int) -> str:
+    """``size`` as exact bytes with an approximate MiB beside it.
+
+    The exact count is what tells a request one byte over the cap from one at it; a MiB figure
+    alone rounds both to "32.0 MiB".
+    """
+    return f"{size:,} bytes (about {size / (1024 * 1024):.1f} MiB)"
+
+
+_LISTED_QUESTIONS = 10
+
+
+def _question_copies_text(per_question: Mapping[str, int]) -> str:
+    """The questions that hold copies, at most ``_LISTED_QUESTIONS`` of them; zeros are left out.
+
+    The questions with the most copies come first (ties in the request's order), so the ones
+    that push a request over the cap are never the ones cut off into "and N more".
+    """
+    holding = {name: count for name, count in per_question.items() if count}
+    if not holding:
+        return "none in any question"
+    ranked = sorted(holding.items(), key=lambda item: -item[1])
+    shown = dict(ranked[:_LISTED_QUESTIONS])
+    more = len(holding) - len(shown)
+    tail = f" and {more} more question(s) with copies" if more else ""
+    return f"per question {shown}{tail}"
 
 
 def _positive_int(value: Any, name: str) -> int:
@@ -1096,7 +1128,10 @@ class LocalizationReport:
     present targets with IoU >= ``iou_threshold``) over ``n_present``. A mean or rate with an
     empty denominator is NaN. ``ious`` has one entry per example: the IoU of a located present
     target, otherwise ``None``. Absent gold never contributes an IoU, and a review is never
-    counted as an absent prediction. ``str(report)`` names every denominator.
+    counted as an absent prediction. ``n_review`` is every example sent to review, present and
+    absent gold together, and ``review_rate`` is ``n_review / n_total`` (NaN only for a hand-built report with
+    ``n_total == 0``: ``localization_report`` never returns zero examples). ``str(report)`` names
+    every denominator.
     """
 
     n_total: int
@@ -1144,6 +1179,20 @@ class LocalizationReport:
         return _rate(self.correct_absents, self.n_absent)
 
     @property
+    def n_review(self) -> int:
+        """Examples sent to review, present and absent gold together: ``present_review +
+        absent_review``."""
+        return self.present_review + self.absent_review
+
+    @property
+    def review_rate(self) -> float:
+        """``n_review / n_total``: the share of all examples sent to review, one number for the
+        cost of the review branch. ``localization_report`` never returns a report with zero examples
+        (it raises ``ValueError`` on empty input), so NaN applies only to a report built by hand
+        with ``n_total == 0``."""
+        return _rate(self.n_review, self.n_total)
+
+    @property
     def denominators(self) -> dict[str, int]:
         """The denominator of every mean and rate in the report, by name."""
         return {
@@ -1152,6 +1201,7 @@ class LocalizationReport:
             "hit_rate": self.n_present,
             "false_positive_rate": self.n_absent,
             "correct_absent_rate": self.n_absent,
+            "review_rate": self.n_total,
         }
 
     def __str__(self) -> str:
@@ -1174,6 +1224,8 @@ class LocalizationReport:
                 + _share(self.false_positives, self.n_absent, "all absent targets"),
                 "  correct absent rate: "
                 + _share(self.correct_absents, self.n_absent, "all absent targets"),
+                "Sent to review, present and absent together: "
+                + _share(self.n_review, self.n_total, "all examples"),
             ]
         )
 
@@ -1283,20 +1335,29 @@ def load_frames(
 
 # The four modes of a run_record row.
 _MODES = ("synthetic", "scripted", "recorded", "live")
+_MEASUREMENT_FIELDS = ("model", "input_tokens", "output_tokens", "latency_seconds", "cost_usd")
+
+
+class _Unset:
+    """Distinguish omitted split measurements from explicitly supplied None."""
+
+
+_UNSET = _Unset()
 
 
 def _recorded_dates(result: Any) -> set[str]:
-    """The provenance dates on a result's answers (empty for a result without dated answers)."""
-    return {
-        answer.provenance.date
-        for answer in getattr(result, "answers", {}).values()
-        if answer.provenance.date
-    }
+    """Use the typed result accessor or the shared compatibility-object validation."""
+    if type(result) is DecisionResult:
+        recorded_date = result.recorded_date
+        if recorded_date is None:
+            raise ValueError("result must contain at least one recorded answer with provenance")
+        return {recorded_date}
+    return recorded_answer_dates(result)
 
 
 def _capture_date(value: Any) -> str:
     # The same rule as ``run_header``'s date: a real calendar date written exactly YYYY-MM-DD.
-    if not _is_iso_date(value):
+    if not is_iso_date(value):
         raise ValueError("capture_date must be a real calendar date written YYYY-MM-DD")
     return value
 
@@ -1305,28 +1366,59 @@ def run_record(
     result: Any,
     *,
     mode: str,
-    measured_latency_seconds: float | None = None,
+    measured: LedgerLatency | None = None,
+    measured_latency_seconds: float | None | _Unset = _UNSET,
     measured_cost_usd: float | None = None,
-    capture_date: str | None = None,
+    capture_date: str | None | _Unset = _UNSET,
     n: int | None = None,
 ) -> dict[str, Any]:
     """Make one accounting row without estimating tokens, latency or cost.
 
     ``result`` has the ``source``, ``model`` and ``usage`` attributes of DecisionResult.
     Synthetic/scripted records always contain null usage, latency, cost and model.
-    Recorded/live rows take reported tokens and only explicitly supplied measurements.
+    Recorded/live rows require at least one recorded answer with provenance, and take reported
+    tokens and only explicitly supplied measurements. An answer missing provenance raises
+    ``TypeError``; a result with no recorded answer raises ``ValueError``.
     Recorded latency must come from capture, never the elapsed time of replay: read it from
     the recorder's ledger with ``jev_cookbook.live.load_ledger_latency``.
+
+    Pass that ``LedgerLatency`` as ``measured`` to bind its latency, date and returned model.
+    Its date and model must match the result, even when its latency is None. A non-None
+    carrier cannot be combined with either ``measured_latency_seconds`` or ``capture_date``,
+    even explicitly None. ``measured=None`` is equivalent to omission; the effective omitted
+    defaults of both split keywords are None. ``measured_cost_usd`` remains independent.
+    Synthetic/scripted rows refuse any non-None carrier. No call infers ``n``.
 
     ``capture_date`` (a ``YYYY-MM-DD`` calendar date) and ``n`` (a positive integer: how many
     examples the row's numbers cover) become keys of the row only when they are given, so a row
     built without them has exactly the keys it had before they existed. A synthetic or scripted
     row refuses ``capture_date``, because no capture happened, and accepts ``n``. A recorded or
     live row refuses a ``capture_date`` that differs from the date on the result's recorded
-    answers.
+    answers. A non-None ``measured`` carrier also supplies the capture_date key.
     """
     if mode not in _MODES:
         raise ValueError("mode must be synthetic, scripted, recorded or live")
+    if measured is not None:
+        if measured_latency_seconds is not _UNSET or capture_date is not _UNSET:
+            raise ValueError("measured conflicts with measured_latency_seconds or capture_date")
+        from .live import LedgerLatency
+
+        if not isinstance(measured, LedgerLatency):
+            raise TypeError("measured must be a LedgerLatency or None")
+        if mode in ("synthetic", "scripted"):
+            raise ValueError("synthetic/scripted runs cannot report a measured carrier")
+        if (
+            not isinstance(measured.model, str)
+            or not measured.model.strip()
+            or measured.model == "synthetic"
+        ):
+            raise ValueError("measured.model must be a non-empty returned model")
+        capture_date = _capture_date(measured.date)
+        measured_latency_seconds = measured.latency_seconds
+    if measured_latency_seconds is _UNSET:
+        measured_latency_seconds = None
+    if capture_date is _UNSET:
+        capture_date = None
     extra: dict[str, Any] = {}
     if capture_date is not None:
         if mode in ("synthetic", "scripted"):
@@ -1334,9 +1426,7 @@ def run_record(
         extra["capture_date"] = _capture_date(capture_date)
     if n is not None:
         extra["n"] = _positive_int(n, "n")
-    row: dict[str, Any] = dict.fromkeys(
-        ("model", "input_tokens", "output_tokens", "latency_seconds", "cost_usd")
-    )
+    row: dict[str, Any] = dict.fromkeys(_MEASUREMENT_FIELDS)
     row["mode"] = mode
     if mode in ("synthetic", "scripted"):
         if getattr(result, "source", None) != "synthetic":
@@ -1353,9 +1443,11 @@ def run_record(
         or model == "synthetic"
     ):
         raise ValueError("recorded/live mode requires a recorded result with its returned model")
+    if measured is not None and measured.model != model:
+        raise ValueError("measured.model contradicts the result's returned model")
+    dates = _recorded_dates(result)
     if "capture_date" in extra:
-        dates = _recorded_dates(result)
-        if dates and dates != {extra["capture_date"]}:
+        if dates != {extra["capture_date"]}:
             raise ValueError(
                 f"capture_date {extra['capture_date']} contradicts the result's recorded answers, "
                 f"dated {sorted(dates)}"
@@ -1376,19 +1468,6 @@ def run_record(
     )
     row.update(extra)
     return row
-
-
-def _strings(value: Any) -> Iterator[str]:
-    """Every ``str`` in ``value`` at any depth: a bare string, list items, object keys and values."""
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, Mapping):
-        for key, part in value.items():
-            yield from _strings(key)
-            yield from _strings(part)
-    elif isinstance(value, (list, tuple)):
-        for part in value:
-            yield from _strings(part)
 
 
 def context_size(state: Any, questions: Mapping[str, Any]) -> dict[str, int]:
@@ -1416,18 +1495,13 @@ def context_size(state: Any, questions: Mapping[str, Any]) -> dict[str, int]:
     # here too, rather than counted as fewer characters than it has.
     state, questions = _check_request(state, questions)
     for name, question in questions.items():
-        # The per-part depth limit replay_key applies, so an over-deep part raises here too.
         content = question.to_dict()
-        check_depth(content.get("instructions"), f"question {name!r} instructions", MAX_DEPTH)
-        criteria = content.get("criteria")
-        parts = criteria.items() if isinstance(criteria, dict) else enumerate(criteria or ())
-        for label, part in parts:
-            check_depth(part, f"question {name!r} criteria[{label!r}]", MAX_DEPTH)
-    parts = list(_strings(state))
+        check_question_depth(content, name)
+    parts = list(_string_values(state, include_keys=True))
     for name, question in questions.items():
-        parts.extend(_strings(name))
-        parts.extend(_strings(getattr(question, "instructions", None)))
-        parts.extend(_strings(getattr(question, "criteria", None)))
+        parts.extend(_string_values(name, include_keys=True))
+        parts.extend(_string_values(getattr(question, "instructions", None), include_keys=True))
+        parts.extend(_string_values(getattr(question, "criteria", None), include_keys=True))
     try:
         utf8_bytes = sum(len(part.encode("utf-8")) for part in parts)
     except UnicodeEncodeError:
@@ -1448,10 +1522,44 @@ _TABLE_COLUMNS = (
     "capture_date",
     "n",
 )
-_MEASUREMENT_FIELDS = ("model", "input_tokens", "output_tokens", "latency_seconds", "cost_usd")
 _NOT_MEASURED = "not measured"
 # Columns that hold no measurement: "not measured" would be the wrong word for a missing value.
 _COMPUTED_COLUMNS = ("label", "characters", "utf8_bytes", "n")
+
+
+def _check_comparison_row(row: Mapping[str, Any]) -> None:
+    """Validate reporting data without coercing values used for rendering."""
+    if "label" in row and not isinstance(row["label"], str):
+        raise ValueError("label must be a string")
+    model = row.get("model")
+    if model is not None and (
+        not isinstance(model, str) or not model.strip() or model == "synthetic"
+    ):
+        raise ValueError("model must be a non-empty returned model")
+    if row.get("capture_date") is not None:
+        _capture_date(row["capture_date"])
+    for field in ("characters", "utf8_bytes", "input_tokens", "output_tokens"):
+        value = row.get(field)
+        if value is not None and (
+            isinstance(value, bool) or not isinstance(value, Integral) or value < 0
+        ):
+            raise ValueError(f"{field} must be a non-negative integer")
+    if "n" in row:
+        _positive_int(row["n"], "n")
+    for field in ("latency_seconds", "cost_usd"):
+        value = row.get(field)
+        if value is not None:
+            _number(value, field)
+            # Rendering preserves the original Real, whose sign can be lost by float underflow.
+            if value < 0:
+                raise ValueError(f"{field} must be non-negative")
+    if any(row.get(field) is not None for field in _MEASUREMENT_FIELDS if field != "model"):
+        if model is None:
+            raise ValueError("numeric measurements require a returned model")
+        if "n" not in row:
+            raise ValueError("numeric measurements require a positive n")
+        if row["mode"] == "recorded" and row.get("capture_date") is None:
+            raise ValueError("recorded numeric measurements require a capture_date")
 
 
 def comparison_table(rows: Iterable[Mapping[str, Any]]) -> str:
@@ -1471,6 +1579,15 @@ def comparison_table(rows: Iterable[Mapping[str, Any]]) -> str:
     ``synthetic`` or ``scripted`` but whose model, tokens, latency, cost or capture date is not
     ``None`` (such a row did not come from :func:`run_record`), and for a ``None`` in a column
     computed locally (label, mode, characters, utf8_bytes, n), where "not measured" would be wrong.
+    Labels must be strings; non-null models must be nonblank returned model strings, and
+    non-null dates must be canonical calendar dates. Counts must be non-negative integers
+    (n positive); latency and cost must be finite non-negative numbers. Booleans are refused.
+    Any numeric measurement, including zero tokens, latency or cost, requires model and n;
+    recorded rows additionally require capture_date. Live rows may omit capture_date.
+    Model-only, computed-only and all-null measurement rows need no additional disclosure.
+    Validation leaves the caller's rows and their original numeric rendering unchanged.
+    Control characters, formatting controls and line separators in any rendered cell raise
+    ``ValueError`` naming its column, so one row cannot add lines or shift cells.
     """
     table = [dict(row) for row in rows]
     if not table:
@@ -1496,12 +1613,16 @@ def comparison_table(rows: Iterable[Mapping[str, Any]]) -> str:
             raise ValueError(
                 f"{computed} are computed locally, never measured, so they cannot be None"
             )
+        _check_comparison_row(row)
     columns = [column for column in _TABLE_COLUMNS if any(column in row for row in table)]
 
     def cell(row: Mapping[str, Any], column: str) -> str:
         if column not in row:
             return "-"
-        return _NOT_MEASURED if row[column] is None else str(row[column])
+        text = _NOT_MEASURED if row[column] is None else str(row[column])
+        if any(unicodedata.category(char) in {"Cc", "Cf", "Zl", "Zp"} for char in text):
+            raise ValueError(f"{column} contains a control character or line separator")
+        return text
 
     body = [[cell(row, column) for column in columns] for row in table]
     widths = [
@@ -1514,3 +1635,76 @@ def comparison_table(rows: Iterable[Mapping[str, Any]]) -> str:
         ).rstrip()
 
     return "\n".join([line(columns), line(["-" * width for width in widths]), *map(line, body)])
+
+
+# A pinned model ID names one release; ``jev-latest`` and ``jev-preview`` are moving aliases that
+# can answer from a different release on a later run (docs/live.md, "Model").
+_PINNED_MODEL = re.compile(r"jev-[0-9]+\.[0-9]+\.[0-9]+")
+
+
+def model_comparison(
+    rows: Iterable[Mapping[str, Any]], requested_models: Mapping[str, str]
+) -> list[dict[str, Any]]:
+    """Check rows labelled as a comparison of models and return them as a new list.
+
+    ``rows`` are :func:`run_record` rows with a ``label``, one per arm; ``requested_models``
+    maps each label to the model the arm asked for. The result is meant for
+    :func:`comparison_table`. A comparison of models needs, for every arm:
+
+    - a recorded or live row, because a synthetic or scripted row has no returned model and
+      compares the pipeline, not models;
+    - a pinned requested model (``jev-1.13.0``, never a moving alias such as ``jev-latest`` or
+      ``jev-preview``), so the arm names one release on every run;
+    - a returned model equal to the one the arm requested, because a pinned request is answered
+      by that versioned ID (docs/live.md, "Model"); a different one means a swapped or
+      re-recorded responses file, or a moving alias answering, so the arm's label is false;
+    - a returned model no other arm has: two arms that the API answered with the same model
+      (for example the same pinned model requested for both) compare a model with itself.
+
+    Raises ``ValueError`` for fewer than two rows, a missing or repeated label, labels that do
+    not match the keys of ``requested_models``, and any arm that breaks a rule above. Rows that
+    compare something other than models (prompts, context strategies) on one model do not go
+    through this check.
+    """
+    table = [dict(row) for row in rows]
+    if len(table) < 2:
+        raise ValueError("a model comparison needs at least two arms")
+    labels = [row.get("label") for row in table]
+    if any(not isinstance(label, str) or not label for label in labels):
+        raise ValueError("every arm needs a non-empty text label")
+    if len(set(labels)) != len(labels):
+        raise ValueError(f"arm labels must be unique, got {labels}")
+    if set(labels) != set(requested_models):
+        raise ValueError(
+            f"requested_models must name exactly the arms {sorted(labels)}, "
+            f"got {sorted(requested_models)}"
+        )
+    returned: dict[str, str] = {}
+    for row in table:
+        label = row["label"]
+        if row.get("mode") not in ("recorded", "live"):
+            raise ValueError(
+                f"arm {label!r} is {row.get('mode')!r}: a model comparison needs recorded or live "
+                "rows, because a synthetic or scripted row has no returned model"
+            )
+        requested = requested_models[label]
+        if not isinstance(requested, str) or not _PINNED_MODEL.fullmatch(requested):
+            raise ValueError(
+                f"arm {label!r} requested {requested!r}: a model comparison needs a pinned model "
+                "such as jev-1.13.0, not a moving alias such as jev-latest or jev-preview"
+            )
+        model = row.get("model")
+        if not isinstance(model, str) or not model:
+            raise ValueError(f"arm {label!r} has no returned model")
+        if model != requested:
+            raise ValueError(
+                f"arm {label!r} requested {requested!r} but was answered by {model!r}: "
+                "a model comparison needs each arm answered by the model it requested"
+            )
+        if model in returned:
+            raise ValueError(
+                f"arms {returned[model]!r} and {label!r} were both answered by {model!r}: "
+                "that compares a model with itself"
+            )
+        returned[model] = label
+    return table

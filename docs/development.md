@@ -81,6 +81,15 @@ Both are described below and in [notebook-ci.md](notebook-ci.md).
 | `Tests (py3.14)` | `pytest` on the newest interpreter contributors use |
 | `Hygiene (secrets and notebook outputs)` | `python tools/check_hygiene.py` and `python tools/check_recipe_assets.py` (workflow `Hygiene`, `.github/workflows/hygiene.yml`) |
 
+A fourth workflow, `Windows soak` (`.github/workflows/windows-soak.yml`), is manual only: it runs
+on `workflow_dispatch`, never on a push or pull request, and none of its jobs is a required check.
+It runs the full `pytest` suite on `windows-latest` `runs` times (default 10, at most 20), with
+one job at a time and a fresh runner for each job. Each job summary records the commit, outcome,
+and pytest summary. Dispatch it with `gh workflow run windows-soak.yml --ref main` and record the
+run URL and the individual results on #328. The hosted soak measures repeated clean Windows
+starts. To reproduce the original Windows development-machine contention, run the full suite
+on that machine while the other suites are active and record that separately.
+
 The two test jobs differ on purpose: `Tests (py3.14)` installs `.[dev,ml,live]` so the SDK-backed
 tests in `tests/test_live_sdk.py` run, while `Tests (py3.10)` installs `.[dev,ml]` and proves
 the package and every offline test work with the SDK absent. There the SDK-backed tests are
@@ -100,10 +109,10 @@ them installs on the 3.10 floor. Each leg takes the newest release its interpret
 within the `ml` extra's bound in `pyproject.toml`, `scikit-learn>=1.7.2,<2`: the lower bound is
 what the 3.10 leg resolves, and the upper bound is the next major after the notebook pin's.
 Today the 3.14 leg gets scikit-learn 1.9.1, the release the notebook job pins, but the bound only
-keeps it inside the pin's major version, so it moves when a newer 1.x release is published (numpy,
-which has no bound, already differs: 2.5.4 against the pin 2.5.3); the 3.10 leg gets 1.7.2, an
-older release than the other leg, and will always lag it. Raise the lower bound when the 3.10
-floor goes, and the upper bound when the notebook pin moves to a new major.
+keeps it inside the pin's major version, so it moves when a newer 1.x release is published. Each
+test leg also resolves a supported NumPy version, which may differ from the notebook pin. The
+3.10 leg gets 1.7.2, an older release than the other leg, and will always lag it. Raise the lower
+bound when the 3.10 floor goes, and the upper bound when the notebook pin moves to a new major.
 A recipe test that exercises a trained model therefore asserts properties that hold on every
 version (the shape of the output, that it beats the baseline, determinism under a fixed seed) and
 never a trained number or a printed `repr` that depends on the scikit-learn version; those belong
@@ -120,9 +129,58 @@ comment; bump them deliberately, and keep the permissions at `contents: read`.
 `test_every_recipe_is_linked_from_some_other_recipes_next_steps`, checks that every published
 recipe is the target of at least one other recipe's Next steps link; a new recipe's own pull
 request can never satisfy it, because no recipe on `main` may link forward to one that is not
-yet published and a recipe pull request may change only its own folder. Run it by hand at each
-wave close-out, after the close-out sweep has added the missing backlinks:
-`pytest -m catalog_audit tests/test_recipe_guard.py`.
+yet published and a recipe pull request may change only its own folder when editing notebook
+links. Run it by hand at each [wave close-out](#wave-close-out). A node ID alone still applies
+the default marker filter. For example,
+`pytest tests/test_recipe_guard.py::test_every_recipe_is_linked_from_some_other_recipes_next_steps`
+runs no tests (`N deselected`, zero selected, exit status 5). Include `-m catalog_audit` even
+when you target the test by node ID.
+
+### Wave close-out
+
+The primary orchestrator owns the close-out and runs the audit manually. The trigger is the
+publication of the wave's last recipe. A timed run or manual Actions dispatch would sample a
+repository state without establishing that the wave's publications and any repairs had landed.
+
+1. After the last recipe in the wave merges, use a clean checkout of `main` at the full commit
+   SHA being audited. From the repository root, run `python tools/render_catalog.py --check`
+   and verify the wave's recipe counts and links in the README against the published catalog.
+2. Run the inbound-link audit in the offline development environment. The command selects one
+   case per published recipe across the catalog, with the other recipe-guard tests deselected.
+   Expect every selected case to pass for close-out. Run the block below in Bash to retain the
+   full output and pytest's exit status together.
+
+   ```bash
+   (
+     closeout_sha=$(git rev-parse --verify HEAD) || exit
+     audit_log=$(mktemp -t cookbook-catalog-audit.XXXXXX) || exit
+     printf 'Commit: %s\nCommand: pytest -m catalog_audit tests/test_recipe_guard.py\n' \
+       "$closeout_sha" > "$audit_log" || exit
+     audit_status=0
+     pytest -m catalog_audit tests/test_recipe_guard.py >> "$audit_log" 2>&1 || audit_status=$?
+     printf '\npytest exit: %s\n' "$audit_status" >> "$audit_log" || exit
+     cat "$audit_log" || exit
+     printf 'Audit log: %s\n' "$audit_log"
+     exit "$audit_status"
+   )
+   ```
+
+3. Each missing-backlink failure identifies a published recipe that needs an inbound link. The
+   primary assigns a reviewed sweep pull request to add `](../NN-slug/)` links in the Next steps
+   sections of other published notebooks, choosing related recipes that give readers a reason
+   to follow each link. Use the actual failed slugs from the audit. New publications can leave
+   a new recipe uncovered and can also give an older recipe its first inbound link. Follow the
+   usual review and offline notebook checks for the sweep. After it merges, repeat the catalog
+   check and audit on the resulting exact `main` commit. Keep the output from failed runs as
+   evidence. Only a full passing selection with exit status 0 satisfies the audit gate.
+4. Have an independent Opus reviewer read the wave's notebooks side by side for terminology,
+   section order, chart style, run-mode headers, evidence quality, and the learner experience.
+   Track real findings through the usual review process.
+5. Run the catalog check and audit again if more changes land before close-out. Paste the passing
+   audit's commit SHA, command, exit status, and pytest summary into the wave's tracking issue
+   (#75–#79), and retain the full log with the close-out evidence. Close the tracking issue once
+   the audit and the other wave criteria are met. Record what merged, blockers, evidence, live
+   spending, and lessons for the next wave in the #80 progress report.
 
 ### Comparing runs with and without the live extra
 
@@ -241,9 +299,10 @@ Install with the same file before you execute a notebook whose outputs you will 
 **This is the weaker, no-`sudo` variant, and it is honest about why.** The kernel above runs as
 your own user, who already owns the checkout that `tools/check_notebook_fresh.py`,
 `tools/check_hygiene.py` and the committed notebook are read from — there is no boundary here
-stopping a cell from writing any of them, only the `test -z "$(git status --porcelain)"` line
-catching it afterwards (a real backstop: it does fail if a cell wrote into the checkout, the same
-way CI's own backstop would). CI does not rely on a backstop alone; it runs the kernel as a
+stopping a cell from writing any of them, only the before/after `git status --porcelain` comparison
+detecting changes in the reported status afterwards. Further edits to a file that was already
+modified can leave that status unchanged, so this comparison does not detect every checkout
+write. CI does not rely on a backstop alone; it runs the kernel as a
 separate, unprivileged user who cannot write the checkout, the interpreter's site-packages or the
 runner's `$HOME` at all — see "Protecting the checks from the notebook under test" in
 [notebook-ci.md](notebook-ci.md). To reproduce that boundary locally rather than only its
@@ -466,7 +525,8 @@ with at most three of its update pull requests open at once for each.
   - `live`: `typesafe-sdk`, for opt-in live inference (`JEV_COOKBOOK_LIVE=1`).
   - `ml`: `scikit-learn` (bounded `scikit-learn>=1.7.2,<2`, see [Continuous integration](#continuous-integration)), for recipes that train baselines.
   - `dev`: `ruff` (pinned exactly, so new rules or formatter changes cannot break `main`
-    without a code change; bump it deliberately in its own pull request) and `pytest`.
+    without a code change; bump it deliberately in its own pull request), `pytest`, and
+    `markdown-it-py` (pinned for the CommonMark docs-link checks and the recipe guard's fence reader).
 - **No import-time side effects.** Importing `jev_cookbook` never touches the network,
   never reads an API key, and never imports `typesafe-sdk`. Code that needs the SDK
   imports it lazily, inside the live backend, and fails with a clear message when the

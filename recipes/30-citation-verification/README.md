@@ -14,12 +14,13 @@ adapted from TypeSafe's citation-checking cookbook (S06). Python composes the re
 `supported` claim is kept as cited, a confident `unsupported` or `contradicted` claim is flagged
 for correction, and an unconfident answer goes to a person instead. The evaluation scores both
 the raw judgment, over the claims that reached Jev, and the composed, claim-level outcome over
-every claim, resolved or not, including per-class precision, recall and F1 for the `unsupported`
+every claim, resolved or not, including per-class [precision](../../docs/glossary.md#precision), [recall](../../docs/glossary.md#recall) and [F1](../../docs/glossary.md#f1) for the `unsupported`
 and `contradicted` classes.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/30-citation-verification
@@ -32,7 +33,7 @@ The notebook runs from this folder with no network and no API key, replaying `fi
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -62,8 +63,8 @@ partway through with `BudgetExceeded`. Never put a key in a notebook or a fixtur
 
 The offline run replays 40 invented claim/citation pairs with hand-written (synthetic) answers for
 the 33 whose citation resolves, several wrong on purpose, including two wrong *and* confident on
-`test` (`t-c5-wrong`, `t-u3-wrongpassage`) so the frozen confidence gate's numbers show a real,
-non-zero risk rather than a guarantee that happens to hold. Its coverage, accuracy, risk,
+`test` (`t-c5-wrong`, `t-u3-wrongpassage`) so the frozen [confidence gate](../../docs/glossary.md#confidence-gate)'s numbers show a real,
+non-zero [risk](../../docs/glossary.md#risk) rather than a guarantee that happens to hold. Its [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy), risk,
 flag/keep agreement and per-class precision/recall/F1 check that the pipeline works; they say
 nothing about how Jev performs, how fast it is, or what it costs. This recipe has no recorded
 fixtures.

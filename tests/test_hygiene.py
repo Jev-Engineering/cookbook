@@ -1489,6 +1489,199 @@ def test_a_bare_key_session_or_salt_name_keeps_the_exemption(name):
     assert packaged_scan.scan_text(line) == [], line
 
 
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+@pytest.mark.parametrize("name", ["key_api", "key_access"])
+def test_key_before_api_or_access_keeps_the_exemption(scanner, name):
+    assert not scanner._is_secret_name(scanner._NAME_GLUE.sub("", name))
+    assert scanner.scan_text(f"{name}={LOWER_36}") == []
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+def test_a_mutant_that_accepts_key_before_api_loses_the_exemption(scanner, monkeypatch):
+    def unordered(name):
+        return "api" in name and "key" in name
+
+    line = f"key_api={LOWER_36}"
+    assert scanner.scan_text(line) == []
+    monkeypatch.setattr(scanner, "_is_secret_name", unordered)
+    assert "high-entropy-token" in {rule for _, rule, _ in scanner.scan_text(line)}
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+@pytest.mark.parametrize("name", BROKEN_APART_SECRET_NAMES + ["api-key", "access-key"])
+@pytest.mark.parametrize(
+    "template",
+    ["{name}={value}", '{name}: "{value}"', "os.environ['{name}'] = '{value}'"],
+)
+def test_short_assignments_share_the_normalized_secret_name_rule(scanner, name, template):
+    # Nineteen characters cannot trigger the 32-character entropy rule by themselves.
+    value = _random_token(17)
+    assert len(value) == 19
+    text = template.format(name=name, value=value)
+    findings = scanner.scan_text(text)
+    assert "secret-assignment" in {rule for _, rule, _ in findings}
+    assert all(value not in snippet for _, _, snippet in findings)
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+@pytest.mark.parametrize(
+    "name",
+    ["pa\u017f\u017fword", "api_\u212aey", "ap\u0130_key", "ap\u0131_key", "credent\u0131al"],
+)
+def test_assignment_names_keep_unicode_ignorecase_refusals(scanner, name):
+    value = "a1" * 9 + "b"
+    assert scanner._is_secret_name(scanner._NAME_GLUE.sub("", name))
+    findings = scanner.scan_text(f"{name}={value}")
+    assert "secret-assignment" in {rule for _, rule, _ in findings}
+    assert all(value not in snippet for _, _, snippet in findings)
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+@pytest.mark.parametrize("character", ["\u0130", "\u0131", "\u017f", "\u212a"])
+def test_assignment_values_keep_unicode_ignorecase_refusals(scanner, character):
+    value = "a1" + character * 17
+    findings = scanner.scan_text(f"token={value}")
+    assert "secret-assignment" in {rule for _, rule, _ in findings}
+    assert all(value not in snippet for _, _, snippet in findings)
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+@pytest.mark.parametrize("name", BARE_NAMES_OUT_OF_SCOPE + ["key_api", "key_access"])
+def test_short_assignments_to_non_secret_names_stay_quiet(scanner, name):
+    assert scanner.scan_text(f"{name}={_random_token(17)}") == []
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+@pytest.mark.parametrize("value", ["a1" * 7 + "a", "a" * 19, "1" * 19, "EXAMPLE-" + "a1" * 6])
+def test_normalized_assignment_names_keep_value_limits_and_placeholders(scanner, value):
+    assert scanner.scan_text(f"api_v2_key={value}") == []
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+@pytest.mark.parametrize("prefix", ["ordinary=", "ordinary=constant ", "api_key=EXAMPLE-value123 "])
+def test_an_earlier_assignment_does_not_hide_a_normalized_secret_name(scanner, prefix):
+    findings = scanner.scan_text(f"{prefix}pass_word={_random_token(17)}")
+    assert "secret-assignment" in {rule for _, rule, _ in findings}
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+@pytest.mark.parametrize("name", ["token", "api_v2_key"])
+@pytest.mark.parametrize("separator", ["=", ": "])
+def test_assignment_value_threshold_is_exactly_sixteen_characters(scanner, name, separator):
+    # With ": " the value run is exactly the value, so a changed regex minimum is visible.
+    rules = {rule for _, rule, _ in scanner.scan_text(f"{name}{separator}" + "a1" * 8)}
+    assert "secret-assignment" in rules
+    rules = {rule for _, rule, _ in scanner.scan_text(f"{name}{separator}" + "a1" * 7 + "a")}
+    assert "secret-assignment" not in rules
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+def test_a_line_with_two_secret_assignments_reports_one_secret_assignment(scanner):
+    line = f"token={_random_token(17)} password={_random_token(17)}"
+    rules = [rule for _, rule, _ in scanner.scan_text(line)]
+    assert rules.count("secret-assignment") == 1
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+@pytest.mark.parametrize("repeats", [10, 20, 40, 80])
+def test_overlapping_placeholder_assignments_inspect_only_linear_value_characters(
+    scanner, repeats, monkeypatch
+):
+    original = scanner._ASSIGNMENT_VALUE
+    visited = {
+        "value_matches": 0,
+        "letter_digit_checks": 0,
+        "placeholder_checks": 0,
+        "character_passes": 0,
+    }
+
+    class CountedValues:
+        def finditer(self, *args):
+            for match in original.finditer(*args):
+                visited["value_matches"] += match.end() - match.start()
+                yield match
+
+        def match(self, *args):
+            match = original.match(*args)
+            if match is not None:
+                visited["value_matches"] += match.end() - match.start()
+            return match
+
+    def count_characters(function, counter):
+        def counted(value):
+            visited[counter] += len(value)
+            return function(value)
+
+        return counted
+
+    def counted_enumerate(iterable, *args, **kwargs):
+        for index, item in enumerate(iterable, *args, **kwargs):
+            if isinstance(iterable, str):
+                visited["character_passes"] += 1
+            yield index, item
+
+    monkeypatch.setattr(scanner, "_ASSIGNMENT_VALUE", CountedValues())
+    monkeypatch.setattr(scanner, "enumerate", counted_enumerate, raising=False)
+    for name, counter in [
+        ("_letters_and_digits", "letter_digit_checks"),
+        ("_is_placeholder", "placeholder_checks"),
+    ]:
+        monkeypatch.setattr(scanner, name, count_characters(getattr(scanner, name), counter))
+    line = "token=" * repeats + "EXAMPLE-" + ("a1" * 9 + "b")
+    assert scanner.scan_text(line) == []
+    # Counts captured/visited characters, not elapsed time. Rescanning every suffix makes
+    # the first counter 3*n*n + 24*n and violates this bound even at these small sizes.
+    assert 0 < visited["value_matches"] <= len(line)
+    assert sum(visited.values()) <= 3 * len(line)
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+@pytest.mark.parametrize(
+    ("prefix", "value", "refused"),
+    [
+        ("token=" * 40 + "EXAMPLE-", "a1" * 9 + "b", False),
+        ("token=" * 40 + "EXAMPLE-", " token=" + "a1" * 9 + "b", True),
+        ("token=EXAMPLE-token=", "a1" * 9 + "b", True),
+        ("EXAMPLE-token=", "a1" * 9 + "b", True),
+        ("token=", "a1" + "=" * 17, True),
+        ("token=", "\u0130" * 9 + "PLACEHOLDER" + "a1" * 9 + "b", False),
+        ("token=\u0130EXAMPLE-token=", "a1" * 9 + "b", True),
+        ("token=", "place\u017fholder" + "a1" * 9 + "b", True),
+    ],
+)
+def test_shared_assignment_runs_preserve_suffix_refusals(scanner, prefix, value, refused):
+    rules = {rule for _, rule, _ in scanner.scan_text(prefix + value)}
+    assert ("secret-assignment" in rules) is refused
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "token=" * 4 + "EXAMPLE-" + "a1" * 9 + "b",
+        "EXAMPLE-token=" + "a1" * 9 + "b",
+        "a1" + "=" * 17,
+        "\u0130EXAMPLE-token=" + "a1" * 9 + "b",
+        "\u0130" * 9 + "PLACEHOLDER" + "a1" * 9 + "b",
+        "place\u017fholder" + "a1" * 9 + "b",
+        "a1" * 10 + "...token=" + "b2" * 10,
+        "letters_without_any_digit",
+        "1234567890" * 3,
+    ],
+)
+def test_shared_value_bounds_match_existing_policy_for_every_suffix(scanner, value):
+    first, last, end = next(scanner._assignment_value_ranges(value))
+    assert end == len(value)
+    for start in range(len(value) + 1):
+        suffix = value[start:]
+        expected = (
+            len(suffix) >= 16
+            and scanner._letters_and_digits(suffix)
+            and not scanner._is_placeholder(suffix)
+        )
+        assert (first <= start <= last) is expected
+
+
 def test_code_keyword_arguments_keep_the_exemption_after_the_name_normalisation():
     # not secret names even with digits and "_" removed: the exemption still applies
     for line in (
@@ -1552,3 +1745,154 @@ def test_the_exemption_regex_does_not_backtrack_catastrophically():
     assert hygiene._IDENT_ASSIGNMENT.fullmatch(f"{word}={word}") is None
     near = "A1_" * 5000 + "!"
     assert hygiene._IDENT_ASSIGNMENT.fullmatch(f"x={near}") is None
+
+
+# --- #504: recipe folder paths are path-shaped -----------------------------------------------
+def _catalog_slugs() -> list[str]:
+    catalog = json.loads((ROOT / "catalog" / "recipes.json").read_text(encoding="utf-8"))
+    rows = catalog if isinstance(catalog, list) else catalog["recipes"]
+    return [row["slug"] for row in rows]
+
+
+RECIPE_PATH_FORMS = (
+    "recipes/{slug}",
+    "recipes/{slug}/",
+    "`recipes/{slug}`",
+    "recipes/{slug}/fixtures",
+    "recipes/{slug}/fixtures/responses.json",
+    "pytest recipes/{slug}",
+    "python tools/execute_notebook.py recipes/{slug}",
+    "python -m jev_cookbook.fixtures validate recipes/{slug}",
+    "tests/recipes/{slug}/tests",
+    "recipes/{slug}.",
+    "see recipes/{slug}: done",
+    "recipes/{slug}!",
+    "recipes/{slug}?",
+    "**recipes/{slug}**",
+    "recipes/{slug}|x",
+    "recipes/{slug}#L3",
+    "recipes/{slug}:12",
+    "recipes/{slug}_",
+    "recipes/{slug},",
+    "(recipes/{slug})",
+    "recipes/{slug}/README.md:12",
+)
+
+
+def test_no_catalog_recipe_path_is_a_finding():
+    # every slug in the catalog, in the forms READMEs, docs and commands write it, both copies
+    slugs = _catalog_slugs()
+    assert len(slugs) == 100
+    flagged = [
+        text
+        for slug in slugs
+        for form in RECIPE_PATH_FORMS
+        for text in [form.format(slug=slug)]
+        if hygiene.scan_text(text) or packaged_scan.scan_text(text)
+    ]
+    assert flagged == []
+
+
+@pytest.mark.parametrize("slug_rank", [84, 97, 100])
+def test_these_slugs_were_findings_without_the_recipe_path_rule(monkeypatch, slug_rank):
+    # the rule is what lets them through: with recipe paths not path-shaped, each slug's folder
+    # path (or its fixtures folder) is one long mixed token again
+    slug = next(s for s in _catalog_slugs() if s.startswith(f"{slug_rank}-"))
+    for module in (hygiene, packaged_scan):
+        monkeypatch.setattr(module, "_RECIPE_PATH", re.compile(r"(?!)"))
+        assert any(module.scan_text(form.format(slug=slug)) for form in RECIPE_PATH_FORMS)
+
+
+def test_a_scaffold_of_every_catalog_recipe_passes_the_scanner():
+    spec = importlib.util.spec_from_file_location(
+        "new_recipe_for_hygiene", ROOT / "tools" / "new_recipe.py"
+    )
+    new_recipe = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = new_recipe
+    spec.loader.exec_module(new_recipe)
+    catalog = new_recipe._load_catalog(ROOT / "catalog" / "recipes.json")
+    findings = {}
+    for slug in _catalog_slugs():
+        recipe = new_recipe.find_recipe(catalog, int(slug.split("-", 1)[0]))
+        for mode in new_recipe.MODES:
+            for name, text in new_recipe.files_for(catalog, recipe, mode).items():
+                found = hygiene.scan_text(text) + packaged_scan.scan_text(text)
+                if found:
+                    findings[(slug, mode, name)] = found
+    assert findings == {}
+
+
+def test_a_key_after_a_recipes_prefix_that_is_not_a_slug_is_still_caught():
+    # the rule needs the slug shape (digits, then lowercase words joined by "-"); a base64 key
+    # after "recipes/" does not have it and is still scored whole, "/" included
+    keys = _base64_keys(200, seed=504)
+    assert sum("/" in k for k in keys) > 50
+    for key in keys:
+        for text in (f"recipes/{key}", f"see recipes/{key} here", f"recipes/1-x/{key}"):
+            assert "high-entropy-token" in {r for _, r, _ in hygiene.scan_text(text)}, text
+
+
+def test_a_slash_key_glued_to_a_recipe_path_is_still_caught_and_a_bare_path_is_not():
+    # the recipe path is cut out of the word and the rest scored as any word, so a key with "/"
+    # before or after the path is found, in both copies; the path alone is not a finding
+    slug = _catalog_slugs()[83]
+    keys = [k for k in _base64_keys(200, seed=508) if "/" in k and len(k) >= 40][:20]
+    assert len(keys) == 20
+    for module in (hygiene, packaged_scan):
+        assert module.scan_text(f"recipes/{slug}") == []
+        for key in keys:
+            for text in (
+                f"{key}recipes/{slug}",
+                f"recipes/{slug}{key}",
+                f"{key}recipes/{slug}{key}",
+            ):
+                found = {r for _, r, _ in module.scan_text(text)}
+                assert "high-entropy-token" in found, (module.__name__, text)
+
+
+def _lowercase_keys(count: int, seed: int) -> list[str]:
+    # synthetic: random lowercase letters and digits, at least one of each (base36-like)
+    rng = random.Random(seed)
+    keys = []
+    while len(keys) < count:
+        key = "".join(rng.choice(string.ascii_lowercase + string.digits) for _ in range(40))
+        if any(c.isalpha() for c in key) and any(c.isdigit() for c in key):
+            keys.append(key)
+    return keys
+
+
+def test_every_catalog_slug_is_in_the_letters_only_or_digits_only_shape():
+    # the tightened rule must keep matching all of them, in both copies
+    for slug in _catalog_slugs():
+        for module in (hygiene, packaged_scan):
+            assert module._RECIPE_PATH.fullmatch(f"recipes/{slug}"), (module.__name__, slug)
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+def test_a_mixed_letters_and_digits_key_after_a_recipe_path_is_still_caught(scanner):
+    # review B1: a lowercase+digit key after "recipes/NN-" or after a real slug and "-" must not
+    # be read as slug words and cut out before scoring; each text is scored whole as on main
+    slug = "84-bounding-box-self-verification"
+    keys = _lowercase_keys(100, seed=5081)
+    for key in keys:
+        for text in (f"recipes/1-x-{key}", f"recipes/{slug}-{key}"):
+            assert "high-entropy-token" in {r for _, r, _ in scanner.scan_text(text)}, text
+    # the probe's segmented key: five lowercase+digit groups after "recipes/12-"
+    rng = random.Random(5082)
+    chars = string.ascii_lowercase + string.digits
+    for _ in range(50):
+        groups = ["".join(rng.choice(chars) for _ in range(8)) for _ in range(5)]
+        text = "recipes/12-" + "-".join(groups)
+        assert "high-entropy-token" in {r for _, r, _ in scanner.scan_text(text)}, text
+
+
+@pytest.mark.parametrize("scanner", [hygiene, packaged_scan], ids=["tools", "packaged"])
+def test_a_key_split_around_a_recipe_like_prefix_is_not_cut_short_by_a_capital(scanner):
+    # a slug ends at a letter or digit of any case: "recipes/1-a-b" followed by capitals is the
+    # middle of a key, not a slug, so the two halves are scored together
+    # (a key whose next characters are not letters or digits ends the slug, as for any path)
+    keys = [k for k in _base64_keys(100, seed=5083) if k[20:24].isalnum()]
+    assert len(keys) > 50
+    for key in keys:
+        text = key[:20] + "recipes/1-a-b" + key[20:]
+        assert "high-entropy-token" in {r for _, r, _ in scanner.scan_text(text)}, text

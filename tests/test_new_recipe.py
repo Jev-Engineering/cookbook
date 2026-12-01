@@ -34,25 +34,14 @@ from jev_cookbook.evaluation import noul_confidence, select_confidence_threshold
 from jev_cookbook.fixtures import load_inputs, load_labels, select_split, validate_recipe
 from jev_cookbook.vision import box_confidence, box_iou, gold_box, localization_report
 
+from .module_loader import load_module_at, load_module_at_isolated
+
 REPO = Path(__file__).resolve().parent.parent
 TEMPLATE = REPO / "recipes" / "_template"
 
 
 def load_tool(name):
-    spec = importlib.util.spec_from_file_location(f"{name}_for_test", REPO / "tools" / name)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def load_module_at(path, name):
-    """Import an arbitrary .py file (a scaffolded build_fixtures.py, not under tools/) so its
-    functions and module-level values (ROWS, build_responses) are plain Python objects, not
-    subprocess output."""
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return load_module_at(REPO / "tools" / name, f"{name}_for_test")
 
 
 new_recipe = load_tool("new_recipe.py")
@@ -69,8 +58,9 @@ executor_budget = load_module_at(
 )
 # tests/test_recipe_guard.py's own _backend_budget_verdict, loaded by file path (an import, not an
 # edit) so test_a_fresh_scaffold_also_passes_the_one_backend_per_budget_guard below calls the real
-# guard rather than a local reimplementation of its rules.
-recipe_guard = load_module_at(
+# guard rather than a local reimplementation of its rules. The isolated load restores sys.modules:
+# the second execution would otherwise replace the guard's registered scope-tool module (#690).
+recipe_guard = load_module_at_isolated(
     Path(__file__).with_name("test_recipe_guard.py"), "test_recipe_guard_for_test"
 )
 
@@ -243,12 +233,15 @@ def test_a_number_outside_1_to_100_is_a_usage_error(bad, catalog, recipes):
     assert not recipes.exists()
 
 
+NO_ISSUE_NOTICE = "No assigned recipe issue"
+
+
 def test_recipe_100_scaffolds_without_inventing_an_issue(catalog, recipes, capsys):
     data, recipe = entry(catalog, 100)
     recipe["issue"] = None  # the real catalog records one; this test is about an unassigned entry
     catalog.write_text(json.dumps(data), encoding="utf-8")
     assert run(100, catalog, recipes) == 0
-    assert "No assigned recipe issue" in capsys.readouterr().out
+    assert NO_ISSUE_NOTICE in capsys.readouterr().out
     folder = recipes / "100-multimodal-agent-handoff-verification"
     nb = nbformat.read(folder / "notebook.ipynb", as_version=4)
     nbformat.validate(nb)
@@ -259,6 +252,13 @@ def test_recipe_100_scaffolds_without_inventing_an_issue(catalog, recipes, capsy
     assert "issues/100" not in readme
     assert "Closes #100" not in readme
     assert all(not c.outputs for c in nb.cells if c.cell_type == "code")
+
+
+def test_an_assigned_rank_scaffolds_without_the_no_assigned_issue_notice(catalog, recipes, capsys):
+    _, recipe = entry(catalog, 100)
+    assert recipe["issue"] == 441  # the real catalog records it
+    assert run(100, catalog, recipes) == 0
+    assert NO_ISSUE_NOTICE not in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("slug", ["../escape", "0100-test", "101-test", "99-wrong-rank"])
@@ -292,6 +292,22 @@ def test_the_command_line_works_and_exit_status_is_visible(catalog, recipes):
     second = subprocess.run([*base, *args], capture_output=True, text=True)
     assert first.returncode == 0 and second.returncode == 1
     assert "refusing to overwrite" in second.stderr
+
+
+@pytest.mark.parametrize("mode", new_recipe.ALL_MODES)
+def test_the_scaffolded_readme_installs_dev_and_ml_in_every_mode(catalog, recipes, mode):
+    """Issue #466: the scaffolder runs before `helpers.py` exists and cannot know whether the recipe
+    will use scikit-learn, and `.[dev,ml]` is what the `Tests` jobs install, so the "Run it offline"
+    install line is `.[dev,ml]` whatever the scaffold mode, never the bare `.[dev]`. The sentence
+    beside it must not claim the recipe has baselines."""
+    assert run(1, catalog, recipes, mode) == 0
+    (folder,) = recipes.iterdir()
+    readme = (folder / "README.md").read_text(encoding="utf-8")
+    section = readme.split("## Run it offline", 1)[1].split("\n## ", 1)[0]
+    assert f'pip install -e "{readme_install.COMBINED}"' in section
+    assert readme_install.TEST_INSTALL not in readme
+    assert "baselines" not in section
+    assert "`helpers.py` may use" in section
 
 
 @pytest.mark.parametrize("mode", new_recipe.MODES)
@@ -452,6 +468,23 @@ def test_a_fresh_scaffold_passes_the_request_audit_with_no_hand_edit(catalog, re
     with pytest.raises(AssertionError, match="request_budget.json"):
         _request_audit.audit_recipe(folder, cells)
     budget_path.write_text(saved, encoding="utf-8", newline="\n")
+
+
+def test_loading_the_guard_again_leaves_sys_modules_as_it_was():
+    """#690: this file loads tests/test_recipe_guard.py a second time, and that must not replace the
+    scope-tool module the first load registered, or the guard's citation test fails by order."""
+    before = dict(sys.modules)
+    load_module_at_isolated(Path(__file__).with_name("test_recipe_guard.py"), "second_guard_load")
+    assert sys.modules == before
+    assert all(sys.modules[name] is module for name, module in before.items())
+
+
+def test_the_collected_guard_still_owns_its_registered_scope_tool_module():
+    guard = sys.modules.get("tests.test_recipe_guard")
+    if guard is None:
+        pytest.skip("tests/test_recipe_guard.py is not collected in this run")
+    module = sys.modules[guard.without_code_fences.__module__]
+    assert guard.without_code_fences is module.without_code_fences
 
 
 @pytest.mark.parametrize("mode", new_recipe.MODES)
@@ -1176,7 +1209,7 @@ def test_every_hang_guard_fits_in_the_ci_test_job():
     guards = executor_budget.every_guard(execute_notebook)
     assert HANG_GUARD == guards["tests/test_new_recipe.py"]
     for user, guard in guards.items():
-        assert executor_budget.fits_in_the_ci_test_job(guard), executor_budget.fit_problem(
+        assert executor_budget.fits_in_the_ci_test_job(guard, job), executor_budget.fit_problem(
             user, guard, job
         )
         # and it still covers what the tool may legitimately take on a silent kernel
@@ -1184,6 +1217,19 @@ def test_every_hang_guard_fits_in_the_ci_test_job():
         if user != "tests/test_new_recipe.py":  # the other users wait with the same derivation
             source = (REPO / user).read_text(encoding="utf-8")
             assert "timeout=EXECUTE_TIMEOUT" in source and "hang_guard(" in source, user
+
+
+def test_the_hang_guard_fit_check_reads_the_job_once(monkeypatch):
+    calls = []
+    read_job = executor_budget.ci_test_job_seconds
+
+    def job_seconds():
+        calls.append(None)
+        return read_job()
+
+    monkeypatch.setattr(executor_budget, "ci_test_job_seconds", job_seconds)
+    test_every_hang_guard_fits_in_the_ci_test_job()
+    assert len(calls) == 1
 
 
 def test_the_ci_fit_check_fails_for_a_guard_that_is_too_long():
@@ -1365,6 +1411,119 @@ def test_a_failed_start_leaves_no_exit_time_noise(tmp_path):
     assert result.returncode == 0, (result.stderr, kernels)
     assert "AssertionError" not in result.stderr, (result.stderr, kernels)
     assert "atexit" not in result.stderr, (result.stderr, kernels)
+
+
+# The first ``silent`` kernel launches are a process that stays alive and never answers, which is
+# what a kernel too slow to answer looks like to the tool. jupyter_client's own wait for such a
+# launch is cut to SILENT_WAIT seconds, and the wait the tool asked for is written down first, so
+# the test reads the tool's real waits without spending them. Later launches are real kernels, and
+# their waits are the tool's own. A real kernel can lose the race for its port (#328), which the tool
+# absorbs from a budget of its own, so the test counts those starts and does not forbid them; ``lose``
+# makes the first real launch fail that way for certain: "port" takes its port
+# (kernel_port_collisions.py), "exit" replaces it with a process that exits at once. Whether a silent
+# process outlived its failed start is read at the launch that follows it, and at exit for the last.
+SLOW_STARTS = """
+import atexit, json, sys
+sys.path.insert(0, {tests!r})
+import kernel_port_collisions
+from jupyter_client.asynchronous.client import AsyncKernelClient
+launch_a_kernel = provisioner.launch_kernel
+wait_for_ready = AsyncKernelClient.wait_for_ready
+collisions = kernel_port_collisions.PortCollisions(0).install()
+launched, waits, leaked = [], [], []
+def note_leaks():
+    leaked.extend(n for n, process in enumerate(launched[:{silent}]) if process.poll() is None)
+def launch_silent_first(cmd, **kwargs):
+    note_leaks()
+    if len(launched) < {silent}:
+        cmd = [sys.executable, "-c", "import time; time.sleep(60)"]
+    elif len(launched) == {silent} and {lose!r} == "exit":
+        cmd = [sys.executable, "-c", "raise SystemExit(1)"]
+    launched.append(launch_a_kernel(cmd, **kwargs))
+    if len(launched) == {silent} and {lose!r} == "port":
+        collisions.left = 1  # the next start, the first real one
+    return launched[-1]
+async def wait_less_for_the_silent(self, timeout=None):
+    waits.append(timeout)
+    return await wait_for_ready(self, timeout={wait} if len(launched) <= {silent} else timeout)
+def report():
+    note_leaks()
+    with open({report!r}, "w", encoding="utf-8") as file:
+        json.dump(dict(waits=waits, launched=len(launched), leaked=leaked), file)
+provisioner.launch_kernel = launch_silent_first
+AsyncKernelClient.wait_for_ready = wait_less_for_the_silent
+atexit.register(report)
+"""
+SILENT_WAIT = 2
+
+
+@pytest.mark.parametrize(
+    ("silent", "lose", "source", "arguments", "status", "message"),
+    [
+        pytest.param(1, "", "print('ran')", (), 0, "executed", id="then-runs"),
+        pytest.param(1, "port", "print('ran')", (), 0, "executed", id="then-lost-port-then-runs"),
+        pytest.param(1, "exit", "print('ran')", (), 0, "executed", id="then-exits-then-runs"),
+        pytest.param(1, "", "1 / 0", (), 1, "a cell failed", id="then-a-cell-fails"),
+        pytest.param(
+            1,
+            "",
+            "while True:\n    pass",
+            ("--timeout", 3),
+            1,
+            "ran longer than 3 s",
+            id="then-loops",
+        ),
+        pytest.param(
+            1, "", "import sys\nsys.stderr.write('x')", (), 1, "wrote to stderr", id="then-stderr"
+        ),
+        pytest.param(2, "", "print('ran')", (), 1, "the kernel did not start", id="never-starts"),
+    ],
+)
+def test_a_silent_kernel_gets_its_whole_start_budget_and_the_hang_guards_outlast_it(
+    tmp_path, silent, lose, source, arguments, status, message
+):
+    """A controlled slow start (#117): the tool, run in a subprocess as the guarded tests run it,
+    meets kernels that are alive and silent. It asks for START_WAIT on every start and makes no
+    third silent one; a real kernel that exits before replying is started again from its own budget.
+    Every hang guard is longer than two such waits together with the warm-up and the allowance for
+    the starts that exited, and a slow start changes nothing about what follows: a failing cell, a
+    cell timeout and a stderr write still end the run at once with the file unchanged. No silent
+    process outlives its failed start."""
+    folder = tmp_path / "slow"
+    write_notebook(folder, source)
+    before = (folder / "notebook.ipynb").read_bytes()
+    report = tmp_path / "report.json"
+    result, kernels = run_script(
+        tmp_path,
+        SLOW_STARTS + RUN_THE_TOOL_AS_A_SCRIPT,
+        tests=str(Path(__file__).resolve().parent),
+        silent=silent,
+        lose=lose,
+        wait=SILENT_WAIT,
+        report=str(report),
+        tool=str(REPO / "tools" / "execute_notebook.py"),
+        arguments=[str(argument) for argument in (folder, *arguments)],
+    )
+    assert result.returncode == status, (result.stderr, kernels)
+    assert message in result.stdout + result.stderr, (result.stderr, kernels)
+    assert result.stderr.count("Kernel didn't respond") == silent, (result.stderr, kernels)
+    assert result.stderr.count("starting a fresh one (attempt 2 of 2)") == 1, result.stderr
+    seen = json.loads(report.read_text("utf-8"))
+    # Starts that exited before replying, each with the retry note that spends the quick budget.
+    lost = result.stderr.count("Kernel died before replying")
+    assert result.stderr.count(" of 4)") == lost, (result.stderr, kernels)
+    assert (1 if lose else 0) <= lost <= 3, (result.stderr, kernels)
+    assert seen["waits"] == [180] * (2 + lost), (seen, result.stderr)
+    assert seen["launched"] == 2 + lost, (seen, result.stderr)
+    assert seen["leaked"] == [], seen
+    allowed = 2 * seen["waits"][0] + lost * executor_budget.QUICK_START_SECONDS
+    for user, guard in executor_budget.every_guard(execute_notebook).items():
+        assert guard > allowed + executor_budget.WARM_UP_SECONDS, user
+    if status == 0:
+        nb = nbformat.read(folder / "notebook.ipynb", as_version=4)
+        assert nb.cells[0].outputs[0].text == "ran\n"
+    else:
+        assert (folder / "notebook.ipynb").read_bytes() == before
 
 
 def test_a_failing_cell_is_never_retried(tmp_path, monkeypatch):
@@ -1705,7 +1864,7 @@ def test_build_fixtures_refusal_warns_when_rows_desynchronised_the_fixtures(cata
     assert "--force" in refused.stderr and "record" in refused.stderr
 
 
-def test_is_recorded_does_not_crash_on_a_non_object_responses_file(catalog, recipes):
+def test_is_recorded_refuses_a_non_object_responses_file_without_a_traceback(catalog, recipes):
     folder = scaffold_replay_with_build_script(catalog, recipes, number=7)
     script = folder / "build_fixtures.py"
     subprocess.run([sys.executable, str(script)], check=True, cwd=recipes)
@@ -1716,7 +1875,10 @@ def test_is_recorded_does_not_crash_on_a_non_object_responses_file(catalog, reci
         result = subprocess.run(
             [sys.executable, str(script)], capture_output=True, text=True, cwd=recipes
         )
+        assert result.returncode != 0, (bad, result.stdout)
+        assert "refusing to overwrite" in result.stderr and "--force" in result.stderr
         assert "Traceback" not in result.stderr, (bad, result.stderr)
+        assert responses.read_bytes() == bad.encode("utf-8")
 
 
 def test_build_fixtures_rewrites_inputs_and_labels_even_when_responses_is_refused(catalog, recipes):
@@ -1795,8 +1957,9 @@ def test_the_scaffold_readme_install_rule_accepts_the_tests_install_and_refuses_
     _, recipe = entry(catalog, 1)
     run(1, catalog, recipes)
     readme = (recipes / recipe["slug"] / "README.md").read_text("utf-8")
-    documented = readme_install.with_documented_test_install(readme)
-    assert readme_install.combined_reproduction_installs(documented) == []
+    # Since #466 the scaffold itself says `.[dev,ml]` for the tests' install (no rewrite needed).
+    assert readme_install.COMBINED in readme
+    assert readme_install.combined_reproduction_installs(readme) == []
     old = readme_install.with_pre_162_reproduction_install(readme)
     assert len(readme_install.combined_reproduction_installs(old)) == 1
 
@@ -1813,6 +1976,52 @@ def test_the_scaffold_readme_has_pull_request_rules_matching_contributing(catalo
     assert "never by this recipe's own pull request" not in section
     assert f"recipes/{recipe['slug']}/" in section
     assert "CONTRIBUTING.md" in section
+
+
+def test_every_published_recipe_readme_carries_the_scaffold_pull_request_rules():
+    """The scaffold always writes this section, so a published README without it (#696) drifted."""
+    heading = "\n## Pull request rules\n"
+    paths = sorted((REPO / "recipes").glob("[0-9]*/README.md"))
+    assert len(paths) >= 52
+    for path in paths:
+        text = path.read_text("utf-8")
+        assert text.count(heading) == 1, path
+        flat = " ".join(text.split(heading)[1].split("\n## ")[0].split())
+        # Older sections word the catalog sentence differently, so only the two clauses every
+        # one of them carries are pinned: the no-claims assertion and the contract link.
+        assert "states or implies Jev's real quality, latency, or cost" in flat, path
+        assert "[CONTRIBUTING.md](../../CONTRIBUTING.md)" in flat, path
+
+
+def _pull_request_rules_section(path):
+    text = path.read_text("utf-8")
+    heading = "\n## Pull request rules\n"
+    section = text.split(heading)[1].split("\n## ")[0]
+    return " ".join(section.split())
+
+
+def test_no_published_readme_says_the_root_readme_is_never_regenerated_by_its_own_pull_request():
+    """#701: recipe 09 said the root README is regenerated inside this same pull request yet
+    "never by this recipe's own pull request", contradicting itself and CONTRIBUTING.md.
+    """
+    for path in sorted((REPO / "recipes").glob("[0-9]*/README.md")):
+        flat = _pull_request_rules_section(path)
+        assert "never by this recipe's own pull request" not in flat, path
+
+
+def test_the_scaffold_wording_recipes_carry_recipe_02s_section_apart_from_the_folder_path():
+    """Recipes 09, 52, 69 and 77 use the scaffold's current wording, exactly as recipe 02 does."""
+    reference_dir = "02-refund-intent-detection"
+    reference = _pull_request_rules_section(REPO / "recipes" / reference_dir / "README.md")
+    assert "inside this same pull request" in reference
+    for folder in (
+        "09-file-organization",
+        "52-retrieval-pipeline-evaluation",
+        "69-visual-sku-recognition",
+        "77-visual-browser-element-locator",
+    ):
+        flat = _pull_request_rules_section(REPO / "recipes" / folder / "README.md")
+        assert flat == reference.replace(reference_dir, folder), folder
 
 
 def test_the_scaffold_readme_states_the_catalog_check_conditionally(catalog, recipes):
@@ -2510,6 +2719,86 @@ def test_a_changed_picture_fails_the_generated_replay_key_test(image_scaffold, t
     assert failed.returncode != 0
     assert "test_every_replay_key_in_the_fixtures_matches_the_current_question" in failed.stdout
     assert any("hash-mismatch" in str(problem) for problem in validate_recipe(folder))
+
+
+def _bytes_of_every_file(folder):
+    return {
+        p.relative_to(folder).as_posix(): p.read_bytes()
+        for p in sorted(folder.rglob("*"))
+        if p.is_file() and "__pycache__" not in p.parts
+    }
+
+
+def test_overwrite_assets_with_a_recorded_response_is_refused_before_anything_is_written(
+    image_scaffold, tmp_path
+):
+    """The recorded check must run before ``write_images``: a redrawn picture changes the replay
+    keys of the recorded answers, so a refusal that came after the images were written would
+    leave them orphaned. The refused run leaves every byte of the folder as it was; adding
+    ``--force`` is what accepts the change."""
+    folder = copy_of(image_scaffold, tmp_path)
+    responses = folder / "fixtures" / "responses.json"
+    data = json.loads(responses.read_text("utf-8"))
+    first = sorted(data)[0]
+    data[first]["model"] = "jev-1.14.0"  # what the recorder writes: not "synthetic"
+    responses.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    Image.new("RGB", (640, 400), "white").save(folder / "assets" / "screen-t01.png")
+    before = _bytes_of_every_file(folder)
+    script = folder / "build_fixtures.py"
+
+    refused = subprocess.run(
+        [sys.executable, str(script), "--overwrite-assets"], capture_output=True, text=True
+    )
+    assert refused.returncode != 0
+    assert "refusing --overwrite-assets" in refused.stderr
+    assert "recorded response" in refused.stderr and "nothing was written" in refused.stderr
+    assert _bytes_of_every_file(folder) == before
+
+    forced = subprocess.run(
+        [sys.executable, str(script), "--overwrite-assets", "--force"],
+        capture_output=True,
+        text=True,
+    )
+    assert forced.returncode == 0, forced.stderr
+    assert _bytes_of_every_file(folder) != before
+
+
+def test_the_changed_picture_refusal_names_overwrite_assets_and_force_for_a_recorded_file(
+    image_scaffold, tmp_path
+):
+    folder = copy_of(image_scaffold, tmp_path)
+    Image.new("RGB", (640, 400), "white").save(folder / "assets" / "screen-t01.png")
+    refused = subprocess.run(
+        [sys.executable, str(folder / "build_fixtures.py")], capture_output=True, text=True
+    )
+    assert refused.returncode != 0
+    assert "nothing else was written" in refused.stderr
+    assert "python build_fixtures.py --overwrite-assets " in refused.stderr
+    assert "recorded response" in refused.stderr
+    assert "python build_fixtures.py --overwrite-assets --force" in refused.stderr
+
+
+def test_the_image_scaffold_removes_the_folder_and_propagates_after_an_unexpected_exception(
+    catalog, recipes, monkeypatch
+):
+    """``KeyboardInterrupt`` is not an ``Exception``: the drawing step still removes the
+    half-written folder, and the interrupt reaches the caller."""
+    _, recipe = entry(catalog, 77)
+
+    def interrupted(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(new_recipe.subprocess, "run", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        new_recipe.scaffold(77, catalog, recipes, mode=IMAGE)
+    assert not (recipes / recipe["slug"]).exists()
+
+    target = recipes / "draw-only"
+    target.mkdir(parents=True)
+    (target / "half.txt").write_text("x", encoding="utf-8")
+    with pytest.raises(KeyboardInterrupt):
+        new_recipe._draw_images(target)
+    assert not target.exists()
 
 
 def test_the_image_build_fixtures_tests_pass_under_a_different_png_encoder_and_the_text_ones_do_not(

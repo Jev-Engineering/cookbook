@@ -13,15 +13,16 @@ category. Python owns everything else: the state Jev sees (the subject and descr
 two structured fields rather than one concatenated string), the identifier that never reaches the
 model, and the rule that routes a confident real-category answer to its simulated queue, sends
 `unclear_request` to a separate, un-queued outcome whatever its confidence, and sends anything else
-uncertain to an explicit `review` outcome. The notebook shows three typed answers up close (a ticket
+uncertain to an explicit [`review`](../../docs/glossary.md#review) outcome. The notebook shows three typed answers up close (a ticket
 that could be `billing` or `account_access`, a vague one-line ticket, and one this recipe's stored
-answer gets wrong), then the rule, then an evaluation that reports accuracy, a confusion matrix,
-per-category precision and recall, how the unclear tickets were handled, and the coverage, accuracy
-and risk the threshold chosen on `validation` and frozen before `test` produces.
+answer gets wrong), then the rule, then an evaluation that reports [accuracy](../../docs/glossary.md#accuracy), a confusion matrix,
+per-category [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall), how the unclear tickets were handled, and the [coverage](../../docs/glossary.md#coverage), accuracy
+and [risk](../../docs/glossary.md#risk) the threshold chosen on `validation` and frozen before `test` produces.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/04-support-ticket-routing
@@ -36,7 +37,7 @@ replays the stored answers in `fixtures/responses.json`, and imports only the st
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live

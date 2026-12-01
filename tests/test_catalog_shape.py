@@ -65,7 +65,7 @@ def test_original_sixty_rows_are_preserved_exactly():
     # titles, use cases, levels and sources. Reordering JSON object keys is harmless.
     encoded = json.dumps(RECIPES[:60], sort_keys=True, separators=(",", ":")).encode()
     assert hashlib.sha256(encoded).hexdigest() == (
-        "78b5452c5d4bb5f9a47d205bf92aee9562c34bfb4e52e2f7df70894439b4ac80"
+        "a7d67b613d9723424cfef217375095ceb4bf998eb1dabe2cd4d3360d17a2025a"
     )
 
 

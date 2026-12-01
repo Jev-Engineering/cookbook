@@ -6,11 +6,12 @@ Classify progress across recorded agent turns as advancing, repeating, regressin
 
 ## What it teaches
 
-A recorded agent works toward a goal one turn at a time: an action, the result it observed and a note it wrote itself. Sometimes it stalls: it reruns the same failing command, rewords a search that already found nothing, or undoes work it had finished. At every checkpoint (each turn after the first) Python renders the goal and the turns so far, and Jev answers one `Choice`: compared with the turns before it, is the latest turn `advancing`, `repeating`, `regressing` or `complete`, or `unclear` from what is shown? The agent's own note is treated as a claim, not evidence. Python owns everything after that: a confidence gate frozen on `validation` with `select_confidence_threshold` (before the budget turn, a low-confidence answer goes to a review queue with the reason `confidence below the threshold`), the table from a label to continue, change strategy or stop, a limit of one strategy change per transcript, and a hard turn budget no answer can extend, which stops the run at its turn whatever the answer. The supervisor runs in shadow mode on recorded transcripts, so a strategy change or a stop is only logged, never executed. The evaluation reports label accuracy and detection delay (how many turns after the gold stall point the supervisor's first stall intervention at or after it came; an intervention before the stall point is counted separately as a false alarm) and compares both with a baseline that flags only a character-for-character repeat.
+A recorded agent works toward a goal one turn at a time: an action, the result it observed and a note it wrote itself. Sometimes it stalls: it reruns the same failing command, rewords a search that already found nothing, or undoes work it had finished. At every checkpoint (each turn after the first) Python renders the goal and the turns so far, and Jev answers one `Choice`: compared with the turns before it, is the latest turn `advancing`, `repeating`, `regressing` or `complete`, or `unclear` from what is shown? The agent's own note is treated as a claim, not evidence. Python owns everything after that: a [confidence gate](../../docs/glossary.md#confidence-gate) frozen on `validation` with `select_confidence_threshold` (a low-confidence answer goes to a [review](../../docs/glossary.md#review) queue with the reason `confidence below the threshold`, including when the budget also stops the run), the table from a label to continue, change strategy or stop, a limit of one strategy change per transcript, and a hard turn budget no answer can extend, which stops the run at its turn whatever the answer. The supervisor runs in shadow mode on recorded transcripts, so a strategy change or a stop is only logged, never executed. The evaluation reports label [accuracy](../../docs/glossary.md#accuracy) and detection delay (how many turns after the gold stall point the supervisor's first intervention on a gold stall turn came; an intervention on a gold non-stall turn, including after a stall ends, is counted separately as a false alarm) and compares both with a baseline that flags only a character-for-character repeat.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/51-stalled-loop-detection
@@ -23,7 +24,7 @@ The notebook runs from this folder with no network and no API key, replaying `fi
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -36,19 +37,19 @@ of this repository), or record answers with the recorder described in
 and always runs offline.
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **52** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=52` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **59** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=59` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
 <!-- request-budget:end -->
 
 ## What was and was not measured
 
 - **Mode:** synthetic (offline replay of hand-written answers). Not measured live.
 - **Model, capture date:** not applicable while every answer is synthetic.
-- **N:** 29 validation and 21 test checkpoints; the 2 `demo` checkpoints are shown but never scored.
+- **N:** 29 validation and 28 test checkpoints; the 2 `demo` checkpoints are shown but never scored.
 
 A recorded recipe states the model version the API returned, the capture date and N for every number
 it reports, here and in the notebook.
 
-The offline run replays synthetic answers written for this recipe, so its numbers check that the pipeline works: the question, the confidence gate, the policy table, the strategy-change limit, the turn budget and the detection-delay arithmetic, including on the hard cases the use case names (reworded repeats, a note that claims progress the results contradict, a regression after progress, and near-identical retries that are genuinely different). Validation numbers are a selection step. Two are forced by that selection: accuracy and risk among the answered checkpoints on `validation` print as `1.0000` and `0.0000` because the gate is chosen so that every validation answer that clears it, among the checkpoints where the gate changes the decision, is right, and every answered checkpoint is one of those; the notebook says so beside them. Those two values, and the budget-turn line (one `validation` checkpoint at the budget turn, answered by the model: 0), describe the committed synthetic answers. In a recorded or live run the frozen threshold and the pool size would change, the budget-turn line would show an answered checkpoint if a confident `complete`, `regressing` or `repeating` came back there, and the selection would raise instead of freezing a gate if the most confident pool answer were wrong. A checkpoint the turn budget decides is not counted as answered by the model. Label accuracy and coverage are measured per checkpoint over every checkpoint, each answered in shadow mode, and are separate from the run-level detection metrics. The test split is read once, after the gate is frozen. Not measured live: nothing here says how Jev performs, how fast it is, or what it costs.
+The offline run replays synthetic answers written for this recipe, so its numbers check that the pipeline works: the question, the confidence gate, the policy table, the strategy-change limit, the turn budget and the detection-delay arithmetic, including on the hard cases the use case names (reworded repeats, a note that claims progress the results contradict, a regression after progress, and near-identical retries that are genuinely different). Validation numbers are a selection step. Two are forced by that selection: accuracy and [risk](../../docs/glossary.md#risk) among the answered checkpoints on `validation` print as `1.0000` and `0.0000` because the gate is chosen so that every validation answer that clears it, among the checkpoints where the gate changes the decision, is right, and every answered checkpoint is one of those; the notebook says so beside them. Those two values, and the budget-turn line (one `validation` checkpoint at the budget turn, answered by the model: 0), describe the committed synthetic answers. In a recorded or live run the frozen threshold and the pool size would change, the budget-turn line would show an answered checkpoint if a confident `complete`, `regressing` or `repeating` came back there, and the selection would raise instead of freezing a gate if the most confident pool answer were wrong. The test fixtures also include a transcript that reaches the budget with an `unclear` answer: it stops and queues that answer for review. A checkpoint the turn budget decides is not counted as answered by the model. Label accuracy and [coverage](../../docs/glossary.md#coverage) are measured per checkpoint over every checkpoint, each answered in shadow mode, and are separate from the run-level detection metrics. The test split is read once, after the gate is frozen. Not measured live: nothing here says how Jev performs, how fast it is, or what it costs.
 
 ## Pull request rules
 

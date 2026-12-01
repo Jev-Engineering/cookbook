@@ -1,0 +1,20 @@
+{
+  "parent_tree": "750f7c3de5ca4575be32dd12b9ed7e3d229b6b45",
+  "parent_commit": "21657046636917c824c5fe04d6a1c5d781adcf7c",
+  "text": {
+    "replay": {
+      "files": 800,
+      "sha256": "7c848352adc257fe7140e1c0f67d03737122c3fc1c1fe84ef9af6e3421d9813f"
+    },
+    "scripted": {
+      "files": 700,
+      "sha256": "11dfc68820405405c56b612c64dbaf54b9bc9fe87e5d59642327047f2f5b8277"
+    }
+  },
+  "images": {
+    "captured_with": "Linux, Pillow 12.3.0 (classic zlib), .github/constraints-notebooks.txt",
+    "canonical_files": 18,
+    "canonical_sha256": "08a9c7fe4ea5ac3f2aaf4a5843888a5cde3b7982518b4eba296660eabce63eec",
+    "semantic_sha256": "2dcf53dc7f04fa528fa9ec2a5edf3b666af7cd5a0a23ad077c225c23d267d0c5"
+  }
+}

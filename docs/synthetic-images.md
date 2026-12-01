@@ -143,8 +143,12 @@ text is its first glyph cell to its last (ink never leaves it). Tests assert for
 that the changed pixels fit inside the returned box, and for most that they fill it exactly.
 
 Give a primitive `name=` and it is recorded in `canvas.objects[name]` (a name can be used once, so a
-typo cannot silently reuse a box). Composites record their parts as `"<name>.<part>"`. A recipe
-builds its labels from `canvas.objects`, never from numbers it typed.
+typo cannot silently reuse a box). Composites record their parts as `"<name>.<part>"`. Every
+public drawer checks its requested name, and the component names it will create, before drawing.
+A duplicate-name refusal leaves both image bytes and `canvas.objects` unchanged. This includes
+`missing_part`: a replacement cannot reuse the removed object's name. Unnamed drawing remains
+available with `name=None`. These guarantees concern duplicate names, not every possible argument
+or drawing failure. A recipe builds its labels from `canvas.objects`, never from numbers it typed.
 
 ## Primitives
 
@@ -167,7 +171,7 @@ Colours are `PALETTE` names (`"ink"`, `"blue"`, ...) or `(r, g, b)`.
 canvas, and is clipped), and its width at most 1568, so a stray number cannot make the rasteriser
 walk billions of pixels. `ellipse` and `triangle` have the same kind of bound: the top-left corner
 `x`, `y` must be within 8192 pixels of the origin, and `w`, `h` from 1 to 1568 (the largest canvas
-side). Anything else raises `ValueError` before anything is drawn. The composite drawers (`schematic_symbol`'s valve, `error_banner`'s icon) apply the same bound to the shapes they draw and refuse before drawing anything. This holds for the bound, type, colour and direction refusals; `ellipse`, `triangle`, `error_banner` and `schematic_symbol` check a duplicate `name` first, so a refusal draws nothing, while the other drawers still check it after drawing (#539). `error_banner` also checks, before drawing, that its body, icon and message each lie at least partly on the canvas, that the icon's mark fits the visible part of the icon and that the message has a visible character, so every `error_banner` refusal draws nothing. A shape inside the bound may run
+side). Anything else raises `ValueError` before anything is drawn. The composite drawers (`schematic_symbol`'s valve, `error_banner`'s icon) apply the same bound to the shapes they draw and refuse before drawing anything. This holds for the bound, type, colour and direction refusals. Every drawer also checks for duplicate names before drawing, including the names of any recorded parts. `error_banner` also checks, before drawing, that its body, icon and message each lie at least partly on the canvas, that the icon's mark fits the visible part of the icon and that the message has a visible character, so every `error_banner` refusal draws nothing. A shape inside the bound may run
 off the canvas and is clipped, but one wholly outside it still raises `ValueError` ("lies entirely
 outside"). The rasterisers take one step per row, and a `left` or `right` triangle one per pixel of
 its box, so a shape takes at most 1568 row steps (twice that for an ellipse with an outline),
@@ -341,6 +345,21 @@ image-file contract, with the 280 pixel minimum, is in
 [fixtures.md](fixtures.md#the-image-file-contract) and is enforced by
 `python tools/check_recipe_assets.py`; the tests run that checker over what the kit writes.
 
+`write_assets(images, recipe_dir, *, overwrite=False)` checks an entire batch before saving
+any PNG. Each item is `(canvas, "assets/name.png", description)`; each returned pair is
+`(status, manifest_entry)` in input order. Every path, image, byte-policy comparison and
+Canvas provenance must pass first, and duplicate resolved destinations are refused. A custom
+generator must use a relative script path resolving inside the original recipe folder. Where
+equal pixels allow existing bytes to be retained, those bytes must also pass the PNG chunk,
+structure, size and image limits before supplying the manifest hash. The same checks apply to
+retained bytes in the single-image writers; a PNG must end with its complete image stream.
+
+A validation error or `RegenerationMismatch` leaves every destination unchanged. Each changed
+file is then installed by an atomic replacement, but the batch is **not a filesystem
+transaction**: an I/O failure, interruption or concurrent filesystem change during installation
+can leave an installed prefix. The prepared bytes are kept in memory only for this call. The
+image scaffold's generated `write_images` uses this helper (#506).
+
 `canvas.manifest_entry(recipe_dir, path, description)` returns the entry for
 [`assets-manifest.json`](fixtures.md#image-provenance-manifest): the hash, format and size read
 from the file, `origin: generated`, the five attestations that are true of a drawing, and the
@@ -349,11 +368,12 @@ canvas's `generator` and `parameters`. For an example scene the generator is
 the manifest's `generator` field allows for shared code. For your own scene call
 `canvas.provenance("build_fixtures.py:draw_shelf", {...})` as above, with a generator that exists in
 the recipe and arguments that rebuild the image. `manifest_entry(...)` is also available on its own,
-with the signature of the helper shown in fixtures.md (which it extends by checking that the
-generator exists). The fixture validator confirms that a script generator exists in the recipe and
-mentions the function name, and that a `jev_cookbook.*` generator names a module of the package
-whose source mentions it; it does not run or import either, so the recipe's own test rebuilds the
-image (next block).
+with the signature of the helper shown in fixtures.md. It and the fixture validator check that
+a recipe script or installed regular `jev_cookbook.*` source module mentions the name as a whole
+word, without importing the target or its parents. A comment or constant can satisfy the check;
+it does not prove that the name is callable or that the code drew the image. Every package
+directory must have `__init__.py`; namespace packages and zip installs are unsupported. The
+recipe's own test rebuilds the image (next block).
 
 ```python
 import json

@@ -26,9 +26,18 @@ Check ids, the rule each enforces, and how it is detected (also the per-check do
 ====================================  =====================================================
 check id                              rule -> detection
 ====================================  =====================================================
+``fixture_arithmetic``               Every recipes/*/build_fixtures.py (including unpublished
+                                       recipes and _template): AST sum calls need recognized
+                                       integer syntax or direct round(expr, literal 0..10).
+                                       Literal-arithmetic float evidence in **/builtin pow
+                                       requires repeated multiplication. Strings are ignored.
+                                       Not whole-program numeric inference: see the helper
+                                       docstrings and docs/fixtures.md for exact limits.
 ``build_fixtures_scaffold``           G1(a): ``tests/test_build_fixtures.py`` matches
                                        ``tools/new_recipe.py::build_fixtures_test_text`` for
-                                       this recipe, byte for byte.
+                                       this recipe, byte for byte: the ``replay-images``
+                                       variant when ``assets/`` is a directory, otherwise
+                                       the ``replay`` variant.
 ``no_issue_citations``                G1(b), CONTRIBUTING.md section 6: no ``#NNN`` or
                                        "the issue" in a recipe file's prose (docstrings and
                                        comments in ``.py`` files, full text of ``README.md``
@@ -39,11 +48,15 @@ check id                              rule -> detection
                                        or "recall (PR)", the metric), a wave or batch number,
                                        a house rule number ("rule 12", unless it is followed
                                        by of/in/from and a path from the repository root that
-                                       exists), "the orchestrator", "the brief", "the
+                                       is git-tracked and regular, outside orchestration/;
+                                       rendered links resolve from the source file), "the
+                                       orchestrator", "the brief", "the
                                        reviewer's finding", a review finding label ``(M3)``,
                                        "acceptance criteria" (not "acceptance test", ordinary
                                        vocabulary), a review or fix round, and a recipe
-                                       number or ``../NN-slug/`` link that is not published.
+                                       number (each in a list) or a sibling/repository-relative
+                                       recipe link that is not published. Small ordinary-English
+                                       exceptions are paired with process-pointer regressions.
                                        Quoted fixture text is stripped as before. Not seen:
                                        any other way to cite a document outside the tree.
 ``no_cell_id_citations``              CONTRIBUTING.md section 6 (#250): no backticked span
@@ -54,6 +67,54 @@ check id                              rule -> detection
                                        told from prose; an id that is not backticked; a
                                        code cell's comments and a test's lookup of a cell by
                                        id, which are machinery, not prose to a reader.
+``glossary_first_use_links``           #211, CONTRIBUTING.md section 6 and docs/recipe-template.md
+                                       "The lexicon": the first use of each lexicon term in a
+                                       recipe's prose (business threshold, confidence gate,
+                                       review, gold label, coverage, risk, selective
+                                       prediction, accuracy, precision, recall, F1, support) is
+                                       the relative Markdown link ``../../docs/glossary.md#anchor``
+                                       to an anchor ``docs/glossary.md`` defines. First use is the
+                                       first markdown cell in notebook order that uses the term,
+                                       per notebook, with ``README.md`` checked on its own; later
+                                       uses may be bare. Fails on a bare first use (including a
+                                       code span with a bare path beside it), a link to another
+                                       target or anchor, and a link that only comes after the
+                                       first use. Prose is paragraphs, list items and table
+                                       cells: headings, code, HTML and double-quoted fixture text
+                                       are skipped, a code span counts only when it is exactly
+                                       the term and is not one of the recipe's declared label
+                                       values (a dict's keys, or the items of a tuple, list or
+                                       set, in the ``LABELS`` of its ``helpers.py``) outside a
+                                       link to a file named ``glossary.md``, so recipe 06's
+                                       topic label ``support`` is not the metric (#723), and a
+                                       few everyday senses (a customer review, some risk of,
+                                       test coverage, support outside a sentence naming
+                                       precision, recall or F1) are skipped by name. Not seen:
+                                       in a recipe whose ``LABELS`` contains a lexicon term, an
+                                       exact code span of that term outside such a link, even
+                                       where it means the metric; whether the sentence defines
+                                       the term, any other everyday sense, an inflection other
+                                       than the plural of gold label, business threshold and
+                                       confidence gate, and a use in a code cell's prose. Only
+                                       a module-level ``LABELS`` in ``helpers.py`` is read (a
+                                       literal, or names bound to one): label values under
+                                       another name, starred, unpacked or computed are not
+                                       exempt. Drift is recorded in
+                                       ``tests/recipe_guard_known_failures.py``.
+``glossary_link_anchors``             #211 acceptance item 4: every Markdown link in a
+                                       recipe's README or notebook markdown cells that resolves
+                                       to ``docs/glossary.md#anchor`` names an anchor the
+                                       glossary defines (GitHub's slug of a heading at any level,
+                                       ``-1`` after a repeat), whatever the link text, not only a
+                                       lexicon first use. A root-relative ``/docs/glossary.md``
+                                       link resolves from the repository root and a query is
+                                       dropped, as in ``tests/test_docs_links.py``. A link to
+                                       a file named ``glossary.md`` in any case that does not
+                                       resolve to ``docs/glossary.md`` (a wrong folder depth,
+                                       ``GLOSSARY.md``) fails, fragment or not (#723). Not
+                                       seen: a link with no fragment that resolves to the
+                                       glossary, an external URL to the glossary, a bare path
+                                       in prose, and an HTML ``<a href>``.
 ``stored_answers_strong_form``        G1(c): ``test_stored_answers_are_not_all_right``
                                        re-derives the frozen threshold (preferring the
                                        confidence gate over a plain business threshold when
@@ -114,6 +175,34 @@ check id                              rule -> detection
                                        ``plot_risk_coverage`` call has, in the same code
                                        cell, a ``print`` of the plotted object itself or of
                                        something a loop over it prints.
+``plot_cells_have_images``            #232, docs/notebook-style.md "Print what you plot":
+                                       every code cell that calls a ``plot_*`` function has at
+                                       least one non-empty ``image/*`` output committed in that
+                                       same cell, so a figure cannot vanish (a ``print`` after
+                                       the plot call, a lost output) while every other check
+                                       stays green. Per cell, not per notebook (the notebook-
+                                       level ``test_recipe_figure_presence.py`` guard of #256
+                                       would pass a cell that lost its figure while another
+                                       holds one). No exemption list: a published recipe that
+                                       fails is a real gap. Not seen (#655): a figure that is
+                                       committed but no longer produced by a fresh run (the
+                                       freshness tool's job: it fails on a drop in image
+                                       outputs); a plot call in a markdown cell or a string;
+                                       a figure that is not made by a ``plot_*`` call: a
+                                       matplotlib ``Figure`` built directly (recipe 77's
+                                       ``evaluation-chart``) or a helper image shown with
+                                       ``display()`` (recipes 69 and 77), which only the
+                                       notebook-level ``test_recipe_figure_presence.py``
+                                       sees; a ``plot_*`` function reached through an import
+                                       alias (``as prc``), an assigned alias, ``getattr`` or
+                                       ``functools.partial``; and a wrapper defined in one
+                                       cell and called from another (the defining cell is
+                                       selected, the calling cell is not). None of the alias,
+                                       ``getattr``, ``partial`` or cross-cell wrapper spellings
+                                       occurs in a published recipe (the direct ``Figure`` and
+                                       ``display()`` cases do). All are listed, not detected,
+                                       because a static name rule that chased them would risk
+                                       false positives.
 ``next_steps_links_exist``            G1(f) clause 1, docs/recipe-template.md: every
                                        ``../NN-slug/`` link in the notebook resolves to a
                                        published recipe.
@@ -187,7 +276,11 @@ check id                              rule -> detection
                                        or run) counts for nothing. A value is tainted by any
                                        read of the committed file (``read_text``,
                                        ``read_bytes``, ``open(...).read()``, ``with open``) or
-                                       by ``inspect.getsource(helpers.<fn>)``.
+                                       by ``inspect.getsource(helpers.<fn>)``; a write-mode
+                                       ``open``, a ``tmp_path``/``tempfile``/``shutil`` copy,
+                                       another recipe's folder and a case-rewritten value (#320)
+                                       do not taint, and only ``test_*.py``/``*_test.py`` are
+                                       collected. Accepted limits: docs/recipe-template.md.
 ``noul_proposition_gold_coverage``    #283: for every ``Noul`` proposition this check can
                                        reach in the recipe's own code (two or more -- a
                                        battery; fewer reached and the check does not apply),
@@ -224,7 +317,8 @@ check id                              rule -> detection
                                        word, a price, a latency or a throughput in the README
                                        or a markdown cell is a number the committed output
                                        printed (or the recipe's own tests type), at the quote's
-                                       precision, as a percentage or a fraction.
+                                       precision, as a percentage or a fraction. A table
+                                       row is read cell by cell under its row label (#691).
 ``no_unhedged_quality_claim_about_jev``
                                        #218 item 1, the narrow form: in a synthetic or
                                        scripted recipe, no README or markdown sentence says Jev
@@ -232,12 +326,45 @@ check id                              rule -> detection
                                        or is accurate/fast/cheap ..., or outperforms something,
                                        unless the same sentence, heading, list item or
                                        table row negates, hedges or attributes it.
+``synthetic_output_prints_no_token_count``
+                                       #312: in a synthetic or scripted run (read from the
+                                       fixtures), no committed output line prints a number
+                                       as a token count, in any cell: nothing offline measures
+                                       tokens, and characters or bytes are not tokens.
+``simulated_side_effect_invoked``     #212: the notebook's live code (parsed with ``ast``: no
+                                       comment, string, uncalled function, lambda or dead
+                                       branch) calls the recipe's simulated side effect, as
+                                       many call sites of each key as the recipe declares in
+                                       ``side_effects.json`` (or ``SIDE_EFFECT_INVENTORY``
+                                       for the first 50 recipes); fails closed when it
+                                       detects a side effect with no declaration. See the
+                                       section header of that check for the rule and limits.
+``fixed_order_choice_position_statistic``
+                                       #208: a recipe whose code never calls or imports
+                                       ``stable_permutation`` / ``stable_shuffle`` (parsed with
+                                       ``ast`` in its notebook code and ``*.py`` files; a
+                                       comment, docstring or string does not count) prints no
+                                       first-option-lean or gold-position statistic: no
+                                       code-cell name, keyword or literal, and no stored text
+                                       output, for one. One real use exempts the WHOLE recipe,
+                                       even if it also lists another Choice in a fixed order.
+                                       Not seen: markdown; other names, wording or constructs; a
+                                       statistic computed inside a helper; a string dict key; an
+                                       unparseable cell (``%magic``); text/html-only output.
+                                       Read as "gold position": printed text with ``-``,
+                                       ``_`` or repeated spaces between the words, with or
+                                       without "match" ("gold-match position"), and the phrase
+                                       "position of the gold" (not "gold standard", "goldfish"
+                                       or "golden"); the names ``gold_pos...`` and
+                                       ``gold_match_pos...``.
 ====================================  =====================================================
 
 Scope decisions (see the pull request body for the full reasoning):
 
 * ``guarded()`` parametrises every catalog recipe with a committed notebook, plus
-  ``recipes/_template``. Each published case retains its registered strict expected failure
+  ``recipes/_template``. ``fixture_arithmetic`` is the exception: it checks every builder,
+  including unpublished recipes and the template, without an allowlist or ``guarded()``.
+  Each published case retains its registered strict expected failure
   where applicable. The template case always runs without an expected failure. A check whose
   scope is published recipes only declares its reason with ``skip_template`` at registration.
   The template's declaration, ledger and README paragraph are compared on the audited route
@@ -276,9 +403,10 @@ Scope decisions (see the pull request body for the full reasoning):
   keyed on the property its own check is about, and the three no longer share one skip
   condition:
 
-  - ``build_fixtures_scaffold`` (G1(a)) is about ``tools/new_recipe.py``'s *replay-mode*
-    scaffold for ``tests/test_build_fixtures.py``, and a scripted recipe has no such file by
-    construction (``tools/new_recipe.py::build_scripted_fixtures_text`` writes a different
+  - ``build_fixtures_scaffold`` (G1(a)) is about ``tools/new_recipe.py``'s ``replay`` and
+    ``replay-images`` scaffolds for ``tests/test_build_fixtures.py``: ``assets/`` being a
+    directory selects ``replay-images``, otherwise ``replay``. A scripted recipe has no such
+    file by construction (``tools/new_recipe.py::build_scripted_fixtures_text`` writes a different
     docstring and never writes ``responses.json`` at all) -- there is nothing for a scripted
     recipe to hold byte-identical, so the skip here is genuinely vacuous and stays keyed on
     ``responses.json``'s absence, which **is** the property for this one check alone.
@@ -402,16 +530,24 @@ Scope decisions (see the pull request body for the full reasoning):
 from __future__ import annotations
 
 import ast
+import fnmatch
 import importlib.util
 import inspect
 import io
 import json
 import operator
+import posixpath
 import re
 import shutil
+import subprocess
+import sys
 import textwrap
 import tokenize
+import urllib.parse
+from collections.abc import Callable
 from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
+from functools import cache
+from html.parser import HTMLParser
 from pathlib import Path
 from types import ModuleType
 from typing import NamedTuple
@@ -426,11 +562,9 @@ REPO = Path(__file__).resolve().parent.parent
 
 
 def _load_known_failures() -> dict[tuple[str, str], str]:
-    """``tests/recipe_guard_known_failures.py``'s ``KNOWN_FAILURES``, loaded by file path: this
-    directory has no ``__init__.py`` (pytest's ``--import-mode=importlib`` needs none for
-    collection), so ``from tests.recipe_guard_known_failures import ...`` is not a reliable cross-
-    module import here. ``tools/new_recipe.py``'s own loader elsewhere in this module uses the
-    same mechanism."""
+    """``tests/recipe_guard_known_failures.py``'s ``KNOWN_FAILURES``, loaded by explicit file
+    path relative to this module. ``tools/new_recipe.py``'s own loader elsewhere in this module
+    uses the same mechanism."""
     spec = importlib.util.spec_from_file_location(
         "recipe_guard_known_failures",
         Path(__file__).resolve().parent / "recipe_guard_known_failures.py",
@@ -452,12 +586,14 @@ def _is_published(recipe: dict) -> bool:
 
 # _template is a reference recipe outside the catalog.
 PUBLISHED: list[dict] = [r for r in CATALOG["recipes"] if _is_published(r)]
+PUBLISHED_NUMBERS = frozenset(int(r["slug"].split("-", 1)[0]) for r in PUBLISHED)
+PUBLISHED_SLUGS = frozenset(r["slug"] for r in PUBLISHED)
 RECIPES_WITH_TEMPLATE = [*PUBLISHED, {"slug": "_template"}]
 
 
 def test_at_least_one_recipe_is_published():
     # Otherwise every published-recipe case below would silently check nothing.
-    assert _published_recipe_slugs()
+    assert PUBLISHED_SLUGS
 
 
 def _slug(recipe_or_path) -> str:
@@ -489,6 +625,7 @@ def load_tool(name: str) -> ModuleType:
     """A tool module, loaded by file path (tools/ has no __init__.py)."""
     spec = importlib.util.spec_from_file_location(f"{name}_for_recipe_guard", REPO / "tools" / name)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclasses resolve annotated fields through their module
     spec.loader.exec_module(module)
     return module
 
@@ -662,90 +799,341 @@ def _prose_of_python(source: str) -> str:
     return "\n".join(parts)
 
 
-# CONTRIBUTING.md section 6 forbids citing anything "a reader cannot see", and the reason it gives
-# governs every spelling, not just the two above (#225). These are the other spellings that have
-# reached a committed file or a review: a pointer to a pull request's description, a wave or batch
-# number, a house review-brief rule number, the orchestration roles, a review finding label, a
-# private issue's acceptance criteria. Each is a SHAPE, not a topic: a recipe about a review queue
-# says "a reviewer" freely, and only "the reviewer's finding", "the brief" and the like are
-# pointers at a document the reader cannot open.
-PROCESS_CITATIONS: dict[str, re.Pattern[str]] = {
-    # A bare ``PR`` is a pointer ("as the PR says"), but "PR curve", "PR AUC" and "precision-recall
-    # (PR)" are the metric, ordinary evaluation vocabulary, so a ``PR`` that is followed by one of
-    # the metric's own words, or introduced by "recall (", is not one.
-    "pull request pointer": re.compile(
-        r"(?<!recall \()\b(?-i:PRs?)\b"
-        r"(?!\)?[\s-]*(?:curves?|AUC|AP\b|areas?|plots?|precision|recall|scores?|points?|metrics?))"
-        r"|\bpull[- ]request(?:'s)?\s+(?:description|body|text)\b",
-        re.IGNORECASE,
-    ),
-    "wave or batch number": re.compile(r"\b(?:wave|batch)\s+\d+\b", re.IGNORECASE),
-    "review round": re.compile(r"\b(?:review|fix)\s+round\b", re.IGNORECASE),
-    "house rule number": re.compile(r"\brules?\s+\d+\b", re.IGNORECASE),
-    "orchestration role": re.compile(
-        r"\bthe\s+(?:orchestrator|brief)\b"
-        r"|\b(?:the|this)\s+(?:independent\s+)?reviewers?(?:'s)?\s+"
-        r"(?:found|finding|findings|noted|asked|comments?|said|required|flagged)\b",
-        re.IGNORECASE,
-    ),
-    "review finding label": re.compile(r"\(\s*[MSBN][1-9]\s*\)"),
-    # "Acceptance criteria" is a private issue's checklist. "Acceptance test" is NOT in this list:
-    # it is ordinary vocabulary for a recipe about CI failures or test selection (19, 32) and
-    # cites nothing the reader cannot open.
-    "acceptance criteria": re.compile(r"\bacceptance\s+criteri(?:a|on)\b", re.IGNORECASE),
-}
-# A rule number whose target is a committed file is a citation a reader CAN open ("rule 4 of
-# docs/x.md"), the one carve-out #225 asks for. The identifiers the repository itself defines
-# (G1(c), R21, CONTRIBUTING.md section 6, S07) match none of the shapes above, so they need no
-# allowlist; this is only for a numbered rule that names where it is written. The target is
-# `of`/`in`/`from` (any case) and a path from the repository root that looks like one (it has a
-# "/" or a ".") and EXISTS in this repository's checkout: any committed file qualifies, a
-# neighbouring recipe's README included, and a path that names nothing, climbs out with "..", or
-# is absolute (so names a file outside the repository) does not.
-COMMITTED_RULE_TARGET = re.compile(r"\s*(?i:of|in|from)\s+`?([\w./-]*[/.][\w./-]*[\w])")
-# A recipe reference ("recipe 30", "../30-citation-verification/") the reader cannot follow
-# because that recipe is not published (#225's second comment). Pointing at a published
-# neighbour is what section 6 asks for. Ranks run to 100, so a number or slug prefix has two or
-# three digits, and a slug link must name the published folder itself: a published number with a
-# slug that is not that recipe's (``../30-not-a-real-slug/``) leads nowhere either.
-RECIPE_NUMBER = re.compile(r"\brecipes?\s+(\d{1,3})\b", re.IGNORECASE)
-RECIPE_SLUG_LINK = re.compile(r"\.\./((\d{2,3})-[a-z0-9-]*[a-z0-9])")
+# CONTRIBUTING.md section 6 forbids pointers to documents a reader cannot open. Ordinary
+# orchestration, hardware notation, batches of input and precision-recall metrics are not such
+# pointers. The contextual exceptions below are intentionally small (#471): an ambiguous label
+# or unexplained PR still fails, and every exception has a paired process-citation regression.
+NUMBER_LIST = r"\d+(?:\s*(?:,\s*(?:(?:and|or)\s+)?|(?:and|or)\s+|&\s*)\d+)*"
+# A list of rule numbers shares the following target. Bare paths are repository-root-relative;
+# rendered Markdown links are relative to the actual source file. Neither spelling grants a
+# private orchestration file, untracked file, directory, symlink or case-mismatched path a pass.
+COMMITTED_RULE_TARGET = re.compile(
+    r"\s*(?i:of|in|from)\s+(?:\[[^]\n]+\]\((?P<link>[^\s)]+)\)"
+    r"|`(?P<code>[^`\n]+)`|(?P<bare>[^\s`<>()\[\]{}]+))"
+)
+RECIPE_NUMBER = re.compile(rf"\brecipes?\s+({NUMBER_LIST})\b", re.IGNORECASE)
+RECIPE_SLUG_LINK = re.compile(
+    # An underscore may open emphasis; real underscore suffixes stay inside the folder token.
+    r"(?<![^\W_])(?<![.-])(?:(?:\.\./)+(?:recipes/)?|recipes/)"
+    r"(\d{2,3}-[^\s/`)\]}>\"',;:!?#]+)"
+)
+# A destination starts after the link opener, independently of its optional title or closing
+# whitespace. Even a malformed link keeps its destination literal; it cannot turn a real folder
+# period into prose punctuation by breaking its closing delimiter. Angle destinations also name
+# literal paths. This is conservative recognition, not a complete Markdown renderer.
+RECIPE_LITERAL_PATH = re.compile(
+    r"`+(?P<code>[^`\n]*)`+|\[[^]\n]*\]\(\s*"
+    r"(?:<(?P<angle>[^>\n]*)>|(?P<link>[^\s)>]+))"
+)
+PR_METRIC_WORD = re.compile(
+    r"\)?[\s-]*(?:curves?|AUC|AP|areas?|plots?|precision|recall|metrics?)\b", re.IGNORECASE
+)
+# "plots" and "metrics" are plural nouns ("the PR plots are in the figure") and also a verb or a
+# verb's subject ("this PR plots the new curve", "the PR metrics changed in review"). The plural
+# is a metric when the spelled-out form precedes it ("precision-recall (PR) plots", checked
+# first), or when the next word is one of these closed classes: the end of the clause, punctuation
+# (`, . ; : ( )`, an em or en dash, `--`, or a hyphen followed by whitespace), a preposition, a
+# conjunction (`and or but nor`), a copula (`are is were was`) or `show(s)`. The prepositions
+# are a closed list too. Everything else is a pointer, and that is the recorded trade-off
+# (#639): a determiner or an ordinary verb after the plural ("this PR plots the curve", "the PR
+# metrics improved") is flagged even when it was meant as the metric, and the fix for the
+# author is to spell out "precision-recall (PR)".
+PR_PLURAL_METRIC_WORD = re.compile(r"\)?[\s-]*(?:plots|metrics)\b", re.IGNORECASE)
+_PR_PREPOSITIONS = (
+    "for|on|over|of|at|by|from|across|per|with|in|into|to|under|below|above|against|as|than"
+    "|within|between|through|during|after|before|among|along|beyond|without|about|around|near"
+    "|onto|upon|via|versus|vs|like|unlike|beneath|beside|besides|despite|except|inside|outside"
+    "|throughout|toward|towards|underneath|until"
+)
+PR_PLURAL_METRIC_END = re.compile(
+    rf"\s*(?:$|[,.;:()\u2014\u2013]|--|-(?=\s)|(?:{_PR_PREPOSITIONS}"
+    r"|and|or|but|nor|are|is|were|was|show|shows)\b)",
+    re.IGNORECASE,
+)
 
 
-def _published_recipe_numbers() -> set[int]:
-    return {int(r["slug"].split("-", 1)[0]) for r in PUBLISHED}
+def _pr_is_metric(text: str, start: int, end: int) -> bool:
+    """Recognise metric grammar, never a word merely starting with a metric word.
+
+    Scores/points are ambiguous: allow a standalone metric noun or a metric's preposition,
+    but not a pointer's verb ("points out", "scores the change"). Spell out precision-recall
+    when another construction is needed rather than adding a blanket PR exemption.
+    """
+    before, after = text[:start], text[end:]
+    plural = PR_PLURAL_METRIC_WORD.match(after)
+    if plural:
+        if re.search(r"\brecall\s+\($", before, re.I) and after.startswith(")"):
+            return True
+        return bool(PR_PLURAL_METRIC_END.match(after, plural.end()))
+    if PR_METRIC_WORD.match(after):
+        return True
+    if re.match(r"\s+(?:scores?|points?)\b(?=\s*(?:$|[,.;:)]|(?:for|on|over)\b))", after, re.I):
+        return True
+    if re.match(r"\s+and\s+ROC\s+curves?\b", after, re.I):
+        return True
+    if re.match(
+        r"\s+is\s+(?:0(?:\.[0-9]+)?|1(?:\.0+)?)"
+        r"(?=\s*(?:$|[,;:!?)](?=\s|$)|\.(?=\s|$)))",
+        after,
+        re.I,
+    ):
+        return True
+    if re.search(r"\brecall\s+\($", before, re.I):
+        return after.startswith(")")
+    return bool(
+        re.search(r"\barea\s+under\s+(?:the\s+)?$", before, re.I)
+        and re.match(r"\s*(?:$|[,.;:)]|(?:is|of)\b)", after, re.I)
+    )
 
 
-def _published_recipe_slugs() -> set[str]:
-    return {r["slug"] for r in PUBLISHED}
+@cache
+def _tracked_regular_files(repo: Path) -> frozenset[str]:
+    """One case-exact index snapshot per repository in this guard invocation; git errors fail.
+
+    Stage/mode checks also reject symlinks, submodules and unresolved index entries. Do not use
+    exists(): an ignored local file must not make the same prose pass only on one machine.
+    """
+    result = subprocess.run(
+        ["git", "-C", str(repo), "ls-files", "--stage", "-z"],
+        check=True,
+        capture_output=True,
+    )
+    files = set()
+    for record in result.stdout.split(b"\0"):
+        if record:
+            metadata, path = record.split(b"\t", 1)
+            mode, _object_id, stage = metadata.split()
+            if mode in (b"100644", b"100755") and stage == b"0":
+                files.add(path.decode("utf-8", "surrogateescape"))
+    return frozenset(files)
 
 
-def _names_a_committed_file(text: str, end: int) -> bool:
-    """Whether the text right after position ``end`` names a file or folder that exists."""
+def _names_a_committed_file(text: str, end: int, source_path: Path | None = None) -> bool:
+    """Whether the rule's target names a tracked regular file a recipe reader can open."""
     found = COMMITTED_RULE_TARGET.match(text, end)
-    if not found or found.group(1).startswith("/") or ".." in found.group(1).split("/"):
+    if not found:
         return False
-    return (REPO / found.group(1)).exists()
+    path = found.group("link") or found.group("code") or found.group("bare")
+    if found.group("bare"):
+        # Capture the whole token before trimming sentence punctuation; never validate a
+        # tracked prefix of a query, percent escape, backslash path or another malformed token.
+        path = path.rstrip(".,;:!?")
+        if not any(c in path for c in (".", "/")):
+            return False
+    if found.group("link"):
+        path = path.split("#", 1)[0]
+    if any(c in path for c in (":", "%", "?", "\\", "#")):
+        return False
+    if found.group("link"):
+        # No schemes, absolute paths, URL escapes, queries or platform-specific separators.
+        # Resolve ../ lexically, then check containment and exact git membership. Never resolve
+        # a symlink first: its textual path must not become another file's legitimate name.
+        if source_path is None:
+            return False
+        try:
+            parent = source_path.relative_to(REPO).parent.as_posix()
+        except ValueError:
+            return False
+        if path.startswith("/"):
+            return False
+        path = posixpath.normpath(posixpath.join(parent, path))
+    elif path.startswith("/") or ".." in path.split("/") or "." in path.split("/"):
+        return False
+    if path.startswith(("/", "../", "orchestration/")) or path == "orchestration":
+        return False
+    if path not in _tracked_regular_files(REPO):
+        return False
+    target = REPO / path
+    return target.is_file() and not any(
+        p.is_symlink() for p in (target, *target.parents) if p != REPO
+    )
 
 
-def _citation_hits(text: str, location: str) -> list[str]:
+def _allow_pr_metric(text: str, match: re.Match[str], source_path: Path | None) -> bool:
+    return match.group().startswith("PR") and _pr_is_metric(text, match.start(), match.end())
+
+
+def _allow_recipe_actor(text: str, match: re.Match[str], source_path: Path | None) -> bool:
+    # Singular "brief pause/delay" is adjective+noun; plural-looking "the brief delays"
+    # can instead be a brief imposing requirements and must remain a pointer. Routing
+    # tasks to skills describes the recipe's actor. Keep other bare roles conservative.
+    after = text[match.end() :]
+    return bool(
+        (
+            match.group().lower().endswith("brief")
+            and re.match(r"\s+(?:pause|delay|interval|wait)\b", after, re.I)
+        )
+        or (
+            match.group().lower().endswith("orchestrator")
+            and re.match(
+                r"\s+routes?\s+(?:each\s+task|tasks?)\s+to\s+(?:a|the)\s+skills?\b",
+                after,
+                re.I,
+            )
+        )
+    )
+
+
+def _allow_input_batch(text: str, match: re.Match[str], source_path: Path | None) -> bool:
+    return bool(
+        match.group().lower().startswith("batch")
+        and re.search(r"\bprocess\s+$", text[: match.start()], re.I)
+        and re.match(r"\s+of\s+\d+\b", text[match.end() :])
+    )
+
+
+def _allow_ordinary_notation(text: str, match: re.Match[str], source_path: Path | None) -> bool:
+    before, after = text[: match.start()], text[match.end() :]
+    # A colon/dash still introduces a finding even after an ordinary-looking noun.
+    if re.match(r"\s*[:–—-]", after):
+        return False
+    # A sample or region label is ordinary only in "sample (N1) of the population"; "per sample
+    # (M3)" has the shape of a finding label and stays a hit (#639).
+    return bool(
+        re.search(r"\bvitamin\s+$", before, re.I)
+        or (
+            re.search(r"\b(?:sample|region)\s+$", before, re.I)
+            and re.match(r"\s+of\b", after, re.I)
+        )
+        or (
+            re.fullmatch(r"\(\s*M[1-9]\s*\)", match.group())
+            and re.match(r"\s+chips?\b", after, re.I)
+        )
+    )
+
+
+def _allow_committed_rule(text: str, match: re.Match[str], source_path: Path | None) -> bool:
+    return _names_a_committed_file(text, match.end(), source_path)
+
+
+def _allow_no_citation(text: str, match: re.Match[str], source_path: Path | None) -> bool:
+    return False
+
+
+class CitationPattern(NamedTuple):
+    pattern: re.Pattern[str]
+    allow: Callable[[str, re.Match[str], Path | None], bool]
+    explanation: str = "a reader cannot open it"
+
+
+PROCESS_CITATIONS: dict[str, CitationPattern] = {
+    "pull request pointer": CitationPattern(
+        re.compile(
+            r"\b(?-i:PRs?)\b|\bpull[- ]requests?(?:['’]s|['’])?\s+"
+            r"(?:description|body|text|\d+)\b",
+            re.IGNORECASE,
+        ),
+        _allow_pr_metric,
+    ),
+    "wave or batch number": CitationPattern(
+        re.compile(r"\b(?:wave|batch)\s+\d+\b", re.IGNORECASE), _allow_input_batch
+    ),
+    "review round": CitationPattern(
+        re.compile(r"\b(?:review|fix)\s+round\b", re.IGNORECASE), _allow_no_citation
+    ),
+    "house rule number": CitationPattern(
+        re.compile(rf"\brules?\s+{NUMBER_LIST}\b", re.IGNORECASE),
+        _allow_committed_rule,
+        "a reader cannot open it; name a case-exact git-tracked regular file outside orchestration/ "
+        "using a repository-root-relative path or a Markdown link relative to this file",
+    ),
+    "orchestration role": CitationPattern(
+        re.compile(
+            r"\bthe\s+(?:orchestrator|brief)\b"
+            r"|\b(?:the|this)\s+(?:independent\s+)?reviewers?(?:['’]s|['’])?\s+"
+            r"(?:found|finding|findings|noted|asked|comments?|said|required|flagged)\b"
+            r"|\breviewers['’]\s+(?:findings?|comments?)\b",
+            re.IGNORECASE,
+        ),
+        _allow_recipe_actor,
+    ),
+    "review finding label": CitationPattern(
+        re.compile(r"\(\s*[MSBN][1-9]\s*\)"), _allow_ordinary_notation
+    ),
+    "acceptance criteria": CitationPattern(
+        re.compile(r"\bacceptance\s+criteri(?:a|on)\b", re.IGNORECASE), _allow_no_citation
+    ),
+}
+
+
+def _recipe_reference_slug(text: str, match: re.Match[str]) -> str:
+    """Keep literal folder names exact; remove only paired prose emphasis and punctuation."""
+    slug = match.group(1)
+    if text[match.end() :].startswith("/"):
+        return slug
+    for literal in RECIPE_LITERAL_PATH.finditer(text):
+        group = next(name for name in ("code", "angle", "link") if literal.group(name) is not None)
+        start, end = literal.span(group)
+        if start <= match.start() and match.end() <= end:
+            # The prose regex deliberately stops at punctuation. Literal destinations
+            # cannot accept that prefix as a real folder: recover the entire segment
+            # through its slash/query/fragment boundary, including punctuation/spaces.
+            return re.split(r"[/?#]", text[match.start(1) : end], maxsplit=1)[0]
+    # A bare prose path can finish a sentence. An explicit code/link destination, or a folder
+    # segment before a slash, cannot borrow this punctuation exception for its real name.
+    slug = slug.rstrip(".…")
+    opening = re.search(r"([*_]+)$", text[: match.start()])
+    if opening:
+        closing = opening.group(1)[::-1]
+        if slug.endswith(closing):
+            slug = slug[: -len(closing)].rstrip(".…")
+    return slug
+
+
+def _citation_hits(text: str, location: str, source_path: Path | None = None) -> list[str]:
     text = _strip_quoted(text)
     hits = [f"{location}: {m.group(0)!r} (issue number)" for m in ISSUE_NUMBER.finditer(text)]
     hits += [f'{location}: {m.group(0)!r} ("the issue")' for m in THE_ISSUE.finditer(text)]
-    for kind, pattern in PROCESS_CITATIONS.items():
-        for m in pattern.finditer(text):
-            if kind == "house rule number" and _names_a_committed_file(text, m.end()):
-                continue
-            hits.append(f"{location}: {m.group(0)!r} ({kind}: a reader cannot open it)")
-    published = _published_recipe_numbers()
+    for kind, rule in PROCESS_CITATIONS.items():
+        for m in rule.pattern.finditer(text):
+            if not rule.allow(text, m, source_path):
+                hits.append(f"{location}: {m.group(0)!r} ({kind}: {rule.explanation})")
     for m in RECIPE_NUMBER.finditer(text):
-        if int(m.group(1)) not in published:
-            hits.append(f"{location}: {m.group(0)!r} (a recipe that is not published)")
-    slugs = _published_recipe_slugs()
+        for number in re.findall(r"\d+", m.group(1)):
+            if int(number) not in PUBLISHED_NUMBERS:
+                hits.append(f"{location}: recipe {number!s} (a recipe that is not published)")
     for m in RECIPE_SLUG_LINK.finditer(text):
-        if m.group(1) not in slugs:
+        if _recipe_reference_slug(text, m) not in PUBLISHED_SLUGS:
             hits.append(f"{location}: {m.group(0)!r} (a recipe that is not published)")
     return hits
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "the PR is 1 commit ahead",
+        "the PR is 1 of the required approvals",
+        "the PR is 1.2 revisions old",
+        "the PR is 0 commits ahead",
+        "the PR is 0.81 commits behind",
+        "the PR is 1.000 revisions old",
+        "the PR is 1,000 commits ahead",
+        "the PR is 1,234 commits behind",
+        "the PR is 0,123 revisions old",
+    ],
+)
+def test_numeric_pr_metrics_do_not_excuse_process_predicates(sentence):
+    assert _citation_hits(sentence, "negative control")
+
+
+@pytest.mark.parametrize("value", ["0", "0.81", "1", "1.000"])
+@pytest.mark.parametrize("ending", ["", ".", ", with recall shown separately."])
+def test_numeric_pr_metric_sentence_remains_allowed(value, ending):
+    assert not _citation_hits(f"the PR is {value}{ending}", "metric control")
+
+
+@pytest.mark.parametrize("punctuation", [",", ";", ":", "!", "'", '"', ")", "]", "}", " "])
+@pytest.mark.parametrize("prefix", ["../", "../../recipes/", "recipes/"])
+@pytest.mark.parametrize("wrapper", ["`{}`", "[next](<{}>)"])
+def test_literal_recipe_folder_suffix_is_not_a_published_prefix(punctuation, prefix, wrapper):
+    target = f"{prefix}30-citation-verification{punctuation}missing/README.md"
+    assert _citation_hits(wrapper.format(target), "literal destination")
+
+
+@pytest.mark.parametrize("punctuation", [",", ";", ":", "!", "'", '"', "]", "}"])
+def test_unbracketed_recipe_folder_suffix_is_not_a_published_prefix(punctuation):
+    target = f"../30-citation-verification{punctuation}missing/README.md"
+    assert _citation_hits(f"[next]({target})", "literal destination")
 
 
 def _recipe_citation_hits(recipe_dir_: Path) -> list[str]:
@@ -753,23 +1141,25 @@ def _recipe_citation_hits(recipe_dir_: Path) -> list[str]:
     for name in ("helpers.py", "build_fixtures.py"):
         path = recipe_dir_ / name
         if path.is_file():
-            hits += _citation_hits(_prose_of_python(path.read_text("utf-8")), name)
+            hits += _citation_hits(_prose_of_python(path.read_text("utf-8")), name, path)
     readme = recipe_dir_ / "README.md"
     if readme.is_file():
-        hits += _citation_hits(readme.read_text("utf-8"), "README.md")
+        hits += _citation_hits(readme.read_text("utf-8"), "README.md", readme)
     tests_dir = recipe_dir_ / "tests"
     if tests_dir.is_dir():
         for path in sorted(tests_dir.glob("*.py")):
-            hits += _citation_hits(_prose_of_python(path.read_text("utf-8")), f"tests/{path.name}")
+            hits += _citation_hits(
+                _prose_of_python(path.read_text("utf-8")), f"tests/{path.name}", path
+            )
     notebook = recipe_dir_ / "notebook.ipynb"
     if notebook.is_file():
         for cell in notebook_cells(recipe_dir_):
             source = cell_source(cell)
             location = f"notebook.ipynb cell {cell.get('id', '?')}"
             if cell["cell_type"] == "code":
-                hits += _citation_hits(_prose_of_python(source), location)
+                hits += _citation_hits(_prose_of_python(source), location, notebook)
             else:
-                hits += _citation_hits(source, location)
+                hits += _citation_hits(source, location, notebook)
     return hits
 
 
@@ -790,23 +1180,33 @@ def test_no_issue_numbers_or_the_issue_in_recipe_files(recipe):
 # --------------------------------------------------------------------------------------------
 
 CODE_SPAN = re.compile(r"`([^`\n]+)`")
-CODE_FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.MULTILINE | re.DOTALL)
+# This private module instance uses the dev-installed block parser. The scope CLI and docs
+# loader use separate instances and retain their dependency-free physical-line mode.
+_cell_id_scope = load_tool("check_recipe_scope.py")
+_cell_id_scope.COMMONMARK_FENCE_CONTEXT = True
+without_code_fences = _cell_id_scope.without_code_fences
 
 
-def _hyphenated_cell_ids(recipe_dir_: Path) -> set[str]:
+def _hyphenated_cell_ids(recipe_dir_: Path, *, cells: list[dict] | None = None) -> set[str]:
     """The ids of the notebook's cells that contain a hyphen. A single-word id (``state``,
     ``setup``, ``answer``) is also an ordinary English word, so a backticked ``state`` is more
     often prose than a pointer, and counting those made every count taken before this one
     wrong (13 across 9 recipes, then 9 across 5 with ``state`` in it, then 13 in recipe 36 alone,
     every one of those 13 a coincidence); they cannot be told apart mechanically and are not checked."""
-    return {c["id"] for c in notebook_cells(recipe_dir_) if "-" in str(c.get("id", ""))}
+    if cells is None:
+        cells = notebook_cells(recipe_dir_)
+    return {c["id"] for c in cells if "-" in str(c.get("id", ""))}
 
 
 def _cell_id_citations(text: str, ids: set[str], location: str) -> list[str]:
     """Every backticked span of ``text`` that is exactly one of ``ids``. Fenced blocks are
-    code, not prose addressed to the reader, and are skipped (a fence of three backticks or three
-    tildes at the start of a line; a longer fence or an indented block is not recognised)."""
-    text = CODE_FENCE.sub(" ", text)
+    code, not prose addressed to the reader. The shared helper's explicitly selected CommonMark
+    mode removes fence-token line ranges, including fences inside containers, while preserving
+    fence-looking lines in HTML blocks. An unclosed fence ends at its container or the document.
+    Inline spans, HTML content and indented code otherwise keep this check's existing policy.
+    The reader models CommonMark (markdown-it-py's preset), not GitHub's cmark-gfm, so GFM-only
+    containers such as footnote definitions are not modelled."""
+    text = without_code_fences(text)
     return [
         f"{location}: `{m.group(1)}` is a cell id, which only the .ipynb JSON shows"
         for m in CODE_SPAN.finditer(text)
@@ -818,12 +1218,13 @@ def _recipe_cell_id_citations(recipe_dir_: Path) -> list[str]:
     """A cell id cited in this recipe's markdown cells or README.md. Out of scope by design: a
     code cell's comments, and the tests that find a cell by its id (``c.get("id") == "..."``),
     which are machinery reading the JSON, not prose a reader is pointed through."""
-    ids = _hyphenated_cell_ids(recipe_dir_)
+    cells = notebook_cells(recipe_dir_)
+    ids = _hyphenated_cell_ids(recipe_dir_, cells=cells)
     hits = []
     readme = recipe_dir_ / "README.md"
     if readme.is_file():
         hits += _cell_id_citations(readme.read_text("utf-8"), ids, "README.md")
-    for cell in notebook_cells(recipe_dir_):
+    for cell in cells:
         if cell["cell_type"] == "markdown":
             location = f"notebook.ipynb cell {cell.get('id', '?')}"
             hits += _cell_id_citations(cell_source(cell), ids, location)
@@ -841,16 +1242,901 @@ def test_no_cell_id_is_cited_in_reader_facing_prose(recipe):
     assert not hits, "; ".join(hits)
 
 
+# --------------------------------------------------------------------------------------------
+# check 2c: a glossary term's first use in prose links its glossary entry (#211)
+# --------------------------------------------------------------------------------------------
+
+GLOSSARY_FILE = REPO / "docs" / "glossary.md"
+# The template lexicon (docs/recipe-template.md, "The lexicon"): the terms every evaluation
+# borrows, each with its glossary anchor. State and Score are Jev's own words, not lexicon terms,
+# so their everyday senses are out of scope rather than excepted.
+GLOSSARY_LEXICON = {
+    "business threshold": "business-threshold",
+    "confidence gate": "confidence-gate",
+    "review": "review",
+    "gold label": "gold-label",
+    "coverage": "coverage",
+    "risk": "risk",
+    "selective prediction": "selective-prediction",
+    "accuracy": "accuracy",
+    "precision": "precision",
+    "recall": "recall",
+    "F1": "f1",
+    "support": "support",
+}
+# The plural of a compound term is the same use; for a one-word term the plural is another word
+# ("reviews" of a product, "risks" as a verb), so only these three take an ``s``.
+_PLURAL_TERMS = frozenset({"business threshold", "confidence gate", "gold label"})
+# Everyday senses of the ambiguous lexicon words. A match that overlaps one of these is not the
+# cookbook term. Each entry is pinned by a pair of tests: the everyday phrase passes and the term
+# beside it still fails. What this cannot judge stays with the reviewer (docs/notebook-ci.md).
+_EVERYDAY_SENSES = {
+    "review": re.compile(
+        r"\b(?:customer|product|movie|film|restaurant|hotel|book|app|user|code|peer|final|star)"
+        r"\s+reviews?\b"
+        r"|\b(?:to|will|would|must|should|can|we|you|they|then)\s+review\s+"
+        r"(?:the|a|an|each|every|this|that|it|them|their|its|these|those|all|any|whether|what|how)\b",
+        re.IGNORECASE,
+    ),
+    "risk": re.compile(
+        r"\b(?:at|some|any|no|small|real|low|high)\s+risk\s+of\b|\b(?:to|would|will|could|may|might)\s+risk\b",
+        re.IGNORECASE,
+    ),
+    "coverage": re.compile(r"\b(?:test|code|news|insurance|media)\s+coverage\b", re.IGNORECASE),
+}
+# ``support`` is also an everyday noun and verb ("support tickets", "does the passage support
+# the claim"). It is the cookbook's metric only beside the metrics it is reported with, so it
+# counts only in a paragraph, list item or table cell that also names precision, recall or F1.
+_SUPPORT_COMPANIONS = re.compile(r"\b(?:precision|recall|F1)\b", re.IGNORECASE)
+_QUOTED_TEXT = re.compile(r'"[^"\n]*"|“[^”\n]*”')
+_GLOSSARY_MARKDOWN = MarkdownIt("commonmark").enable("table")
+_EMPHASIS_TOKENS = frozenset({"em_open", "em_close", "strong_open", "strong_close"})
+
+
+class GlossaryUse(NamedTuple):
+    term: str
+    href: str | None  # the link the use sits in, or None when it is bare
+    ordinal: int  # position among the first uses, in document order
+
+
+def _github_slug(heading: str) -> str:
+    """GitHub's anchor for a heading's text: lowercased, punctuation other than ``-`` and ``_``
+    dropped, each space a hyphen."""
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+
+
+def _markdown_anchors(markdown: str) -> frozenset[str]:
+    """The anchors GitHub gives the headings of one Markdown source: the slug of each heading's
+    text, at any level, with ``-1``, ``-2`` and so on after a repeat. Headings come from the
+    parser, so a ``#`` line inside a code fence is not one."""
+    anchors: set[str] = set()
+    tokens = _GLOSSARY_MARKDOWN.parse(markdown)
+    for opening, inline in zip(tokens, tokens[1:], strict=False):
+        if opening.type != "heading_open" or inline.type != "inline":
+            continue
+        text = "".join(
+            c.content for c in inline.children or () if c.type in {"text", "code_inline"}
+        )
+        base = anchor = _github_slug(text)
+        repeat = 0
+        while anchor in anchors:
+            repeat += 1
+            anchor = f"{base}-{repeat}"
+        anchors.add(anchor)
+    return frozenset(anchors)
+
+
+@cache
+def _glossary_anchors() -> frozenset[str]:
+    """The anchors ``docs/glossary.md`` defines: GitHub's slug of each heading."""
+    return _markdown_anchors(GLOSSARY_FILE.read_text("utf-8"))
+
+
+def _term_pattern(term: str) -> re.Pattern[str]:
+    plural = "(?:s|es)?" if term in _PLURAL_TERMS else ""
+    body = re.escape(term).replace(r"\ ", r"[\s-]+")
+    # A hyphen beside F1 keeps it the metric ("F1-score", "macro-F1"); beside the other terms it
+    # makes another word ("review-needed", "non-zero risk"), so there it is not a boundary.
+    before = r"(?<!\w)" if term == "F1" else r"(?<![\w-])"
+    after = r"(?!\w)" if term == "F1" else r"(?![\w-])"
+    flags = 0 if term == "F1" else re.IGNORECASE
+    return re.compile(rf"{before}{body}{plural}{after}", flags)
+
+
+_TERM_PATTERNS = {term: _term_pattern(term) for term in GLOSSARY_LEXICON}
+
+
+def _uses_term(term: str, text: str, unit_text: str) -> bool:
+    """Does the prose ``text`` use ``term`` in the cookbook sense (see ``_EVERYDAY_SENSES``)?"""
+    everyday = (
+        [m.span() for m in _EVERYDAY_SENSES[term].finditer(text)]
+        if term in _EVERYDAY_SENSES
+        else []
+    )
+    for match in _TERM_PATTERNS[term].finditer(text):
+        if any(start < match.end() and match.start() < end for start, end in everyday):
+            continue
+        if term == "support" and not _SUPPORT_COMPANIONS.search(unit_text):
+            continue
+        return True
+    return False
+
+
+def _declared_label_values(helpers_path: Path) -> frozenset[str]:
+    """The label values a recipe's ``helpers.py`` declares in its module-level ``LABELS``: the
+    string keys of a dict literal, or the strings of a tuple, list or set literal, where an item
+    or the whole value may be a module-level name bound to one of those (``LABELS = (A, B)``,
+    ``LABELS = CONSTRAINTS``). Read from the source without importing it. Anything else, or no
+    ``LABELS``, declares nothing."""
+    if not helpers_path.is_file():
+        return frozenset()
+    bindings: dict[str, ast.expr] = {}
+    for stmt in ast.parse(helpers_path.read_text("utf-8")).body:
+        if isinstance(stmt, ast.Assign):
+            for target in stmt.targets:
+                if isinstance(target, ast.Name):
+                    bindings[target.id] = stmt.value
+        elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name) and stmt.value:
+            bindings[stmt.target.id] = stmt.value
+
+    def resolve(node: ast.expr | None, seen: frozenset[str]) -> ast.expr | None:
+        while isinstance(node, ast.Name) and node.id not in seen:
+            seen |= {node.id}
+            node = bindings.get(node.id)
+        return None if isinstance(node, ast.Name) else node
+
+    def text(node: ast.expr | None) -> str | None:
+        node = resolve(node, frozenset())
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return node.value
+        return None
+
+    labels = resolve(bindings.get("LABELS"), frozenset({"LABELS"}))
+    if isinstance(labels, ast.Dict):
+        items = list(labels.keys)
+    elif isinstance(labels, (ast.Tuple, ast.List, ast.Set)):
+        items = list(labels.elts)
+    else:
+        return frozenset()
+    return frozenset(value for item in items if (value := text(item)) is not None)
+
+
+def _names_glossary_file(href: str | None) -> bool:
+    """Is this link's target a file named ``glossary.md``, in any folder, case or host? A code span
+    inside such a link is meant as the lexicon term, so ``glossary_first_use_links`` judges it."""
+    try:
+        path = urllib.parse.unquote(urllib.parse.urlsplit(href or "").path)
+    except ValueError:
+        return False
+    return posixpath.basename(posixpath.normpath(path)).casefold() == "glossary.md"
+
+
+def _scan_inline(
+    children, first: dict[str, GlossaryUse], code_values: frozenset[str] = frozenset()
+) -> None:
+    """Record the first use of each term in the children of one inline token. A code span that
+    is exactly one of ``code_values`` (the recipe's declared label values) is that value, not a
+    lexicon term (recipe 06's topic label ``support`` is not the metric), unless it sits in a link
+    to a file named ``glossary.md``, which shows the term is meant. Inside any other link it is
+    still the label."""
+    unit_text = " ".join(c.content for c in children if c.type in {"text", "code_inline"})
+    state: dict = {"href": None, "depth": 0, "run": []}
+
+    def record(term: str) -> None:
+        first[term] = GlossaryUse(term, state["href"], len(first) + 1)
+
+    def flush() -> None:
+        text = _QUOTED_TEXT.sub(" ", "".join(state["run"]))
+        state["run"] = []
+        for term in GLOSSARY_LEXICON:
+            if term not in first and _uses_term(term, text, unit_text):
+                record(term)
+
+    for child in children:
+        if child.type == "text":
+            state["run"].append(child.content)
+        elif child.type in {"softbreak", "hardbreak"}:
+            state["run"].append(" ")
+        elif child.type in _EMPHASIS_TOKENS:
+            continue
+        else:
+            flush()
+            if child.type == "link_open":
+                state["depth"] += 1
+                if state["depth"] == 1:
+                    state["href"] = child.attrGet("href")
+            elif child.type == "link_close":
+                state["depth"] -= 1
+                if not state["depth"]:
+                    state["href"] = None
+            elif child.type == "code_inline":
+                code = child.content.strip()
+                if code in code_values and not _names_glossary_file(state["href"]):
+                    continue
+                for term in GLOSSARY_LEXICON:
+                    exact = code == term if term == "F1" else code.lower() == term.lower()
+                    if exact and term not in first:
+                        record(term)
+    flush()
+
+
+def _glossary_first_uses(
+    markdown: str, code_values: frozenset[str] = frozenset()
+) -> dict[str, GlossaryUse]:
+    """The first use of each lexicon term in the prose of one Markdown source, in document
+    order, with the link it sits in. Prose is paragraphs, list items, table cells and quotes.
+    Headings are structure, fenced and indented code and HTML are not prose, double-quoted text
+    is a fixture's own words, and an inline code span counts only when it is exactly a term,
+    which is how the bare form `` `gold label` `` names a term without linking it. Text is
+    matched in runs: a soft line break reads as a space and emphasis markers are transparent, so
+    ``gold`` + newline + ``label`` and ``**gold** label`` are the term. A link, a code span, an
+    image or inline HTML ends a run. A code span that is exactly one of ``code_values``, the
+    recipe's declared label values, is a code value and not a use of any term, unless it sits in
+    a link to a file named ``glossary.md``."""
+    first: dict[str, GlossaryUse] = {}
+    in_heading = False
+    for token in _GLOSSARY_MARKDOWN.parse(markdown):
+        if token.type in {"heading_open", "heading_close"}:
+            in_heading = token.type == "heading_open"
+        if token.type != "inline" or in_heading:
+            continue
+        _scan_inline(token.children or (), first, code_values)
+    return first
+
+
+def _glossary_link_problem(use: GlossaryUse) -> str | None:
+    """Why this first use does not link its anchor in the required form: the relative Markdown
+    link ``../../docs/glossary.md#anchor`` (README.md and the notebook sit two folders below the
+    repository root) to an anchor that ``docs/glossary.md`` defines."""
+    anchor = GLOSSARY_LEXICON[use.term]
+    want = f"../../docs/glossary.md#{anchor}"
+    if anchor not in _glossary_anchors():
+        return f"docs/glossary.md defines no #{anchor} anchor"
+    if use.href is None:
+        return f"is not a link to {want}"
+    if use.href != want:
+        return f"links {use.href!r}, not {want}"
+    return None
+
+
+def _glossary_link_hits(
+    markdown: str, location: str, code_values: frozenset[str] = frozenset()
+) -> list[str]:
+    hits = []
+    uses = _glossary_first_uses(markdown, code_values)
+    for use in sorted(uses.values(), key=lambda u: u.ordinal):
+        problem = _glossary_link_problem(use)
+        if problem:
+            hits.append(f"{location}: first use of {use.term!r} {problem}")
+    return hits
+
+
+def _recipe_glossary_link_hits(recipe_dir_: Path) -> list[str]:
+    """The README is checked on its own. In the notebook a term's first use is in the first
+    markdown cell, in notebook order, that uses it, so a term first used in one cell and again,
+    unlinked, in a later cell is one link, not two. A code span that is exactly one of the
+    recipe's declared label values (``_declared_label_values``), outside a glossary link, is not
+    a use."""
+    labels = _declared_label_values(recipe_dir_ / "helpers.py")
+    hits = []
+    readme = recipe_dir_ / "README.md"
+    if readme.is_file():
+        hits += _glossary_link_hits(readme.read_text("utf-8"), "README.md", labels)
+    seen: set[str] = set()
+    for cell in notebook_cells(recipe_dir_):
+        if cell["cell_type"] != "markdown":
+            continue
+        location = f"notebook.ipynb cell {cell.get('id', '?')}"
+        for use in sorted(
+            _glossary_first_uses(cell_source(cell), labels).values(), key=lambda u: u.ordinal
+        ):
+            if use.term in seen:
+                continue
+            seen.add(use.term)
+            problem = _glossary_link_problem(use)
+            if problem:
+                hits.append(f"{location}: first use of {use.term!r} {problem}")
+    return hits
+
+
+@pytest.mark.parametrize("recipe", guarded("glossary_first_use_links"))
+def test_the_first_use_of_a_glossary_term_links_its_entry(recipe):
+    """#211, CONTRIBUTING.md section 6 and docs/recipe-template.md "The lexicon": a recipe
+    defines a cookbook term the first time its prose uses it and links the glossary entry there.
+    Fails on a first use that is bare, that links another target, or whose anchor is missing
+    from docs/glossary.md. Per notebook, in notebook order, with the README checked separately.
+    Whether the sentence defines the term, and the everyday senses the check does not list,
+    stay with the reviewer."""
+    hits = _recipe_glossary_link_hits(recipe_dir(recipe))
+    assert not hits, "; ".join(hits)
+
+
+GLOSSARY_LINK = "../../docs/glossary.md#"
+
+
+def _link(text: str, anchor: str) -> str:
+    return f"[{text}]({GLOSSARY_LINK}{anchor})"
+
+
+def test_every_lexicon_term_has_a_glossary_anchor():
+    """The lexicon names the anchors the check demands, so each must exist."""
+    assert set(GLOSSARY_LEXICON.values()) <= _glossary_anchors()
+    assert {"gold-label", "f1", "confidence-gate", "selective-prediction"} <= _glossary_anchors()
+
+
+@pytest.mark.parametrize("term", list(GLOSSARY_LEXICON))
+def test_a_linked_first_use_passes_and_the_same_use_bare_fails(term):
+    anchor = GLOSSARY_LEXICON[term]
+    assert _glossary_link_hits(f"We report {_link(term, anchor)} here.", "x") == []
+    hits = _glossary_link_hits(f"We report {term} here, precision and recall too.", "x")
+    assert any(f"first use of {term!r}" in hit for hit in hits)
+
+
+def test_an_unlinked_first_use_fails_even_when_a_later_use_is_linked():
+    text = f"The gold label comes first.\n\nLater, the {_link('gold label', 'gold-label')} again."
+    (hit,) = _glossary_link_hits(text, "README.md")
+    assert "first use of 'gold label' is not a link" in hit
+
+
+def test_a_link_with_the_wrong_anchor_fails():
+    (hit,) = _glossary_link_hits(f"The {_link('gold label', 'accuracy')} is the answer.", "x")
+    assert "links '../../docs/glossary.md#accuracy', not ../../docs/glossary.md#gold-label" in hit
+
+
+@pytest.mark.parametrize(
+    "href",
+    [
+        "../docs/glossary.md#gold-label",
+        "../../docs/glossary.md",
+        "docs/glossary.md#gold-label",
+        "../../docs/glossary.md#gold-labels",
+        "https://example.com/docs/glossary.md#gold-label",
+    ],
+)
+def test_a_link_to_another_target_fails(href):
+    assert _glossary_link_hits(f"The [gold label]({href}) is the answer.", "x")
+
+
+def test_the_bare_form_of_a_term_and_a_path_is_not_a_link():
+    """The shape the first #211 sighting found: the term in a code span, the path beside it as
+    plain text, so a reader sees a path and no link."""
+    text = "Each is scored against its (`gold label`, ../../docs/glossary.md#gold-label)."
+    (hit,) = _glossary_link_hits(text, "x")
+    assert "first use of 'gold label' is not a link" in hit
+
+
+def test_a_code_span_inside_the_link_is_a_linked_use():
+    assert _glossary_link_hits(f"Its {_link('`gold label`', 'gold-label')}.", "x") == []
+
+
+def test_a_later_unlinked_use_is_allowed():
+    text = (
+        f"The {_link('gold label', 'gold-label')} is the answer.\n\n"
+        "A second paragraph names the gold label again, and so does this gold label."
+    )
+    assert _glossary_link_hits(text, "x") == []
+
+
+def test_a_term_inside_a_link_to_something_else_is_not_the_glossary_link():
+    assert _glossary_link_hits("See [the gold label rules](other.md) for it.", "x")
+
+
+def test_the_plural_of_a_compound_term_is_the_term():
+    assert _glossary_link_hits("The gold labels are fixed.", "x")
+    assert _glossary_link_hits(f"The {_link('gold labels', 'gold-label')} are fixed.", "x") == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "## Coverage and risk\n\nNothing else.",
+        "```python\ncoverage = 1\n```\n",
+        "    accuracy = 1\n",
+        'The input reads "a gold label of five stars".',
+        "<!-- accuracy -->\n",
+        "An unrelated sentence about states and scores.",
+    ],
+    ids=["heading", "fence", "indented-code", "quoted-fixture", "html", "everyday-state-score"],
+)
+def test_structure_and_non_prose_are_not_first_uses(text):
+    assert _glossary_link_hits(text, "x") == []
+
+
+@pytest.mark.parametrize(
+    ("everyday", "term"),
+    [
+        ("Read the customer review first.", "review"),
+        ("Then we review the answer.", "review"),
+        ("There is some risk of a small overage.", "risk"),
+        ("Not every sentence would risk a wrong answer.", "risk"),
+        ("The test coverage is not the metric.", "coverage"),
+        ("A support ticket arrived.", "support"),
+        ("Does this passage support the claim?", "support"),
+    ],
+)
+def test_an_everyday_sense_is_not_a_use_but_the_term_beside_it_is(everyday, term):
+    assert _glossary_link_hits(everyday, "x") == []
+    hits = _glossary_link_hits(f"{everyday} The {term} outcome follows, with precision.", "x")
+    assert any(f"first use of {term!r}" in hit for hit in hits)
+
+
+def test_support_counts_beside_the_metrics_it_is_reported_with():
+    hits = _glossary_link_hits("Precision, recall, F1 and support are reported.", "x")
+    assert any("'support'" in hit for hit in hits)
+
+
+def test_f1_is_case_exact_so_a_formula_name_is_not_it():
+    assert _glossary_link_hits("The f1 name in prose is not the F1 metric.", "x") != []
+    assert _glossary_link_hits("The f1 name only.", "x") == []
+
+
+@pytest.mark.parametrize(
+    "spelling",
+    [
+        "gold\nlabel",
+        "business\nthreshold",
+        "confidence\ngate",
+        "selective\nprediction",
+        "**gold** label",
+        "gold **label**",
+        "*business threshold*",
+        "gold-label",
+        "F1-score",
+        "macro-F1",
+    ],
+)
+def test_a_term_wrapped_hyphenated_or_split_by_emphasis_is_still_the_term(spelling):
+    """A soft line break is a space, emphasis markers are transparent and a hyphen joins the
+    words of a compound term, so none of these hides a bare first use."""
+    assert _glossary_link_hits(f"Compare each answer with its {spelling} here.", "x")
+    anchor = next(
+        a
+        for t, a in GLOSSARY_LEXICON.items()
+        if _TERM_PATTERNS[t].search(spelling.replace("*", ""))
+    )
+    linked = f"With its [{spelling}]({GLOSSARY_LINK}{anchor}) here."
+    assert _glossary_link_hits(linked, "x") == []
+
+
+def test_a_wrapped_bare_first_use_is_not_excused_by_a_later_link():
+    text = f"Its gold\nlabel is first.\n\nLater, the {_link('gold label', 'gold-label')}."
+    assert _glossary_link_hits(text, "x")
+
+
+def test_an_everyday_phrase_split_by_emphasis_is_still_everyday():
+    assert _glossary_link_hits("Read the customer **review** first.", "x") == []
+    assert _glossary_link_hits('The input is "a **gold label** of five stars".', "x") == []
+
+
+def test_a_link_ends_a_run_so_text_either_side_is_not_one_term():
+    assert _glossary_link_hits("The gold [x](y.md) label here.", "x") == []
+
+
+# Recipe 06's shape (#723): ``helpers.LABELS`` declares a topic label that is literally
+# ``support``, and the README names it in code form in the same paragraph that names precision
+# and recall, so the co-occurrence rule alone would still read it as the metric.
+_RECIPE_06_HELPERS = """LABELS: dict[str, str] = {
+    "pricing": "the price, a charge, a subscription cost, or a refund tied to money",
+    "usability": "how easy or hard the product is to learn, use, or navigate",
+    "support": "an interaction with customer support, sales, or service staff",
+}
+"""
+_RECIPE_06_PROSE = (
+    "One proposition per topic label (`pricing`, `usability`, `support`), evaluated with "
+    f"per-label {_link('precision', 'precision')} and {_link('recall', 'recall')}.\n"
+)
+
+
+@pytest.mark.parametrize("where", ["README.md", "notebook"])
+def test_a_declared_label_value_in_code_is_not_the_support_metric(tmp_path, where):
+    directory = tmp_path / "06-multiple-topic-labels"
+    _write_notebook(directory, [_RECIPE_06_PROSE if where == "notebook" else "Nothing here."])
+    if where == "README.md":
+        (directory / "README.md").write_text(_RECIPE_06_PROSE, encoding="utf-8")
+    assert _recipe_glossary_link_hits(directory)  # no helpers.py: `support` is the metric
+    (directory / "helpers.py").write_text(_RECIPE_06_HELPERS, encoding="utf-8")
+    assert _recipe_glossary_link_hits(directory) == []
+
+
+def test_an_href_that_cannot_be_split_names_no_glossary_file():
+    assert not _names_glossary_file("http://[bad/glossary.md")
+    assert not _names_glossary_file(None)
+
+
+def test_a_declared_label_value_exempts_only_its_exact_code_span(tmp_path):
+    """The exemption is narrow: in a recipe that declares a ``support`` label, the metric in
+    prose, a code span in another case and an undeclared term in code still need their link, and
+    a longer label that merely contains a term exempts nothing."""
+    companions = f"{_link('precision', 'precision')} and {_link('recall', 'recall')}"
+
+    def hits(name: str, prose: str, labels: str) -> list[str]:
+        directory = _write_notebook(tmp_path / name, [prose])
+        (directory / "helpers.py").write_text(f"LABELS = ({labels},)\n", encoding="utf-8")
+        return _recipe_glossary_link_hits(directory)
+
+    (hit,) = hits("prose", f"Label `support`: {companions}, with support reported.", '"support"')
+    assert "first use of 'support' is not a link" in hit
+    (hit,) = hits("case", f"Label `Support`: {companions}.", '"support"')
+    assert "first use of 'support' is not a link" in hit
+    (hit,) = hits("substring", f"Label `support`: {companions}.", '"support_ticket"')
+    assert "first use of 'support' is not a link" in hit
+    (hit,) = hits("other-term", "Label `support`, then `accuracy`.", '"support"')
+    assert "first use of 'accuracy' is not a link" in hit
+
+
+_METRIC_LINKS = f"{_link('precision', 'precision')} and {_link('recall', 'recall')}"
+
+
+def _labelled_recipe_hits(directory: Path, prose: str) -> list[str]:
+    """The first-use hits of one notebook cell in a recipe that declares a ``support`` label."""
+    _write_notebook(directory, [prose])
+    (directory / "helpers.py").write_text(_RECIPE_06_HELPERS, encoding="utf-8")
+    return _recipe_glossary_link_hits(directory)
+
+
+def test_a_label_span_linked_to_the_glossary_is_the_first_use(tmp_path):
+    """A glossary link shows the author means the term, so the span counts and a later bare use
+    is allowed, as it is in a recipe that declares no such label."""
+    prose = (
+        f"With {_METRIC_LINKS}, the {_link('`support`', 'support')}.\n\nThen recall and support."
+    )
+    assert _labelled_recipe_hits(tmp_path / "r", prose) == []
+
+
+@pytest.mark.parametrize(
+    "href",
+    [
+        "../../docs/glossary.md#accuracy",
+        "../docs/glossary.md#support",
+        "../../docs/GLOSSARY.md#support",
+        "../../docs/glossary%2Emd#support",
+        "../../docs/glossary.md/.#support",
+        "https://example.com/docs/glossary.md#support",
+    ],
+    ids=["wrong-anchor", "wrong-depth", "wrong-case", "encoded", "dot-segment", "external"],
+)
+def test_a_label_span_linked_to_the_glossary_in_the_wrong_form_fails(tmp_path, href):
+    prose = f"With {_METRIC_LINKS}, the [`support`]({href})."
+    (hit,) = _labelled_recipe_hits(tmp_path / "r", prose)
+    assert f"first use of 'support' links {href!r}, not" in hit
+
+
+@pytest.mark.parametrize(
+    "span",
+    [
+        "`support`",
+        "[`support`](helpers.py)",
+        "[`support`](../../docs/evaluation.md#glossary.md)",
+        "[`support`](../../docs/my-glossary.md#support)",
+    ],
+    ids=["unlinked", "other-file", "other-doc", "my-glossary"],
+)
+def test_a_label_span_outside_a_glossary_link_is_still_exempt(tmp_path, span):
+    """A label linked to something else, such as the file that declares it, is still the label:
+    only a link to the glossary says the lexicon term is meant."""
+    assert _labelled_recipe_hits(tmp_path / "r", f"With {_METRIC_LINKS}, the {span} label.") == []
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (_RECIPE_06_HELPERS, {"pricing", "usability", "support"}),
+        ('A = "a"\nB = "b"\nTIE = "tie"\nLABELS = (A, B, TIE)\n', {"a", "b", "tie"}),
+        ('X = "x"\nY: str = "y"\nC: tuple[str, ...] = (X, Y)\nLABELS = C\n', {"x", "y"}),
+        ('LABELS = ["p", "q"]\n', {"p", "q"}),
+        ('LABELS = {"p", "q"}\n', {"p", "q"}),
+        ("LABELS = make_labels()\n", set()),
+        ('OTHER = ("support",)\n', set()),
+        ("LABELS = LABELS\n", set()),
+    ],
+    ids=[
+        "dict-keys",
+        "names",
+        "aliased-tuple",
+        "list",
+        "set",
+        "computed",
+        "no-labels",
+        "self-alias",
+    ],
+)
+def test_declared_label_values_are_read_from_the_helpers_source(tmp_path, source, expected):
+    helpers = tmp_path / "helpers.py"
+    helpers.write_text(source, encoding="utf-8")
+    assert _declared_label_values(helpers) == expected
+    assert _declared_label_values(tmp_path / "missing.py") == frozenset()
+
+
+def test_recipe_06_declares_support_as_a_label():
+    """The real recipe the refinement was made for: its LABELS keys include ``support``."""
+    helpers = REPO / "recipes" / "06-multiple-topic-labels" / "helpers.py"
+    assert "support" in _declared_label_values(helpers)
+
+
+def test_support_companions_are_matched_without_regard_to_case():
+    hits = _glossary_link_hits("PRECISION and support per class.", "x")
+    assert any("'support'" in hit for hit in hits)
+
+
+def test_an_undefined_anchor_is_reported(monkeypatch):
+    monkeypatch.setitem(GLOSSARY_LEXICON, "risk", "no-such-anchor")
+    (hit,) = _glossary_link_hits("The risk is low.", "x")
+    assert "docs/glossary.md defines no #no-such-anchor anchor" in hit
+
+
+def _write_notebook(directory: Path, cells: list[str]) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    body = [
+        {"cell_type": "markdown", "id": f"c{i}", "metadata": {}, "source": [source]}
+        for i, source in enumerate(cells)
+    ]
+    (directory / "notebook.ipynb").write_text(json.dumps({"cells": body}), encoding="utf-8")
+    return directory
+
+
+def test_the_notebook_first_use_is_the_first_markdown_cell_in_order(tmp_path):
+    linked = f"The {_link('gold label', 'gold-label')} is fixed."
+    later = "A later cell says gold label bare."
+    assert _recipe_glossary_link_hits(_write_notebook(tmp_path / "a", [linked, later])) == []
+    (hit,) = _recipe_glossary_link_hits(_write_notebook(tmp_path / "b", [later, linked]))
+    assert "cell c0" in hit
+    assert "first use of 'gold label' is not a link" in hit
+
+
+def test_a_code_cell_is_not_prose(tmp_path):
+    cells = [
+        {"cell_type": "code", "id": "setup", "metadata": {}, "source": ["# gold label\n"]},
+        {"cell_type": "markdown", "id": "md", "metadata": {}, "source": ["Nothing here."]},
+    ]
+    directory = tmp_path / "recipe"
+    directory.mkdir()
+    (directory / "notebook.ipynb").write_text(json.dumps({"cells": cells}), encoding="utf-8")
+    assert _recipe_glossary_link_hits(directory) == []
+
+
+def test_the_readme_is_checked_separately_from_the_notebook(tmp_path):
+    directory = _write_notebook(tmp_path / "r", [f"The {_link('gold label', 'gold-label')}."])
+    (directory / "README.md").write_text("The gold label is the answer.\n", encoding="utf-8")
+    (hit,) = _recipe_glossary_link_hits(directory)
+    assert hit.startswith("README.md: first use of 'gold label'")
+
+
+# check 2d: every link into docs/glossary.md names an anchor it defines (#211)
+# --------------------------------------------------------------------------------------------
+
+
+def _glossary_link_anchor_hits(markdown: str, location: str, source_dir: str) -> list[str]:
+    """Each Markdown link in ``markdown`` that resolves to ``docs/glossary.md`` with a
+    ``#fragment`` the glossary does not define. The href is split as ``tests/test_docs_links.py``
+    splits it: a query is dropped, a path with a leading ``/`` resolves from the repository root
+    (as GitHub resolves it) and any other path from the repository-relative folder
+    ``source_dir``; the path and fragment are percent-decoded. Every link counts, whatever its
+    text and wherever it sits (a heading, a table cell, a reference definition), not only a
+    lexicon term's first use. A link whose decoded path names a file ``glossary.md`` (its
+    last segment, in any case) but does not resolve to ``docs/glossary.md`` (a wrong folder
+    depth, ``GLOSSARY.md``) fails too, fragment or not, so a link meant for the glossary cannot
+    miss it silently. A link with no fragment that does resolve there, an external URL (a scheme
+    or a host) and a bare path in prose are not checked."""
+    hits = []
+    for token in _GLOSSARY_MARKDOWN.parse(markdown):
+        if token.type != "inline":
+            continue
+        for child in token.children or ():
+            if child.type != "link_open":
+                continue
+            href = child.attrGet("href") or ""
+            try:
+                url = urllib.parse.urlsplit(href)
+            except ValueError:
+                continue
+            path = urllib.parse.unquote(url.path)
+            if not path or url.scheme or url.netloc:
+                continue
+            base = "" if path.startswith("/") else source_dir
+            target = posixpath.normpath(posixpath.join(base, path.lstrip("/")))
+            if target != "docs/glossary.md":
+                if posixpath.basename(path).casefold() == "glossary.md":
+                    hits.append(
+                        f"{location}: links {href!r}, which resolves to {target}, "
+                        "not docs/glossary.md"
+                    )
+                continue
+            if "#" not in href:
+                continue
+            anchor = urllib.parse.unquote(url.fragment)
+            if anchor not in _glossary_anchors():
+                hits.append(
+                    f"{location}: links {href!r}, but docs/glossary.md defines no #{anchor}"
+                )
+    return hits
+
+
+def _recipe_glossary_anchor_hits(recipe_dir_: Path) -> list[str]:
+    """The README and every markdown cell of the notebook, each link resolved from the recipe
+    folder ``recipes/<slug>``, where both files sit."""
+    source_dir = f"recipes/{recipe_dir_.name}"
+    hits = []
+    readme = recipe_dir_ / "README.md"
+    if readme.is_file():
+        hits += _glossary_link_anchor_hits(readme.read_text("utf-8"), "README.md", source_dir)
+    for cell in notebook_cells(recipe_dir_):
+        if cell["cell_type"] == "markdown":
+            location = f"notebook.ipynb cell {cell.get('id', '?')}"
+            hits += _glossary_link_anchor_hits(cell_source(cell), location, source_dir)
+    return hits
+
+
+@pytest.mark.parametrize("recipe", guarded("glossary_link_anchors"))
+def test_every_glossary_link_names_an_anchor_the_glossary_defines(recipe):
+    """#211 acceptance item 4: a link from a recipe's README or notebook markdown to
+    ``docs/glossary.md#anchor`` lands on a heading the glossary has. Every link is read, not
+    only the lexicon first uses ``glossary_first_use_links`` reads, so ``#confidence``,
+    ``#provenance`` and the rest of Jev's own words are covered too."""
+    hits = _recipe_glossary_anchor_hits(recipe_dir(recipe))
+    assert not hits, "; ".join(hits)
+
+
+def test_a_glossary_link_to_a_defined_anchor_passes():
+    for anchor in ("confidence", "provenance", "replay-key", "gold-label"):
+        text = f"Each answer has a [{anchor}]({GLOSSARY_LINK}{anchor})."
+        assert _glossary_link_anchor_hits(text, "x", "recipes/01-x") == []
+
+
+def test_a_glossary_link_to_a_missing_anchor_fails():
+    text = f"Each answer has a [confidence]({GLOSSARY_LINK}confidense) score."
+    (hit,) = _glossary_link_anchor_hits(text, "README.md", "recipes/01-x")
+    assert hit == (
+        "README.md: links '../../docs/glossary.md#confidense', "
+        "but docs/glossary.md defines no #confidense"
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "## The [score](../../docs/glossary.md#scores)\n",
+        "| a |\n|---|\n| [x](../../docs/glossary.md#nope) |\n",
+        "See [it][g].\n\n[g]: ../../docs/glossary.md#nope\n",
+        "See [it](../../docs/glossary.md#).\n",
+        "See [it](../../docs/../docs/glossary.md#nope).\n",
+        "See [it](../../docs/glossary.md#Confidence).\n",
+        "See [it](/docs/glossary.md#nope).\n",
+        "See [it](../../docs/glossary.md?plain=1#nope).\n",
+        "See [it](/docs/glossary.md?plain=1#nope).\n",
+    ],
+    ids=[
+        "heading",
+        "table",
+        "reference",
+        "empty-fragment",
+        "dot-dot-path",
+        "wrong-case",
+        "root-relative",
+        "query",
+        "root-relative-query",
+    ],
+)
+def test_a_missing_anchor_fails_wherever_the_link_sits(text):
+    assert _glossary_link_anchor_hits(text, "x", "recipes/01-x")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "See [the glossary](../../docs/glossary.md).",
+        "See [it](https://example.com/docs/glossary.md#nope).",
+        "See [it](../../docs/evaluation.md#nope).",
+        "A bare path ../../docs/glossary.md#nope in prose.",
+        "```\n[x](../../docs/glossary.md#nope)\n```\n",
+    ],
+    ids=["no-fragment", "external", "another-doc", "bare-path", "code-fence"],
+)
+def test_links_that_do_not_name_a_glossary_anchor_are_not_checked(text):
+    assert _glossary_link_anchor_hits(text, "x", "recipes/01-x") == []
+
+
+def test_the_link_resolves_from_the_folder_it_sits_in():
+    link = "[x](../docs/glossary.md#nope)"
+    (hit,) = _glossary_link_anchor_hits(link, "x", "recipes")
+    assert hit.endswith("defines no #nope")
+    (hit,) = _glossary_link_anchor_hits(link, "x", "recipes/01-x")
+    assert "resolves to recipes/docs/glossary.md" in hit
+
+
+def test_a_root_relative_or_queried_link_to_a_defined_anchor_passes():
+    for href in ("/docs/glossary.md#confidence", "../../docs/glossary.md?plain=1#provenance"):
+        assert _glossary_link_anchor_hits(f"[x]({href})", "x", "recipes/01-x") == []
+    # A leading slash is the repository root, not the recipe folder.
+    (hit,) = _glossary_link_anchor_hits("[x](/glossary.md#nope)", "x", "docs")
+    assert (
+        hit == "x: links '/glossary.md#nope', which resolves to glossary.md, not docs/glossary.md"
+    )
+
+
+@pytest.mark.parametrize(
+    ("href", "target"),
+    [
+        ("../docs/glossary.md#confidence", "recipes/docs/glossary.md"),
+        ("../../../docs/glossary.md#confidence", "../docs/glossary.md"),
+        ("../../docs/GLOSSARY.md#confidence", "docs/GLOSSARY.md"),
+        ("../../Docs/Glossary.md#confidence", "Docs/Glossary.md"),
+        ("../docs/glossary.md", "recipes/docs/glossary.md"),
+        ("../../docs/GLOSSARY.md", "docs/GLOSSARY.md"),
+        ("../docs/glossary%2Emd#confidence", "recipes/docs/glossary.md"),
+        ("../../docs/glossary%2Emd#confidence", None),
+    ],
+    ids=[
+        "wrong-depth-short",
+        "wrong-depth-long",
+        "wrong-case",
+        "wrong-case-folder",
+        "wrong-depth-no-fragment",
+        "wrong-case-no-fragment",
+        "wrong-depth-encoded",
+        "encoded-control",
+    ],
+)
+def test_a_glossary_link_that_misses_docs_glossary_md_fails(href, target):
+    """#723: a link to a file named ``glossary.md`` (in any case) that resolves elsewhere was
+    meant for the glossary and lands nowhere, so it fails rather than being skipped, even when
+    its anchor exists in the real glossary and even with no fragment."""
+    hits = _glossary_link_anchor_hits(f"See the [term]({href}).", "README.md", "recipes/01-x")
+    if target is None:  # decodes to the right path, so it resolves and the anchor exists
+        assert hits == []
+        return
+    assert hits == [f"README.md: links {href!r}, which resolves to {target}, not docs/glossary.md"]
+
+
+def test_a_link_to_a_file_not_named_glossary_is_not_a_misresolved_glossary_link():
+    for href in (
+        "../../docs/evaluation.md#x",
+        "glossary.md.bak",
+        "../../docs/glossary.mdx#x",
+        "my-glossary.md",
+        "../../docs/my-glossary.md#x",
+    ):
+        assert _glossary_link_anchor_hits(f"[x]({href})", "x", "recipes/01-x") == []
+
+
+def test_the_fragment_is_percent_decoded():
+    assert (
+        _glossary_link_anchor_hits(f"[x]({GLOSSARY_LINK}gold%2Dlabel)", "x", "recipes/01-x") == []
+    )
+    (hit,) = _glossary_link_anchor_hits(f"[x]({GLOSSARY_LINK}gold%2Dlabelz)", "x", "recipes/01-x")
+    assert hit.endswith("defines no #gold-labelz")
+
+
+def test_glossary_anchors_cover_every_heading_level_and_repeats():
+    text = "# Top\n\n## gold label\n\n### A `code` term!\n\n## gold label\n\n```\n# fenced\n```\n"
+    assert _markdown_anchors(text) == {"top", "gold-label", "a-code-term", "gold-label-1"}
+
+
+def test_the_recipe_check_reads_the_readme_and_every_markdown_cell(tmp_path):
+    good = f"[c]({GLOSSARY_LINK}confidence)"
+    directory = _write_notebook(tmp_path / "r", [good, f"[p]({GLOSSARY_LINK}provenanse)"])
+    (directory / "README.md").write_text(f"{good} and [s]({GLOSSARY_LINK}scor).\n", "utf-8")
+    hits = _recipe_glossary_anchor_hits(directory)
+    assert [h.split(":")[0] for h in hits] == ["README.md", "notebook.ipynb cell c1"]
+
+
 # --- #225: the citation check reads every spelling of "something a reader cannot see" ----------
 
 
+# Frozen pre-#365 patterns and quote handling, verified against the parent of 85f357b:
+# 3553f319ba053ea68164c07896f449267108c66a:tests/test_recipe_guard.py. These are historical
+# evidence, not aliases of the current patterns: future vocabulary edits must not rewrite it.
+LEGACY_ISSUE_NUMBER = re.compile(r"#\d+\b")
+LEGACY_THE_ISSUE = re.compile(r"\bthe issue\b", re.IGNORECASE)
+LEGACY_QUOTED = re.compile(r'"[^"\n]*"')
+
+
 def _legacy_citation_hits(text: str, location: str) -> list[str]:
-    """The check before #225, kept as red-before evidence in the repository rather than only in
-    a pull request body: it ran exactly these two patterns, so every case below that is not an
-    issue number or "the issue" passed it."""
-    text = _strip_quoted(text)
+    """The frozen pre-#365 check, kept as red-before evidence for #225's unreadable pointers."""
+    text = LEGACY_QUOTED.sub(" ", text)
     return [
-        f"{location}: {m.group(0)!r}" for p in (ISSUE_NUMBER, THE_ISSUE) for m in p.finditer(text)
+        f"{location}: {m.group(0)!r}"
+        for pattern in (LEGACY_ISSUE_NUMBER, LEGACY_THE_ISSUE)
+        for m in pattern.finditer(text)
     ]
 
 
@@ -951,10 +2237,546 @@ def test_the_hit_message_names_the_place_the_shape_and_the_words():
 
 
 def test_a_committed_target_is_looked_up_in_the_tree_not_trusted_by_its_spelling():
-    # The carve-out is for a rule whose target a reader can open, a path that exists; a path-shaped
+    # The carve-out is for a rule whose target a reader can open, a tracked regular file; a path-shaped
     # string that names nothing is the same dangling pointer as a bare "rule 4".
     assert _citation_hits("rule 4 of docs/glossary.md", "x") == []
     assert _citation_hits("rule 4 of docs/glossary-of-nothing.md", "x") != []
+
+
+# #471: every narrowed vocabulary has a must-fail process pointer beside its ordinary use.
+# Labels with no explicit ordinary context stay conservative; so do in-fiction rule numbers:
+# state/quote the supplied rule itself rather than silently exempting "of the game/policy".
+_CITATION_VOCABULARY_PAIRS = {
+    "brief-adjective": ("as the brief says, retry", "the brief pause between retries"),
+    "brief-delay": ("the brief requires retries", "allow the brief delay before retrying"),
+    "routing-actor": (
+        "the orchestrator asked for this order",
+        "the orchestrator routes each task to a skill",
+    ),
+    "hardware-label": ("the objective is pinned (M2): a swap", "an (M2) chip"),
+    "vitamin-label": ("the finding (B1) needs a fix", "vitamin (B1)"),
+    "sample-label": ("the sample (N1): missing evidence", "the sample (N1) of the population"),
+    "region-label": ("region (S1): a finding", "region (S1) of the map"),
+    "input-batch": ("the batch 3 sweep moved this", "process batch 3 of 5"),
+    "pr-roc": ("as the PR says, use the gate", "PR and ROC curves"),
+    "pr-number": ("the PR scored the change", "the PR is 0.81"),
+    "pr-area": ("the PR pointed to the change", "area under the PR"),
+    "pr-points": ("as the PR points out, freeze it", "PR points"),
+    "pr-scores": ("this PR scores the change", "PR scores"),
+    "pr-metric-boundary": ("the PR plotted the change", "the PR plot"),
+    "pr-metric-areas-boundary": ("the PR areaspecific note", "PR areas"),
+    "pr-plots-verb": ("this PR plots the new calibration curve", "the PR plots are in the figure"),
+    "pr-metrics-subject": ("the PR metrics changed in review", "the PR metrics are reported"),
+    "pr-plots-then-object": ("the PR plots a new curve", "the PR plots, the curves and the areas"),
+    "per-sample-label": ("per sample (M3)", "the sample (M3) of the batch"),
+    "per-region-label": ("per region (S2) the rate", "the region (S2) of the map"),
+    "typographic-pull-request": ("the pull request’s description", "the precision-recall curve"),
+    "typographic-reviewer": ("the reviewer’s finding", "a reviewer decides uncertain cases"),
+    "plural-possessive": ("reviewers' findings", "reviewers in the queue decide cases"),
+    "plural-typographic-possessive": ("reviewers’ findings", "the reviewers who work the queue"),
+    "pull-request-number": ("pull request 12", "the request contains 12 rows"),
+    "repository-relative-recipe": (
+        "see ../../recipes/99-not-a-recipe/",
+        "see ../../recipes/30-citation-verification/",
+    ),
+    "repository-relative-wrong-slug": (
+        "see ../../recipes/30-wrong-slug/",
+        "see ../../recipes/30-citation-verification/README.md",
+    ),
+    "recipe-number-list": ("recipes 30 and 99", "recipes 28 and 30"),
+    "recipe-comma-list": ("recipes 28, 30, and 99", "recipes 28, 30, and 36"),
+    "multiple-rule-target": (
+        "rules 4 and 5 of docs/missing.md",
+        "rules 4 and 5 of docs/glossary.md",
+    ),
+    "comma-rule-target": (
+        "rules 4, 5, and 6 of docs/missing.md",
+        "rules 4, 5, and 6 of docs/glossary.md",
+    ),
+    "orchestration-target": (
+        "rule 6 of orchestration/PROMPT.md",
+        "rule 6 of CONTRIBUTING.md",
+    ),
+    "path-case": ("rule 4 of docs/GLOSSARY.md", "rule 4 of docs/glossary.md"),
+    "directory-target": (
+        "rule 4 of recipes/16-discord-moderation-triage",
+        "rule 4 of recipes/16-discord-moderation-triage/README.md",
+    ),
+    "fictional-game-rule": ("rule 2 of the game", 'the game says "rule 2: take one card"'),
+    "fictional-server-rule": (
+        "rule 3 of the server's rules",
+        'the server says "rule 3: keep messages civil"',
+    ),
+    "ambiguous-review-label": ("the outcome (N1) follows", "the sample (N1) of the population"),
+}
+
+
+@pytest.mark.parametrize("case", sorted(_CITATION_VOCABULARY_PAIRS))
+def test_citation_vocabulary_pairs_keep_process_pointers_and_allow_ordinary_prose(case):
+    must_fail, must_pass = _CITATION_VOCABULARY_PAIRS[case]
+    assert _citation_hits(must_fail, "prose"), (case, must_fail)
+    assert _citation_hits(must_pass, "prose") == [], (case, must_pass)
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "this PR plots the new calibration curve",
+        "the PR metrics changed in review",
+        "The PR plots a curve for each domain.",
+        "the PR metrics moved after the last change",
+        "recall (PR) plots show the gap but this PR plots the fix",
+        "the PR plots the curve",
+        "the PR metrics improved",
+        "the PR metrics improved after calibration",
+        "the PR metrics look similar",
+        "the PR plots-based review",
+        "the PR plots illustrate the trade-off",
+        "this PR metrics the run",
+    ],
+)
+def test_a_pr_metric_word_in_the_plural_is_a_pointer_when_a_predicate_follows(sentence):
+    """#639 item 1: "plots" and "metrics" are also a verb and a verb's subject."""
+    hits = _citation_hits(sentence, "prose")
+    assert hits and all("pull request pointer" in hit for hit in hits), hits
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "the PR plots",
+        "the PR metrics.",
+        "the PR plots, the PR metrics and PR curves",
+        "the PR metrics are reported",
+        "the PR plots were drawn from the validation split",
+        "the PR metrics for each domain",
+        "PR metrics of the run",
+        "the PR plots and the ROC curves",
+        "recall (PR) plots show the gap",
+        "the PR plots in Figure 2 show the gap",
+        "the PR metrics in the table",
+        "the PR metrics in table 2",
+        "the PR plots under each threshold",
+        "PR metrics to compare models",
+        "the PR metrics to report",
+        "the PR metrics below",
+        "the PR plots above",
+        "the PR metrics into a dashboard",
+        "the PR plots against the baseline",
+        "the PR plots as a pair",
+        "the PR metrics than the ROC metrics",
+        "the PR plots within each domain",
+        "the PR metrics between runs",
+        "the PR metrics but not ROC",
+        "the PR metrics nor the ROC metrics",
+        "PR metrics (precision and recall)",
+        "the PR plots \u2014 see the appendix",
+        "the PR plots\u2014see the appendix",
+        "the PR plots \u2013 see the appendix",
+        "the PR metrics -- see the table",
+        "the PR metrics - see the table",
+        "precision-recall (PR) plots in the appendix",
+        "precision-recall (PR) plots illustrate the trade-off",
+        "precision and recall (PR) metrics improved after calibration",
+    ],
+)
+def test_a_pr_metric_word_in_the_plural_stays_a_metric_in_noun_position(sentence):
+    # The decision recorded for #639 item 1: the plural is read as the metric after the spelled-out
+    # "precision-recall (PR)", or when the next word is the end of the clause, punctuation, a
+    # preposition, a conjunction, a copula or show(s). "the PR metrics are in the description"
+    # therefore still passes. Determiners and ordinary verbs after the plural stay pointers.
+    assert _citation_hits(sentence, "prose") == []
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "per sample (M3)",
+        "each sample (S2) is scored",
+        "per sample (B1), the rate",
+        "region (N4) changed",
+        "per region (S1)",
+        "the sample (M3) was flagged",
+    ],
+)
+def test_a_sample_or_region_label_needs_of_to_be_ordinary_notation(sentence):
+    """#639 item 2: the exemption is for "sample (N1) of the population", not any label that
+    follows the word sample or region."""
+    hits = _citation_hits(sentence, "prose")
+    assert hits and all("review finding label" in hit for hit in hits), hits
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "the sample (N1) of the population",
+        "a sample (M3) Of the batch",
+        "region (S1) of the map",
+        "vitamin (B1)",
+    ],
+)
+def test_a_sample_or_region_label_with_of_stays_ordinary_notation(sentence):
+    assert _citation_hits(sentence, "prose") == []
+    # a colon or dash after the label is still a finding, with or without "of"
+    assert _citation_hits(sentence.replace(")", "):", 1), "prose")
+
+
+def test_rule_n_of_license_is_pinned_bare_does_not_qualify_but_a_code_span_does():
+    """#639 item 3. ``LICENSE`` is the one tracked regular file at the repository root with no
+    dot in its name, so it is a committed file a reader can open. Decision: the bare token
+    ``rule 4 of LICENSE`` does NOT qualify, because a bare dotless token cannot be told from an
+    English noun ("rule 4 of the policy"), and the licence text has no numbered rules to cite.
+    The same file named in a code span or a Markdown link still names a tracked regular file and
+    does qualify. If the bare-path rule that a path contains ``.`` or ``/`` is removed, the first
+    assertions below fail."""
+    tracked = _tracked_regular_files(REPO)
+    assert "LICENSE" in tracked
+    assert [name for name in tracked if "/" not in name and "." not in name] == ["LICENSE"]
+    assert _citation_hits("rule 4 of LICENSE", "prose") == [
+        "prose: 'rule 4' (house rule number: a reader cannot open it; name a case-exact "
+        "git-tracked regular file outside orchestration/ using a repository-root-relative "
+        "path or a Markdown link relative to this file)"
+    ]
+    assert _citation_hits("rule 4 in LICENSE says so.", "prose")
+    assert _citation_hits("rule 4 of `LICENSE`", "prose") == []
+    source = REPO / "recipes" / "_template" / "README.md"
+    assert _citation_hits("rule 4 of [the licence](../../LICENSE)", "prose", source) == []
+    # a dotless name that is not tracked never qualifies in any spelling
+    assert _citation_hits("rule 4 of `LICENCE`", "prose")
+
+
+@pytest.mark.parametrize(
+    "text,numbers",
+    [
+        ("recipes 30 and 99", [99]),
+        ("recipes 99 and 30", [99]),
+        ("recipes 30, 99, and 100", [99, 100]),
+        ("recipes 99 or 100", [99, 100]),
+        ("recipes 30 & 99", [99]),
+    ],
+)
+def test_citation_recipe_lists_check_every_number(text, numbers):
+    hits = _citation_hits(text, "prose")
+    assert len(hits) == len(numbers), hits
+    assert all(any(f"recipe {number} " in hit for hit in hits) for number in numbers), hits
+
+
+@pytest.mark.parametrize(
+    "target,passes",
+    [
+        ("[the glossary](../../docs/glossary.md)", True),
+        ("[the glossary](../../docs/glossary.md#state)", True),
+        ("[a neighbour](../30-citation-verification/README.md)", True),
+        ("[the glossary](../../docs/GLOSSARY.md)", False),
+        ("[missing](../../docs/missing.md)", False),
+        ("[a directory](../../docs/)", False),
+        ("[the brief](../../orchestration/PROMPT.md)", False),
+        ("[the brief](../../docs/../orchestration/PROMPT.md)", False),
+        ("[outside](../../../CONTRIBUTING.md)", False),
+        ("[absolute](/docs/glossary.md)", False),
+        ("[remote](https://example.invalid/docs/glossary.md)", False),
+        ("[escaped](../../docs/%67lossary.md)", False),
+        ("[query](../../docs/glossary.md?raw=1)", False),
+    ],
+)
+def test_citation_rule_targets_accept_safe_rendered_links(target, passes):
+    source = REPO / "recipes/_template/README.md"
+    hits = _citation_hits(f"rules 4 and 5 of {target}", "README.md", source)
+    assert (hits == []) is passes, hits
+
+
+def test_citation_rule_links_resolve_from_the_actual_source_file():
+    prose = "rule 4 of [the glossary](../../../docs/glossary.md)"
+    assert (
+        _citation_hits(prose, "tests/test_helpers.py", REPO / "recipes/_template/tests/t.py") == []
+    )
+    assert _citation_hits(prose, "README.md", REPO / "recipes/_template/README.md")
+    assert _citation_hits(prose, "unknown source")
+
+
+def test_citation_rule_target_message_explains_both_path_spellings():
+    (hit,) = _citation_hits("rule 4 of helpers.py", "README.md")
+    assert "git-tracked regular file" in hit
+    assert "repository-root-relative path" in hit
+    assert "Markdown link relative to this file" in hit
+
+
+def test_citation_git_index_requires_exact_regular_stage_zero_paths(monkeypatch, tmp_path):
+    def git_index(command, **kwargs):
+        assert command == ["git", "-C", str(tmp_path), "ls-files", "--stage", "-z"]
+        assert kwargs == {"check": True, "capture_output": True}
+        return subprocess.CompletedProcess(
+            command,
+            0,
+            stdout=(
+                b"100644 aaaa 0\tdocs/glossary.md\0"
+                b"100755 bbbb 0\ttools/run.sh\0"
+                b"120000 cccc 0\tdocs/link.md\0"
+                b"160000 dddd 0\tmodule\0"
+                b"100644 eeee 2\tdocs/conflict.md\0"
+            ),
+        )
+
+    monkeypatch.setattr(subprocess, "run", git_index)
+    assert _tracked_regular_files(tmp_path) == frozenset({"docs/glossary.md", "tools/run.sh"})
+    _tracked_regular_files.cache_clear()
+
+
+@pytest.mark.parametrize("target", ["docs/untracked.md", "ignored.md", "docs/GLOSSARY.md", "docs"])
+def test_citation_rule_targets_reject_local_untracked_ignored_or_case_wrong_paths(
+    monkeypatch, tmp_path, target
+):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/glossary.md").write_text("Tracked document", "utf-8")
+    if target != "docs":
+        (tmp_path / target).write_text("Local file", "utf-8")
+    monkeypatch.setitem(globals(), "REPO", tmp_path)
+    monkeypatch.setitem(
+        globals(), "_tracked_regular_files", lambda repo: frozenset({"docs/glossary.md"})
+    )
+    assert _citation_hits("rule 4 of docs/glossary.md", "prose") == []
+    assert _citation_hits(f"rule 4 of {target}", "prose")
+
+
+@pytest.mark.parametrize("symlink", ["docs/glossary.md", "docs"])
+def test_citation_rule_targets_reject_worktree_symlinks(monkeypatch, tmp_path, symlink):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/glossary.md").write_text("Tracked document", "utf-8")
+    monkeypatch.setitem(globals(), "REPO", tmp_path)
+    monkeypatch.setitem(
+        globals(), "_tracked_regular_files", lambda repo: frozenset({"docs/glossary.md"})
+    )
+    assert _citation_hits("rule 4 of docs/glossary.md", "prose") == []
+    # Model an index-tracked regular file replaced by a symlink in the working tree. This
+    # avoids depending on host symlink permissions while testing both final and parent paths.
+    monkeypatch.setattr(Path, "is_symlink", lambda path: path == tmp_path / symlink)
+    assert _citation_hits("rule 4 of docs/glossary.md", "prose")
+
+
+def test_citation_git_lookup_failure_is_not_an_empty_allowlist(monkeypatch, tmp_path):
+    def failed_git(command, **kwargs):
+        raise subprocess.CalledProcessError(128, command)
+
+    monkeypatch.setattr(subprocess, "run", failed_git)
+    with pytest.raises(subprocess.CalledProcessError):
+        _tracked_regular_files(tmp_path)
+
+
+# #471 fix round: regressions against rejected tree 672f8e3212245d3d6e44abcb0481740923e112cf.
+# Preserve the original Unicode-decimal coverage and punctuation spellings, and keep ordinary
+# adjective nouns distinct from briefs that impose requirements through a verb.
+_CITATION_NO_LOOSENING_PAIRS = {
+    "fullwidth-wave": ("wave ３", 'the fixture says "wave ３"'),
+    "arabic-wave": ("wave ٣", 'the fixture says "wave ٣"'),
+    "fullwidth-rule": ("rule ６", "rule ６ of docs/glossary.md"),
+    "arabic-rule": ("rule ٦", "rule ٦ of docs/glossary.md"),
+    "fullwidth-recipe": ("recipe ９９", "recipe ３０"),
+    "arabic-recipe": ("recipe ٩٩", "recipe ٣٠"),
+    "mixed-fullwidth-list": ("recipes 30 and ９９", "recipes 30 and ２８"),
+    "mixed-arabic-list": ("recipes 30 and ٩٩", "recipes 30 and ٢٨"),
+    "unicode-batch-input": ("batch ３", "process batch ３ of ５"),
+    "bare-slug-period": ("see ../99-not-a-recipe.", "see ../30-citation-verification."),
+    "bare-slug-backticks": ("see `../99-not-a-recipe`", "see `../30-citation-verification`"),
+    "repository-slug-period": (
+        "see ../../recipes/99-not-a-recipe.",
+        "see ../../recipes/30-citation-verification.",
+    ),
+    "slug-filename-prefix": (
+        "see ../30-citation-verification.md.",
+        "see ../30-citation-verification.",
+    ),
+    "slug-underscore-prefix": (
+        "see `../30-citation-verification_missing`",
+        "see `../30-citation-verification`",
+    ),
+    "slug-uppercase-prefix": (
+        "see `../30-citation-verificationMissing`",
+        "see `../30-citation-verification`",
+    ),
+    "slug-hyphen-prefix": (
+        "see `../30-citation-verification-`",
+        "see `../30-citation-verification`",
+    ),
+    "wrong-slug-period": ("see ../30-wrong-slug.", "see ../30-citation-verification."),
+    "repository-slug-backticks": (
+        "see `../../recipes/99-not-a-recipe`",
+        "see `../../recipes/30-citation-verification`",
+    ),
+    "brief-delays-verb": (
+        "the brief delays release until approval",
+        "allow the brief delay before retrying",
+    ),
+    "brief-pauses-verb": (
+        "the brief pauses execution until approval",
+        "the brief pause between retries",
+    ),
+    "brief-waits-verb": ("the brief waits for approval", "the brief wait between retries"),
+}
+
+
+@pytest.mark.parametrize("case", sorted(_CITATION_NO_LOOSENING_PAIRS))
+def test_citation_fix_round_preserves_prior_detections(case):
+    must_fail, must_pass = _CITATION_NO_LOOSENING_PAIRS[case]
+    assert _citation_hits(must_fail, "prose"), (case, must_fail)
+    assert _citation_hits(must_pass, "prose") == [], (case, must_pass)
+
+
+@pytest.mark.parametrize("suffix", ["?raw=1", "%2Fmissing", "\\missing", "/missing"])
+@pytest.mark.parametrize("spelling", ["bare", "backticked", "rendered"])
+def test_citation_rule_target_checks_the_complete_token(suffix, spelling):
+    path = f"docs/glossary.md{suffix}"
+    if spelling == "backticked":
+        target = f"`{path}`"
+        valid_target = "`docs/glossary.md`"
+    elif spelling == "rendered":
+        target = f"[the glossary](../../{path})"
+        valid_target = "[the glossary](../../docs/glossary.md)"
+    else:
+        target = path
+        valid_target = "docs/glossary.md"
+    source = REPO / "recipes/_template/README.md"
+    assert _citation_hits(f"rule 4 of {target}", "prose", source)
+    assert _citation_hits(f"rule 4 of {valid_target}", "prose", source) == []
+
+
+@pytest.mark.parametrize("punctuation", [".", ",", ";", ":", "!", "?", ")", "]"])
+def test_citation_rule_target_preserves_sentence_punctuation(punctuation):
+    assert _citation_hits(f"See rule 4 of docs/glossary.md{punctuation}", "prose") == []
+    assert _citation_hits(f"See rule 4 of `docs/glossary.md`{punctuation}", "prose") == []
+
+
+# #471 fix round 2: Markdown wrappers are prose formatting, while punctuation in literal
+# destinations and actual folder segments is part of the path and must match exactly.
+@pytest.mark.parametrize("marker", ["*", "**", "_", "__"])
+@pytest.mark.parametrize("prefix", ["../", "../../recipes/"])
+@pytest.mark.parametrize("slash", ["", "/"])
+def test_citation_recipe_emphasis_preserves_published_and_unpublished_paths(marker, prefix, slash):
+    published = f"see {marker}{prefix}30-citation-verification{slash}{marker}."
+    unpublished = f"see {marker}{prefix}99-not-a-recipe{slash}{marker}."
+    assert _citation_hits(published, "prose") == [], published
+    assert _citation_hits(unpublished, "prose"), unpublished
+
+
+@pytest.mark.parametrize("prefix", ["../", "../../recipes/"])
+@pytest.mark.parametrize("punctuation", [".", "…"])
+@pytest.mark.parametrize("form", ["rendered", "backticked", "directory", "file-in-directory"])
+def test_citation_recipe_literal_folder_punctuation_is_not_sentence_punctuation(
+    prefix, punctuation, form
+):
+    valid = f"{prefix}30-citation-verification"
+    invalid = f"{valid}{punctuation}"
+    if form == "rendered":
+        valid, invalid = f"[next]({valid})", f"[next]({invalid})"
+    elif form == "backticked":
+        valid, invalid = f"`{valid}`", f"`{invalid}`"
+    elif form == "directory":
+        valid, invalid = f"{valid}/", f"{invalid}/"
+    else:
+        valid, invalid = f"[next]({valid}/README.md)", f"[next]({invalid}/README.md)"
+    assert _citation_hits(f"see {valid}", "prose") == [], valid
+    assert _citation_hits(f"see {invalid}", "prose"), invalid
+    assert _citation_hits(f"see {prefix}30-citation-verification{punctuation}", "prose") == []
+
+
+@pytest.mark.parametrize("suffix", ["_missing", ".md", "Missing", "-", "."])
+@pytest.mark.parametrize("marker", ["*", "**", "_", "__"])
+def test_citation_recipe_emphasis_does_not_hide_a_wrong_folder_suffix(suffix, marker):
+    valid = f"{marker}../30-citation-verification{marker}."
+    invalid = f"{marker}../30-citation-verification{suffix}/{marker}."
+    assert _citation_hits(valid, "prose") == []
+    assert _citation_hits(invalid, "prose"), invalid
+
+
+# #472: keep the historical red-before control independent of the current vocabulary and
+# quote policy. Expected hits below are literals from the frozen pre-#365 implementation.
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("#12 then #34", ["prose: '#12'", "prose: '#34'"]),
+        ("The Issue and the issue", ["prose: 'The Issue'", "prose: 'the issue'"]),
+        ('fixture "#12 the issue"', []),
+        ("#12 and the issue", ["prose: '#12'", "prose: 'the issue'"]),
+        ("the PR description and rule 4", []),
+        ('"#12\nthe issue"', ["prose: '#12'", "prose: 'the issue'"]),
+    ],
+)
+def test_legacy_citation_control_keeps_frozen_verdicts(text, expected):
+    assert _legacy_citation_hits(text, "prose") == expected
+
+
+@pytest.mark.parametrize("name", ["ISSUE_NUMBER", "THE_ISSUE", "QUOTED", "_strip_quoted"])
+def test_legacy_citation_control_ignores_current_pattern_and_quote_mutations(monkeypatch, name):
+    text = '#12 and the issue; fixture "#99 the issue"'
+    expected = ["prose: '#12'", "prose: 'the issue'"]
+    current_hits = _citation_hits(text, "prose")
+    replacements = {
+        "ISSUE_NUMBER": re.compile(r"(?!)"),
+        "THE_ISSUE": re.compile(r"(?!)"),
+        "QUOTED": re.compile(r".+", re.DOTALL),
+        "_strip_quoted": lambda text: "",
+    }
+    monkeypatch.setitem(globals(), name, replacements[name])
+    assert _legacy_citation_hits(text, "prose") == expected
+    assert _citation_hits(text, "prose") != current_hits
+
+
+def test_legacy_citation_patterns_are_frozen_literals_not_aliases_of_the_current_ones():
+    # Rebinding a current name in a test cannot reach an alias taken at import time, so the
+    # monkeypatch control above cannot see one: pin the frozen text and how it is defined.
+    frozen = {
+        LEGACY_ISSUE_NUMBER: (r"#\d+\b", 0),
+        LEGACY_THE_ISSUE: (r"\bthe issue\b", re.IGNORECASE),
+        LEGACY_QUOTED: (r'"[^"\n]*"', 0),
+    }
+    for pattern, (text, flags) in frozen.items():
+        assert (pattern.pattern, pattern.flags & ~re.UNICODE) == (text, flags)
+    # re.compile caches by literal, so identity cannot tell an alias from a copy: read the source.
+    defined = {
+        node.targets[0].id: node.value
+        for node in ast.parse(Path(__file__).read_text("utf-8")).body
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+    }
+    for name in ("LEGACY_ISSUE_NUMBER", "LEGACY_THE_ISSUE", "LEGACY_QUOTED"):
+        value = defined[name]
+        assert isinstance(value, ast.Call) and ast.unparse(value.func) == "re.compile", name
+
+
+@pytest.mark.parametrize("allowed", [False, True])
+def test_citation_patterns_dispatch_their_own_allow_function(monkeypatch, allowed):
+    calls = []
+    source = REPO / "recipes/_template/README.md"
+
+    def allow(text, match, source_path):
+        calls.append((text, match.group(), source_path))
+        return allowed
+
+    monkeypatch.setitem(
+        globals(),
+        "PROCESS_CITATIONS",
+        {
+            "synthetic pointer": CitationPattern(
+                re.compile(r"\bmarker\b"), allow, "synthetic reason"
+            )
+        },
+    )
+    hits = _citation_hits("a marker", "prose", source)
+    assert calls == [("a marker", "marker", source)]
+    assert hits == ([] if allowed else ["prose: 'marker' (synthetic pointer: synthetic reason)"])
+
+
+def test_citation_publication_inventory_is_a_frozen_module_snapshot(monkeypatch):
+    assert isinstance(PUBLISHED_NUMBERS, frozenset)
+    assert isinstance(PUBLISHED_SLUGS, frozenset)
+    # Derived from the catalog directly, not from PUBLISHED: the scope-registration rule bars
+    # a bare PUBLISHED reference outside the registered definitions.
+    on_disk = [r["slug"] for r in CATALOG["recipes"] if _is_published(r)]
+    assert PUBLISHED_NUMBERS == frozenset(int(slug.split("-", 1)[0]) for slug in on_disk)
+    assert PUBLISHED_SLUGS == frozenset(on_disk)
+    # Scanning a file/cell must use the snapshot instead of iterating the catalog again.
+    monkeypatch.setitem(globals(), "PUBLISHED", None)
+    assert _citation_hits("recipe 30 and ../30-citation-verification/", "prose") == []
+    assert _citation_hits("recipe 99 and ../99-missing/", "prose")
+    assert RECIPE_SLUG_LINK.groups == 1
 
 
 # The same spelling in each place the check reads: a comment or docstring in a .py file, the
@@ -1109,6 +2931,30 @@ def test_a_cell_id_in_code_and_in_a_test_lookup_is_machinery_not_a_citation(tmp_
     assert _recipe_cell_id_citations(folder) == []
 
 
+def test_cell_id_citation_scan_reads_the_notebook_once(monkeypatch, tmp_path):
+    folder = _copy_recipe(tmp_path, "_template")
+    _append_cell(folder, "markdown", "Run `python-rule` below.")
+    original = notebook_cells
+    reads = []
+
+    def counted(recipe_path):
+        reads.append(recipe_path)
+        return original(recipe_path)
+
+    monkeypatch.setitem(globals(), "notebook_cells", counted)
+    hits = _recipe_cell_id_citations(folder)
+    assert reads == [folder]
+    assert len(hits) == 1 and "`python-rule`" in hits[0], hits
+
+
+def test_cell_id_helper_uses_even_an_empty_parsed_cell_list(monkeypatch, tmp_path):
+    def forbidden_read(recipe_path):
+        raise AssertionError("already parsed cells must not trigger another notebook read")
+
+    monkeypatch.setitem(globals(), "notebook_cells", forbidden_read)
+    assert _hyphenated_cell_ids(tmp_path, cells=[]) == set()
+
+
 def test_a_cell_id_of_another_notebook_is_not_this_notebooks_citation(tmp_path):
     folder = _copy_recipe(tmp_path, "_template")
     assert "evaluation-curve" not in {c["id"] for c in notebook_cells(folder)}
@@ -1135,6 +2981,45 @@ def test_the_citations_recipe_17_carried_are_found_where_they_were_written(tmp_p
     assert len(hits) == 2, hits
     assert "ranking-discuss" in hits[0] and "`selective-discuss`" in hits[0]
     assert "next-md" in hits[1] and "`python-rule`" in hits[1]
+
+
+@pytest.mark.parametrize(
+    "text,expected_count",
+    [
+        (" ```text\n`python-rule`\n ```", 0),
+        ("  ~~~text\n`python-rule`\n  ~~~", 0),
+        ("   ```text\n`python-rule`\n   ```", 0),
+        ("````text\n`python-rule`\n`````", 0),
+        ("~~~~text\n`python-rule`\n~~~~~", 0),
+        ("````\n```\n`python-rule`\n````", 0),
+        ("~~~\n```\n`python-rule`\n~~~", 0),
+        ("```\n```text\n`python-rule`\n```", 0),
+        ("```text\n`python-rule`", 0),
+        ("    ```text\n`python-rule`\n    ```", 1),
+        ("before ```text\n`python-rule`", 1),
+        ("```py`tag`\n`python-rule`", 1),
+        ("`python-rule`\n~~~\n`python-rule`\n~~~\n`python-rule`", 2),
+    ],
+)
+def test_cell_id_citations_follow_shared_commonmark_fence_edges(text, expected_count):
+    hits = _cell_id_citations(text, {"python-rule"}, "prose")
+    assert len(hits) == expected_count, hits
+    assert all("`python-rule`" in hit for hit in hits)
+
+
+def test_cell_id_citations_use_the_scope_tools_fence_parser(monkeypatch):
+    module = sys.modules[without_code_fences.__module__]
+    assert Path(module.__file__).resolve() == REPO / "tools/check_recipe_scope.py"
+    assert without_code_fences is module.without_code_fences
+    calls = []
+
+    def fenced(text):
+        calls.append(text)
+        return ""
+
+    monkeypatch.setitem(globals(), "without_code_fences", fenced)
+    assert _cell_id_citations("`python-rule`", {"python-rule"}, "prose") == []
+    assert calls == ["`python-rule`"]
 
 
 # --------------------------------------------------------------------------------------------
@@ -2698,6 +4583,244 @@ def test_every_plot_call_has_a_printed_table(recipe):
 
 
 # --------------------------------------------------------------------------------------------
+# check 5b (#232): every plot_* cell has a committed image output
+# --------------------------------------------------------------------------------------------
+
+_PLOT_CALL_TEXT = re.compile(r"\bplot_[A-Za-z0-9_]*\s*\(")
+
+
+def _cell_calls_a_plot_function(source: str) -> bool:
+    """True if ``source`` calls any ``plot_*`` function (a name or an attribute). Parsed, so a
+    comment or a string that merely mentions one does not count; a cell that does not parse
+    (a magic) falls back to the text pattern, which can only over-select."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return bool(_PLOT_CALL_TEXT.search(source))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            func = node.func
+            name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
+            if isinstance(name, str) and name.startswith("plot_"):
+                return True
+    return False
+
+
+def _cell_has_image_output(cell: dict) -> bool:
+    return any(
+        output.get("output_type") in {"display_data", "execute_result"}
+        and any(
+            mime.startswith("image/") and value
+            for mime, value in (output.get("data") or {}).items()
+        )
+        for output in cell.get("outputs") or []
+    )
+
+
+def _plot_cells_without_images(cells: list[dict]) -> list[str]:
+    return [
+        f"cell {cell.get('id', index)}: calls a plot_* function but has no committed image/* output"
+        for index, cell in enumerate(cells)
+        if cell.get("cell_type") == "code"
+        and _cell_calls_a_plot_function(cell_source(cell))
+        and not _cell_has_image_output(cell)
+    ]
+
+
+@pytest.mark.parametrize("recipe", guarded("plot_cells_have_images"))
+def test_every_plot_cell_has_a_committed_image(recipe):
+    """#232: for every code cell calling a ``plot_*`` function, require a committed ``image/*``
+    output in that cell. Static, no execution; keyed on the property (an image was committed),
+    not on PNG. See the table at the top of this module for what it does not see."""
+    if not (recipe_dir(recipe) / "notebook.ipynb").is_file():
+        pytest.skip("no notebook")
+    violations = _plot_cells_without_images(notebook_cells(recipe_dir(recipe)))
+    assert not violations, "; ".join(violations)
+
+
+def _plot_cell(outputs, source="plot_risk_coverage(curve)\nprint(curve)"):
+    return {"cell_type": "code", "id": "plot-cell", "source": source, "outputs": outputs}
+
+
+_IMAGE_OUTPUT = {"output_type": "display_data", "data": {"image/png": "stored"}, "metadata": {}}
+
+
+def _real_plot_cells(cells):
+    return [
+        c for c in cells if c["cell_type"] == "code" and _cell_calls_a_plot_function(cell_source(c))
+    ]
+
+
+def test_plot_cell_guard_has_a_real_published_plot_cell_to_discriminate_on():
+    cells = notebook_cells(RECIPES_DIR / "41-approval-scope-review")
+    assert _real_plot_cells(cells), "recipe 41 should contain a plot cell"
+    assert _plot_cells_without_images(cells) == []
+
+
+def test_removing_a_real_plot_cells_image_fails_the_plot_cell_guard():
+    cells = json.loads(json.dumps(notebook_cells(RECIPES_DIR / "41-approval-scope-review")))
+    removed = 0
+    for cell in _real_plot_cells(cells):
+        for output in cell.get("outputs", []):
+            for mime in [m for m in output.get("data", {}) if m.startswith("image/")]:
+                del output["data"][mime]
+                removed += 1
+    assert removed, "the mutation must remove a real committed image"
+    assert _plot_cells_without_images(cells)
+
+
+def test_a_plot_cell_whose_image_moved_to_another_cell_fails():
+    # Per cell, not per notebook: the figure exists in the notebook, in the wrong cell.
+    cells = [_plot_cell([]), {"cell_type": "code", "source": "x = 1", "outputs": [_IMAGE_OUTPUT]}]
+    assert len(_plot_cells_without_images(cells)) == 1
+
+
+@pytest.mark.parametrize(
+    "outputs",
+    [
+        [],
+        [{"output_type": "stream", "name": "stdout", "text": "image/png"}],
+        [{"output_type": "display_data", "data": {"text/plain": "<Figure size 1x1>"}}],
+        [{"output_type": "display_data", "data": {"image/png": ""}}],
+        [{"output_type": "stream", "data": {"image/png": "stored"}}],
+    ],
+    ids=["empty-outputs", "text-only-stream", "text-plain-repr", "empty-image", "image-in-stream"],
+)
+def test_a_plot_cell_without_an_image_output_fails(outputs):
+    assert _plot_cells_without_images([_plot_cell(outputs)])
+
+
+def test_a_plot_cell_with_no_outputs_key_fails():
+    cell = _plot_cell([])
+    del cell["outputs"]
+    assert _plot_cells_without_images([cell])
+
+
+@pytest.mark.parametrize(
+    "mime", ["image/png", "image/svg+xml", "image/jpeg"], ids=["png", "svg", "jpeg"]
+)
+@pytest.mark.parametrize("output_type", ["display_data", "execute_result"])
+def test_any_image_mime_in_the_plot_cell_passes(mime, output_type):
+    output = {"output_type": output_type, "data": {mime: "stored"}}
+    assert _plot_cells_without_images([_plot_cell([output])]) == []
+
+
+def test_a_list_source_and_an_attribute_call_are_both_seen():
+    cell = _plot_cell([], source=["style.plot_threshold_sweep(", "    curve)"])
+    assert _plot_cells_without_images([cell])
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "# plot_risk_coverage(curve)",
+        "label = 'plot_risk_coverage(curve)'",
+        "x = 1",
+        "plot_data = 2",
+    ],
+    ids=["comment", "string", "no-plot", "name-not-call"],
+)
+def test_a_cell_that_does_not_call_a_plot_function_needs_no_image(source):
+    assert _plot_cells_without_images([_plot_cell([], source=source)]) == []
+
+
+def test_a_markdown_cell_naming_a_plot_call_needs_no_image():
+    cell = {"cell_type": "markdown", "source": "plot_risk_coverage(curve)"}
+    assert _plot_cells_without_images([cell]) == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["plotted = 1\nplotting(rows)", "plot(rows)", "plotly(rows)", "x.plot(rows)"],
+    ids=["plotting", "bare-plot", "plotly", "plot-method"],
+)
+def test_the_plot_underscore_prefix_is_pinned(source):
+    """Widening the prefix from ``plot_`` to ``plot`` would select these cells (#655)."""
+    assert not _cell_calls_a_plot_function(source)
+    assert _plot_cells_without_images([_plot_cell([], source=source)]) == []
+
+
+def test_a_bare_plot_underscore_call_is_the_shortest_selected_name():
+    assert _cell_calls_a_plot_function("plot_x(1)")
+    assert _cell_calls_a_plot_function("style.plot_x(1)")
+
+
+def _guarded_check_ids() -> set[str]:
+    """Every check id registered through a real ``guarded("...")`` call in this module, found
+    with ``ast`` so a call that spans several lines counts and a string that merely contains
+    ``guarded("example")`` (test scaffolding) does not."""
+    tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    return {
+        node.args[0].value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "guarded"
+        and node.args
+        and isinstance(node.args[0], ast.Constant)
+        and isinstance(node.args[0].value, str)
+    }
+
+
+def _table_check_ids(doc: str) -> set[str]:
+    """The check ids in the first column of the module docstring's check table."""
+    table = doc.split("check id", 1)[1].split("Scope decisions", 1)[0]
+    return set(re.findall(r"^``([a-z0-9_]+)``", table, re.MULTILINE))
+
+
+def test_the_check_table_lists_exactly_the_guarded_check_ids():
+    """docs/notebook-ci.md points readers at the table as the list of rules (#655), so every
+    ``guarded()`` id needs a row (plus ``fixture_arithmetic``, which is not registered through
+    ``guarded``) and no row may name an id that does not exist."""
+    expected = _guarded_check_ids() | {"fixture_arithmetic"}
+    assert "simulated_side_effect_invoked" in expected  # multi-line calls are counted
+    assert "example" not in expected  # scaffolding inside a string is not a check
+    table = _table_check_ids(__doc__)
+    assert table == expected, (
+        f"guarded ids with no table row: {sorted(expected - table)}; "
+        f"table rows with no guarded id: {sorted(table - expected)}"
+    )
+
+
+def test_the_table_completeness_test_fails_when_a_row_is_missing():
+    doc = __doc__.replace("``simulated_side_effect_invoked``", "``x``", 1)
+    assert _table_check_ids(doc) != _guarded_check_ids() | {"fixture_arithmetic"}
+
+
+# Figure sources the guard does not see (#655). Each is listed under "Not seen" in the check table
+# at the top of this module (the second element is the words that line must contain), not detected:
+# a static name rule that chased them would risk false positives on a published recipe.
+UNSEEN_PLOT_SOURCES = {
+    "import alias": (
+        "from jev_cookbook.style import plot_risk_coverage as prc\nprc(curve)",
+        "import alias",
+    ),
+    "assigned alias": ("f = style.plot_risk_coverage\nf(curve)", "assigned alias"),
+    "getattr": ('getattr(style, "plot_risk_coverage")(curve)', "getattr"),
+    "functools.partial": ("functools.partial(style.plot_risk_coverage, curve)()", "partial"),
+    "direct Figure": ("fig = Figure()\nax = fig.subplots()\nfig", "Figure"),
+    "display of a helper image": ("display(helpers.render_image(row))", "display"),
+    "cross-cell wrapper": ("draw(curve)", "wrapper defined in one"),
+}
+
+
+@pytest.mark.parametrize("name", list(UNSEEN_PLOT_SOURCES))
+def test_each_unseen_figure_source_is_listed_in_the_check_table_and_stays_unseen(name):
+    """If one of these becomes detected, move it out of the table's "Not seen" line and into the
+    covered rule, with a must-fail test; if the line loses a source, this fails."""
+    source, words = UNSEEN_PLOT_SOURCES[name]
+    assert _plot_cells_without_images([_plot_cell([], source=source)]) == []
+    row = __doc__.split("``plot_cells_have_images``", 1)[1].split("``next_steps_links_exist``")[0]
+    assert "Not seen (#655)" in row
+    assert re.search(words, re.sub(r"\s+", " ", row))
+
+
+def test_an_unparsable_plot_cell_is_still_checked():
+    cell = _plot_cell([], source="%matplotlib inline\nplot_risk_coverage(curve)")
+    assert _plot_cells_without_images([cell])
+
+
+# --------------------------------------------------------------------------------------------
 # check 6: every Next-steps link target exists on disk
 # --------------------------------------------------------------------------------------------
 
@@ -4023,7 +6146,7 @@ def test_a_recipe_listed_as_not_showing_the_reason_is_held_to_it_both_ways(tmp_p
 
 
 def test_every_exemption_names_a_published_recipe_and_gate_free_ones_have_no_live_gate():
-    published = _published_recipe_slugs()
+    published = PUBLISHED_SLUGS
     assert set(GATE_FREE_DESIGNS) <= published
     assert set(REASON_NOT_IN_COMMITTED_OUTPUT) <= published
     assert not set(GATE_FREE_DESIGNS) & set(REASON_NOT_IN_COMMITTED_OUTPUT)
@@ -4115,10 +6238,9 @@ SOURCE_ID = re.compile(r"^- (S\d+):", re.MULTILINE)
 
 
 def _readme_source_ids(readme_text: str) -> list[str]:
-    """Same rule as tests/test_recipe_sources.py::_readme_source_ids, reused here (not imported:
-    that module is collected by pytest under ``--import-mode=importlib`` with no package
-    __init__, so importing it by dotted path from another test module is fragile; the rule is
-    four lines, so it is restated instead, with this note tying the two together)."""
+    """Same rule as tests/test_recipe_sources.py::_readme_source_ids, restated locally rather
+    than imported from that test module. The rule is four lines, with this note tying the two
+    copies together."""
     marker = "\n## Sources\n"
     if marker not in readme_text:
         return []
@@ -4288,15 +6410,29 @@ def test_each_template_drift_fails_the_request_audit_check_on_its_own_comparison
 
 
 def _check_recipe_scope_registration(tree: ast.Module) -> None:
+    """Fail on a recipe sweep that reads ``PUBLISHED`` outside the registered definitions.
+
+    Decision for #639: ``PUBLISHED_SLUGS`` and ``PUBLISHED_NUMBERS`` are catalog-membership sets
+    ("is this a published recipe"), and ``recipes/_template`` is deliberately not a member: it
+    has no catalog row, so a link to it must stay "not published", and the side-effect
+    inventory's stale-entry comparison would report it as stale. A loop over ``PUBLISHED_SLUGS``
+    therefore skips the template, which is correct for catalog metadata. A per-recipe check
+    never loops over the set: it is parametrised through ``guarded()`` or
+    ``RECIPES_WITH_TEMPLATE``, which this function enforces, and the full-set test below pins
+    that ``RECIPES_WITH_TEMPLATE`` is ``PUBLISHED_SLUGS`` plus the template. A plain
+    ``for slug in PUBLISHED_SLUGS`` inside a test body is not detected; a check that must see
+    the template iterates ``RECIPES_WITH_TEMPLATE``.
+    """
     # Catalog metadata and explicitly registered exclusions can use the published set. Other
     # recipe cases start with the full set, including the template.
     catalog_helpers = {
         "guarded",
-        "_published_recipe_numbers",
-        "_published_recipe_slugs",
         "_inbound_next_steps_links",
         "side_effect_inventory_gaps",
     }
+    # The module-level frozensets that replaced the _published_recipe_numbers/_slugs helpers
+    # (#472): the same catalog metadata, registered under their new names.
+    catalog_constants = {"PUBLISHED_NUMBERS", "PUBLISHED_SLUGS"}
     pytest_names = {"pytest", "pytest.mark", "pytest.mark.parametrize"}
     aliases = {}
 
@@ -4330,6 +6466,11 @@ def _check_recipe_scope_registration(tree: ast.Module) -> None:
 
         catalog_helper = (
             isinstance(statement, ast.FunctionDef) and statement.name in catalog_helpers
+        ) or (
+            isinstance(statement, ast.Assign)
+            and len(statement.targets) == 1
+            and isinstance(statement.targets[0], ast.Name)
+            and statement.targets[0].id in catalog_constants
         )
         full_set_definition = (
             isinstance(statement, ast.Assign)
@@ -4369,8 +6510,63 @@ def _check_recipe_scope_registration(tree: ast.Module) -> None:
         )
 
 
+def test_recipe_scope_registration_rejects_a_chained_assignment_of_a_catalog_constant():
+    """#639 (from the #640 review): only a single-target assignment is exempt, so a second
+    target cannot carry the published-only list under the catalog constant's name."""
+    source = "PUBLISHED_SLUGS = CASES = [*PUBLISHED]\n"
+    with pytest.raises(AssertionError, match="use RECIPES_WITH_TEMPLATE for recipe sweeps"):
+        _check_recipe_scope_registration(ast.parse(source))
+    for chained in (
+        "CASES = PUBLISHED_NUMBERS = [*PUBLISHED]",
+        "A = B = PUBLISHED_SLUGS = PUBLISHED",
+    ):
+        with pytest.raises(AssertionError, match="use RECIPES_WITH_TEMPLATE for recipe sweeps"):
+            _check_recipe_scope_registration(ast.parse(chained + "\n"))
+    # control: the same value under the single name is the registered definition
+    _check_recipe_scope_registration(ast.parse("PUBLISHED_SLUGS = [*PUBLISHED]\n"))
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        'CASES = [r for r in PUBLISHED if r["slug"] in PUBLISHED_SLUGS]\n',
+        "CASES = [r for r in PUBLISHED if r['rank'] in PUBLISHED_NUMBERS]\n",
+        "def test_each(): assert PUBLISHED_SLUGS and PUBLISHED\n",
+        "for recipe in PUBLISHED: assert recipe['slug'] in PUBLISHED_SLUGS\n",
+        "PUBLISHED_NUMBERS |= {r['rank'] for r in PUBLISHED}\n",
+        "PUBLISHED_SLUGS: frozenset = frozenset(r['slug'] for r in PUBLISHED)\n",
+        "PUBLISHED_SLUGS, OTHER = frozenset(r['slug'] for r in PUBLISHED), 1\n",
+    ],
+    ids=[
+        "membership-slugs",
+        "membership-numbers",
+        "test-function",
+        "loop",
+        "augmented",
+        "annotated",
+        "tuple-target",
+    ],
+)
+def test_recipe_scope_registration_does_not_exempt_a_statement_that_mentions_a_constant(source):
+    """#639 (from the #640 review): a statement that merely mentions ``PUBLISHED_NUMBERS`` or
+    ``PUBLISHED_SLUGS`` is not exempt; only the single-target module-level assignment is."""
+    with pytest.raises(AssertionError, match="use RECIPES_WITH_TEMPLATE for recipe sweeps"):
+        _check_recipe_scope_registration(ast.parse(source))
+
+
 def test_recipe_checks_use_the_template_scope_registration():
     _check_recipe_scope_registration(ast.parse(Path(__file__).read_text("utf-8")))
+
+
+def test_recipe_scope_registration_accepts_the_published_frozensets_only_by_name():
+    source = """PUBLISHED_SLUGS = frozenset(r["slug"] for r in PUBLISHED)
+PUBLISHED_NUMBERS = frozenset(int(r["slug"].split("-", 1)[0]) for r in PUBLISHED)
+"""
+    _check_recipe_scope_registration(ast.parse(source))
+    with pytest.raises(AssertionError, match="use RECIPES_WITH_TEMPLATE for recipe sweeps"):
+        _check_recipe_scope_registration(
+            ast.parse(source.replace("PUBLISHED_SLUGS =", "OTHER_SLUGS ="))
+        )
 
 
 def test_recipe_scope_registration_rejects_a_published_only_module_alias():
@@ -4430,7 +6626,7 @@ def test_recipe_scope_registration_checks_ordinary_parametrization_forms(source)
 
 
 def test_recipe_scope_registration_requires_the_template_in_the_full_set():
-    expected = _published_recipe_slugs() | {"_template"}
+    expected = PUBLISHED_SLUGS | {"_template"}
     actual = [_slug(recipe) for recipe in RECIPES_WITH_TEMPLATE]
     assert set(actual) == expected and len(actual) == len(expected), (
         "RECIPES_WITH_TEMPLATE must contain the published recipes and the template exactly once"
@@ -4550,6 +6746,81 @@ def test_a_wrong_decide_count_in_the_audit_line_is_still_caught_after_the_exclus
 
     with pytest.raises(AssertionError, match="stated call count differs"):
         _request_audit.audit_recipe(folder, notebook_cells(folder))
+
+
+def _replace_audit_line(folder: Path, cell_id: str, edit) -> None:
+    """Rewrite the committed audit line of ``folder``'s notebook through ``edit(payload)``, in
+    canonical form, so only the edited values differ from a genuine line."""
+    from jev_cookbook._canonical import canonical_json
+
+    path = folder / "notebook.ipynb"
+    notebook = json.loads(path.read_text("utf-8"))
+    cell = next(c for c in notebook["cells"] if c.get("id") == cell_id)
+    for output in cell["outputs"]:
+        text = output.get("text", [])
+        for i, line in enumerate(text):
+            if line.startswith(AUDIT_PREFIX):
+                payload = json.loads(line[len(AUDIT_PREFIX) :])
+                edit(payload)
+                text[i] = AUDIT_PREFIX + canonical_json(payload) + "\n"
+                path.write_text(json.dumps(notebook), "utf-8")
+                return
+    raise AssertionError(f"cell {cell_id} commits no audit line")
+
+
+def test_what_the_ledger_pins_about_its_replay_keys(tmp_path):
+    """#379: what ``readme_budget_note_matches_request_audit`` pins about a ledger's
+    ``replay_key`` values, in both configurations, as docs/backends.md states it.
+
+    * With a fixture inventory declared (the template, ``fixtures/responses.json``), a key
+      replaced by a well-formed but wrong value fails: the executed key set must equal the
+      inventory.
+    * With ``fixtures: null`` (a scripted lane, which has no stored answers to compare against),
+      the guard checks a key's FORM and the counts the key list implies: a malformed key fails,
+      and so does a duplicated key, whose ledger then holds fewer distinct requests than it
+      states. A well-formed wrong key is the recorded limit and PASSES here. What catches it is
+      the fresh-kernel notebook check (``tools/check_notebook_fresh.py``, CI's ``Notebook
+      (<recipe>)`` job): the committed text output must equal a fresh run's, so the edited line
+      differs from what the run prints, shown at the end on the same two notebooks."""
+    template = tmp_path / "template"
+    shutil.copytree(RECIPES_DIR / "_template", template)
+    assert _request_audit.audit_recipe(template, notebook_cells(template)) == 22
+
+    def wrong_key(payload):
+        payload["backends"][0]["calls"][0]["replay_key"] = "a" * 64
+
+    _replace_audit_line(template, "audit", wrong_key)
+    with pytest.raises(AssertionError, match="differ from fixture inventory"):
+        _request_audit.audit_recipe(template, notebook_cells(template))
+
+    folder, _ = _audited_mini_recipe(tmp_path, n=3)
+    genuine = folder.parent / "genuine.ipynb"
+    shutil.copy(folder / "notebook.ipynb", genuine)
+    assert _request_audit.audit_recipe(folder, notebook_cells(folder)) == 3
+
+    def malformed_key(payload):
+        payload["backends"][0]["calls"][0]["replay_key"] = "not-a-key"
+
+    def duplicated_key(payload):
+        calls = payload["backends"][0]["calls"]
+        calls[1]["replay_key"] = calls[0]["replay_key"]
+
+    for edit, message in (
+        (malformed_key, "malformed replay key"),
+        (duplicated_key, "stated distinct count differs"),
+    ):
+        shutil.copy(genuine, folder / "notebook.ipynb")
+        _replace_audit_line(folder, "audit", edit)
+        with pytest.raises(AssertionError, match=message):
+            _request_audit.audit_recipe(folder, notebook_cells(folder))
+
+    shutil.copy(genuine, folder / "notebook.ipynb")
+    _replace_audit_line(folder, "audit", wrong_key)
+    # The recorded limit: a well-formed wrong key on a backend with no inventory passes the guard.
+    assert _request_audit.audit_recipe(folder, notebook_cells(folder)) == 3
+    fresh = load_tool("check_notebook_fresh.py")
+    assert fresh.main([str(genuine), str(genuine)]) == 0
+    assert fresh.main([str(folder / "notebook.ipynb"), str(genuine)]) == 1
 
 
 # --------------------------------------------------------------------------------------------
@@ -4779,17 +7050,24 @@ def test_the_readme_never_installs_dev_and_ml_combined(recipe):
 
 
 def _readme_install_subjects() -> list:
-    """The template and the first published README that has both lines the proofs below edit (a
-    test-install line and the reproduction install): the two shapes the rule is proved against."""
-    both = (_readme_install.TEST_INSTALL, _readme_install.REPRODUCTION_INSTALL)
+    """The template and the first published README that has a test-install line (the scaffold's
+    ``.[dev,ml]`` or the legacy bare ``.[dev]``) and the reproduction install: the two shapes the
+    rule is proved against. A README need not carry both test-install spellings."""
+    scaffold_install = f'pip install -e "{_readme_install.COMBINED}"'
+
+    def has_both(text: str) -> bool:
+        return _readme_install.REPRODUCTION_INSTALL in text and (
+            scaffold_install in text or _readme_install.TEST_INSTALL in text
+        )
+
     published = [
         p / "README.md"
         for p in sorted(RECIPES_DIR.iterdir())
         if p.name != "_template"
         and (p / "README.md").is_file()
-        and all(line in (p / "README.md").read_text("utf-8") for line in both)
+        and has_both((p / "README.md").read_text("utf-8"))
     ]
-    assert published, "no published README has both install lines"
+    assert published, "no published README has a test install and the reproduction install"
     return [
         pytest.param(RECIPES_DIR / "_template" / "README.md", id="_template"),
         pytest.param(published[0], id=published[0].parent.name),
@@ -4938,6 +7216,10 @@ THRESHOLD_OBJECTIVE_SPELLINGS = {
     "select_confidence_threshold": ("target_accuracy", "min_coverage"),
     "select_threshold": ("f1", "recall_at_precision", "precision_at_recall"),
 }
+# Every spelling of either function, for the extraction route's one-spelling rule.
+ALL_OBJECTIVE_SPELLINGS = frozenset(
+    spelling for spellings in THRESHOLD_OBJECTIVE_SPELLINGS.values() for spelling in spellings
+)
 
 
 def _import_aliases(tree: ast.AST) -> dict[str, str]:
@@ -5113,18 +7395,27 @@ def _test_function_defs(tree: ast.AST) -> list[ast.FunctionDef]:
     a top-level ``pytest.importorskip(...)`` / ``pytest.skip(..., allow_module_level=True)``)
     carries a ``skip``/``skipif``/``xfail`` mark or skips the file. A ``test_`` def nested in
     another function, a method of a helper class (``class Helper:``), and anything else pytest
-    would not collect is not a test and pins nothing. (A ``unittest.TestCase`` subclass not named
-    ``Test*``, a nested ``Test*`` class, and an inherited ``__init__`` are not credited either: the
-    safe, loud direction.) A module-level ``importorskip`` of a module that IS installed does not
+    would not collect is not a test and pins nothing, nor is one in a module or class that sets
+    ``__test__`` to anything but ``True``, or one a later ``def`` of the same name replaces. (A
+    ``unittest.TestCase`` subclass not named ``Test*`` and a nested ``Test*`` class are not
+    credited either: the safe, loud direction. A ``Test*`` class that inherits an ``__init__`` or
+    ``__test__`` from a base defined in the SAME file is not credited; one inherited from an
+    imported base is, and is recorded as accepted.) A module-level ``importorskip`` of a module that IS installed does not
     really skip the file, but a static check cannot tell, so it is not credited."""
-    if _module_is_marked_not_to_run(tree) or _module_skips_itself(tree):
+    if (
+        _module_is_marked_not_to_run(tree)
+        or _module_skips_itself(tree)
+        or _disables_collection(getattr(tree, "body", []))
+    ):
         return []
     candidates: list[ast.FunctionDef] = []
     for node in getattr(tree, "body", []):
         if isinstance(node, ast.FunctionDef):
             candidates.append(node)
-        elif isinstance(node, ast.ClassDef) and _pytest_collects_class(node):
-            candidates.extend(n for n in node.body if isinstance(n, ast.FunctionDef))
+        elif isinstance(node, ast.ClassDef) and _pytest_collects_class(node, tree):
+            candidates.extend(_unshadowed(node.body))
+    gone = {id(d) for d in _shadowed(getattr(tree, "body", []))}
+    candidates = [n for n in candidates if id(n) not in gone]
     return [
         node
         for node in candidates
@@ -5132,16 +7423,60 @@ def _test_function_defs(tree: ast.AST) -> list[ast.FunctionDef]:
     ]
 
 
-def _pytest_collects_class(node: ast.ClassDef) -> bool:
+def _shadowed(body: list[ast.stmt]) -> list[ast.FunctionDef]:
+    """The functions in ``body`` that a LATER ``def`` of the same name replaces: Python keeps the
+    last binding, so pytest runs only that one, and an assert in the earlier body never runs."""
+    defs = [n for n in body if isinstance(n, ast.FunctionDef)]
+    return [d for i, d in enumerate(defs) if any(later.name == d.name for later in defs[i + 1 :])]
+
+
+def _unshadowed(body: list[ast.stmt]) -> list[ast.FunctionDef]:
+    gone = {id(d) for d in _shadowed(body)}
+    return [n for n in body if isinstance(n, ast.FunctionDef) and id(n) not in gone]
+
+
+def _disables_collection(body: list[ast.stmt]) -> bool:
+    """``__test__ = <anything but True>`` in a module or class body: pytest collects nothing from
+    it. A value this cannot read counts as disabled (the fail-closed side)."""
+    for stmt in body:
+        if isinstance(stmt, ast.Assign):
+            targets = stmt.targets
+        elif isinstance(stmt, ast.AnnAssign) and stmt.value is not None:
+            targets = [stmt.target]
+        else:
+            continue
+        if any(isinstance(t, ast.Name) and t.id == "__test__" for t in targets):
+            value = stmt.value
+            if not (isinstance(value, ast.Constant) and value.value is True):
+                return True
+    return False
+
+
+def _pytest_collects_class(node: ast.ClassDef, tree: ast.AST | None = None) -> bool:
     """True if pytest would collect ``node``'s ``test_`` methods: the name matches the default
     ``python_classes = Test*``, it defines no ``__init__`` / ``__new__`` (pytest warns and skips
     such a class), and it is not marked ``skip``/``skipif``/``xfail`` by a class decorator or a
     class-body ``pytestmark``."""
+    local = {
+        n.name: n for n in getattr(tree, "body", []) if isinstance(n, ast.ClassDef)
+    }  # classes defined in the same module, to follow ``class TestX(Base)``
+
+    def poisoned(cls: ast.ClassDef, seen: frozenset[str]) -> bool:
+        if _disables_collection(cls.body) or any(
+            isinstance(n, ast.FunctionDef) and n.name in ("__init__", "__new__") for n in cls.body
+        ):
+            return True
+        return any(
+            isinstance(b, ast.Name)
+            and b.id in local
+            and b.id not in seen
+            and poisoned(local[b.id], seen | {b.id})
+            for b in cls.bases
+        )
+
     return (
         node.name.startswith("Test")
-        and not any(
-            isinstance(n, ast.FunctionDef) and n.name in ("__init__", "__new__") for n in node.body
-        )
+        and not poisoned(node, frozenset({node.name}))
         and not _is_marked_not_to_run(node.decorator_list)
         and not _module_is_marked_not_to_run(node)
     )
@@ -5220,11 +7555,203 @@ def _mentions_artefact_file(node: ast.AST) -> bool:
     )
 
 
-def _mentions_scratch_dir(node: ast.AST) -> bool:
+# Calls that MAKE a scratch location or a copy of a file somewhere else (#320): a path built from
+# one of these is a test-made copy exactly as a path under ``tmp_path`` is, so a read of it does not
+# taint either. ``tempfile.*`` and ``shutil.*``; a bare name is accepted for the ``from tempfile
+# import mkdtemp`` spelling. A copy placed under any other root is still not seen (accepted).
+_TEMPFILE_NAMES = frozenset(
+    {
+        "mkdtemp",
+        "mkstemp",
+        "gettempdir",
+        "TemporaryDirectory",
+        "NamedTemporaryFile",
+        "SpooledTemporaryFile",
+    }
+)
+_COPY_FUNCS = frozenset({"copy", "copy2", "copyfile", "copytree", "move"})
+
+
+def _module_aliases(tree: ast.AST) -> dict[str, str]:
+    """``{local name: dotted real name}`` for every import in ``tree``: ``import tempfile as tf``
+    gives ``tf -> tempfile`` and ``from tempfile import TemporaryDirectory as TD`` gives ``TD ->
+    tempfile.TemporaryDirectory`` (an unaliased import maps to itself)."""
+    aliases: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                aliases[alias.asname or alias.name.split(".")[0]] = (
+                    alias.name if alias.asname else alias.name.split(".")[0]
+                )
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            for alias in node.names:
+                aliases[alias.asname or alias.name] = f"{node.module}.{alias.name}"
+    return aliases
+
+
+def _scratch_call_kind(call: ast.Call, aliases: dict[str, str] | None) -> str | None:
+    """``"tempfile"`` for a call that makes a scratch location, ``"copy"`` for the ``shutil`` copy
+    family, else ``None``. Resolved through the module's imports (``import tempfile as tf``), and
+    by bare name for ``from tempfile import mkdtemp``. Other ``shutil``/``tempfile`` calls
+    (``shutil.which``) are not scratch makers."""
+    aliases = aliases or {}
+    func = call.func
+    if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+        module = aliases.get(func.value.id, func.value.id)
+        if module == "tempfile":
+            return "tempfile"
+        if module == "shutil" and func.attr in _COPY_FUNCS:
+            return "copy"
+    elif isinstance(func, ast.Name):
+        module, _, name = aliases.get(func.id, func.id).rpartition(".")
+        if module == "tempfile" or (not module and name in _TEMPFILE_NAMES):
+            return "tempfile"
+        if module == "shutil" and name in _COPY_FUNCS:
+            return "copy"
+        if not module and name in {"copy2", "copyfile", "copytree"}:
+            return "copy"
+    return None
+
+
+def _makes_scratch(node: ast.AST, aliases: dict[str, str] | None = None) -> bool:
+    """True if ``node`` contains a call that makes a scratch directory or a copy of a file."""
     return any(
+        isinstance(n, ast.Call) and _scratch_call_kind(n, aliases) is not None
+        for n in ast.walk(node)
+    )
+
+
+def _copy_destinations(func: ast.AST, aliases: dict[str, str] | None) -> set[str]:
+    """The names in the destination of every ``shutil.copy*``/``move`` call in ``func``, however
+    the call is used (a bare statement included): what is copied there is a test-made copy."""
+    names: set[str] = set()
+    for n in ast.walk(func):
+        if isinstance(n, ast.Call) and _scratch_call_kind(n, aliases) == "copy":
+            dst = n.args[1] if len(n.args) > 1 else None
+            for keyword in n.keywords:
+                if keyword.arg == "dst":
+                    dst = keyword.value
+            if dst is not None:
+                names |= _ast_names(dst)
+    return names
+
+
+def _mentions_scratch_dir(node: ast.AST, aliases: dict[str, str] | None = None) -> bool:
+    return _makes_scratch(node, aliases) or any(
         (isinstance(n, ast.Name) and n.id in _SCRATCH_DIR_NAMES)
         or (isinstance(n, ast.arg) and n.arg in _SCRATCH_DIR_NAMES)
         for n in ast.walk(node)
+    )
+
+
+# The committed recipe folders are named ``NN-slug``. A read that spells such a name is a read of
+# ONE recipe's artefact chosen by hand (#320): a recipe's own tests locate their folder from
+# ``__file__``, so a hard-coded slug is another recipe's notebook (or the recipe's own, which the
+# guard cannot tell apart and refuses -- the fail-closed direction).
+_RECIPE_SLUG = re.compile(r"\d{2,3}-[a-z0-9][a-z0-9-]*")
+
+
+def _names_a_recipe_folder(node: ast.AST) -> bool:
+    """A string constant shaped like a recipe folder name (``42-...``, ``100-...``) that is a path
+    part or an argument. A slug-shaped cell id used as a subscript key or compared with ``==``
+    (``c["id"] == "10-threshold"``) is data, not a path, and is not counted. A slug held in a
+    variable, split or built by an f-string is not seen (accepted, recorded in the docs)."""
+    data = set()
+    for n in ast.walk(node):
+        if isinstance(n, ast.Compare):
+            data.update(id(o) for o in [n.left, *n.comparators])
+        elif isinstance(n, ast.Subscript):
+            data.add(id(n.slice))
+    return any(
+        isinstance(n, ast.Constant)
+        and id(n) not in data
+        and isinstance(n.value, str)
+        and any(_RECIPE_SLUG.fullmatch(part) for part in n.value.split("/"))
+        for n in ast.walk(node)
+    )
+
+
+# Methods that rewrite the characters of the text they are called on. A value that went through
+# one is no longer "the committed source": a pin compared against it is satisfied by text the
+# source only matches after the rewrite (``"min_coverage" in source.lower()`` holds for a comment
+# that says ``MIN_COVERAGE`` while the call uses ``target_accuracy``). Such a value is never
+# credited (#320); compare against the untransformed source instead. ``replace`` is not listed:
+# what it types is tracked per name (``_Taint.embedded``).
+_TEXT_REWRITING_METHODS = frozenset(
+    {"lower", "upper", "casefold", "swapcase", "title", "capitalize", "translate"}
+)
+
+
+def _rewrites_text(node: ast.AST, tainted: frozenset[str] = frozenset()) -> bool:
+    """True if ``node`` rewrites the characters of the SOURCE value: a ``.lower()``-family call
+    whose receiver is a read of the committed file, a tainted name or a comprehension variable;
+    the same method named without being called (``map(str.lower, ...)``,
+    ``functools.partial(str.lower)``); or named by string (``getattr(x, "lower")``,
+    ``operator.methodcaller("lower")``). A ``.lower()`` on something that is not the source
+    (``read_text(enc.lower())``) does not count; one on a cell field inside the read
+    (``c["cell_type"].lower()``) does, the fail-closed side. A rewrite stored under a name in
+    another statement (``f = str.lower`` then ``f(source)``) is not seen (accepted)."""
+    call_funcs = {id(n.func) for n in ast.walk(node) if isinstance(n, ast.Call)}
+    targets: set[str] = set()
+    for n in ast.walk(node):
+        if isinstance(n, ast.comprehension):
+            targets |= _ast_names(n.target)
+    for n in ast.walk(node):
+        if isinstance(n, ast.Call):
+            func = n.func
+            if isinstance(func, ast.Attribute) and func.attr in _TEXT_REWRITING_METHODS:
+                # the receiver (``source.lower()``) or an argument (``str.lower(source)``)
+                for operand in (func.value, *n.args):
+                    if _reads_real_committed_source(operand) or (
+                        _ast_names(operand) & (set(tainted) | targets)
+                    ):
+                        return True
+            called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
+            if called in {"getattr", "methodcaller"} and any(
+                isinstance(a, ast.Constant) and a.value in _TEXT_REWRITING_METHODS for a in n.args
+            ):
+                return True
+        elif (
+            isinstance(n, ast.Attribute)
+            and n.attr in _TEXT_REWRITING_METHODS
+            and id(n) not in call_funcs
+        ):
+            return True
+    return False
+
+
+def _opens_for_writing(call: ast.Call) -> bool:
+    """True for an ``open`` call that is not provably a READ: a literal mode containing ``w``,
+    ``a`` or ``x``, or a mode this cannot read (a name, an f-string). A missing mode is the
+    default ``"r"``; ``"r+"`` and ``"rb"`` read. ``open(path, "w")`` makes a file, it does not
+    read it (#320), so a ``with open(<committed file>, "w") as f`` binding must not taint ``f``.
+    The mode is the SECOND argument of the builtin ``open`` (and ``io.open``/``codecs.open``) and
+    the FIRST of ``Path.open``; ``mode=`` is accepted either way."""
+    func = call.func
+    builtin = isinstance(func, ast.Name) or (
+        isinstance(func, ast.Attribute)
+        and isinstance(func.value, ast.Name)
+        and func.value.id in {"io", "codecs"}
+    )
+    if any(isinstance(a, ast.Starred) for a in call.args) or any(
+        k.arg is None for k in call.keywords
+    ):
+        return True  # ``open(p, **kw)``: the mode cannot be read
+    index = 1 if builtin else 0
+    mode: ast.expr | None = call.args[index] if len(call.args) > index else None
+    for keyword in call.keywords:
+        if keyword.arg == "mode":
+            mode = keyword.value
+    if mode is None:
+        return False
+    if isinstance(mode, ast.Constant) and isinstance(mode.value, str):
+        return any(flag in mode.value for flag in "wax")
+    return True
+
+
+def _is_open_call(call: ast.Call) -> bool:
+    return (isinstance(call.func, ast.Name) and call.func.id == "open") or (
+        isinstance(call.func, ast.Attribute) and call.func.attr == "open"
     )
 
 
@@ -5232,9 +7759,10 @@ def _performs_a_file_read(node: ast.AST) -> bool:
     for n in ast.walk(node):
         if not isinstance(n, ast.Call):
             continue
-        if isinstance(n.func, ast.Name) and n.func.id == "open":
-            return True
-        if isinstance(n.func, ast.Attribute) and n.func.attr in _FILE_READ_ATTRS:
+        if _is_open_call(n):
+            if not _opens_for_writing(n):
+                return True
+        elif isinstance(n.func, ast.Attribute) and n.func.attr in _FILE_READ_ATTRS:
             return True
     return False
 
@@ -5255,7 +7783,7 @@ def _reads_helpers_source_via_inspect(node: ast.AST) -> bool:
     return False
 
 
-def _reads_real_committed_source(node: ast.AST) -> bool:
+def _reads_real_committed_source(node: ast.AST, aliases: dict[str, str] | None = None) -> bool:
     """True if one piece of syntax (a single statement's value expression, a ``with`` item's
     context expression, or a whole function definition -- see ``_tainted_names_in_function`` and
     ``_locally_source_reading_function_names`` below) is the actual FILE READ of the *actual
@@ -5276,7 +7804,8 @@ def _reads_real_committed_source(node: ast.AST) -> bool:
     return (
         _mentions_artefact_file(node)
         and _performs_a_file_read(node)
-        and not _mentions_scratch_dir(node)
+        and not _mentions_scratch_dir(node, aliases)
+        and not _names_a_recipe_folder(node)
     ) or _reads_helpers_source_via_inspect(node)
 
 
@@ -5301,7 +7830,9 @@ def _production_wrapper_names(helpers_path: Path) -> set[str]:
     }
 
 
-def _locally_source_reading_function_names(tree: ast.Module, text: str) -> set[str]:
+def _locally_source_reading_function_names(
+    tree: ast.Module, aliases: dict[str, str] | None = None
+) -> set[str]:
     """Names of functions DEFINED IN THIS TEST FILE whose own body reads the real committed
     notebook or ``helpers.py`` (``_reads_real_committed_source`` on the function's own source
     segment) -- a module-level helper like recipes 42's ``_notebook_cell_source`` or 44's
@@ -5313,13 +7844,15 @@ def _locally_source_reading_function_names(tree: ast.Module, text: str) -> set[s
     names = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.FunctionDef):
-            if _reads_real_committed_source(node):
+            if _reads_real_committed_source(node, aliases):
                 names.add(node.name)
     return names
 
 
 def _tainted_names_in_function(
-    func: ast.FunctionDef, text: str, taint_producing_names: set[str]
+    func: ast.FunctionDef,
+    taint_producing_names: set[str],
+    aliases: dict[str, str] | None = None,
 ) -> set[str]:
     """Fixed-point taint set, local to one test function: a name is tainted if the statement
     assigning it (a) itself reads the real committed source (``_reads_real_committed_source`` on
@@ -5344,27 +7877,53 @@ def _tainted_names_in_function(
     # anything assigned from it): a read of those is a read of a test-made copy, not of the
     # committed artefact
     scratch = set(_SCRATCH_DIR_NAMES)  # the fixture parameter (or any use of its name)
+    scratch |= _copy_destinations(func, aliases)  # ``shutil.copy(src, dst)`` as a statement
     grew = True
     while grew:
         grew = False
         for name, values in bindings.items():
             if name not in scratch and any(
-                v is not None and scratch & _ast_names(v) for v in values
+                v is not None and (scratch & _ast_names(v) or _makes_scratch(v, aliases))
+                for v in values
             ):
                 scratch.add(name)
                 grew = True
 
+    # a test that WRITES the committed file (``(RECIPE / "notebook.ipynb").write_text(...)``, or an
+    # ``open`` of it for writing) and then reads it back pins the text it typed: nothing it reads
+    # is credited. A write through a name or in another function is not seen (accepted).
+    for call in ast.walk(func):
+        if not isinstance(call, ast.Call):
+            continue
+        callee = call.func
+        if isinstance(callee, ast.Attribute) and callee.attr in {"write_text", "write_bytes"}:
+            target: ast.AST = callee.value
+        elif _is_open_call(call) and _opens_for_writing(call):
+            target = call
+        else:
+            continue
+        if (
+            _mentions_artefact_file(target)
+            and not scratch & _ast_names(target)
+            and not _makes_scratch(target, aliases)
+        ):
+            return set()
+
     def _taints(value: ast.AST | None) -> bool:
         if value is None:  # bound by a form this cannot trace (``+=``, ``for``, unpacking, ``:=``)
             return False
-        if scratch & _ast_names(value):
+        if (
+            scratch & _ast_names(value)
+            or _makes_scratch(value, aliases)
+            or _rewrites_text(value, frozenset(tainted))
+        ):
             return False
         calls_taint_producing = any(
             isinstance(n, ast.Call) and _call_func_name(n) in taint_producing_names
             for n in ast.walk(value)
         )
         return (
-            _reads_real_committed_source(value)
+            _reads_real_committed_source(value, aliases)
             or calls_taint_producing
             or _wholly_tainted(value, frozenset(tainted))
         )
@@ -5726,7 +8285,7 @@ def _wholly_tainted(node: ast.AST, tainted: frozenset[str]) -> bool:
     ``+`` or ``or`` only if each operand is, a hand-typed literal never is. Calls, subscripts and
     attributes are wholly tainted when they reference a tainted name (``notebook["cells"]``,
     ``"".join(cell["source"])``): data flowing out of the read stays tainted."""
-    if isinstance(node, ast.Constant | ast.JoinedStr):
+    if isinstance(node, ast.Constant | ast.JoinedStr) or _rewrites_text(node, tainted):
         return False
     if isinstance(node, ast.List | ast.Tuple | ast.Set):
         return bool(node.elts) and all(
@@ -6095,26 +8654,147 @@ def _locally_defined_function_names(tree: ast.AST) -> set[str]:
     return {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
 
 
-def _extraction_checked(name: str, func: ast.FunctionDef) -> bool:
-    """True if ``name`` is checked, anywhere in ``func``, by the ONE narrow idiom the
-    extraction route (below) trusts: ``assert <name> is not None`` (either operand order) --
-    not merely referenced in some assert, which a reviewer showed is satisfied by an unrelated
-    ``not in`` comparison or a wholly disconnected ``assert len(x) > 0``. ``is not None``
-    specifically claims "the extraction for this keyword actually matched something in the
-    real call"; that is the one fact this idiom can honestly stand for, so it is the only one
-    this route accepts. Only an assert that always runs counts (``_unconditional_asserts``)."""
-    for node in _unconditional_asserts(func.body):
-        if not isinstance(node.test, ast.Compare):
+def _extraction_helper_names(tree: ast.AST) -> set[str]:
+    """Local helpers whose literal strings cannot supply an objective fallback.
+
+    Refuse every definition of a name if any definition holds a whole-token objective
+    spelling, including a docstring, default or unreachable branch. This conservative
+    check does not try to prove which branch runs or follow computed/global strings.
+    A direct assertion remains available for helpers outside this extraction shape.
+    """
+    refused: set[str] = set()
+    for function in ast.walk(tree):
+        if not isinstance(function, ast.FunctionDef):
+            continue
+        for node in ast.walk(function):
+            if not (isinstance(node, ast.Constant) and isinstance(node.value, str)):
+                continue
+            if any(
+                _objective_token_present(spelling, node.value)
+                for spelling in ALL_OBJECTIVE_SPELLINGS
+            ):
+                refused.add(function.name)
+                break
+    return _locally_defined_function_names(tree) - refused
+
+
+def _extraction_checked(name: str, func: ast.FunctionDef, after: int = -1) -> bool:
+    """True if ``func.body`` has, as a top-level statement later than ``func.body[after]``, the
+    bare statement ``assert <name> is not None`` (either operand order: ``name is not None`` or
+    ``None is not name``). One side must be exactly the Name ``name`` and the other exactly the
+    constant ``None``; a wrapped operand such as ``(a or b) is not None``, ``(a, b) is not
+    None``, ``str(a) is not None`` or ``[a] is not None`` is not the idiom (the last three are
+    always true, the first holds whichever name matched). Not merely referenced in some assert,
+    which an unrelated ``not in`` comparison or a disconnected ``assert len(x) > 0`` would
+    satisfy. An assert nested under ``if``, ``try``, a loop or ``with`` does not count (it may
+    not run), and neither does one after a statement that can end the test (``return``,
+    ``raise``, ``pytest.skip``/``xfail``/``exit``/``fail``, including under an ``if``): only an
+    assert in ``_unconditional_asserts(func.body)`` is credited."""
+    always_runs = {id(assertion) for assertion in _unconditional_asserts(func.body)}
+    for node in func.body[after + 1 :]:
+        if id(node) not in always_runs:
+            continue
+        if not (isinstance(node, ast.Assert) and isinstance(node.test, ast.Compare)):
             continue
         test = node.test
         if len(test.ops) != 1 or not isinstance(test.ops[0], ast.IsNot):
             continue
-        sides = (test.left, test.comparators[0])
-        if name not in {n for side in sides for n in _ast_names(side)}:
-            continue
-        if any(isinstance(side, ast.Constant) and side.value is None for side in sides):
-            return True
+        left, right = test.left, test.comparators[0]
+        for value, none in ((left, right), (right, left)):
+            if (
+                isinstance(value, ast.Name)
+                and value.id == name
+                and isinstance(none, ast.Constant)
+                and none.value is None
+            ):
+                return True
     return False
+
+
+def _binding_count(name: str, func: ast.FunctionDef) -> int:
+    """How many times ``name`` is bound anywhere in ``func`` (nested scopes included, which
+    only makes the count higher and the check stricter): every Name in a Store/Del context
+    (assignment, augmented and annotated assignment, tuple unpacking, ``:=``, ``for`` targets,
+    ``with ... as``, comprehension targets), ``except ... as``, nested ``def``/``class`` names,
+    import aliases, ``match`` captures and parameters."""
+    count = 0
+    for node in ast.walk(func):
+        if isinstance(node, ast.Name) and node.id == name:
+            count += isinstance(node.ctx, ast.Store | ast.Del)
+        elif isinstance(node, ast.ExceptHandler):
+            count += node.name == name
+        elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            count += node is not func and node.name == name
+        elif isinstance(node, ast.alias):
+            count += (node.asname or node.name.split(".")[0]) == name
+        elif isinstance(node, ast.MatchAs | ast.MatchStar):
+            count += node.name == name
+        elif isinstance(node, ast.MatchMapping):
+            count += node.rest == name
+        elif isinstance(node, ast.arg):
+            count += node.arg == name
+    return count
+
+
+def _extraction_literals(call: ast.Call, tainted: set[str]) -> list[str] | None:
+    """The string literals an extracting call names, or ``None`` when the call is not the
+    credited shape: the first positional argument must be a tainted Name (the source), every
+    other argument a plain positional string ``Constant``, and there must be no keyword
+    argument at all (not even ``**kwargs``). Anything else, such as a literal first argument, a
+    Name, a concatenation, an f-string, a nested call or a keyword, could carry a second
+    objective spelling this check cannot see."""
+    if call.keywords or not call.args:
+        return None
+    first = call.args[0]
+    if not (isinstance(first, ast.Name) and first.id in tainted):
+        return None
+    literals: list[str] = []
+    for extra in call.args[1:]:
+        if not (isinstance(extra, ast.Constant) and isinstance(extra.value, str)):
+            return None
+        literals.append(extra.value)
+    return literals
+
+
+def _extraction_spelling(
+    statement: ast.stmt,
+    index: int,
+    func: ast.FunctionDef,
+    tainted: set[str],
+    locally_defined: set[str],
+) -> str | None:
+    """The one objective spelling ``func.body[index]`` extracts and ties to an
+    ``assert <name> is not None``, or ``None`` when the statement is not credited. See
+    ``_spellings_pinned_by_assertions`` for the three rules."""
+    if not (
+        isinstance(statement, ast.Assign)
+        and len(statement.targets) == 1
+        and isinstance(statement.targets[0], ast.Name)
+        and statement.targets[0].id in tainted
+        and isinstance(statement.value, ast.Call)
+        and isinstance(statement.value.func, ast.Name)
+        and statement.value.func.id in locally_defined
+    ):
+        return None
+    target = statement.targets[0].id
+    # Rule 1: bound exactly once, by this top-level statement, checked by a later top-level assert
+    # that always runs: nothing before the assignment or between it and the assert may end the
+    # test (a ``return``, ``raise`` or ``pytest.skip``, also under an ``if``).
+    if any(_may_leave_the_test(earlier) for earlier in func.body[:index]):
+        return None
+    if _binding_count(target, func) != 1 or not _extraction_checked(target, func, index):
+        return None
+    # Rule 2: the call's shape.
+    literals = _extraction_literals(statement.value, tainted)
+    if literals is None:
+        return None
+    # Rule 3: the literals name exactly one objective spelling, by the matcher the pin check uses.
+    named = {
+        spelling
+        for spelling in ALL_OBJECTIVE_SPELLINGS
+        if any(_objective_token_present(spelling, literal) for literal in literals)
+    }
+    return next(iter(named)) if len(named) == 1 else None
 
 
 def _spellings_pinned_by_assertions(
@@ -6133,16 +8813,32 @@ def _spellings_pinned_by_assertions(
       44), ``objective == "f1"`` (42), and ``f"min_coverage={MIN_COVERAGE}"`` f-string (46) all
       need, and what the mutation findings in #244 and #276 exist to close: crediting the wrong
       side of a negative claim, and crediting a spelling that merely co-occurs with taint.
-    * **Extraction.** An assignment ``name = <tainted call>`` to a LOCALLY DEFINED function
-      (``locally_defined`` -- never a built-in string/list method such as ``.replace(...)`` or
-      ``.count(...)``, which would otherwise let an unrelated tainted expression, such as a
-      mutation-proof's own ``source.replace(pinned, "target_accuracy=1.0")``, donate its
-      literal argument as if it were a real pin) whose call's own arguments already name the
-      spelling being extracted (recipe 42's ``min_coverage = _call_keyword_value(source,
-      "select_confidence_threshold", "min_coverage")``) -- the keyword being pinned is a Python
-      identifier, never re-stated as a literal in the later assert (``assert min_coverage is
-      not None``), so the direct route alone misses it. Credited only when the extracted name
-      is checked by the one idiom ``_extraction_checked`` trusts."""
+    * **Extraction.** ``name = _helper(source, "lit", ...)`` through a LOCALLY DEFINED function
+      (``locally_defined`` -- never a built-in string/list method such as ``.replace(...)``,
+      which would let a mutation-proof's own ``source.replace(pinned, "target_accuracy=1.0")``
+      donate its literal as if it were a real pin), followed by ``assert name is not None``
+      (either operand order; recipe 42's ``min_coverage = _call_keyword_value(source,
+      "select_confidence_threshold", "min_coverage")``). The keyword being pinned is never
+      re-stated as a literal in the later assert, so the direct route alone misses it. The
+      route fails closed: an extraction is credited only when ALL of these hold.
+
+      1. ``name`` is bound exactly once in the test function (every kind of binding counts),
+         by an unconditional top-level statement of its body, and the ``assert name is not
+         None`` is a later top-level statement. An ``if``/``try`` fallback into the same name,
+         an assignment under ``if False:``, a loop rebinding, or an assert placed before the
+         assignment is therefore not credited.
+      2. The first positional argument is a tainted Name (the source), every other argument is
+         a plain positional string literal, and the call has no keyword argument at all.
+      3. By ``_objective_token_present`` (the matcher ``_objective_pin_violations`` uses), the
+         literals together name exactly ONE distinct objective spelling across every spelling
+         of both threshold functions. Zero or several name nothing, so ``"f1"`` with
+         ``"min_coverage"``, or ``"f1-gate"`` (which contains the token f1) with another
+         spelling, is refused. Only that one spelling is credited, never the raw literals.
+
+      The recipe-level caller supplies only ``_extraction_helper_names``: a local helper
+      holding an objective token in a literal string is refused, even in a dead branch or
+      docstring. This prevents a literal fallback inside the helper from donating a false
+      pin. Computed strings and transitive calls are outside this bounded analysis."""
     pinned: set[str] = set()
     frozen_taint = _Taint(tainted, _embedded_texts(func, tainted))
     nonempty = _asserted_nonempty_names(func)
@@ -6150,23 +8846,10 @@ def _spellings_pinned_by_assertions(
     for node in _unconditional_asserts(func.body):
         pinned |= _entailed_spellings(node.test, True, frozen_taint, nonempty)
 
-    for node in ast.walk(func):
-        if not (
-            isinstance(node, ast.Assign)
-            and len(node.targets) == 1
-            and isinstance(node.targets[0], ast.Name)
-            and node.targets[0].id in tainted
-            and isinstance(node.value, ast.Call)
-            and isinstance(node.value.func, ast.Name)
-            and node.value.func.id in locally_defined
-        ):
-            continue
-        target = node.targets[0].id
-        if not _extraction_checked(target, func):
-            continue
-        for const in ast.walk(node.value):
-            if isinstance(const, ast.Constant) and isinstance(const.value, str):
-                pinned.add(const.value)
+    for index, statement in enumerate(func.body):
+        spelling = _extraction_spelling(statement, index, func, tainted, locally_defined)
+        if spelling is not None:
+            pinned.add(spelling)
 
     return pinned
 
@@ -6239,6 +8922,64 @@ def _spellings_pinned_by_production_discrimination(
     return pinned
 
 
+def _ignored_by_conftest(directory: Path, path: Path) -> bool:
+    """True if ``directory/conftest.py`` sets ``collect_ignore`` / ``collect_ignore_glob`` so that
+    pytest skips ``path``. Anything but one plain literal list of strings per name (a ``.append``,
+    ``+=``, annotation, tuple target, nested or repeated assignment) ignores everything (the
+    fail-closed side). A ``pytest_ignore_collect`` hook is not read (accepted)."""
+    conftest = directory / "conftest.py"
+    if not conftest.is_file():
+        return False
+    try:
+        tree = ast.parse(conftest.read_text("utf-8"))
+    except SyntaxError:
+        return False
+    names = ("collect_ignore", "collect_ignore_glob")
+    mentions = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id in names]
+    if not mentions:
+        return False
+    # Any binding other than ONE plain top-level ``collect_ignore = [<str literals>]`` per name
+    # (``.append``, ``+=``, an annotation, a tuple target, a nested or repeated assignment, ``del``)
+    # leaves a value this cannot read: ignore everything (the fail-closed side).
+    plain: list[ast.Assign] = [
+        stmt
+        for stmt in tree.body
+        if isinstance(stmt, ast.Assign)
+        and len(stmt.targets) == 1
+        and isinstance(stmt.targets[0], ast.Name)
+        and stmt.targets[0].id in names
+        and isinstance(stmt.value, ast.List | ast.Tuple)
+        and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in stmt.value.elts)
+    ]
+    if len(plain) != len(mentions) or len({s.targets[0].id for s in plain}) != len(plain):
+        return True
+    for stmt in plain:
+        value = stmt.value
+        relative = path.relative_to(directory).as_posix() if path.is_relative_to(directory) else ""
+        for element in value.elts:
+            pattern = element.value
+            if (
+                relative == Path(pattern).as_posix()
+                or relative.startswith(Path(pattern).as_posix().rstrip("/") + "/")
+                or fnmatch.fnmatch(relative, pattern)
+            ):
+                return True
+    return False
+
+
+def _pytest_collected_files(tests_dir: Path) -> list[Path]:
+    """The ``*.py`` files in ``tests_dir`` pytest's default ``python_files`` collects
+    (``test_*.py`` and ``*_test.py``): a ``def test_*`` in ``conftest.py`` or a helper module is
+    never run, so its asserts pin nothing (#320). The repo sets no ``python_files``."""
+    return [
+        p
+        for p in tests_dir.glob("*.py")
+        if (p.name.startswith("test_") or p.stem.endswith("_test"))
+        and not _ignored_by_conftest(tests_dir, p)
+        and not _ignored_by_conftest(tests_dir.parent, p)
+    ]
+
+
 def _pinned_objective_spellings(recipe_dir_: Path) -> set[str]:
     """Every objective spelling this recipe's ``tests/*.py`` pin, by any of the shapes this
     check recognises, pooled across every test function in every test file. Pooling recipe-wide
@@ -6252,19 +8993,20 @@ def _pinned_objective_spellings(recipe_dir_: Path) -> set[str]:
     if not tests_dir.is_dir():
         return pinned
     production_wrapper_names = _production_wrapper_names(recipe_dir_ / "helpers.py")
-    for path in sorted(tests_dir.glob("*.py")):
+    for path in sorted(_pytest_collected_files(tests_dir)):
         text = path.read_text("utf-8")
         try:
             tree = ast.parse(text)
         except SyntaxError:
             continue
         aliases = _import_aliases(tree)
+        module_aliases = _module_aliases(tree)
         taint_producing_names = (
-            _locally_source_reading_function_names(tree, text) | production_wrapper_names
+            _locally_source_reading_function_names(tree, module_aliases) | production_wrapper_names
         )
-        locally_defined = _locally_defined_function_names(tree)
+        locally_defined = _extraction_helper_names(tree)
         for func in _test_function_defs(tree):
-            tainted = _tainted_names_in_function(func, text, taint_producing_names)
+            tainted = _tainted_names_in_function(func, taint_producing_names, module_aliases)
             pinned |= _spellings_pinned_by_assertions(func, tainted, locally_defined)
             pinned |= _spellings_pinned_by_production_discrimination(
                 func, production_wrapper_names, aliases
@@ -6407,6 +9149,194 @@ def test_probe():
     assert "min_coverage" in pinned, "the genuine extraction idiom was not credited"
 
 
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        # shapes the rule refuses
+        (
+            'a = _pull(source, "min_coverage")\n    b = _pull(source, "target_accuracy")\n'
+            "    assert (a or b) is not None",
+            set(),
+        ),
+        (
+            'a = _pull(source, "min_coverage")\n    b = _pull(source, "target_accuracy")\n'
+            "    assert (a, b) is not None",
+            set(),
+        ),
+        ('a = _pull(source, "min_coverage")\n    assert str(a) is not None', set()),
+        ('a = _pull(source, "min_coverage")\n    assert [a] is not None', set()),
+        ('a = _pull(source, "min_coverage", OTHER)\n    assert a is not None', set()),
+        ('a = _pull(source, "min_coverage", *OTHERS)\n    assert a is not None', set()),
+        (
+            'a = _pull(source, "min_coverage", "target" + "_accuracy")\n    assert a is not None',
+            set(),
+        ),
+        ('a = _pull(source, "min_coverage", fallback=FALLBACK)\n    assert a is not None', set()),
+        ('a = _pull(source, "min_coverage", **OTHERS)\n    assert a is not None', set()),
+        (
+            'a = _pull(source, "min_coverage", cell("precision_at_recall-notes"))\n'
+            "    assert a is not None",
+            set(),
+        ),
+        # rule 3: two spellings, whole-token matches
+        (
+            'a = _pull(source, "min_coverage", "target_accuracy")\n    assert a is not None',
+            set(),
+        ),
+        ('a = _pull(source, "f1-gate", "min_coverage")\n    assert a is not None', set()),
+        ('a = _pull(source, "f1", "min_coverage")\n    assert a is not None', set()),
+        ('a = _pull(source, "min_coverage", "target_accuracy=")\n    assert a is not None', set()),
+        (
+            'a = _pull(source, "min_coverage", "select_confidence_threshold(target_accuracy")\n'
+            "    assert a is not None",
+            set(),
+        ),
+        ('a = _pull(source, "select_confidence_threshold")\n    assert a is not None', set()),
+        # rule 2: keyword names and a literal first argument
+        ('a = _pull(source, "min_coverage", target_accuracy="")\n    assert a is not None', set()),
+        ('a = _pull("target_accuracy", "min_coverage")\n    assert a is not None', set()),
+        # rule 1: one unconditional top-level binding, then a top-level assert
+        (
+            'a = _pull(source, "min_coverage")\n    if a is None:\n'
+            '        a = _pull(source, "target_accuracy")\n    assert a is not None',
+            set(),
+        ),
+        (
+            'try:\n        a = _pull(source, "min_coverage")\n    except KeyError:\n'
+            '        a = _pull(source, "target_accuracy")\n    assert a is not None',
+            set(),
+        ),
+        ('if False:\n        a = _pull(source, "min_coverage")\n    assert a is not None', set()),
+        (
+            'a = _pull(source, "min_coverage")\n    for a in OTHERS:\n        pass\n'
+            "    assert a is not None",
+            set(),
+        ),
+        ('assert a is not None\n    a = _pull(source, "min_coverage")', set()),
+        (
+            'a = _pull(source, "min_coverage")\n    if True:\n        assert a is not None',
+            set(),
+        ),
+        # rule 1: nothing before the assert may end the test
+        (
+            'a = _pull(source, "min_coverage")\n    return\n    assert a is not None',
+            set(),
+        ),
+        (
+            'a = _pull(source, "min_coverage")\n    pytest.skip("x")\n    assert a is not None',
+            set(),
+        ),
+        (
+            'return\n    a = _pull(source, "min_coverage")\n    assert a is not None',
+            set(),
+        ),
+        (
+            'a = _pull(source, "min_coverage")\n    if a is None:\n        raise KeyError\n'
+            "    assert a is not None",
+            set(),
+        ),
+        (
+            'a = _pull(source, "min_coverage")\n    if a is None:\n        pytest.skip("x")\n'
+            "    assert a is not None",
+            set(),
+        ),
+        # credited: one spelling, either assert order
+        (
+            'a = _pull(source, "select_confidence_threshold", "min_coverage")\n'
+            "    assert a is not None",
+            {"min_coverage"},
+        ),
+        (
+            'a = _pull(source, "select_confidence_threshold", "min_coverage")\n'
+            "    assert None is not a",
+            {"min_coverage"},
+        ),
+        ('a = _pull(source, "min_coverage")\n    assert a is not None', {"min_coverage"}),
+        ('a = _pull(source, "f1-gate")\n    assert a is not None', {"f1"}),
+    ],
+)
+def test_extraction_route_credits_only_one_literal_spelling(body, expected):
+    """#338: the extraction route credits ``a = _pull(source, "lit", ...)`` only when ``a`` is
+    bound exactly once by a top-level statement before a top-level bare ``assert a is not None``
+    (either operand order), the first argument is the tainted source and every other argument a
+    plain positional string literal (no keywords), and the literals name exactly one objective
+    spelling by whole-token match; only that spelling is credited."""
+    func = _single_test_function(
+        f"def test_probe():\n    source = read_the_real_notebook()\n    {body}\n"
+    )
+    pinned = _spellings_pinned_by_assertions(func, {"source", "a", "b"}, locally_defined={"_pull"})
+    assert pinned == expected, pinned
+
+
+def test_flipping_recipe_42s_objective_turns_its_extraction_pin_red(tmp_path):
+    """#338's flip-mutation test for the extraction route, on the recipe that uses it (42): the
+    copy passes; with the notebook's confidence gate flipped from ``min_coverage`` to
+    ``target_accuracy`` its genuine extraction pin goes red; and with that pin rewritten into the
+    pooled two-spelling shape (the one that used to pass a flipped notebook) it stays red."""
+    folder = _copy_recipe(tmp_path, "42-outbound-disclosure-screening")
+    assert _objective_pin_violations(folder) == []
+    _edit_notebook_code(folder, "min_coverage=0.75", "target_accuracy=1.0")
+    assert _objective_pin_violations(folder), "the flipped objective still passed"
+
+    tests_file = folder / "tests" / "test_helpers.py"
+    text = tests_file.read_text("utf-8")
+    genuine = (
+        'min_coverage = _call_keyword_value(source, "select_confidence_threshold", "min_coverage")'
+    )
+    assert text.count(genuine) == 1
+    pooled = 'min_coverage = _pull(source, "min_coverage", "target_accuracy")'
+    helper = (
+        "\n\ndef _pull(source, *keywords):\n"
+        "    for keyword in keywords:\n"
+        '        value = _call_keyword_value(source, "select_confidence_threshold", keyword)\n'
+        "        if value is not None:\n"
+        "            return value\n"
+        "    return None\n"
+    )
+    # Precondition: the helper is seen as locally defined, so the same pin with ONE spelling
+    # (the helper appended, the genuine call kept) is still credited.
+    tests_file.write_text(text + helper, "utf-8")
+    assert "min_coverage" in _pinned_objective_spellings(folder)
+    tests_file.write_text(text.replace(genuine, pooled) + helper, "utf-8")
+    pinned = _pinned_objective_spellings(folder)
+    assert not {"min_coverage", "target_accuracy"} & pinned, pinned
+    assert _objective_pin_violations(folder), "the pooled extraction passed a flipped notebook"
+
+
+def test_flipping_recipe_42s_objective_stays_red_when_the_extraction_asserts_are_skipped(
+    tmp_path,
+):
+    """Two skip-guarded extractions (one per spelling, each ``if x is None: pytest.skip(...)``
+    before its ``assert x is not None``) must not pool both spellings: the asserts may never run,
+    so the flipped notebook has to stay red."""
+    folder = _copy_recipe(tmp_path, "42-outbound-disclosure-screening")
+    tests_file = folder / "tests" / "test_helpers.py"
+    text = tests_file.read_text("utf-8")
+    start = text.index("def test_notebook_pins_the_confidence_gate_keyword_and_value")
+    end = text.index("def _decide_cache_guard_present")
+    template = (
+        "def test_pins_{keyword}():\n"
+        '    source = _notebook_cell_source("python-rule")\n'
+        '    value = _call_keyword_value(source, "select_confidence_threshold", "{keyword}")\n'
+        "    if value is None:\n"
+        '        pytest.skip("absent")\n'
+        "    assert value is not None\n\n\n"
+    )
+    two = "".join(template.format(keyword=k) for k in ("min_coverage", "target_accuracy"))
+    tests_file.write_text(text[:start] + two + text[end:], "utf-8")
+    assert not {"min_coverage", "target_accuracy"} & _pinned_objective_spellings(folder)
+    _edit_notebook_code(folder, "min_coverage=0.75", "target_accuracy=1.0")
+    assert _objective_pin_violations(folder), "skip-guarded extractions passed a flipped notebook"
+
+
+def test_flipping_recipe_28s_objective_turns_its_production_tie_pin_red(tmp_path):
+    """#338's flip-mutation test for the production-tie route, on the recipe that uses it (28)."""
+    folder = _copy_recipe(tmp_path, "28-skill-selection")
+    assert _objective_pin_violations(folder) == []
+    _edit_notebook_code(folder, "min_coverage=helpers.MARGIN_MIN_COVERAGE", "target_accuracy=1.0")
+    assert _objective_pin_violations(folder), "the flipped objective still passed"
+
+
 def test_import_alias_is_resolved_across_notebook_cells_not_per_cell(tmp_path):
     """A notebook's ``from jev_cookbook.evaluation import select_confidence_threshold as X``
     import and the cell that calls ``X(...)`` are essentially never the same cell in practice
@@ -6493,6 +9423,9 @@ def _polarity_violations(
     nested: bool = False,
     class_header: str | None = None,
     module_prefix: str = "",
+    test_file: str = "test_threshold_pin.py",
+    module_suffix: str = "",
+    conftest: str | None = None,
 ) -> list[str] | None:
     """Copy recipe 49 into ``tmp_path``, replace its ``tests/`` with a single test whose body is
     ``read`` followed by ``assertions`` (optionally decorated, nested inside a helper function
@@ -6510,9 +9443,11 @@ def _polarity_violations(
         test_text = f"{class_header}\n" + textwrap.indent(test_text, "    ")
     if nested:
         test_text = "def _helper():\n" + textwrap.indent(test_text, "    ")
-    (target / "tests" / "test_threshold_pin.py").write_text(
-        f"{_POLARITY_PREAMBLE}\n\n{module_prefix}{test_text}", encoding="utf-8"
+    (target / "tests" / test_file).write_text(
+        f"{_POLARITY_PREAMBLE}\n\n{module_prefix}{test_text}{module_suffix}", encoding="utf-8"
     )
+    if conftest is not None:
+        (target / "tests" / "conftest.py").write_text(conftest, encoding="utf-8")
     if flip_objective:
         nb_path = target / "notebook.ipynb"
         notebook = json.loads(nb_path.read_text("utf-8"))
@@ -6841,13 +9776,15 @@ _PRESENT_SHAPES = {
         'assert all("min_coverage" in s for s in sources)\n'
     ),
     # re-review of the second head: carrying taint through names must not refuse a pin that is
-    # still wholly derived from the read and types no needle of its own
-    "a neutral transform of the source": 'lowered = source.lower()\nassert "min_coverage" in lowered\n',
+    # still wholly derived from the read and types no needle of its own. (#320: ``.lower()`` was
+    # listed here as neutral; it rewrites the characters, so it is refused -- see
+    # ``test_a_value_whose_characters_were_rewritten_is_not_the_committed_source``.)
+    "a neutral transform of the source": 'stripped = source.strip()\nassert "min_coverage" in stripped\n',
     "a name rebound to another value derived from the read": (
         'text = source\ntext = source.strip()\nassert "min_coverage" in text\n'
     ),
     "a chain of neutral transforms": (
-        'a = source.strip()\nb = a.lower()\nc = b.replace(" ", "")\nassert "min_coverage" in c\n'
+        'a = source.strip()\nb = a.rstrip()\nc = b.replace(" ", "")\nassert "min_coverage" in c\n'
     ),
     "a container filled in place with values derived from the read": (
         'parts = [source]\nparts.append(source.strip())\njoined = "".join(parts)\n'
@@ -6986,6 +9923,338 @@ def test_asserts_of_a_test_pytest_does_not_run_are_not_credited(tmp_path, wrappe
     assert violations, f"{wrapper}: credited an assert that does not run"
 
 
+# --- #320: credit that was wider than the claim -------------------------------------------------
+# Each test below fails on the guard as it stood before #320 (the refused shape was credited) and
+# passes now; each is paired with a control that must still be credited.
+
+_PIN = 'assert "min_coverage" in source\n'
+_COMMITTED = '(RECIPE / "notebook.ipynb")'
+
+
+@pytest.mark.parametrize(
+    "opener",
+    [
+        'open(RECIPE / "notebook.ipynb", "w", encoding="utf-8")',
+        'open(RECIPE / "notebook.ipynb", "a")',
+        'open(RECIPE / "notebook.ipynb", "x")',
+        'open(RECIPE / "notebook.ipynb", "wb")',
+        'open(RECIPE / "notebook.ipynb", mode="w")',
+        'open(RECIPE / "notebook.ipynb", MODE)',
+        'open(RECIPE / "notebook.ipynb", **kw)',
+        f'{_COMMITTED}.open("w", encoding="utf-8")',
+        f"{_COMMITTED}.open(mode='w')",
+    ],
+)
+def test_opening_the_committed_file_for_writing_is_not_a_read_of_it(tmp_path, opener):
+    """``open(path, "w")`` makes the file; it does not read it. Before #320 any ``open`` call that
+    named the committed file seeded taint, whatever its mode, so a value derived from a write
+    handle was credited as "the committed source". A mode that cannot be read (a name) is refused
+    the same way."""
+    read = f"with {opener} as handle:\n    handle.write('')\nsource = handle\n"
+    violations = _polarity_violations(tmp_path, _PIN, read=read)
+    assert violations, f"credited a pin against a file opened for writing: {opener}"
+
+
+@pytest.mark.parametrize(
+    "opener",
+    [
+        'open(RECIPE / "notebook.ipynb", encoding="utf-8")',
+        'open(RECIPE / "notebook.ipynb", "r", encoding="utf-8")',
+        'open(RECIPE / "notebook.ipynb", "rb")',
+        'open(RECIPE / "notebook.ipynb", "r+")',
+        'open(RECIPE / "notebook.ipynb", mode="rt")',
+        f'{_COMMITTED}.open("r")',
+        f"{_COMMITTED}.open(encoding='utf-8')",
+    ],
+)
+def test_opening_the_committed_file_for_reading_is_still_a_read_of_it(tmp_path, opener):
+    needle = 'b"min_coverage"' if '"rb"' in opener else '"min_coverage"'
+    assertion = f"assert {needle} in source\n"
+    assert _polarity_violations(tmp_path, assertion, read=f"source = {opener}.read()\n") == [], (
+        opener
+    )
+
+
+@pytest.mark.parametrize(
+    "read",
+    [
+        f'source = {_COMMITTED}.read_text("utf-8").lower()\n',
+        f'source = {_COMMITTED}.read_text("utf-8").casefold()\n',
+        f'source = {_COMMITTED}.read_text("utf-8").upper()\n',
+        f'raw = {_COMMITTED}.read_text("utf-8")\nsource = raw.lower()\n',
+        f'raw = {_COMMITTED}.read_text("utf-8")\nfolded = raw.lower()\nsource = folded.strip()\n',
+        f'source = {_COMMITTED}.read_text("utf-8").title()\n',
+        f'source = {_COMMITTED}.read_text("utf-8").translate({{}})\n',
+    ],
+)
+def test_a_value_whose_characters_were_rewritten_is_not_the_committed_source(tmp_path, read):
+    """``"min_coverage" in source.lower()`` holds for a comment that says ``MIN_COVERAGE`` while the
+    call uses another objective, so a case-rewritten value is not credited (before #320 it was,
+    because any value that references a tainted name stayed tainted)."""
+    violations = _polarity_violations(tmp_path, _PIN, read=read)
+    assert violations, f"credited a pin against a rewritten value: {read!r}"
+
+
+def test_an_assert_that_rewrites_the_source_inline_is_not_credited(tmp_path):
+    violations = _polarity_violations(tmp_path, 'assert "min_coverage" in source.lower()\n')
+    assert violations
+    assert _polarity_violations(
+        tmp_path / "unbound", 'assert "min_coverage" in str.lower(source)\n'
+    )
+    assert (
+        _polarity_violations(tmp_path / "plain", 'assert "min_coverage" in source.strip()\n') == []
+    ), "a lossless transform of the committed source must stay credited"
+
+
+@pytest.mark.parametrize(
+    "read",
+    [
+        "import shutil, tempfile\n"
+        "work = Path(tempfile.mkdtemp())\n"
+        'shutil.copy(RECIPE / "notebook.ipynb", work / "notebook.ipynb")\n'
+        'source = (work / "notebook.ipynb").read_text("utf-8")\n',
+        "import shutil, tempfile\n"
+        "with tempfile.TemporaryDirectory() as scratch:\n"
+        '    shutil.copytree(RECIPE, Path(scratch) / "r")\n'
+        '    source = (Path(scratch) / "r" / "notebook.ipynb").read_text("utf-8")\n',
+        "import tempfile\n"
+        'source = (Path(tempfile.gettempdir()) / "notebook.ipynb").read_text("utf-8")\n',
+        "from tempfile import mkdtemp\n"
+        "work = mkdtemp()\n"
+        'source = open(Path(work) / "notebook.ipynb", encoding="utf-8").read()\n',
+        "import shutil\n"
+        'work = Path(shutil.copy2(RECIPE / "notebook.ipynb", RECIPE.parent)).parent\n'
+        'source = (work / "notebook.ipynb").read_text("utf-8")\n',
+    ],
+)
+def test_a_read_of_a_tempfile_or_shutil_copy_does_not_taint(tmp_path, read):
+    """Before #320 only a path rooted in ``tmp_path`` (or ``tmpdir``) was recognised as a
+    test-made copy; a copy a test mutates under ``tempfile`` or ``shutil`` tainted like the
+    committed file, so the test could pin text it had typed into its own copy."""
+    violations = _polarity_violations(tmp_path, _PIN, read=read)
+    assert violations, f"credited a read of a test-made copy: {read!r}"
+
+
+@pytest.mark.parametrize(
+    "read",
+    [
+        'source = (RECIPE.parent / "42-outbound-disclosure-screening" / "notebook.ipynb")'
+        '.read_text("utf-8")\n',
+        'source = open(RECIPE.parent / "42-outbound-disclosure-screening/notebook.ipynb").read()\n',
+        'source = open("../28-some-recipe/helpers.py").read()\n',
+        'source = open(RECIPE.parent / "100-some-recipe" / "notebook.ipynb").read()\n',
+        'source = open("../100-some-recipe/notebook.ipynb").read()\n',
+    ],
+)
+def test_another_recipes_notebook_is_not_this_recipes_committed_source(tmp_path, read):
+    """A pin tied to a hand-named recipe folder cannot notice this recipe's objective changing, so
+    it is not credited (before #320 any read that named ``notebook.ipynb`` was). A recipe locates
+    its own folder from ``__file__`` (``RECIPE``), which is still credited."""
+    violations = _polarity_violations(tmp_path, _PIN, read=read)
+    assert violations, f"credited a read of another recipe's artefact: {read!r}"
+
+
+@pytest.mark.parametrize("name", ["conftest.py", "check_objective.py", "helpers_test_data.py"])
+def test_a_test_in_a_file_pytest_does_not_collect_is_not_a_pin(tmp_path, name):
+    """``def test_*`` in ``conftest.py`` or any module that is not ``test_*.py`` / ``*_test.py`` is
+    never run by pytest, so its asserts pin nothing; before #320 the ``tests/*.py`` glob credited
+    them."""
+    assert _polarity_violations(tmp_path / "ok", _PIN) == []
+    violations = _polarity_violations(tmp_path / "bad", _PIN, test_file=name)
+    assert violations, f"{name}: credited a pin in a file pytest does not collect"
+
+
+def test_a_pin_in_a_star_underscore_test_file_is_credited(tmp_path):
+    assert _polarity_violations(tmp_path, _PIN, test_file="objective_test.py") == []
+
+
+# --- #320 fix round: reviewers' gaps --------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "read",
+    [
+        "import tempfile as tf\n"
+        "work = Path(tf.mkdtemp())\n"
+        'source = (work / "notebook.ipynb").read_text("utf-8")\n',
+        "from tempfile import TemporaryDirectory as TD\n"
+        "with TD() as scratch:\n"
+        '    source = (Path(scratch) / "notebook.ipynb").read_text("utf-8")\n',
+        "import shutil\n"
+        'dst = Path("/x")\n'
+        'shutil.copy(RECIPE / "notebook.ipynb", dst)\n'
+        'source = (dst / "notebook.ipynb").read_text("utf-8")\n',
+        "import shutil as sh\n"
+        "dst = RECIPE.parent / 'copy'\n"
+        "sh.copytree(RECIPE, dst=dst)\n"
+        'source = (dst / "notebook.ipynb").read_text("utf-8")\n',
+    ],
+)
+def test_aliased_tempfile_and_a_bare_copy_statement_are_scratch(tmp_path, read):
+    violations = _polarity_violations(tmp_path, _PIN, read=read)
+    assert violations, f"credited a read of a test-made copy: {read!r}"
+
+
+@pytest.mark.parametrize(
+    "read",
+    [
+        f'raw = {_COMMITTED}.read_text("utf-8")\nsource = "".join(map(str.lower, raw))\n',
+        "import functools\n"
+        f'raw = {_COMMITTED}.read_text("utf-8")\n'
+        "source = functools.partial(str.lower)(raw)\n",
+        "import functools\n"
+        f'raw = {_COMMITTED}.read_text("utf-8")\n'
+        "source = functools.reduce(lambda a, f: f(a), [str.lower], raw)\n",
+        "import operator\n"
+        f'raw = {_COMMITTED}.read_text("utf-8")\n'
+        'source = operator.methodcaller("lower")(raw)\n',
+        f'raw = {_COMMITTED}.read_text("utf-8")\nsource = getattr(raw, "lower")()\n',
+        f'raw = {_COMMITTED}.read_text("utf-8")\nsource = str.lower(raw)\n',
+        f'source = str.casefold({_COMMITTED}.read_text("utf-8"))\n',
+    ],
+)
+def test_a_case_rewrite_that_is_not_a_method_call_is_not_the_committed_source(tmp_path, read):
+    violations = _polarity_violations(tmp_path, _PIN, read=read)
+    assert violations, f"credited a pin against a rewritten value: {read!r}"
+
+
+@pytest.mark.parametrize(
+    "read",
+    [
+        'enc = "UTF-8"\nsource = ' + _COMMITTED + ".read_text(enc.lower())\n",
+        'import shutil\nsource = "".join(\n'
+        "    l for l in "
+        + _COMMITTED
+        + '.read_text("utf-8").splitlines(True) if shutil.which("python")\n)\n',
+        "nb = json.loads(" + _COMMITTED + '.read_text("utf-8"))\n'
+        'source = "".join("".join(c["source"]) for c in nb["cells"] if c.get("id") != "10-threshold")\n',
+        '(tmp_path / "notebook.ipynb").write_text("x", "utf-8")\n'
+        "source = " + _COMMITTED + '.read_text("utf-8")\n',
+    ],
+)
+def test_narrow_refusals_leave_these_legitimate_reads_credited(tmp_path, read):
+    """The refusals above are scoped to the source value: a ``.lower()`` on something else, a
+    ``shutil`` call that makes no copy, a slug-shaped cell id compared as data, and a write to a
+    scratch copy do not refuse a read of the committed notebook."""
+    assert _polarity_violations(tmp_path, _PIN, read=read) == [], read
+
+
+@pytest.mark.parametrize(
+    "read",
+    [
+        f'{_COMMITTED}.write_text("min_coverage", "utf-8")\n'
+        f'source = {_COMMITTED}.read_text("utf-8")\n',
+        'with open(RECIPE / "notebook.ipynb", "w") as handle:\n'
+        '    handle.write("min_coverage")\n'
+        'source = open(RECIPE / "notebook.ipynb", encoding="utf-8").read()\n',
+        f'{_COMMITTED}.write_bytes(b"min_coverage")\nsource = {_COMMITTED}.read_text("utf-8")\n',
+    ],
+)
+def test_writing_the_committed_file_then_reading_it_back_pins_nothing(tmp_path, read):
+    violations = _polarity_violations(tmp_path, _PIN, read=read)
+    assert violations, f"credited a pin against text the test wrote itself: {read!r}"
+
+
+_NOT_COLLECTED = {
+    "class __test__ = False": {"class_header": "class TestPin:\n    __test__ = False"},
+    "module __test__ = False": {"module_prefix": "__test__ = False\n\n\n"},
+    "inherited __init__ from a local base": {
+        "module_prefix": "class Base:\n    def __init__(self):\n        pass\n\n\n",
+        "class_header": "class TestPin(Base):",
+    },
+    "inherited __test__ = False from a local base": {
+        "module_prefix": "class Base:\n    __test__ = False\n\n\n",
+        "class_header": "class TestPin(Base):",
+    },
+    "a later def of the same name": {"module_suffix": "\n\ndef test_pin():\n    pass\n"},
+    "collect_ignore in conftest.py": {"conftest": 'collect_ignore = ["test_threshold_pin.py"]\n'},
+    "collect_ignore appended to": {
+        "conftest": 'collect_ignore = []\ncollect_ignore.append("test_threshold_pin.py")\n'
+    },
+    "collect_ignore extended with +=": {
+        "conftest": 'collect_ignore = []\ncollect_ignore += ["test_threshold_pin.py"]\n'
+    },
+    "collect_ignore annotated": {"conftest": 'collect_ignore: list = ["test_threshold_pin.py"]\n'},
+    "collect_ignore bound twice": {
+        "conftest": 'collect_ignore = ["a.py"]\ncollect_ignore = ["b.py"]\n'
+    },
+    "collect_ignore_glob in conftest.py": {"conftest": 'collect_ignore_glob = ["test_thr*.py"]\n'},
+    "a collect_ignore pytest cannot be shown to read": {
+        "conftest": "collect_ignore = [name for name in ()]\n"
+    },
+}
+
+
+@pytest.mark.parametrize("shape", sorted(_NOT_COLLECTED))
+def test_a_pin_pytest_does_not_run_through_these_collection_rules_is_not_credited(tmp_path, shape):
+    violations = _polarity_violations(tmp_path, _PIN, **_NOT_COLLECTED[shape])
+    assert violations, f"{shape}: credited a pin pytest does not run"
+
+
+_STILL_COLLECTED = {
+    "a local base without __init__": {
+        "module_prefix": "class Base:\n    helper = 1\n\n\n",
+        "class_header": "class TestPin(Base):",
+    },
+    "__test__ = True": {"class_header": "class TestPin:\n    __test__ = True"},
+    "collect_ignore of another file": {"conftest": 'collect_ignore = ["other.py"]\n'},
+    "an earlier different-name def": {"module_suffix": "\n\ndef test_other():\n    pass\n"},
+}
+
+
+@pytest.mark.parametrize("shape", sorted(_STILL_COLLECTED))
+def test_collection_rules_still_credit_a_pin_pytest_does_run(tmp_path, shape):
+    assert _polarity_violations(tmp_path, _PIN, **_STILL_COLLECTED[shape]) == [], shape
+
+
+_DOCUMENTED_WRONG_REJECTS = {
+    "path held in a variable": {
+        "read": 'nb = RECIPE / "notebook.ipynb"\nsource = nb.read_text("utf-8")\n'
+    },
+    "module-level read": {
+        "read": "",
+        "assertion": 'assert "min_coverage" in SOURCE\n',
+        "module_prefix": f'SOURCE = {_COMMITTED}.read_text("utf-8")\n\n\n',
+    },
+    "fixture that returns the read": {
+        "read": "",
+        "assertion": 'assert "min_coverage" in source\n',
+        "module_prefix": "@pytest.fixture\n"
+        f'def source():\n    return {_COMMITTED}.read_text("utf-8")\n\n\n',
+    },
+    "re.search": {"assertion": 'import re\nassert re.search("min_coverage", source)\n'},
+    "find != -1": {"assertion": 'assert source.find("min_coverage") != -1\n'},
+    "startswith": {"assertion": 'assert source.startswith("min_coverage")\n'},
+    "tuple-unpacked read": {"read": f'source, n = {_COMMITTED}.read_text("utf-8"), 1\n'},
+    "annotated read": {"read": f'source: str = {_COMMITTED}.read_text("utf-8")\n'},
+    "walrus read": {"read": f'(source := {_COMMITTED}.read_text("utf-8"))\n'},
+    "needle held in a name": {"assertion": 'needle = "min_coverage"\nassert needle in source\n'},
+    "lower() inside the read statement": {
+        "read": 'source = "".join(\n'
+        '    "".join(c["source"])\n'
+        f'    for c in json.loads({_COMMITTED}.read_text("utf-8"))["cells"]\n'
+        '    if c["cell_type"].lower() == "code"\n)\n'
+    },
+    "assert under if": {"assertion": 'if source:\n    assert "min_coverage" in source\n'},
+    "slug-shaped path argument": {
+        "read": f'source = {_COMMITTED}.read_text("utf-8") + open("10-threshold").read()\n'
+    },
+}
+
+
+@pytest.mark.parametrize("shape", sorted(_DOCUMENTED_WRONG_REJECTS))
+def test_the_documented_wrong_rejects_are_refused_and_the_plain_shape_is_credited(tmp_path, shape):
+    """docs/recipe-template.md "Limits of the check" lists these as refused, with the shape to use
+    instead (#320). Pinning them here keeps that table true: if one starts being credited the docs
+    must change, and if the plain shape stops being credited the guard has regressed."""
+    options = dict(_DOCUMENTED_WRONG_REJECTS[shape])
+    read = options.pop("read", f'source = {_COMMITTED}.read_text("utf-8")\n')
+    assertion = options.pop("assertion", _PIN)
+    refused = _polarity_violations(tmp_path / "refused", assertion, read=read, **options)
+    assert refused, f"{shape}: documented as refused, but credited"
+    assert _polarity_violations(tmp_path / "plain", _PIN) == []
+
+
 def test_a_read_of_a_scratch_copy_or_a_longer_file_name_does_not_taint(tmp_path):
     """``open(tmp_path / "notebook.ipynb").read()`` reads a copy the test made, and
     ``expected_helpers.py`` is not ``helpers.py``: neither is the committed artefact."""
@@ -7062,7 +10331,31 @@ def test_the_threshold_objective_is_pinned_by_source_spelling(recipe):
     of it, which is exactly the defence CONTRIBUTING.md section 6 shows failing five times over
     for the same reason. A call this check cannot identify an objective for (not observed in the
     published set), or a cell/``helpers.py`` that does not parse as plain Python at all, fails
-    here too, rather than being silently skipped."""
+    here too, rather than being silently skipped.
+
+    Limits (#320). CORRECTED, each with a mutation test (the refused shapes are the parametrised
+    tests named for them): a write-mode or unreadable-mode ``open`` counted as a read; a value
+    whose characters were rewritten (``.lower()`` and kin, also ``map(str.lower, ...)``,
+    ``partial``, ``getattr``, ``methodcaller``); copies made by ``tempfile`` (aliased imports
+    too) or the ``shutil`` copy family, including a bare ``shutil.copy(src, dst)`` statement;
+    another recipe's ``notebook.ipynb`` (two and three digit folders); a ``def test_*`` in a file
+    pytest does not collect or a ``collect_ignore`` names; ``__test__ = False``; an earlier def
+    shadowed by a later one of the same name; an inherited ``__init__`` or ``__test__`` from a
+    base class in the same file; a test that writes the committed file and reads it back. The
+    extraction route's pooled literals are #338. RECORDED AS ACCEPTED (wrong-accepts: a bounded
+    syntax analysis, and general callback, alias and returned-value tracking would enlarge the
+    trusted code; the recipe's own real-call mutation test remains the evidence): needle
+    provenance, a value that merely contains a read, a stored mutator callback or stored rewrite,
+    a callable returned through ``get``, an alias that empties a collection, ``next(iter(mapping))``
+    over values, copies under other roots, another recipe's folder named through a variable or
+    a computed string, writes through a variable path, and collection switched off by a plugin or
+    command line. DOCUMENTED wrong-rejects, each with the shape to use instead (a loud refusal,
+    never a silent pass): a path held in a variable, a module-level read, a fixture that returns
+    the read, ``re.search``, ``.find(...) != -1``, ``startswith``/``endswith``, tuple-unpacked,
+    annotated and walrus reads, self-referencing rebinds, a hand-typed needle held in a name,
+    ``unittest.TestCase`` not named ``Test*``, a nested ``Test*`` class, asserts under
+    ``if``/``try``, a ``.lower()`` inside the read statement, a slug-shaped path argument, and a
+    copy call in the read statement. The full tables are in docs/recipe-template.md."""
     violations = _objective_pin_violations(recipe_dir(recipe))
     if violations is None:
         pytest.skip(
@@ -7100,9 +10393,17 @@ def _objective_pin_violations(recipe_dir_: Path) -> list[str] | None:
                 "assertion in tests/ that this check can tie to the real committed call. Credited "
                 "routes: (1) an assert that CLAIMS the spelling is present in a value derived "
                 "from a read of the committed notebook.ipynb / helpers.py (not a tmp_path copy) "
-                "or from inspect.getsource(helpers.<fn>); (2) `name = _your_helper(source, ...)` "
-                "through a function defined in the test file, then `assert name is not None` "
-                "(the only truthiness check credited there); (3) a production call tied by `==` "
+                'or from inspect.getsource(helpers.<fn>); (2) `name = _your_helper(source, "lit", ...)` '
+                "through a function defined in the test file, where `name` is bound exactly once "
+                "in the test, by an unconditional top-level assignment, and a later top-level "
+                "`assert name is not None` (or `None is not name`) that always runs follows (nothing "
+                "between the assignment and the assert may end the test: no return, raise or "
+                "pytest.skip; an assert inside `with` is not credited here); the first argument is "
+                "the tainted source Name, every other argument a plain positional string "
+                "literal, and no keyword arguments; and the literals together name exactly ONE "
+                'objective spelling by whole-token match (two spellings, such as "f1" with '
+                '"min_coverage", or "f1-gate" with another spelling, are refused); '
+                "(3) a production call tied by `==` "
                 "to a local re-derivation, with a `!=` assert against a sibling objective. "
                 "`is False`, `.count(...) == 0` and a hand-typed copy of the needle in the "
                 "compared value do not count. Only asserts that run count: directly in a "
@@ -8892,7 +12193,7 @@ def side_effect_inventory_gaps() -> list[str]:
 
 
 def test_the_side_effect_inventory_names_only_published_recipes_with_well_formed_entries():
-    stale = sorted(SIDE_EFFECT_INVENTORY.keys() - _published_recipe_slugs())
+    stale = sorted(SIDE_EFFECT_INVENTORY.keys() - PUBLISHED_SLUGS)
     assert not stale, f"SIDE_EFFECT_INVENTORY names recipes that are not published: {stale}"
     for slug, entry in SIDE_EFFECT_INVENTORY.items():
         declaration, problems = parse_side_effect_declaration(entry)
@@ -10084,6 +13385,9 @@ def test_the_inventory_matches_what_the_published_recipes_do_today():
 # * ``no_unhedged_quality_claim_about_jev``: in a recipe whose answers are all synthetic, no
 #   sentence says Jev or the model does something correctly, reliably, well ... or is accurate,
 #   fast, cheap ... without a negation, a hypothetical or an attribution in the same sentence.
+# * ``synthetic_output_prints_no_token_count``: in a synthetic or scripted run, no committed
+#   output line prints a token count ("262k tokens", "1,200 input tokens", "input_tokens: 1200"):
+#   nothing offline measures tokens, and a character or byte count is not one (#312).
 
 PIPELINE_CHECK_LABEL = "(a pipeline check, not a Jev result)"
 SYNTHETIC_RUN_MODES = ("synthetic", "scripted")
@@ -10095,6 +13399,7 @@ HONESTY_CHECKS = (
     "metric_output_lines_carry_pipeline_check",
     "prose_quantities_are_printed",
     "no_unhedged_quality_claim_about_jev",
+    "synthetic_output_prints_no_token_count",
 )
 
 _MODE_LINE = re.compile(
@@ -10460,12 +13765,40 @@ _AMOUNT_THEN_METRIC = re.compile(
 # 0.0526 beside a printed accuracy of 0.9474).
 _COMPLEMENTARY_RATES = frozenset({"risk", "accuracy", "error rate"})
 _RATE_LINE = re.compile(r"\b(?:accuracy|risk|error rate)\b", re.IGNORECASE)
-_PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s?%")
+# A digit run glued on its left to an ASCII letter or an underscore, with its thousands-group and
+# decimal tails (``sku1.93``, ``sku1.2.93``, ``x1,250``), is part of an identifier, not a
+# quantity (#542).
+# ``_mask_glued`` replaces every digit of such a token by ``#`` before any pattern below reads the
+# text, so the patterns need no boundary of their own and cannot restart inside a refused token:
+# ``sku93%``, ``sku1.93%`` and ``v1.180ms`` offer nothing, while ``180ms``, ``accuracy,93%``,
+# ``0.5,93%`` and a cell after a glued id (``t01,0.93``, ``F1,93%``) are read as before. The tail
+# takes a comma only as a thousands group (``,`` and exactly three digits), so a following CSV
+# cell is not swallowed; a cell of exactly three digits right after an id (``t01,930``) is.
+_GLUED_TOKEN = re.compile(r"(?<=[A-Za-z_])\d+(?:,\d{3}(?!\d))*(?:\.\d+)*")
+
+
+def _mask_glued(text: str, *, keep_f1: bool = False) -> str:
+    """``text`` with the digits of every glued token (``_GLUED_TOKEN``) replaced by ``#``, one
+    for one, so positions are unchanged. ``keep_f1`` leaves the metric word ``F1`` readable, for
+    the prose side, whose metric nouns include ``f1``."""
+
+    def mask(m: re.Match) -> str:
+        if keep_f1 and m.group(0) == "1" and text[m.start() - 1] in "fF":
+            before = text[m.start() - 2] if m.start() >= 2 else " "
+            if not (before.isalnum() or before == "_"):
+                return m.group(0)
+        return re.sub(r"\d", "#", m.group(0))
+
+    return _GLUED_TOKEN.sub(mask, text)
+
+
+_PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*%")
 # A price, as a price per unit of work ("$0.0004 a call"), or as a price in a sentence that talks
 # about cost and about Jev, the model or the API. A bare "$500" in a sentence about a fixture's
 # invoice is a number in the example, not a claim about Jev.
 _PRICE_AMOUNT = (
-    r"(?:[$€£]\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?(?:USD|EUR|GBP|cents?|dollars?)\b)"
+    r"(?:[$€£]\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?"
+    r"(?:USD|EUR|GBP|cents?|dollars?)\b)"
 )
 _UNIT_OF_WORK = (
     r"(?:call|request|token|query|queries|inference|decision|answer|question|example|prediction"
@@ -10493,20 +13826,35 @@ _SECONDS = re.compile(r"(?P<q>\d[\d,]*(?:\.\d+)?\s?(?:seconds?|secs?|minutes?)\b
 _SERVICE_SPEED_WORD = re.compile(r"\b(?:latency|response time)\b", re.IGNORECASE)
 _SPEED_WORD = re.compile(r"\b(?:slow|fast|speed|takes?)\b", re.IGNORECASE)
 _LIVE_RUN = re.compile(r"\blive\b", re.IGNORECASE)
-_NUMBER = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")
+# The pool's tokenizer (#542). A digit run glued on its left to an ASCII letter or an underscore is
+# part of an identifier (a 7-character git short SHA, a base64 or base32 id, a mixed-case id,
+# ``run_42``), not a quantity, and so is the thousands-group and decimal tails of that run
+# (``v1.5``, ``x1,250``). The ``glued`` alternative matches the whole token and ``_number_matches``
+# drops it, so the scan resumes after it and cannot restart at one of its later digits. ``180ms``
+# keeps its trailing unit: only the left boundary matters. A digit run separated from its letters
+# by other punctuation (``id-42``) is still read, and so is one glued to a non-ASCII letter
+# (``\u00e993``).
+_NUMBER = re.compile(
+    r"(?P<glued>(?<=[A-Za-z_])\d+(?:,\d{3}(?!\d))*(?:\.\d+)*)"
+    r"|(?P<n>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+)
+
+
+def _number_matches(text: str) -> list[re.Match]:
+    return [m for m in _NUMBER.finditer(text) if m.group("n") is not None]
 
 
 def _decimals(text: str) -> list[Decimal]:
-    return [Decimal(m.group(0).replace(",", "")) for m in _NUMBER.finditer(text)]
+    return [Decimal(m.group("n").replace(",", "")) for m in _number_matches(text)]
 
 
 def _quoted_candidates(quote: str) -> list[tuple[Decimal, int]]:
     """``(value, decimal places)`` readings of a quoted amount: a percentage is read as itself
     and as the fraction it stands for (97.4% as 97.4 and as 0.974)."""
-    digits = _NUMBER.search(quote)
-    if digits is None:
+    digits = _number_matches(quote)
+    if not digits:
         return []
-    value = Decimal(digits.group(0).replace(",", ""))
+    value = Decimal(digits[0].group("n").replace(",", ""))
     places = max(0, -value.as_tuple().exponent)
     if "%" in quote:
         return [(value, places), (value / 100, places + 2)]
@@ -10518,8 +13866,13 @@ def _is_printed(quote: str, printed: list[Decimal]) -> bool:
     number, or a longer printed number that rounds to it (0.9167 printed, 0.92 quoted; 0.974
     printed, 97.4% quoted). Precision-independent on purpose: a ``:.2f`` and a ``:.4f`` print of
     one value are one value. Rounds half up and half even, so a printed 0.8650 backs 0.87 and
-    0.86. A bare integer printed anywhere backs the same integer (100% and a printed 100)."""
-    for value, places in _quoted_candidates(quote):
+    0.86. A quoted percentage is read only as the fraction it stands for (93% as 0.93), so its
+    pool holds fractions, never bare magnitudes: a printed 93 does not back 93% (#536). What may
+    enter that pool is decided by ``_percentage_fractions``."""
+    candidates = _quoted_candidates(quote)
+    if "%" in quote:
+        candidates = candidates[-1:]
+    for value, places in candidates:
         step = Decimal(1).scaleb(-places)
         for number in printed:
             if number == value:
@@ -10532,12 +13885,36 @@ def _is_printed(quote: str, printed: list[Decimal]) -> bool:
     return False
 
 
+# A link's text may hold one level of brackets and code spans (``[`review`](...)``). An image
+# (``![alt](...)``) is not a link: its alt text is left as it was, with the target dropped (#713).
+_LINK_TEXT = r"((?:[^\[\]]|\[[^\]]*\])*)"
+_INLINE_LINK = re.compile(r"(?<!!)\[" + _LINK_TEXT + r"\]\([^)]*\)")
+_REFERENCE_LINK = re.compile(r"(?<!!)\[" + _LINK_TEXT + r"\]\[[^\]]*\]")
+_REFERENCE_DEFINITION = re.compile(r"^ {0,3}\[([^\]]+)\]:[ \t]*\S+.*$", re.MULTILINE)
+_SHORTCUT_LINK = re.compile(r"(?<!!)\[([^\[\]]+)\](?![\[(:])")
+
+
+def _unwrap_links(text: str) -> str:
+    """``[text](target)``, ``[text][ref]``, ``[text][]`` and ``[text]`` (when a ``[text]: url``
+    definition exists) become ``text``: the target is a URL, not a claim, and a closing ``]`` is
+    not a connective between a linked metric word and its figure (#713)."""
+    text = _INLINE_LINK.sub(r"\1", text)
+    labels = {m.group(1).strip().lower() for m in _REFERENCE_DEFINITION.finditer(text)}
+    text = _REFERENCE_LINK.sub(r"\1", text)
+    if labels:
+        text = _SHORTCUT_LINK.sub(
+            lambda m: m.group(1) if m.group(1).strip().lower() in labels else m.group(0), text
+        )
+    return re.sub(r"(!\[[^\]]*\])\([^)]*\)", r"\1", text)
+
+
 def _clean_markdown(text: str) -> str:
     """``text`` less fenced code, HTML comments and link targets, which hold commands and URLs,
-    not claims. Line breaks are kept: they are what ``_markdown_units`` splits on."""
+    not claims, with each link reduced to its text. Line breaks are kept: they are what
+    ``_markdown_units`` splits on."""
     text = re.sub(r"^\s*(```|~~~).*?^\s*\1", " ", text, flags=re.DOTALL | re.MULTILINE)
     text = re.sub(r"<!--.*?-->", " ", text, flags=re.DOTALL)
-    return re.sub(r"\]\([^)]*\)", "]", text)
+    return _unwrap_links(text)
 
 
 _MD_HEADING = re.compile(r"\s*#{1,6}\s")
@@ -10587,25 +13964,414 @@ def _prose_blocks(recipe_dir_: Path) -> list[tuple[str, str]]:
     return [(where, _clean_markdown(text)) for where, text in blocks]
 
 
-def _prose_of(recipe_dir_: Path) -> list[tuple[str, str]]:
-    """``(where, unit)`` for every unit of the README and of every notebook markdown cell."""
-    return [
-        (where, unit)
-        for where, text in _prose_blocks(recipe_dir_)
-        for unit in _markdown_units(text)
-    ]
-
-
 def _sentences(text: str) -> list[str]:
     return re.split(r"(?<=[.!?])\s+", text)
+
+
+_UNESCAPED_PIPE = re.compile(r"(?<!\\)\|")
+_BLOCKQUOTE_MARKER = re.compile(r"^ {0,3}>[ \t]?")
+_DELIMITER_CELL = re.compile(r":?-+:?")
+
+
+def _table_cells(row: str) -> list[str]:
+    """The cells of one markdown table row: the text between unescaped pipes, each stripped. An
+    outer pipe at either end of the row is not a cell boundary, so ``| a | b |`` and ``a | b``
+    both give ``[a, b]``."""
+    row = row.strip()
+    cells = [c.strip() for c in _UNESCAPED_PIPE.split(row)]
+    if row.startswith("|"):
+        cells = cells[1:]
+    if len(cells) > 1 and row.endswith("|") and not row.endswith("\\|"):
+        cells = cells[:-1]
+    return cells
+
+
+def _table_line(line: str) -> tuple[str, int]:
+    """``(line, depth)``: ``line`` with its blockquote markers removed, and how many there were.
+    Indentation is kept and is not a reason to skip the line: a table indented four spaces is a
+    table inside a list item, or an indented code block that a reader may still take for one, and
+    reading it can only add a flag, never hide a claim."""
+    depth = 0
+    while _BLOCKQUOTE_MARKER.match(line):
+        line = _BLOCKQUOTE_MARKER.sub("", line, count=1)
+        depth += 1
+    return line, depth
+
+
+# The names of GFM's type 6 HTML blocks (CommonMark 4.6): a line opening with one of these tags is a
+# block-level HTML opener.
+_HTML_BLOCK_TAGS = (
+    "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details"
+    "|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head"
+    "|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p"
+    "|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul"
+)
+# A line that opens a block of its own, which ends a table (GFM: a table ends at a blank line or
+# at the start of another block): a heading, a fence, a list item, a thematic break, or an HTML
+# block of types 1 to 6 (``<script``, ``<pre``, ``<style``, ``<textarea``, ``<!--``, ``<?``,
+# ``<!X``, ``<![CDATA[`` and a block-level tag from ``_HTML_BLOCK_TAGS``). Type 7, a complete tag
+# alone on its line, cannot interrupt a paragraph, so a line such as ``<span>note</span>``, ``<b>``
+# or ``<sup>`` is not an opener and does not end the table. Applied to a line without a pipe only
+# (a line with a pipe is always read as a row).
+_BLOCK_START = re.compile(
+    r"\s*(?:#{1,6}(?:\s|$)|(?:[-*+]|\d{1,9}[.)])(?:\s|$)|`{3,}|~{3,}"
+    r"|<(?:script|pre|style|textarea)(?:[\s>]|$)|<!--|<\?|<![A-Za-z]|<!\[CDATA\["
+    rf"|</?(?:{_HTML_BLOCK_TAGS})(?:[\s>]|/>|$)"
+    r"|(?:-\s*){3,}$|(?:\*\s*){3,}$|(?:_\s*){3,}$)",
+    re.IGNORECASE,
+)
+
+
+def _is_delimiter_row(line: str) -> bool:
+    """A table's delimiter (separator) row: a pipe and cells that are all dashes, with optional
+    alignment colons."""
+    return bool(_UNESCAPED_PIPE.search(line)) and all(
+        _DELIMITER_CELL.fullmatch(cell) for cell in _table_cells(line)
+    )
+
+
+class _HtmlTableReader(HTMLParser):
+    """The rows of one HTML ``<table>``: each row is ``(in_thead, cells)`` and each cell is
+    ``(is_header_cell, text)``, a cell with ``colspan=n`` repeated n times so the columns stay
+    where they are. Inline tags in a cell are read as a space (``accuracy<br>(%)`` is two words)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.rows: list[tuple[bool, list[tuple[bool, str]]]] = []
+        self._cell: list[str] | None = None
+        self._is_th = False
+        self._span = 1
+        self._in_thead = False
+        self.loose: list[str] = []
+
+    def _close_cell(self) -> None:
+        if self._cell is not None and self.rows:
+            text = " ".join("".join(self._cell).split())
+            self.rows[-1][1].extend([(self._is_th, text)] * self._span)
+        self._cell = None
+
+    def handle_starttag(self, tag, attrs):
+        if self._cell is None:
+            self.loose.append(" ")
+        if tag == "thead":
+            self._close_cell()
+            self._in_thead = True
+        elif tag in ("tbody", "tfoot"):
+            self._close_cell()
+            self._in_thead = False
+        elif tag == "tr":
+            self._close_cell()
+            self.rows.append((self._in_thead, []))
+        elif tag in ("td", "th"):
+            self._close_cell()
+            if not self.rows:
+                self.rows.append((self._in_thead, []))
+            self._cell, self._is_th = [], tag == "th"
+            span = dict(attrs).get("colspan") or "1"
+            self._span = min(int(span), 20) if span.isdigit() and int(span) > 0 else 1
+        elif self._cell is not None:
+            self._cell.append(" ")
+
+    def handle_endtag(self, tag):
+        if self._cell is None:
+            self.loose.append(" ")
+        if tag in ("td", "th"):
+            self._close_cell()
+        elif tag == "thead":
+            self._close_cell()
+            self._in_thead = False
+        elif self._cell is not None:
+            self._cell.append(" ")
+
+    def handle_data(self, data):
+        if self._cell is not None:
+            self._cell.append(data)
+        else:
+            self.loose.append(data)
+
+    def close(self):
+        super().close()
+        self._close_cell()
+
+
+_CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)
+# An HTML ``<table>`` is read in two cases. A table that a ``</table>`` ends counts wherever its
+# ``<table`` is on a line (``<div><table>``, ``Results: <table>``, a list item's indented table) and
+# runs up to that end tag, across any blank line inside it; the nearest ``<table`` before the end
+# tag opens it, so a ``<table`` mentioned earlier in the text does not pull in everything up to the
+# next table. A table with no end tag counts only where an HTML block starts (at the start of a
+# line, after any indentation and blockquote markers) and ends at the first blank line, so a
+# mention in the middle of a sentence, or an unclosed table, hides no paragraph after it.
+_CLOSED_HTML_TABLE = re.compile(
+    r"<table\b(?:(?!<table\b).)*?</table\s*>", re.IGNORECASE | re.DOTALL
+)
+_OPEN_HTML_TABLE = re.compile(
+    r"^(?:[ \t]*>)*[ \t]*<table\b.*?(?=\n[ \t]*\n|\Z)", re.IGNORECASE | re.DOTALL | re.MULTILINE
+)
+
+
+def _is_table_header_row(row: list[tuple[bool, str]]) -> bool:
+    """A header row: at least one ``<th>`` cell, and every other cell empty (the corner of a
+    transposed table is an empty ``<td>``). A single cell spanning the table is a title, not a
+    header, and the caller passes it over."""
+    return any(is_th for is_th, _ in row) and all(is_th or not text for is_th, text in row)
+
+
+def _html_table_rows(reader: _HtmlTableReader) -> list[tuple[list[str], list[str]]]:
+    """``(column headers, cells)`` per data row of one parsed table. The column headers are the
+    last row of the ``<thead>`` when the table has one (its cells may be ``<td>`` or ``<th>``),
+    otherwise the first row that is a header row (``_is_table_header_row``). Empty rows and every
+    row above the header (a title row) are passed over; every row below it is a data row, ``<th>``
+    or ``<td>`` cells alike (a row header is a label like a markdown table's first cell). A table
+    with no header row has no column headers and every non-empty row is a data row."""
+    rows = [(thead, [text for _, text in cells], cells) for thead, cells in reader.rows if cells]
+    head = None
+    thead_rows = [i for i, (thead, _, _) in enumerate(rows) if thead]
+    if thead_rows:
+        head = thead_rows[-1]
+    else:
+        for i, (_, _, cells) in enumerate(rows):
+            title = len({id(c) for c in cells}) == 1 and len(cells) > 1
+            if _is_table_header_row(cells) and not title:
+                head = i
+                break
+    columns = rows[head][1] if head is not None else []
+    return [(columns, texts) for i, (_, texts, _) in enumerate(rows) if head is None or i > head]
+
+
+def _html_tables(text: str) -> tuple[list[tuple[list[str], list[str]]], str]:
+    """``(rows, remaining text)`` for the HTML ``<table>`` elements of a markdown block (#698):
+    each is replaced by the text it holds outside its cells (a sentence between a bare
+    ``<table>`` and a later ``</table>`` is read as prose) and its rows are returned as ``(column headers, cells)``
+    (``_html_table_rows``). Inline code is masked before the search, so a ``<table>`` mentioned in
+    backticks is prose. Which ``<table`` counts is decided by ``_CLOSED_HTML_TABLE`` and
+    ``_OPEN_HTML_TABLE``. Blockquote markers in front of a line are dropped. Nested tables are not
+    told apart: the innermost one is read, and the text around it stays prose; an unclosed table
+    that meets a blank line ends there, so the rows after the blank line are not read as its."""
+    masked = _CODE_SPAN.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    spans = [m.span() for m in _CLOSED_HTML_TABLE.finditer(masked)]
+    blanked = list(masked)
+    for start, end in spans:
+        blanked[start:end] = [c if c == "\n" else " " for c in masked[start:end]]
+    spans += [m.span() for m in _OPEN_HTML_TABLE.finditer("".join(blanked))]
+    rows: list[tuple[list[str], list[str]]] = []
+    kept: list[str] = []
+    end = 0
+    for start, stop in sorted(spans):
+        kept.append(text[end:start])
+        block = "\n".join(_table_line(line)[0] for line in text[start:stop].split("\n"))
+        reader = _HtmlTableReader()
+        reader.feed(block)
+        reader.close()
+        rows += _html_table_rows(reader)
+        # the text the table holds outside its cells is ordinary text, as GitHub shows it
+        kept.append("\n" + "".join(reader.loose).strip() + "\n")
+        end = stop
+    kept.append(text[end:])
+    return rows, "".join(kept)
+
+
+def _scan_tables(text: str) -> tuple[list[tuple[list[str], list[str]]], str]:
+    """``((column headers, data row) for each data row, remaining text)`` of a markdown block
+    (#691, #698). An HTML ``<table>`` is read first (``_html_tables``) and blanked out. A markdown
+    table is read as follows. A table starts at a line with
+    an unescaped pipe whose next line is a delimiter row (GFM: only that second line is the
+    delimiter; the cell counts of the two lines are not compared, so a delimiter of another width
+    still starts a table: reading more only adds a flag). That header line and the delimiter stay
+    in the remaining text, read as prose. Every line after them is a data row, returned as a cell
+    list and blanked out of it, until a blank line or, for a line without a pipe, until a line
+    that opens another block (``_BLOCK_START``) or sits at another blockquote depth. A line
+    without a pipe in between (a filler line, an inline-tag line, a wrapped sentence) is not
+    turned into a row: it stays in the remaining text, read as prose with the lines around it, and
+    it does not end the table, so it hides nothing below it and is never split from its
+    paragraph. A later row of dashes is a data row too, never a second delimiter. Rows may omit the outer pipes, may
+    sit in a blockquote and may be indented, a list item's table included."""
+    rows, text = _html_tables(text)
+    lines = text.splitlines()
+    plain = [_table_line(line) for line in lines]
+    kept = list(lines)
+    i = 0
+    while i < len(lines):
+        header = plain[i][0]
+        if (
+            i + 1 < len(lines)
+            and _UNESCAPED_PIPE.search(header)
+            and _is_delimiter_row(plain[i + 1][0])
+        ):
+            depth = plain[i][1]
+            columns = _table_cells(header)
+            i += 2
+            while i < len(lines):
+                line, line_depth = plain[i]
+                if not line.strip():
+                    break
+                if not _UNESCAPED_PIPE.search(line) and (
+                    line_depth != depth or _BLOCK_START.match(line)
+                ):
+                    break
+                if _UNESCAPED_PIPE.search(line):
+                    rows.append((columns, _table_cells(line)))
+                    kept[i] = ""
+                i += 1
+        else:
+            i += 1
+    return rows, "\n".join(kept)
+
+
+_BARE_NUMBER = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?")
+# A cell that is only a unit, the tail of a figure split across two cells (``| 93 | % |``).
+_UNIT_ONLY_CELL = re.compile(r"%|percent|pct|ms|milliseconds?|s|secs?|seconds?", re.IGNORECASE)
+# Words of a column header that name the unit of the cells below it, and how a bare number of
+# that column is written out with it.
+_HEADER_UNITS = {
+    "%": "{n}%",
+    "percent": "{n}%",
+    "pct": "{n}%",
+    "ms": "{n} ms",
+    "millisecond": "{n} ms",
+    "milliseconds": "{n} ms",
+    "s": "{n} seconds",
+    "sec": "{n} seconds",
+    "secs": "{n} seconds",
+    "second": "{n} seconds",
+    "seconds": "{n} seconds",
+    "$": "${n}",
+    "usd": "{n} USD",
+    "eur": "{n} EUR",
+    "gbp": "{n} GBP",
+    "€": "€{n}",
+    "£": "£{n}",
+}
+_HEADER_RATE_UNIT = re.compile(
+    r"\b(calls?|requests?|tokens?)\s?(?:/|per )\s?(s|sec|second|minute)\b", re.IGNORECASE
+)
+_HEADER_TOKEN = re.compile(r"[%$€£]|[^\s()\[\]{}<>,;:|/]+")
+
+
+def _header_unit(header: str) -> str | None:
+    """The format (``"{n}%"``) that writes a bare number of the column ``header`` heads with the
+    unit the header names (``value (%)``, ``latency ms``, ``cost ($)``, ``rate (calls/s)``), or
+    ``None``. A header naming no unit is not a unit header."""
+    rate = _HEADER_RATE_UNIT.search(header)
+    if rate:
+        return "{n} " + rate.group(1) + "/" + rate.group(2)
+    for token in _HEADER_TOKEN.findall(header):
+        if token.lower() in _HEADER_UNITS:
+            return _HEADER_UNITS[token.lower()]
+    return None
+
+
+_INLINE_TAG = re.compile(r"</?[A-Za-z][^<>]*>")
+_FIGURE = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?\s?%|(?<![\w.])\d[\d,]*\.\d+(?!\w|\.\w)")
+
+
+def _plain_cell(cell: str) -> str:
+    """A cell without its inline HTML tags (``accuracy<br>(%)`` is ``accuracy (%)``), the words
+    whitespace-collapsed."""
+    return " ".join(_INLINE_TAG.sub(" ", cell).split())
+
+
+def _header_words(header: str) -> str:
+    """A column header, or a label cell, as a context for the figures it heads: its words,
+    without a bracketed unit (``accuracy (%)`` is ``accuracy``), a lone ``%`` or a figure. The
+    unit would stand between the metric word and the figure; a figure in a header row is already
+    read once as prose and is not read again for every row below it."""
+    header = _FIGURE.sub(" ", _plain_cell(header))
+    return " ".join(re.sub(r"[(\[][^)\]]*[)\]]|(?<!\w)%", " ", header).split())
+
+
+# A cell that is itself a metric name: a metric noun (or a latency or price word) with at most two
+# short qualifier words around it (``accuracy``, ``top-1 accuracy``, ``mean error rate``). A phrase
+# that only ends in a metric word (``raises coverage``, ``caps risk``) is not one: prose has no
+# adjacency between such a phrase and a figure in another cell either.
+_METRIC_NAME_WORD = rf"(?:{_METRIC_NOUN}|latency|response time|price|cost|throughput|speed)"
+_NOT_A_QUALIFIER = re.compile(
+    r"^(?:the|a|an|of|to|for|and|or|in|on|at|by|with|raises?|lowers?|caps?|sets?|controls?"
+    r"|limits?|improves?|reduces?|increases?|decreases?|drops?|keeps?|targets?|affects?|is|are"
+    r"|must|should|can|may|if|when|than|vs|per|higher|lower|more|less|better|worse)$",
+    re.IGNORECASE,
+)
+
+
+def _is_metric_name(cell: str) -> bool:
+    if _FIGURE.search(_plain_cell(cell)):
+        return False
+    words = _header_words(cell).split()
+    if not 1 <= len(words) <= 3:
+        return False
+    if any(_NOT_A_QUALIFIER.match(w) for w in words):
+        return False
+    return bool(re.search(rf"\b{_METRIC_NAME_WORD}\b", " ".join(words), re.IGNORECASE))
+
+
+def _merge_split_figures(cells: list[str]) -> list[tuple[int, str]]:
+    """``(column index, text)`` for each cell of a row, a unit-only cell (``%``, ``ms``) joined to
+    the bare number before it: ``| 93 | % |`` is the one figure ``93%`` and keeps the column of
+    its number."""
+    merged: list[tuple[int, str]] = []
+    for index, cell in enumerate(cells):
+        if merged and _UNIT_ONLY_CELL.fullmatch(cell) and _BARE_NUMBER.fullmatch(merged[-1][1]):
+            column, number = merged[-1]
+            joined = "%" if cell.lower() in ("%", "percent", "pct") else " " + cell
+            merged[-1] = (column, number + joined)
+        else:
+            merged.append((index, cell))
+    return merged
+
+
+def _table_row_quantities(
+    cells: list[str], header: list[str] | None = None
+) -> list[tuple[str, str]]:
+    """The quotes a table data row makes (#691, #698). Every cell is read as ``<context>: <cell>``
+    for each context it has, so ``| accuracy | 93% |`` quotes ``93%`` next to ``accuracy`` and
+    ``| median latency | 180 ms |`` quotes a latency under the row's own words. A cell's contexts
+    are the header of its column (``header``, the table's header row: ``| model | accuracy |``
+    over ``| jev | 93% |``), the row's first cell (its label) and any other cell that is itself a
+    metric name (``_is_metric_name``: ``| jev | accuracy | 93% |``, ``| 93% | accuracy |``), so a
+    metric word in any column counts; another cell that only ends in a metric word does not
+    (``| threshold | 0.65 | raises coverage |``). A bare number under a header that names a unit
+    (``value (%)``, ``latency (ms)``), or in a row whose label names one
+    (``| accuracy (%) | 93 |``), is read with that unit (the header's first), and a unit in its
+    own cell (``| accuracy | 93 | % |``) is joined to the number before it. A cell that already
+    has a unit keeps it. Inline HTML tags in a cell are read as spaces. Every cell is also read
+    alone, for a cell that carries its own figure in a sentence.
+    Limits: a cell with several figures quotes only the ones the prose patterns reach
+    (``0.93 / 0.91`` under ``precision / recall`` quotes ``0.93``); one figure under two metric
+    words (a header and a metric cell) is quoted once for each, which only adds a flag; and a
+    header that is not the table's header row (a second header block) is not a context."""
+    cells = [_plain_cell(c) for c in cells]
+    header = [_plain_cell(h) for h in header or []]
+    figures = _merge_split_figures(cells)
+    label_unit = _header_unit(cells[0]) if cells else None
+    found: list[tuple[str, str]] = []
+    for position, (column, cell) in enumerate(figures):
+        head = header[column] if column < len(header) else ""
+        unit = _header_unit(head) or (label_unit if position else None)
+        text = unit.format(n=cell) if unit and _BARE_NUMBER.fullmatch(cell) else cell
+        contexts = [_header_words(head)] + [
+            _header_words(c)
+            for k, (_, c) in enumerate(figures)
+            if k != position and (k == 0 or _is_metric_name(c))
+        ]
+        found += _quoted_quantities(text)
+        for context in dict.fromkeys(c for c in contexts if c):
+            found += _quoted_quantities(f"{context}: {text}")
+    return list(dict.fromkeys(found))
+
+
+def _table_scan(text: str) -> tuple[list[list[str]], str]:
+    """``_scan_tables`` without the column headers: ``(data rows, remaining text)``."""
+    rows, prose = _scan_tables(text)
+    return [cells for _, cells in rows], prose
 
 
 def _quoted_quantities(text: str) -> list[tuple[str, str]]:
     """``(kind, quote)`` for every quantity ``text`` quotes next to a metric word (``metric``, or
     ``rate`` for risk, accuracy and error rate, which are each other's complement), as a price
-    (``price``), or as a latency or a throughput (``speed``)."""
+    (``price``), or as a latency or a throughput (``speed``). Plain prose: a table row is read
+    through ``_table_row_quantities``."""
     found = []
-    for sentence in _sentences(text):
+    for sentence in _sentences(_mask_glued(text, keep_f1=True)):
         for pattern in (_METRIC_THEN_AMOUNT, _AMOUNT_THEN_METRIC):
             found += [
                 ("rate" if m.group("n").lower() in _COMPLEMENTARY_RATES else "metric", m.group("q"))
@@ -10640,18 +14406,95 @@ def _without_audit_lines(text: str) -> str:
     )
 
 
+# A hash-like token: a UUID (8-4-4-4-12) or a run of at least 16 hexadecimal characters, in either
+# case a mix of at least one letter and, for a UUID, at least one digit (a replay key, a SHA-256
+# or SHA-1 content hash, a full git SHA, a cache key). Its digit runs are not quantities, but read
+# as numbers they back almost any figure: 22 replay keys offered 71 of the integers 0 to 100
+# (#376, #378). The token is bounded by hex characters, not by word characters, so a digest glued
+# to ``_``, ``0x``, ``.`` or a non-hex letter (``cache_<sha>.json``) is still found. A run of 16 or
+# more digits alone has no letter and stays: it is a number. A hex run of only letters carries no
+# digit to back anything, so replacing it changes no pool and needs no digit requirement. One
+# exception: the digits and trailing ``e`` of a float printed in scientific notation
+# (``1.2345678901234567e-05``) are a quantity, so a run that is only digits plus that ``e``, with
+# a signed exponent after it, is kept. A shorter digest (a 7-character git short SHA) and
+# base64-style identifiers are not recognised.
+_HASH_LIKE = re.compile(
+    r"(?<![0-9a-f])(?=[0-9a-f-]{0,35}[a-f])(?=[0-9a-f-]{0,35}[0-9])"
+    r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![0-9a-f])"
+    r"|(?<![0-9a-f])(?!\d+e[+-]\d)(?=[0-9a-f]*[a-f])[0-9a-f]{16,}(?![0-9a-f])",
+    re.IGNORECASE,
+)
+
+
+def _without_hash_like_tokens(text: str) -> str:
+    """``text`` with every hash-like token replaced by ``<hash>``, which holds no digit: the
+    token's own digit runs leave the pool, and every other character of its line, a genuine
+    number beside it included, stays exactly where it was (#378)."""
+    return _HASH_LIKE.sub("<hash>", text)
+
+
+def _pool_text(text: str) -> str:
+    """``text`` as the metric pool reads it: audit-prefix lines blanked, hash-like tokens
+    replaced, then the digits of every glued token masked (#542). Both pool sources (committed
+    output and the recipe's own tests) go through this one chain."""
+    return _mask_glued(_without_hash_like_tokens(_without_audit_lines(text)))
+
+
 def _scanned_output(recipe_dir_: Path) -> str:
     """The exact text ``_printed_numbers`` scans: every code cell's committed output
-    (``_output_text``) with its audit lines blanked by ``_without_audit_lines``, the cells joined
+    (``_output_text``) with its audit lines blanked by ``_without_audit_lines`` and its hash-like
+    tokens replaced (``_pool_text``, #378), the cells joined
     by one ``"\\n"`` between their texts. Line structure is kept (a blanked audit line is still a
     line). It is the join's ``"\\n"`` that keeps two cells apart: a cell's committed text may end
     with a newline of its own, or (``print(..., end="")``) with none. Kept as one function so the
     tests can pin the join and the blanking directly."""
     return "\n".join(
-        _without_audit_lines(_output_text(cell))
+        _pool_text(_output_text(cell))
         for cell in notebook_cells(recipe_dir_)
         if cell["cell_type"] == "code"
     )
+
+
+# A slash starts a rate unit when a unit word follows it. The word ends at a character that is not
+# an ASCII letter, digit or underscore (not ``\b``), so ``/sec²`` ends its unit while ``/step`` and
+# ``/secure`` do not start one.
+_RATE_DENOMINATOR = (
+    r"/\s?(?:s(?:ec(?:ond)?s?)?|min(?:ute)?s?|h(?:rs?|ours?)?|days?|ms|req(?:uests?)?|calls?"
+    r"|tok(?:en)?s?|samples?|quer(?:y|ies)|items?|1k)(?![A-Za-z\d_])"
+)
+# What follows a number that makes it something other than a fraction: a percent sign (ASCII or
+# full-width U+FF05, after any run of spaces), a per-mille sign (U+2030), the word percent, per cent
+# or pct,
+# or a rate unit.
+_PERCENT_FRACTION = re.compile(
+    r"(?<![\w.])(?:0\.\d+|1\.0+)"
+    rf"(?!\w|\.\w|\s*(?:[%％‰]|(?:per\s?cent|percent|pct)\b)|\s*{_RATE_DENOMINATOR})",
+    re.IGNORECASE,
+)
+
+
+def _percentage_fractions(line: str, *, percent: bool = True) -> list[Decimal]:
+    """The fractions one physical line can back a quoted percentage with (#536): a printed
+    percentage (its number and ``%`` on this line) as number / 100, and an explicit unitless
+    decimal fraction (0.0 to 1.0, with a decimal point). A bare integer is a count and backs
+    nothing, and a number inside a price, latency, throughput or seconds figure, or followed by
+    a rate unit, carries another unit: a printed ``92.6 seconds`` or ``0.926 ms`` does not back
+    93%. Other unit words are not recognised, so ``0.926 widgets`` still counts as a fraction.
+    A number followed by ``%`` (ASCII or full-width, after any spaces), a per-mille sign or the
+    word ``percent``, ``per cent`` or ``pct`` is a percentage, never a fraction (``0.93%`` is
+    0.0093). A slash
+    excludes only when it starts a rate unit (``0.93/s``, ``/min``, ``/day``, ``/sample``,
+    ``/query``, ``/item``, ``/tok``, ``/1k``, ``/sec`` with a superscript 2); ``0.93/0.91`` and
+    ``0.93/step`` are fractions.
+    Signs are ignored (``-0.93`` reads as 0.93) and a fraction needs its leading digit (``.93``
+    is not read)."""
+    units = [m.span() for m in re.finditer(_PRICE_AMOUNT, line, re.IGNORECASE)]
+    units += [m.span() for p in (_LATENCY_MS, _THROUGHPUT, _SECONDS) for m in p.finditer(line)]
+    values = [Decimal(m.group(1)) / 100 for m in _PERCENT.finditer(line)] if percent else []
+    for m in _PERCENT_FRACTION.finditer(line):
+        if not any(start < m.end() and m.start() < end for start, end in units):
+            values.append(Decimal(m.group(0)))
+    return values
 
 
 def _printed_numbers(recipe_dir_: Path) -> dict[str, list[Decimal]]:
@@ -10668,9 +14511,12 @@ def _printed_numbers(recipe_dir_: Path) -> dict[str, list[Decimal]]:
     ``price``, latency, throughput or seconds figure, and a quoted fraction backed through a
     printed percentage, are backed only when the number and its unit sit on the same committed
     output line, so output printed on two lines (or a segment committed with no trailing newline,
-    followed by one that opens with the unit) backs nothing (#380). A quoted percentage is the
-    exception: it is still backed by a bare printed number on any line (see ``_is_printed``). Prose
-    may wrap a quote across lines; committed output is read line by line.
+    followed by one that opens with the unit) backs nothing (#380). A quoted percentage has its
+    own pools, ``metric_percentage`` and ``rate_percentage`` (#536): fractions from a printed
+    percentage on one line or an explicit decimal fraction (``_percentage_fractions``), read from
+    committed output and from the recipe's tests; a bare printed number or a number with another
+    unit backs none. The rate variant adds the complement on a line naming accuracy, risk or error
+    rate. Prose may wrap a quote across lines; committed output is read line by line.
 
     The audited route's one committed ``AUDIT_PREFIX`` line (#213, #376) is a machine-readable
     ledger, not a printed quantity: its 64-character hex replay keys are excluded here, per line,
@@ -10678,25 +14524,29 @@ def _printed_numbers(recipe_dir_: Path) -> dict[str, list[Decimal]]:
     ``_without_audit_lines`` blanks a matched line's content rather than deleting it, so the line
     stays a line (``_scanned_output`` keeps that structure, pinned directly by a test). This is
     symmetric across both sources of the ``metric`` pool: the same blanking is applied to the
-    committed output and
-    to the recipe's own ``tests/*.py`` text, matching ``line.startswith(AUDIT_PREFIX)`` on each
-    physical line of either source. That match requires the prefix at the very first character of
-    the line, so it only reaches the ledger reproduced alone on its own line (e.g. a triple-quoted
-    ``EXPECTED`` assignment); an indented occurrence or a one-line assignment where a quote
-    character precedes the prefix is a different shape this match does not reach on either arm
-    (#378 measures this). A cell that prints the audit line alongside a genuine metric line still
-    has the metric line counted. The
-    ledger's own integrity is checked separately, and far more strictly, by
+    committed output and to the recipe's own ``tests/*.py`` text, matching
+    ``line.startswith(AUDIT_PREFIX)`` on each physical line of either source. That match requires
+    the prefix at the very first character of the line, so it only reaches the ledger reproduced
+    alone on its own line (e.g. a triple-quoted ``EXPECTED`` assignment); an indented occurrence or
+    a one-line assignment where a quote character precedes the prefix is a different shape this
+    match does not reach on either arm (#378 measures this). Since #378, every hash-like token
+    (``_HASH_LIKE``) is replaced by a digit-free placeholder in both sources as well, wherever it
+    sits on a line, which also takes the replay keys of an indented or mid-line ledger out of the
+    pool; the line-prefix exclusion stays, for the ledger's other fields. A cell that prints the
+    audit line alongside a genuine metric line still has the metric line counted. The ledger's own
+    integrity is checked separately, and far more strictly, by
     ``readme_budget_note_matches_request_audit`` against ``request_budget.json``, for every
-    published recipe and for ``recipes/_template`` (#381); this exclusion
-    removes nothing that check relies on."""
+    published recipe and for ``recipes/_template`` (#381); this exclusion removes nothing that check
+    relies on."""
     output = _scanned_output(recipe_dir_)
     metric = _decimals(output)
+    fractions = [f for line in output.splitlines() for f in _percentage_fractions(line)]
     tests_dir = recipe_dir_ / "tests"
     if tests_dir.is_dir():
         for path in sorted(tests_dir.glob("*.py")):
-            metric += _decimals(_without_audit_lines(path.read_text("utf-8")))
-    # A number and its unit are read off one committed output line, never across a line break
+            test_text = _pool_text(path.read_text("utf-8"))
+            metric += _decimals(test_text)
+            fractions += [f for line in test_text.splitlines() for f in _percentage_fractions(line)]
     # (#380): the unit patterns bind them with ``\s?``, which a newline satisfies, and a segment
     # committed without its own trailing newline would otherwise fuse to the next one.
     output_lines = output.splitlines()
@@ -10716,23 +14566,48 @@ def _printed_numbers(recipe_dir_: Path) -> dict[str, list[Decimal]]:
     percentages = [Decimal(m.group(1)) for line in output_lines for m in _PERCENT.finditer(line)]
     metric += [pct / 100 for pct in percentages]
     complements: list[Decimal] = []
+    fraction_complements: list[Decimal] = []
     for line in output_lines:
         if not _RATE_LINE.search(line):
             continue
+        fraction_complements += [1 - Decimal(m.group(1)) / 100 for m in _PERCENT.finditer(line)]
+        fraction_complements += [
+            1 - f for f in _percentage_fractions(line, percent=False) if -f.as_tuple().exponent >= 2
+        ]
         complements += [
             1 - n for n in _decimals(line) if 0 <= n <= 1 and -n.as_tuple().exponent >= 2
         ]
         complements += [100 - Decimal(m.group(1)) for m in _PERCENT.finditer(line)]
-    return {"metric": metric, "rate": metric + complements, "price": price, "speed": speed}
+    return {
+        "metric": metric,
+        "rate": metric + complements,
+        "price": price,
+        "speed": speed,
+        "metric_percentage": fractions,
+        "rate_percentage": fractions + fraction_complements,
+    }
+
+
+def _prose_quotes(recipe_dir_: Path) -> list[tuple[str, str, str]]:
+    """``(where, kind, quote)`` for every quantity the README and the notebook markdown quote.
+    Table data rows are read cell by cell under their row label (``_table_scan``); everything
+    else, a table's header row included, is read as prose."""
+    found = []
+    for where, text in _prose_blocks(recipe_dir_):
+        rows, prose = _scan_tables(text)
+        for columns, row in rows:
+            found += [(where, kind, quote) for kind, quote in _table_row_quantities(row, columns)]
+        for unit in _markdown_units(prose):
+            found += [(where, kind, quote) for kind, quote in _quoted_quantities(unit)]
+    return found
 
 
 def _unprinted_quantities(recipe_dir_: Path) -> list[str]:
     printed = _printed_numbers(recipe_dir_)
     return [
         f"{where}: {quote.strip()!r} is quoted but no committed output of the notebook prints it"
-        for where, text in _prose_of(recipe_dir_)
-        for kind, quote in _quoted_quantities(text)
-        if not _is_printed(quote, printed[kind])
+        for where, kind, quote in _prose_quotes(recipe_dir_)
+        if not _is_printed(quote, printed[f"{kind}_percentage" if "%" in quote else kind])
     ]
 
 
@@ -10889,6 +14764,47 @@ def test_no_sentence_says_jev_does_well_in_a_synthetic_recipe(recipe):
     assert not violations, _honesty_failure("claim about Jev", violations)
 
 
+# A number printed as a count of tokens: "262k tokens", "1,200 input tokens", "a 64k-token
+# request", or a token field printed with its value ("input_tokens: 1200", "'tokens': 37").
+# Prose about authentication tokens ("a refresh token stays valid for 30 days") puts no number
+# directly in front of the word, and a field printed as ``None`` or ``not measured`` has no digit.
+_TOKEN_COUNT = re.compile(
+    r"\b\d[\d,]*(?:\.\d+)?(?:\s?[km]\b)?[\s-]?"
+    r"(?:(?:input|output|prompt|completion|context|total)[\s-])?tokens?\b"
+    r"|(?<![a-z])tokens?\b['\"]?\s*[:=]\s*\d",
+    re.IGNORECASE,
+)
+
+
+def _printed_token_counts(recipe_dir_: Path) -> list[str]:
+    """In a run whose stored answers are synthetic or scripted, every committed output line that
+    prints a token count. Every cell is read, the measured cell included: offline, that cell
+    prints the not-measured disclosure, and nothing an offline run computes is a token count (a
+    locally computed context size is characters or bytes). A recorded run is out of scope here;
+    the reviewer holds its numbers to its model, date and N."""
+    if _fixture_provenance(recipe_dir_)[0] not in SYNTHETIC_RUN_MODES:
+        return []
+    return [
+        f"cell {cell_id}: {line.strip()!r}"
+        for cell_id, line in _committed_output_lines(recipe_dir_)
+        if _TOKEN_COUNT.search(line)
+    ]
+
+
+@pytest.mark.parametrize("recipe", guarded("synthetic_output_prints_no_token_count"))
+def test_a_synthetic_run_prints_no_token_count(recipe):
+    """#312 (CONTRIBUTING.md section 2, docs/multimodal-track.md): a character count or an offline
+    run does not demonstrate a token count, so a synthetic or scripted notebook that prints "262k
+    tokens", "1,200 input tokens" or "input_tokens: 1200" states a measurement nobody made. Keyed
+    on the committed output and on the provenance the fixtures carry. Limits: it reads output, not
+    prose (``prose_quantities_are_printed`` and the reviewer cover a quoted figure); a count
+    spelled without a digit ("two hundred tokens") passes; and an in-fiction count of
+    authentication tokens printed with a number in front ("3 tokens revoked") fails, so such a
+    recipe says "3 credentials revoked" instead."""
+    violations = _printed_token_counts(recipe_dir(recipe))
+    assert not violations, _honesty_failure("a token count printed by an offline run", violations)
+
+
 # --- the tests for checks 12-16 ----------------------------------------------------------------
 #
 # Every case below runs against a throwaway copy of the template (or of a published recipe), is
@@ -10916,15 +14832,39 @@ def _edit_streams(folder: Path, old: str, new: str, count: int | None = 1) -> No
     path.write_text(json.dumps(notebook), "utf-8")
 
 
-def _append_cell(folder: Path, cell_type: str, text: str, cell_id: str = "honesty-probe") -> None:
-    """A markdown cell with ``text``, or a code cell whose committed stdout is ``text``."""
+def _append_cell(
+    folder: Path,
+    cell_type: str,
+    text: str,
+    cell_id: str = "honesty-probe",
+    *,
+    terminated: bool = True,
+    segments: list[str] | None = None,
+    outputs: list[dict] | None = None,
+) -> None:
+    """A markdown cell with ``text``, or a code cell with committed output. Code cells default
+    to one stdout stream containing ``text`` plus a newline. ``segments`` supplies exact stream
+    parts before ``terminated`` adds each part's newline; explicit ``outputs`` overrides them.
+    Unterminated probes keep the ``sys.stdout.write`` source used for that fixture shape."""
+    if segments and outputs is not None:
+        raise ValueError("pass segments or outputs, not both: outputs would silently win")
     path = folder / "notebook.ipynb"
     notebook = json.loads(path.read_text("utf-8"))
     cell = {"cell_type": cell_type, "id": cell_id, "metadata": {}, "source": [text]}
     if cell_type == "code":
+        if segments is None:
+            segments = [text]
+        if outputs is None:
+            suffix = "\n" if terminated else ""
+            outputs = [
+                {"name": "stdout", "output_type": "stream", "text": [segment + suffix]}
+                for segment in segments
+            ]
         cell["execution_count"] = None
-        cell["outputs"] = [{"name": "stdout", "output_type": "stream", "text": [text + "\n"]}]
-        cell["source"] = ["print('probe')\n"]
+        cell["outputs"] = outputs
+        cell["source"] = (
+            ["print('probe')\n"] if terminated else ["import sys\n", "sys.stdout.write('probe')\n"]
+        )
     notebook["cells"].append(cell)
     path.write_text(json.dumps(notebook), "utf-8")
 
@@ -11053,9 +14993,7 @@ def test_each_detector_sees_something_across_the_published_set():
     assert len(metric) > 500
     assert all(any(_PROVENANCE_LINE.match(line) for _, line in per_recipe) for per_recipe in lines)
     assert all(any(line.startswith("Mode:") for _, line in per_recipe) for per_recipe in lines)
-    quoted = [
-        q for r in recipes for _, text in _prose_of(recipe_dir(r)) for q in _quoted_quantities(text)
-    ]
+    quoted = [q for r in recipes for _, _, q in _prose_quotes(recipe_dir(r))]
     assert len(quoted) > 100
 
 
@@ -11556,7 +15494,7 @@ _IS_PRINTED = [
     ("97.4%", ["0.9744"], True),
     ("97.4%", ["0.9754"], False),
     ("90%", ["0.9"], True),
-    ("90%", ["90"], True),
+    ("90%", ["90"], False),
     ("100%", ["1.0000"], True),
     ("1,250.5", ["1250.5"], True),
     ("0.87", ["0.8650"], True),
@@ -11798,6 +15736,65 @@ def test_the_honesty_doc_anchor_resolves_and_the_doc_names_every_check_and_its_l
     assert "the reviewer's alone" in section
     for check in ("metric_lines_carry_check", "validation_lines_carry_selection_and_check"):
         assert f"`{check}`" in section and "Their existence is not evidence" in section
+
+
+_TOKEN_COUNTS_THAT_FAIL = {
+    "k-suffix": "context: 262k tokens",
+    "thousands-separator": "the request used 1,200 input tokens",
+    "hyphenated-adjective": "a 64k-token request fits the limit",
+    "field-and-value": "input_tokens: 1200",
+    "dict-repr": "{'tokens': 37, 'characters': 180}",
+    "singular": "1 token per word",
+}
+_LINES_THAT_ARE_NOT_TOKEN_COUNTS = {
+    "an-auth-token": "A refresh token stays valid for 30 days unless the password changes.",
+    "a-character-count": "context: 262,144 characters (11,904 UTF-8 bytes)",
+    "a-field-not-measured": "input_tokens: None (not measured)",
+    "a-field-label-only": "Access tokens issued by the login service expire after 3600 seconds.",
+    "a-tokenizer-word": "tokenizer 3 is not used offline",
+    "a-digit-glued-to-a-word": "sha256 tokens are hashed with a salt before they are stored",
+}
+
+
+@pytest.mark.parametrize("case", sorted(_TOKEN_COUNTS_THAT_FAIL))
+def test_a_token_count_printed_by_a_synthetic_run_fails(tmp_path, case):
+    folder = _copy_recipe(tmp_path, "_template")
+    assert _printed_token_counts(folder) == []
+    _append_cell(folder, "code", _TOKEN_COUNTS_THAT_FAIL[case])
+    violations = _printed_token_counts(folder)
+    assert len(violations) == 1 and "honesty-probe" in violations[0], violations
+
+
+@pytest.mark.parametrize("case", sorted(_LINES_THAT_ARE_NOT_TOKEN_COUNTS))
+def test_a_line_that_counts_no_tokens_passes(tmp_path, case):
+    folder = _copy_recipe(tmp_path, "_template")
+    _append_cell(folder, "code", _LINES_THAT_ARE_NOT_TOKEN_COUNTS[case])
+    assert _printed_token_counts(folder) == [], case
+
+
+def test_a_token_count_in_the_measured_cell_of_a_synthetic_run_fails_too(tmp_path):
+    """The measured cell is not exempt offline: its offline branch prints the not-measured
+    disclosure, so a token count there is the same unmeasured claim as anywhere else."""
+    folder = _copy_recipe(tmp_path, "_template")
+    _edit_streams(
+        folder,
+        "Provenance: synthetic. Not measured live: a pipeline check, not a Jev result.",
+        "Provenance: synthetic. Not measured live: a pipeline check, not a Jev result.\n"
+        "input tokens: 4,096",
+    )
+    violations = _printed_token_counts(folder)
+    assert len(violations) == 1 and "cell measured" in violations[0], violations
+
+
+def test_a_recorded_run_may_print_its_token_count(tmp_path):
+    """The other direction: the check keys on the provenance the fixtures carry, so the same line
+    in a recorded run is not this check's business (the recorded ledger records tokens)."""
+    folder = _copy_recipe(tmp_path, "_template")
+    _make_recorded(folder)
+    _append_cell(folder, "code", _TOKEN_COUNTS_THAT_FAIL["thousands-separator"])
+    assert _printed_token_counts(folder) == []
+    _append_cell(folder, "code", "input_tokens: 1200", cell_id="second-probe")
+    assert _printed_token_counts(folder) == []
 
 
 def _strip_labels_from_outputs(folder: Path) -> None:
@@ -12087,7 +16084,8 @@ def _real_audit_line(n: int = 22) -> str:
 def test_the_audit_line_is_excluded_from_the_quantity_pool_per_line_not_per_cell(tmp_path):
     """#376: the committed ``AUDIT_PREFIX`` line's 64-character hex ``replay_key`` runs must not
     back a fabricated prose quantity (the defect: a hex run containing ``093``, so
-    "The accuracy is 93%." used to pass). Excluding it must not cost a cell's other, genuine
+    "The accuracy is 93%." used to pass; the figure pinned below is 94, see the precondition).
+    Excluding it must not cost a cell's other, genuine
     output line its own numbers -- one code cell carries both lines here. This is defensive scope
     for any cell of any recipe that prints the prefix, not a claim about a real audited recipe's
     final cell: ``tests/request_audit.py``'s ``audited_evidence`` requires that final cell to hold
@@ -12098,13 +16096,15 @@ def test_the_audit_line_is_excluded_from_the_quantity_pool_per_line_not_per_cell
     the ledger's hex alone used to supply is caught.
 
     The precondition below pins the defect to the hex rather than to an accident of it: the
-    states this builds the line from must actually produce a literal ``93`` somewhere in the
-    line's own digits, or this test could silently stop being a regression test for #376 (a
-    schema bump or a different request count can change which digits a hash produces)."""
+    states this builds the line from must actually produce a literal ``94`` that the tokenizer
+    still reads (a key's leading digit run, in front of any letter: since #542 the digit runs
+    glued to a letter are not read at all), or this test could silently stop being a regression
+    test for #376 (a schema bump or a different request count can change which digits a hash
+    produces)."""
     audit_line = _real_audit_line()
     assert audit_line.startswith(AUDIT_PREFIX)
-    assert Decimal(93) in _decimals(audit_line), (
-        "the synthetic audit line no longer contains the literal '93' this test pins -- "
+    assert Decimal(94) in _decimals(audit_line), (
+        "the synthetic audit line no longer reads a literal '94' this test pins -- "
         "its states must be changed so the defect it guards against is still exercised"
     )
     folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
@@ -12116,9 +16116,13 @@ def test_the_audit_line_is_excluded_from_the_quantity_pool_per_line_not_per_cell
     )
     _append_cell(folder, "markdown", "The accuracy is 95%.", cell_id="genuine")
     assert _unprinted_quantities(folder) == []
-    _append_cell(folder, "markdown", "The accuracy is 93%.", cell_id="fabricated")
+    _append_cell(folder, "markdown", "The accuracy is 94%.", cell_id="fabricated")
+    # Since #536 the percent quote alone no longer shows audit exclusion (a bare 94 cannot back it
+    # anyway); the ordinary decimal 94.0 can, so it pins the exclusion on its own.
+    _append_cell(folder, "markdown", "The accuracy is 94.0.", cell_id="fabricated-decimal")
     unbacked = _unprinted_quantities(folder)
-    assert any("93" in message for message in unbacked), unbacked
+    assert any("fabricated-decimal" in m and "94.0" in m for m in unbacked), unbacked
+    assert any("94" in message for message in unbacked), unbacked
 
 
 def test_a_number_and_its_unit_split_by_the_ledger_inside_one_cell_still_catches_a_fabrication(
@@ -12129,8 +16133,9 @@ def test_a_number_and_its_unit_split_by_the_ledger_inside_one_cell_still_catches
     ``_append_cell`` never otherwise exercises, since every other test here puts the ledger last
     in its cell rather than between two lines. Dropping the whole line (rather than blanking its
     content) used to splice "180" and "ms" together across the one optional whitespace
-    character ``_LATENCY_MS`` (and ``_PERCENT``, ``_SECONDS``, ``_THROUGHPUT``, ``_PRICE_AMOUNT``)
-    allow, backing a latency the recipe never printed. Since #380 the units are also read per
+    character ``_LATENCY_MS`` (and ``_SECONDS``, ``_THROUGHPUT``, ``_PRICE_AMOUNT``; ``_PERCENT``
+    has allowed any run of spaces since #542, always within one line) allow, backing a latency the
+    recipe never printed. Since #380 the units are also read per
     line, so this test alone no longer fails for a mutant that deletes the audit line; the
     scanned text is therefore pinned directly too: the blanked line must remain a line between
     its neighbours (``_scanned_output``), and the end-to-end result must still catch the claim."""
@@ -12160,7 +16165,8 @@ def test_a_number_and_its_unit_split_across_two_cells_still_catches_a_fabricatio
     *lines* rather than as a sequence of *cell texts* collapses the two-newline gap
     ``origin/main`` leaves between a cell's own trailing newline and the outer join's separator
     down to one, which is exactly the one optional whitespace character ``_LATENCY_MS`` (and
-    ``_PERCENT``, ``_SECONDS``, ``_THROUGHPUT``, ``_PRICE_AMOUNT``) allow between a number and its
+    ``_SECONDS``, ``_THROUGHPUT``, ``_PRICE_AMOUNT``; ``_PERCENT`` allows any run of spaces) allow
+    between a number and its
     unit -- no audit line is even needed to exercise this shape. One cell's output ends ``median
     latency 180``, terminated by its own trailing newline (as every cell built by ``_append_cell``
     is); the next cell's output begins ``ms over the sample``. Round 2 repaired the join itself
@@ -12188,49 +16194,1303 @@ def test_a_number_and_its_unit_split_across_two_cells_still_catches_a_fabricatio
     assert any("180" in message for message in unbacked), unbacked
 
 
+# #378: a digest whose only "93" is a digit run inside the hex, so before the fix it alone backed
+# "The accuracy is 93%."; and a UUID with the same property.
+_DIGEST_WITH_93 = "f" * 30 + "a93b" + "e" * 30
+_UUID_WITH_93 = "deadbeef-cafe-4a93-bead-facefacefeed"
+# Since #542 the tokenizer refuses the "93" glued to letters in the two above, so the filter is
+# pinned by digests whose first digit run is the 93 itself, in front of any letter.
+_DIGEST_LEADING_93 = "93" + "f" * 30 + "e" * 32
+_UUID_LEADING_93 = "93adbeef-cafe-4aab-bead-facefacefeed"
+
+
+@pytest.mark.parametrize(
+    ("where", "line"),
+    [
+        ("output", f"fixture digest (sha256): {_DIGEST_WITH_93}"),
+        ("output", f"run id: {_UUID_WITH_93}"),
+        ("output", f"fixture digest (sha256): {_DIGEST_LEADING_93}"),
+        ("output", f"run id: {_UUID_LEADING_93}"),
+        ("output", f"cache key {_DIGEST_LEADING_93.upper()}"),
+        ("tests", f'    assert \'"replay_key":"{_DIGEST_LEADING_93}"\' in out\n'),
+        ("output", f"cache key {_DIGEST_WITH_93.upper()}"),
+        # A digest glued to a word character, ``0x`` or a dot is still a digest.
+        ("output", f"fixture cache file: cache_{_DIGEST_WITH_93}.json"),
+        ("output", f"replay key: 0x{_DIGEST_WITH_93}"),
+        ("output", f"artifact: model-v2_{_DIGEST_WITH_93}"),
+        ("output", f"fixture_{_DIGEST_WITH_93}.json"),
+        ("output", f"file.{_DIGEST_WITH_93}"),
+        # An indented ledger pinned in the recipe's own tests: the line-prefix exclusion does not
+        # reach it (#378's second comment), the hash filter does.
+        ("tests", f'    assert \'"replay_key":"{_DIGEST_WITH_93}"\' in out\n'),
+        ("tests", f'EXPECTED = "{AUDIT_PREFIX}{{\\"replay_key\\":\\"{_DIGEST_WITH_93}\\"}}"\n'),
+    ],
+)
+def test_a_hash_like_token_does_not_back_a_fabricated_figure(tmp_path, where, line):
+    """#378 option A. A recipe has ordinary reasons to print a digest (a fixture hash, a run id, a
+    cache key) or to pin one in its tests; its hex digit runs are not quantities. Before: the
+    token's own digits hold the quoted 93 (asserted on the raw text, which is what the pool read).
+    After: the fabricated sentence is reported."""
+    assert _without_hash_like_tokens(line) != line
+    legacy_runs = [Decimal(m) for m in re.findall(r"\d+", line)]
+    assert Decimal("93") in legacy_runs
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    if where == "output":
+        _append_cell(folder, "code", line, cell_id="prints-a-digest")
+    else:
+        (folder / "tests").mkdir(exist_ok=True)
+        (folder / "tests" / "test_digest.py").write_text(line, "utf-8")
+    _append_cell(folder, "markdown", "The accuracy is 93%.", cell_id="fabricated")
+    # Since #536 the percent quote alone no longer shows audit exclusion (a bare 93 cannot back it
+    # anyway); the ordinary decimal 93.0 can, so it pins the exclusion on its own.
+    _append_cell(folder, "markdown", "The accuracy is 93.0.", cell_id="fabricated-decimal")
+    unbacked = _unprinted_quantities(folder)
+    assert any("fabricated-decimal" in m and "93.0" in m for m in unbacked), unbacked
+    assert any("fabricated" in message for message in unbacked), unbacked
+
+
+def test_a_genuine_number_beside_a_hash_like_token_still_backs_its_quote(tmp_path):
+    """The false-positive direction of #378: only the token is replaced, so a real figure on the
+    same line stays in the pool, and so does a figure the recipe's own tests derive beside a
+    pinned key."""
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    _append_cell(
+        folder,
+        "code",
+        f"digest {_DIGEST_WITH_93} validation accuracy: 0.8800 (a pipeline check, not a Jev result)",
+        cell_id="digest-and-metric",
+    )
+    (folder / "tests").mkdir(exist_ok=True)
+    (folder / "tests" / "test_digest.py").write_text(
+        f'    assert "{_DIGEST_WITH_93}" in out and total == 0.41\n', "utf-8"
+    )
+    for i, sentence in enumerate(
+        (
+            "The accuracy is 0.88 (a pipeline check, not a Jev result).",
+            "The suite recomputes an accuracy of 41% from the fixtures.",
+        )
+    ):
+        _append_cell(folder, "markdown", sentence, cell_id=f"genuine-{i}")
+    assert [m for m in _unprinted_quantities(folder) if "genuine-" in m] == []
+
+
+def test_a_long_pure_digit_number_is_not_hash_like_and_still_backs_its_quote(tmp_path):
+    """A run of 16 or more digits has no letter, so it is a number and stays in the pool. The
+    quotes below are in a form ``_AMOUNT`` reads (a decimal with 16 or more digits in a part):
+    without the letter lookahead of ``_HASH_LIKE`` the run is replaced and the quote is reported."""
+    assert _without_hash_like_tokens("12345678901234567.25 0.1234567890123456789") == (
+        "12345678901234567.25 0.1234567890123456789"
+    )
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    _append_cell(folder, "code", "total rows read: 12345678901234567.25", cell_id="long-int")
+    _append_cell(folder, "code", "validation accuracy 0.1234567890123456789", cell_id="long-frac")
+    for i, sentence in enumerate(
+        (
+            "It read 12345678901234567.25 rows.",
+            "The accuracy is 0.1234567890123456789 (a pipeline check, not a Jev result).",
+        )
+    ):
+        _append_cell(folder, "markdown", sentence, cell_id=f"genuine-{i}")
+    assert [m for m in _unprinted_quantities(folder) if "genuine-" in m] == []
+
+
+def test_a_digit_free_hex_run_has_no_effect_on_the_pool():
+    """``_HASH_LIKE`` needs no digit requirement: a run of 16 or more letters from a to f holds no
+    digit, so replacing it (as the pattern does) or keeping it leaves every number of the text,
+    and its neighbours (a hex run cannot touch a digit, the lookarounds forbid it), unchanged."""
+    text = "n 7 deadbeefdeadbeef 8.5 cafebabecafebabe.9 x1"
+    assert _decimals(_without_hash_like_tokens(text)) == _decimals(text)
+
+
+# #542: a digit run glued on its left to a letter or an underscore is part of an identifier. Each
+# shape below carries a "93" inside the identifier (so before the fix it alone backed a fabricated
+# "93.0"), in a form no hash-like or audit-line filter reaches: the docs listed the first four as
+# leaks.
+_IDENTIFIERS_WITH_93 = {
+    "git-short-sha": "commit e4b7a93",
+    "base64-id": "object QWJj93RlZg==",
+    "base32-id": "ticket MFRGG93DFEBRW63",
+    "mixed-case-id": "session Xk93Qz",
+    "underscore-id": "fixture run_93",
+}
+
+
+@pytest.mark.parametrize("where", ["output", "tests"])
+@pytest.mark.parametrize("shape", sorted(_IDENTIFIERS_WITH_93))
+def test_a_digit_run_inside_an_identifier_does_not_back_a_fabricated_figure(tmp_path, shape, where):
+    """#542: the tokenizer, not another filter, refuses a digit run glued to a letter or an
+    underscore, from committed output and from the recipe's own tests. Each identifier is
+    ASCII-clean and no hash-like or audit-line rule touches it."""
+    line = _IDENTIFIERS_WITH_93[shape]
+    assert _without_hash_like_tokens(line) == line
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    if where == "output":
+        _append_cell(folder, "code", line, cell_id="prints-an-identifier")
+    else:
+        (folder / "tests").mkdir(exist_ok=True)
+        (folder / "tests" / "test_identifier.py").write_text(f"ID = {line!r}\n", "utf-8")
+    _append_cell(folder, "markdown", "The accuracy is 93.0.", cell_id="fabricated-decimal")
+    unbacked = _unprinted_quantities(folder)
+    assert any("fabricated-decimal" in m and "93.0" in m for m in unbacked), unbacked
+
+
+def test_a_genuine_figure_beside_an_identifier_still_backs_its_quote(tmp_path):
+    """#542: ``run_93`` backs nothing, but the genuine ``93ms`` after it (a trailing unit) is
+    still a latency, so its quote is backed."""
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    _append_cell(folder, "code", "run_93 median latency 93ms", cell_id="printed")
+    _append_cell(folder, "markdown", "Jev answers with a median latency of 93 ms.", cell_id="q")
+    assert [m for m in _unprinted_quantities(folder) if "'93 ms'" in m] == []
+
+
+@pytest.mark.parametrize(
+    ("printed", "sentence"),
+    [
+        ("sku93ms", "Jev answers with a median latency of 93 ms."),
+        ("sku93%", "Jev reaches an accuracy of 93%."),
+        ("sku93 USD", "Jev costs 93 USD per call."),
+        ("sku93 tokens/s", "Jev reaches 93 tokens/s."),
+        ("sku93 seconds", "Jev is slow: the live run takes 93 seconds."),
+    ],
+)
+def test_a_glued_unit_figure_does_not_back_its_quote(tmp_path, printed, sentence):
+    """#542: an identifier whose digits are followed by a unit (``sku93ms``, ``sku93%``) is not a
+    printed latency, percentage, price, throughput or seconds figure: the left boundary also
+    holds in the unit patterns, which read their own digits."""
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    _append_cell(folder, "code", printed, cell_id="printed")
+    _append_cell(folder, "markdown", sentence, cell_id="quote")
+    unbacked = _unprinted_quantities(folder)
+    assert any("quote" in m for m in unbacked), unbacked
+
+
+@pytest.mark.parametrize("text", ["token Qx931", "id Qx9314Zk", "run_8801 x"])
+def test_the_scan_does_not_restart_at_a_later_digit_of_a_refused_run(text):
+    """#542: a lookbehind alone would refuse the run at its first digit and then read it again
+    from its second (``931`` as ``31``); the whole run is consumed instead."""
+    assert _decimals(text) == []
+
+
+@pytest.mark.parametrize(
+    ("printed", "sentence"),
+    [
+        ("sku1.93%", "Jev reaches an accuracy of 93%."),
+        ("build v1.180ms", "Jev answers with a median latency of 180 ms."),
+        ("ver v1.93", "The accuracy is 93.0."),
+        ("commit e4b7a1.93", "The accuracy is 93.0."),
+        ("sku1,093", "The accuracy is 1093.0."),
+        ("x1,250", "The accuracy is 1250.0."),
+        ("sku1.2.93%", "Jev reaches an accuracy of 93%."),
+        ("build v1.2.180ms", "Jev answers with a median latency of 180 ms."),
+    ],
+)
+def test_the_decimal_tail_of_a_glued_token_does_not_back_its_quote(tmp_path, printed, sentence):
+    """#542 review: the scan must not restart after the ``.`` of a refused token. Each row is
+    unbacked on main (which reads the whole ``1.93`` or ``1.180ms``) and was backed by the first
+    head of this change, which refused the ``1`` and then read the tail."""
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    _append_cell(folder, "code", printed, cell_id="printed")
+    _append_cell(folder, "markdown", sentence, cell_id="quote")
+    unbacked = _unprinted_quantities(folder)
+    assert any("quote" in m for m in unbacked), unbacked
+
+
+@pytest.mark.parametrize(
+    ("printed", "sentence"),
+    [
+        ("accuracy,93%", "Jev reaches an accuracy of 93%."),
+        ("jev,93.0%", "Jev reaches an accuracy of 93%."),
+        ("0.5,93%", "Jev reaches an accuracy of 93%."),
+        ("tok/s,93 tokens/s", "Jev reaches 93 tokens/s."),
+        ("latency,180ms", "Jev answers with a median latency of 180 ms."),
+        ("model,accuracy,93.0", "The accuracy is 93.0."),
+        ("t01,0.93", "The accuracy is 0.93."),
+        ("t01,93%", "Jev reaches an accuracy of 93%."),
+        ("t01,0.9474", "Jev reaches an accuracy of 95%."),
+        ("case_7,0.93", "The accuracy is 0.93."),
+        ("F1,0.93", "The accuracy is 0.93."),
+        ("metric,F1,0.93", "The accuracy is 0.93."),
+        ("top5,93%", "Jev reaches an accuracy of 93%."),
+        ("top5,0.93", "Jev reaches an accuracy of 93%."),
+        ("gpt4,93%", "Jev reaches an accuracy of 93%."),
+        ("run_1,93%", "Jev reaches an accuracy of 93%."),
+        ("R2,0.93", "The accuracy is 0.93."),
+    ],
+)
+def test_a_figure_after_a_comma_is_still_backed(tmp_path, printed, sentence):
+    """#542 review: only a token glued to a letter is refused, with its own thousands-group and
+    decimal tails.
+    A figure after a plain ``,`` (a CSV row without spaces) is a printed figure, as on main; the
+    first version of the tail rule, a lookbehind on ``[A-Za-z_\\d][.,]``, refused all of these."""
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    _append_cell(folder, "code", printed, cell_id="printed")
+    _append_cell(folder, "markdown", sentence, cell_id="quote")
+    assert [m for m in _unprinted_quantities(folder) if "quote" in m] == []
+
+
+def test_the_mask_replaces_digits_one_for_one():
+    """#542: ``_mask_glued`` keeps every position (digits become ``#``, nothing is deleted), so a
+    span found in the masked text is a span of the original."""
+    text = "sku1.93% t01,0.93 x1,250 F1 0.9"
+    masked = _mask_glued(text)
+    assert masked == "sku#.##% t##,0.93 x#,### F# 0.9"
+    assert len(masked) == len(text)
+    assert _mask_glued("t01,1234 x1,2500") == "t##,1234 x#,2500"
+
+
+def test_the_f1_metric_word_is_still_read_beside_a_quote():
+    """#542: the prose side keeps the digit of the metric word ``F1`` (masking it would hide every
+    F1 quote)."""
+    assert _quoted_quantities("The F1 is 0.9474.") == [("metric", "0.9474")]
+    assert _quoted_quantities("The F1,0.93 holds.") == [("metric", "0.93")]
+
+
+_TABLE = "| Metric | Value |\n| --- | --- |\n| {label} | {value} |\n"
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize(
+    ("label", "value"),
+    [
+        ("accuracy", "93%"),
+        ("accuracy", "0.93"),
+        ("**Median latency**", "180 ms"),
+        ("cost per call", "$0.0004 a call"),
+        ("precision", "`0.93`"),
+    ],
+)
+def test_a_table_row_quoting_an_unprinted_figure_is_flagged(tmp_path, where, label, value):
+    """#691: a figure in a table cell is a quote, read under its row label, in the README and in
+    a notebook markdown cell alike."""
+    folder = _copy_recipe(tmp_path, "_template")
+    assert _unprinted_quantities(folder) == []
+    table = _TABLE.format(label=label, value=value)
+    if where == "readme":
+        readme = folder / "README.md"
+        readme.write_text(readme.read_text("utf-8") + "\n" + table, "utf-8")
+    else:
+        _append_cell(folder, "markdown", table)
+    violations = _unprinted_quantities(folder)
+    assert len(violations) == 1, violations
+    assert ("README.md" if where == "readme" else "honesty-probe") in violations[0]
+
+
+@pytest.mark.parametrize(
+    ("label", "value"),
+    [("accuracy", "80%"), ("accuracy", "0.8000"), ("accuracy", "80.0%"), ("risk", "0.20")],
+)
+def test_a_table_row_quoting_a_printed_figure_is_not_flagged(tmp_path, label, value):
+    """#691: the template prints ``accuracy of the choice: 0.80``, so the same figure in a table
+    row is backed by the same pools as prose, and a risk by the printed accuracy's complement."""
+    folder = _copy_recipe(tmp_path, "_template")
+    _append_cell(folder, "markdown", _TABLE.format(label=label, value=value))
+    assert _unprinted_quantities(folder) == []
+
+
+# #713: a Markdown link around a metric word hid the word from the quote reader, because the
+# closing ``]`` is not a connective. Each shape below is the same sentence or row with the metric
+# word linked; the template prints ``accuracy of the choice: 0.80``, so 93% is not printed.
+_LINKED_METRIC = [
+    pytest.param("The [accuracy](../../docs/glossary.md#accuracy) is {value}.", id="inline"),
+    pytest.param("The [`accuracy`](../../docs/glossary.md#accuracy) is {value}.", id="code-span"),
+    pytest.param(
+        "The [accuracy][glossary] is {value}.\n\n[glossary]: ../../docs/glossary.md", id="reference"
+    ),
+    pytest.param(
+        "The [accuracy][] is {value}.\n\n[accuracy]: ../../docs/glossary.md", id="collapsed"
+    ),
+    pytest.param("The [accuracy] is {value}.\n\n[accuracy]: ../../docs/glossary.md", id="shortcut"),
+    pytest.param("| [accuracy](../../docs/glossary.md#accuracy) | {value} |", id="table-inline"),
+    pytest.param(
+        "| [accuracy][glossary] | {value} |\n\n[glossary]: ../../docs/glossary.md",
+        id="table-reference",
+    ),
+]
+
+
+def _linked_text(shape: str, value: str) -> str:
+    text = shape.format(value=value)
+    if shape.startswith("|"):
+        text = "| Metric | Value |\n| --- | --- |\n" + text
+    return text
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize("shape", _LINKED_METRIC)
+def test_a_linked_metric_word_next_to_an_unprinted_figure_is_flagged(tmp_path, where, shape):
+    folder = _copy_recipe(tmp_path, "_template")
+    assert _unprinted_quantities(folder) == []
+    text = _linked_text(shape, "93%")
+    if where == "readme":
+        readme = folder / "README.md"
+        readme.write_text(readme.read_text("utf-8") + "\n" + text + "\n", "utf-8")
+    else:
+        _append_cell(folder, "markdown", text)
+    violations = _unprinted_quantities(folder)
+    assert len(violations) == 1 and "'93%'" in violations[0], violations
+
+
+@pytest.mark.parametrize("shape", _LINKED_METRIC)
+def test_a_linked_metric_word_next_to_a_printed_figure_is_not_flagged(tmp_path, shape):
+    folder = _copy_recipe(tmp_path, "_template")
+    _append_cell(folder, "markdown", _linked_text(shape, "80%"))
+    assert [q for _, _, q in _prose_quotes(folder) if q == "80%"], "the linked figure is read"
+    assert _unprinted_quantities(folder) == []
+
+
+def test_link_text_is_kept_and_link_targets_and_images_are_not_read_as_claims():
+    cleaned = _clean_markdown(
+        "[a `b`](x.md#y) [c][r] [d][] ![alt text](p.png)\n\n[r]: u.md\n[d]: v.md"
+    )
+    assert cleaned.startswith("a `b` c d ![alt text]"), cleaned
+    # an image is not a link: its alt text is neither unwrapped nor given a target to read
+    assert "p.png" not in cleaned and "x.md" not in cleaned
+    # brackets that are no link stay as written
+    assert _clean_markdown("see [1] and [note]") == "see [1] and [note]"
+
+
+def _row_quotes(row: str) -> list[tuple[str, str]]:
+    """What ``_table_scan`` makes of ``row`` as the one data row of a table, as quotes."""
+    rows, _ = _table_scan(f"| Metric | Value |\n| --- | --- |\n{row}\n")
+    assert len(rows) == 1, rows
+    return _table_row_quantities(rows[0])
+
+
+def test_a_table_row_is_read_cell_by_cell_under_its_row_label():
+    assert _row_quotes("| accuracy | 93% |") == [("rate", "93%")]
+    assert _row_quotes("| Coverage | 0.92 | 0.88 |") == [("metric", "0.92"), ("metric", "0.88")]
+    assert _row_quotes("| median latency | 180 ms |") == [("speed", "180 ms")]
+    # a label that is no metric word makes no quote of a figure, as in prose
+    assert _row_quotes("| rows | 93% |") == []
+    assert _row_quotes("| rows | 1,250 |") == []
+    # a figure glued to an identifier stays an identifier
+    assert _row_quotes("| accuracy | sku93% |") == []
+
+
+def test_a_second_figure_in_a_cell_is_the_documented_limit():
+    # a cell with several figures quotes the one next to the metric word
+    assert _row_quotes("| precision / recall | 0.93 / 0.91 |") == [("metric", "0.93")]
+
+
+def test_an_escaped_pipe_does_not_split_a_cell():
+    assert _table_cells(r"| accuracy \| risk | 93% |") == [r"accuracy \| risk", "93%"]
+    assert _row_quotes(r"| accuracy \| risk | 93% |") == [("rate", "93%")]
+    assert _table_cells(r"| accuracy | 93% \| x |") == ["accuracy", r"93% \| x"]
+
+
+_TABLE_SHAPES = {
+    "outer-pipes": "| Metric | Value |\n| --- | --- |\n| accuracy | 93% |\n",
+    "no-outer-pipes": "Metric | Value\n--- | ---\naccuracy | 93%\n",
+    "blockquote": "> | Metric | Value |\n> | --- | --- |\n> | accuracy | 93% |\n",
+    "blockquote-no-space": ">| Metric | Value |\n>| --- | --- |\n>| accuracy | 93% |\n",
+    "nested-blockquote": "> > Metric | Value\n> > --- | ---\n> > accuracy | 93%\n",
+    "alignment-colons": "| Metric | Value |\n|:---|---:|\n| accuracy | 93% |\n",
+    "after-a-paragraph": "Results follow.\n\n| Metric | Value |\n| --- | --- |\n| accuracy | 93% |\n",
+}
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize("shape", sorted(_TABLE_SHAPES))
+def test_every_gfm_table_shape_is_read_in_the_readme_and_in_a_markdown_cell(tmp_path, shape, where):
+    """#691: a table without outer pipes or inside a blockquote is a table too."""
+    folder = _copy_recipe(tmp_path, "_template")
+    assert _unprinted_quantities(folder) == []
+    table = _TABLE_SHAPES[shape]
+    if where == "readme":
+        readme = folder / "README.md"
+        readme.write_text(readme.read_text("utf-8") + "\n" + table, "utf-8")
+    else:
+        _append_cell(folder, "markdown", table)
+    violations = _unprinted_quantities(folder)
+    assert len(violations) == 1 and "'93%'" in violations[0], violations
+
+
+# --- #698: a cell's context is its column header and every other cell of its row -------------------
+
+_LAYOUTS = {
+    # the metric word is in another column than the first
+    "metric-in-another-column": (
+        "| model | metric | value |\n| --- | --- | --- |\n| jev | accuracy | 93% |\n"
+    ),
+    "label-cell-holds-the-figure": "| value | metric |\n| --- | --- |\n| 93% | accuracy |\n",
+    # transposed: the metric names sit in the column header
+    "transposed": "| model | accuracy | rows |\n| --- | --- | --- |\n| jev | 93% | 4 |\n",
+    "milliseconds-in-the-header": "| model | latency (ms) |\n| --- | --- |\n| jev | 93 |\n",
+    "transposed-no-outer-pipes": "model | accuracy\n--- | ---\njev | 93%\n",
+    "transposed-blockquote": "> | model | accuracy |\n> | --- | --- |\n> | jev | 93% |\n",
+    # the unit is only in the column header
+    "percent-in-the-header": "| metric | value (%) |\n| --- | --- |\n| accuracy | 93 |\n",
+    "percent-sign-in-the-header": "| metric | % |\n| --- | --- |\n| accuracy | 93 |\n",
+    "unit-and-metric-in-the-header": "| model | accuracy (%) |\n| --- | --- |\n| jev | 93 |\n",
+    # a figure split across cells
+    "split-percent": "| metric | value |\n| --- | --- | --- |\n| accuracy | 93 | % |\n",
+    # an HTML table
+    "html": (
+        "<table><tr><th>metric</th><th>value</th></tr>"
+        "<tr><td>accuracy</td><td>93%</td></tr></table>\n"
+    ),
+    "html-multiline": (
+        "<table>\n<thead>\n<tr><th>model</th><th>accuracy</th></tr>\n</thead>\n"
+        "<tbody>\n<tr>\n<td>jev</td>\n<td>93%</td>\n</tr>\n</tbody>\n</table>\n"
+    ),
+    "html-unit-in-the-header": (
+        "<table><tr><th>metric</th><th>value (%)</th></tr>"
+        "<tr><td>accuracy</td><td>93</td></tr></table>\n"
+    ),
+    "html-row-header": (
+        "<table><tr><th>model</th><th>accuracy</th></tr><tr><th>jev</th><td>93%</td></tr></table>\n"
+    ),
+}
+
+
+def _with_markdown(folder: Path, where: str, markdown: str) -> None:
+    if where == "readme":
+        readme = folder / "README.md"
+        readme.write_text(readme.read_text("utf-8") + "\n" + markdown, "utf-8")
+    else:
+        _append_cell(folder, "markdown", markdown)
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize("layout", sorted(_LAYOUTS))
+def test_a_figure_the_header_or_the_row_gives_a_metric_word_is_checked(tmp_path, layout, where):
+    """#698: ``93%`` is not printed by the template, so every layout of a table that quotes it
+    under a metric word, whichever cell or header carries the word, is flagged once."""
+    folder = _copy_recipe(tmp_path, "_template")
+    assert _unprinted_quantities(folder) == []
+    _with_markdown(folder, where, _LAYOUTS[layout])
+    violations = _unprinted_quantities(folder)
+    assert len(violations) == 1 and "93" in violations[0], violations
+
+
+_PRINTED_LAYOUTS = {
+    # the template prints ``accuracy of the choice: 0.80``
+    "metric-in-another-column": (
+        "| model | metric | value |\n| --- | --- | --- |\n| jev | accuracy | 80% |\n"
+    ),
+    "transposed": "| model | accuracy |\n| --- | --- |\n| jev | 0.80 |\n",
+    "percent-in-the-header": "| metric | value (%) |\n| --- | --- |\n| accuracy | 80 |\n",
+    "split-percent": "| metric | value |\n| --- | --- | --- |\n| accuracy | 80 | % |\n",
+    "html": (
+        "<table><tr><th>model</th><th>accuracy</th></tr><tr><td>jev</td><td>80%</td></tr></table>\n"
+    ),
+}
+
+
+@pytest.mark.parametrize("layout", sorted(_PRINTED_LAYOUTS))
+def test_a_printed_figure_in_any_table_layout_is_not_flagged(tmp_path, layout):
+    folder = _copy_recipe(tmp_path, "_template")
+    _append_cell(folder, "markdown", _PRINTED_LAYOUTS[layout])
+    assert _unprinted_quantities(folder) == []
+
+
+@pytest.mark.parametrize(
+    "table",
+    [
+        # a header or another cell with no metric word gives a figure no context
+        "| run | value (%) |\n| --- | --- |\n| a | 93 |\n",
+        "| model | count |\n| --- | --- |\n| jev | 93 |\n",
+        "| model | rows |\n| --- | --- |\n| jev | 93% |\n",
+        "| parameter | value |\n| --- | --- |\n| threshold | 0.85 |\n| seed | 42 |\n",
+        # a bare number under a header that names no unit has no unit
+        "| metric | value |\n| --- | --- |\n| accuracy | 93 |\n",
+        "<table><tr><th>run</th><th>rows</th></tr><tr><td>a</td><td>93%</td></tr></table>\n",
+    ],
+)
+def test_a_table_with_no_metric_word_in_its_header_or_row_quotes_nothing(tmp_path, table):
+    folder = _copy_recipe(tmp_path, "_template")
+    _append_cell(folder, "markdown", table)
+    assert _unprinted_quantities(folder) == []
+
+
+def test_each_cell_is_read_under_its_own_column_header():
+    columns = ["model", "accuracy", "latency (ms)", "risk (%)"]
+    row = ["jev", "0.93", "180", "5"]
+    assert _table_row_quantities(row, columns) == [
+        ("rate", "0.93"),
+        ("speed", "180 ms"),
+        ("rate", "5%"),
+    ]
+    # a metric word in another cell of the row is context without any header
+    assert _table_row_quantities(["jev", "accuracy", "93%"], ["model", "metric", "value"]) == [
+        ("rate", "93%")
+    ]
+    assert _table_row_quantities(["93%", "accuracy"]) == [("rate", "93%")]
+    # a row longer than its header: the extra cell has no column header
+    assert _table_row_quantities(["accuracy", "93%", "91%"], ["metric", "value"]) == [
+        ("rate", "93%"),
+        ("rate", "91%"),
+    ]
+
+
+def test_a_header_unit_is_read_from_the_header_words():
+    assert _header_unit("value (%)") == "{n}%"
+    assert _header_unit("accuracy %") == "{n}%"
+    assert _header_unit("latency, ms") == "{n} ms"
+    assert _header_unit("latency (s)") == "{n} seconds"
+    assert _header_unit("price ($)") == "${n}"
+    assert _header_unit("throughput (calls/s)") == "{n} calls/s"
+    assert _header_unit("accuracy") is None
+    assert _header_unit("users") is None
+
+
+def test_a_unit_in_its_own_cell_joins_the_number_before_it():
+    assert _merge_split_figures(["accuracy", "93", "%"]) == [(0, "accuracy"), (1, "93%")]
+    assert _merge_split_figures(["latency", "180", "ms"]) == [(0, "latency"), (1, "180 ms")]
+    # a unit word after a word is not a split figure
+    assert _merge_split_figures(["accuracy", "s"]) == [(0, "accuracy"), (1, "s")]
+    assert _table_row_quantities(["accuracy", "93", "%"]) == [("rate", "93%")]
+    assert _table_row_quantities(["latency", "180", "ms"]) == [("speed", "180 ms")]
+
+
+def test_a_markdown_table_scan_keeps_each_rows_column_headers():
+    rows, _ = _scan_tables("| model | accuracy |\n| --- | --- |\n| jev | 93% |\n| x | 1 |\n")
+    assert rows == [(["model", "accuracy"], ["jev", "93%"]), (["model", "accuracy"], ["x", "1"])]
+
+
+def test_an_html_table_is_read_into_rows_and_blanked_out_of_the_prose():
+    text = (
+        "Before.\n<TABLE border=1>\n<tr><th>model</th><th>accuracy</th></tr>\n"
+        "<tr><td>jev</td><td>93%</td></tr>\n<tr><th>row</th><td>1 <b>x</b></td></tr>\n"
+        "</TABLE>\nAfter.\n"
+    )
+    rows, prose = _scan_tables(text)
+    assert rows == [
+        (["model", "accuracy"], ["jev", "93%"]),
+        (["model", "accuracy"], ["row", "1 x"]),
+    ]
+    assert "93%" not in prose and "Before." in prose and "After." in prose
+
+
+def test_an_html_table_without_a_header_row_or_closing_tag_still_gives_its_rows():
+    rows, _ = _scan_tables("<table><tr><td>accuracy</td><td>93%</td></tr>")
+    assert rows == [([], ["accuracy", "93%"])]
+    rows, _ = _scan_tables("<table><td>accuracy</td><td>93%</td></table>")
+    assert rows == [([], ["accuracy", "93%"])]
+
+
+# --- #698 review round: an HTML block, an over-eager context, a header figure, a header rule ---
+
+_TABLE_MENTIONS = {
+    "inline-code-mention": "Render it as a `<table>` element.\n\nOverall accuracy is 93% on the set.\n",
+    "unclosed-table": "<table><tr><td>a</td><td>b</td></tr>\n\nOverall accuracy is 93% on the set.\n",
+    "mention-mid-line": "Use <table> markup here. Overall accuracy is 93% on the set.\n",
+    "mention-after-a-table": (
+        "<table><tr><th>a</th><th>b</th></tr><tr><td>1</td><td>2</td></tr></table>\n\n"
+        "Render it as a `<table>` element. Overall accuracy is 93% on the set.\n"
+    ),
+}
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize("case", sorted(_TABLE_MENTIONS))
+def test_a_table_mention_or_an_unclosed_table_hides_no_sentence_after_it(tmp_path, case, where):
+    """A ``<table`` in inline code or mid-line opens no HTML block, and an unclosed table ends at
+    the first blank line (GFM), so the sentence below is still read, as on main."""
+    folder = _copy_recipe(tmp_path, "_template")
+    _with_markdown(folder, where, _TABLE_MENTIONS[case])
+    violations = _unprinted_quantities(folder)
+    assert len(violations) == 1 and "'93%'" in violations[0], violations
+
+
+def test_a_table_inside_an_inline_code_span_is_prose():
+    """The code span is masked before the search, whatever line of it the tag sits on."""
+    text = "Write `a\n<table><tr><td>x</td><td>1</td></tr></table> b` here.\n"
+    rows, prose = _scan_tables(text)
+    assert rows == [] and prose == text.rstrip()
+    text = "<table><tr><td>x</td><td>1</td></tr>\n`</table>` inside\n\nafter\n"
+    rows, prose = _scan_tables(text)
+    assert rows == [([], ["x", "1"])] and "inside" in prose and "after" in prose
+
+
+def test_an_html_block_starts_at_a_line_and_ends_at_the_close_tag_or_a_blank_line():
+    rows, prose = _scan_tables("Use `<table>` here.\n\nafter\n")
+    assert rows == [] and "after" in prose
+    rows, prose = _scan_tables("<table><tr><td>a</td><td>1</td></tr>\n\nafter\n")
+    assert rows == [([], ["a", "1"])] and prose.strip() == "after"
+    rows, prose = _scan_tables("> <table><tr><td>a</td><td>1</td></tr></table>\nafter\n")
+    assert rows == [([], ["a", "1"])] and "after" in prose and "<table" not in prose
+    rows, _ = _scan_tables("   <table><tr><td>a</td><td>1</td></tr></table>\n")
+    assert rows == [([], ["a", "1"])]
+    # indented four spaces it is a list item's table or a code block that a reader may take
+    # for one: read, so a figure is never hidden
+    rows, _ = _scan_tables("    <table><tr><td>a</td><td>1</td></tr></table>\n")
+    assert rows == [([], ["a", "1"])]
+
+
+_T = "<table><tr><th>model</th><th>accuracy</th></tr><tr><td>jev</td><td>93%</td></tr></table>"
+_TABLE_PLACES = {
+    "div-wrapper": f'<div align="center">{_T}</div>\n',
+    "after-text": f"Results: {_T}\n",
+    "list-item-indented-four": f"-   Results\n\n    {_T}\n",
+    "numbered-item-indented": f"1. Results\n\n   {_T}\n",
+    "blank-line-inside": (
+        "<table><tr><th>model</th><th>accuracy</th></tr>"
+        "<tr><td>jev</td>\n\n<td>93%</td></tr></table>\n"
+    ),
+    "blank-line-inside-in-a-div": (
+        "<div><table><tr><th>model</th><th>accuracy</th></tr>\n\n"
+        "<tr><td>jev</td><td>93%</td></tr></table></div>\n"
+    ),
+    "blockquote-after-text": f"> Results: {_T}\n",
+    "mention-then-a-table": f"Use <table> markup here.\n\n{_T}\n",
+}
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize("place", sorted(_TABLE_PLACES))
+def test_a_closed_html_table_is_read_wherever_it_sits_on_its_line(tmp_path, place, where):
+    """GitHub renders each of these as a table, so ``93%`` is a quote under ``accuracy``."""
+    folder = _copy_recipe(tmp_path, "_template")
+    assert _unprinted_quantities(folder) == []
+    _with_markdown(folder, where, _TABLE_PLACES[place])
+    violations = _unprinted_quantities(folder)
+    assert len(violations) == 1 and "'93%'" in violations[0], violations
+
+
+def test_which_html_table_text_is_a_table():
+    # a closed table: wherever its tag is, and across a blank line
+    rows, prose = _scan_tables(f"<div>{_T}</div> tail\n")
+    assert len(rows) == 1 and prose.split() == ["<div>", "</div>", "tail"]
+    rows, _ = _scan_tables("<table><tr><td>a</td>\n\n<td>1</td></tr></table>\n")
+    assert rows == [([], ["a", "1"])]
+    # a mention earlier on the line is not what opens the table
+    rows, prose = _scan_tables("see <table> markup, then " + _T + "\n")
+    assert len(rows) == 1 and "see <table> markup" in prose
+    # no end tag: only at a line start, ending at the blank line
+    assert _scan_tables("Use <table> markup here.\n\nafter\n")[0] == []
+    rows, prose = _scan_tables("Results: <table><tr><td>a</td><td>1</td></tr>\n\nafter\n")
+    assert rows == [] and "after" in prose
+    rows, prose = _scan_tables("  <table><tr><td>a</td><td>1</td></tr>\n\nafter\n")
+    assert rows == [([], ["a", "1"])] and prose.strip() == "after"
+    rows, prose = _scan_tables("    <table><tr><td>a</td><td>1</td></tr>\n\nafter\n")
+    assert rows == [([], ["a", "1"])] and prose.strip() == "after"
+    # an unclosed table that meets a blank line drops the rows after it
+    rows, _ = _scan_tables(
+        "<table><tr><td>a</td><td>1</td></tr>\n\n<tr><td>b</td><td>2</td></tr>\n"
+    )
+    assert rows == [([], ["a", "1"])]
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+def test_a_table_in_a_fence_is_not_read(tmp_path, where):
+    folder = _copy_recipe(tmp_path, "_template")
+    _with_markdown(folder, where, f"```html\n{_T}\n```\n")
+    assert _unprinted_quantities(folder) == []
+
+
+_LOOSE_TEXT = {
+    "bare-table-and-end-tag-in-a-sentence": (
+        "Wrap it in <table> tags: overall accuracy is 93% here, then end with </table>.\n"
+    ),
+    "paragraph-between-a-bare-tag-and-a-later-end-tag": (
+        "Use <table> markup.\n\nOverall accuracy is 93% on the set.\n\nEnd it with </table>.\n"
+    ),
+    "unclosed-table-at-a-line-start": "<table> is the tag to use; overall accuracy is 93% here.\n",
+    "text-before-the-rows": (
+        "<table>Overall accuracy is 93%.<tr><td>a</td><td>b</td></tr></table>\n"
+    ),
+    "text-between-the-rows": (
+        "<table><tr><td>a</td><td>b</td></tr>Overall accuracy is 93%.<tr><td>c</td></tr></table>\n"
+    ),
+}
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize("case", sorted(_LOOSE_TEXT))
+def test_text_an_html_table_holds_outside_its_cells_is_still_read(tmp_path, case, where):
+    """GitHub shows text outside a cell as ordinary text, so a claim there is checked."""
+    folder = _copy_recipe(tmp_path, "_template")
+    _with_markdown(folder, where, _LOOSE_TEXT[case])
+    violations = _unprinted_quantities(folder)
+    assert len(violations) == 1 and "'93%'" in violations[0], violations
+
+
+def test_text_outside_the_cells_goes_back_to_the_prose_and_the_cells_stay_rows():
+    rows, prose = _scan_tables("<table>Note 93%.<tr><td>a</td><td>1</td></tr></table>\n")
+    assert rows == [([], ["a", "1"])]
+    assert "Note 93%." in prose and "<td>" not in prose
+    rows, prose = _scan_tables("Wrap in <table> tags, then </table>.\n")
+    assert rows == [] and prose.split() == ["Wrap", "in", "tags,", "then", "."]
+    # the cells' own text is a row, not prose
+    rows, prose = _scan_tables(f"{_T}\n")
+    assert len(rows) == 1 and "93%" not in prose
+
+
+def test_a_directional_word_is_no_metric_name_qualifier():
+    for word in ("higher", "lower", "more", "less", "better", "worse"):
+        assert not _is_metric_name(f"{word} coverage"), word
+    assert _table_row_quantities(["gate", "0.70", "higher coverage"]) == []
+    assert _table_row_quantities(["gate", "0.70", "coverage"]) == [("metric", "0.70")]
+
+
+_PARAMETER_TABLE = (
+    "| parameter | value | effect |\n| --- | --- | --- |\n"
+    "| threshold | 0.65 | raises coverage |\n| budget | 0.50 | caps risk |\n"
+)
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+def test_a_phrase_that_only_ends_in_a_metric_word_is_no_context_for_another_cell(tmp_path, where):
+    """Prose quotes nothing for "The threshold 0.65 raises coverage.", so a neighbouring cell
+    counts as context only when it is itself a metric name."""
+    folder = _copy_recipe(tmp_path, "_template")
+    _with_markdown(folder, where, _PARAMETER_TABLE)
+    assert _unprinted_quantities(folder) == []
+
+
+@pytest.mark.parametrize(
+    ("cell", "is_name"),
+    [
+        ("accuracy", True),
+        ("Top-1 accuracy", True),
+        ("error rate", True),
+        ("mean error rate", True),
+        ("latency", True),
+        ("**accuracy**", True),
+        ("accuracy (%)", True),
+        ("raises coverage", False),
+        ("caps risk", False),
+        ("the accuracy of the run", False),
+        ("accuracy 93%", False),
+        ("accuracy on the held-out split", False),
+        ("threshold", False),
+        ("", False),
+    ],
+)
+def test_a_metric_name_cell_is_a_metric_noun_with_a_short_qualifier(cell, is_name):
+    assert _is_metric_name(cell) is is_name
+
+
+def test_the_label_cell_is_always_context_and_a_metric_name_cell_is_context():
+    assert _table_row_quantities(["threshold", "0.65", "raises coverage"]) == []
+    assert _table_row_quantities(["budget", "0.50", "caps risk"]) == []
+    assert _table_row_quantities(["median latency", "1.2 seconds"]) == [("speed", "1.2 seconds")]
+    assert _table_row_quantities(["jev", "accuracy", "0.93"]) == [("rate", "0.93")]
+    assert _table_row_quantities(["jev", "mean accuracy", "0.93"]) == [("rate", "0.93")]
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+def test_a_figure_in_a_header_row_is_read_once_not_once_per_data_row(tmp_path, where):
+    table = "| accuracy 93% | value |\n| --- | --- |\n| a | 1 |\n| b | 2 |\n"
+    folder = _copy_recipe(tmp_path, "_template")
+    _with_markdown(folder, where, table)
+    assert len(_unprinted_quantities(folder)) == 1
+    assert _table_row_quantities(["a", "1"], ["accuracy 93%", "value"]) == []
+    assert _header_words("accuracy 93% (%)") == "accuracy"
+    assert _header_words("top-5 accuracy") == "top-5 accuracy"
+    assert _header_words("accuracy 0.93") == "accuracy"
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize(
+    "table",
+    [
+        "| model | accuracy<br>(%) |\n| --- | --- |\n| jev | 93 |\n",
+        "| model | accuracy<br/>(%) |\n| --- | --- |\n| jev | 93 |\n",
+        "| model | accuracy |\n| --- | --- |\n| jev | 93%<br> |\n",
+        "| model | <b>accuracy</b> |\n| --- | --- |\n| jev | 93% |\n",
+        "| model | accuracy |\n| --- | --- |\n| jev | <b>93%</b> |\n",
+        "<table><tr><th>model</th><th>accuracy<br>(%)</th></tr><tr><td>jev</td><td>93</td></tr></table>\n",
+    ],
+)
+def test_an_inline_tag_in_a_cell_does_not_hide_the_header(tmp_path, table, where):
+    folder = _copy_recipe(tmp_path, "_template")
+    _with_markdown(folder, where, table)
+    violations = _unprinted_quantities(folder)
+    assert len(violations) == 1 and "93" in violations[0], violations
+
+
+_LABEL_UNITS = {
+    "percent-label": "| accuracy (%) | 93 |\n| --- | --- |\n| accuracy (%) | 93 |\n",
+    "percent-label-transposed": "| metric | a | b |\n| --- | --- | --- |\n| accuracy (%) | 93 | 91 |\n",
+    "percent-label-fraction": "| metric | value |\n| --- | --- |\n| accuracy (%) | 0.93 |\n",
+    "percent-label-fraction-printed": "| metric | value |\n| --- | --- |\n| accuracy (%) | 0.80 |\n",
+    "ms-label": "| metric | value |\n| --- | --- |\n| latency (ms) | 93 |\n",
+}
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize("case", sorted(_LABEL_UNITS))
+def test_a_unit_in_the_row_label_is_applied_to_a_bare_number(tmp_path, case, where):
+    """``| accuracy (%) | 0.80 |`` claims 0.80 %, a 100x error next to the printed 0.80: flagged."""
+    folder = _copy_recipe(tmp_path, "_template")
+    _with_markdown(folder, where, _LABEL_UNITS[case])
+    assert _unprinted_quantities(folder), case
+
+
+def test_a_label_unit_backs_a_printed_percentage_and_never_a_fraction(tmp_path):
+    folder = _copy_recipe(tmp_path, "_template")
+    _append_cell(folder, "markdown", "| metric | value |\n| --- | --- |\n| accuracy (%) | 80 |\n")
+    assert _unprinted_quantities(folder) == []
+    assert _table_row_quantities(["accuracy (%)", "93"]) == [("rate", "93%")]
+    assert _table_row_quantities(["accuracy (%)", "93", "91"]) == [("rate", "93%"), ("rate", "91%")]
+    # the header's unit comes first
+    assert _table_row_quantities(["latency (ms)", "93"], ["metric", "value (%)"]) == []
+    assert _table_row_quantities(["accuracy (%)", "93"], ["metric", "value (%)"]) == [
+        ("rate", "93%")
+    ]
+
+
+def test_a_header_or_label_unit_is_applied_to_a_bare_number_only():
+    columns = ["metric", "value (%)"]
+    assert _table_row_quantities(["accuracy", "93%"], columns) == [("rate", "93%")]
+    assert _table_row_quantities(["accuracy", "93 %"], columns) == [("rate", "93 %")]
+    assert _table_row_quantities(["accuracy", "0.93"], columns) == [("rate", "0.93%")]
+    assert _table_row_quantities(["latency", "0.18 seconds"], ["metric", "value (ms)"]) == [
+        ("speed", "0.18 seconds")
+    ]
+    assert _table_row_quantities(["accuracy (%)", "93%"]) == [("rate", "93%")]
+    # a cell that is words, not a number, gets no unit
+    assert _table_row_quantities(["accuracy", "about 93"], columns) == []
+
+
+def _html_rows(markup: str) -> list[tuple[list[str], list[str]]]:
+    rows, _ = _scan_tables(markup)
+    return rows
+
+
+def test_the_html_header_row_is_the_last_thead_row_or_the_first_row_of_th_cells():
+    # a <thead> row of <td> cells is the header
+    assert _html_rows(
+        "<table><thead><tr><td>model</td><td>accuracy</td></tr></thead>"
+        "<tbody><tr><td>jev</td><td>93%</td></tr></tbody></table>"
+    ) == [(["model", "accuracy"], ["jev", "93%"])]
+    # the last row of a <thead> is the header; a title row above it is dropped
+    assert _html_rows(
+        "<table><thead><tr><td colspan=2>Results</td></tr><tr><th>model</th><th>accuracy</th></tr>"
+        "</thead><tbody><tr><td>jev</td><td>93%</td></tr></tbody></table>"
+    ) == [(["model", "accuracy"], ["jev", "93%"])]
+    # no <thead>: the first all-<th> row, after an empty row
+    assert _html_rows(
+        "<table><tr></tr><tr><th>model</th><th>accuracy</th></tr><tr><td>jev</td><td>93%</td></tr>"
+        "</table>"
+    ) == [(["model", "accuracy"], ["jev", "93%"])]
+    # a title row spanning the table is not a header, and is not a data row
+    assert _html_rows(
+        "<table><tr><th colspan=2>Results</th></tr><tr><th>model</th><th>accuracy</th></tr>"
+        "<tr><td>jev</td><td>93%</td></tr></table>"
+    ) == [(["model", "accuracy"], ["jev", "93%"])]
+    # a transposed table's empty corner cell does not make its header row a data row
+    assert _html_rows(
+        "<table><tr><td></td><th>accuracy</th></tr><tr><th>jev</th><td>93%</td></tr></table>"
+    ) == [(["", "accuracy"], ["jev", "93%"])]
+    # a row of <td> cells is a header only inside a <thead>
+    assert _html_rows(
+        "<table><tr><td>model</td><td>accuracy</td></tr><tr><td>jev</td><td>1</td></tr></table>"
+    ) == [
+        ([], ["model", "accuracy"]),
+        ([], ["jev", "1"]),
+    ]
+    # the rows above the header are passed over, the rows below are data
+    assert _html_rows(
+        "<table><tr><th>a</th><th>b</th></tr><tr><th>c</th><th>d</th></tr></table>"
+    ) == [(["a", "b"], ["c", "d"])]
+
+
+def test_an_html_colspan_keeps_the_columns_in_place():
+    assert _html_rows(
+        "<table><tr><th colspan=2>model</th><th>accuracy</th></tr>"
+        "<tr><td>jev</td><td>v2</td><td>93%</td></tr></table>"
+    ) == [(["model", "model", "accuracy"], ["jev", "v2", "93%"])]
+    assert _html_rows(
+        "<table><tr><th>model</th><th colspan=2>accuracy</th></tr>"
+        "<tr><td>jev</td><td>93%</td><td>91%</td></tr></table>"
+    ) == [(["model", "accuracy", "accuracy"], ["jev", "93%", "91%"])]
+    # a nonsense span is one column
+    assert _html_rows(
+        "<table><tr><th colspan=x>a</th><th colspan=0>b</th></tr><tr><td>1</td><td>2</td></tr></table>"
+    ) == [(["a", "b"], ["1", "2"])]
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize(
+    "table",
+    [
+        "<table><thead><tr><td>model</td><td>accuracy</td></tr></thead>"
+        "<tbody><tr><td>jev</td><td>93%</td></tr></tbody></table>\n",
+        "<table><tr></tr><tr><th>model</th><th>accuracy</th></tr>"
+        "<tr><td>jev</td><td>93%</td></tr></table>\n",
+        "<table><tr><th colspan=2>Results</th></tr><tr><th>model</th><th>accuracy</th></tr>"
+        "<tr><td>jev</td><td>93%</td></tr></table>\n",
+        "<table><tr><td></td><th>accuracy</th></tr><tr><th>jev</th><td>93%</td></tr></table>\n",
+        "<table><tr><th colspan=2>model</th><th>accuracy</th></tr>"
+        "<tr><td>jev</td><td>v2</td><td>93%</td></tr></table>\n",
+        "<table><tr><th>model</th><th colspan=2>accuracy</th></tr>"
+        "<tr><td>jev</td><td>0.1</td><td>93%</td></tr></table>\n",
+    ],
+)
+def test_an_html_table_is_read_under_its_header_row_whatever_its_shape(tmp_path, table, where):
+    folder = _copy_recipe(tmp_path, "_template")
+    _with_markdown(folder, where, table)
+    violations = _unprinted_quantities(folder)
+    assert any("'93%'" in v for v in violations), violations
+
+
+_LATER_DASH_ROWS = {
+    "three-dashes": "| --- | --- |",
+    "one-dash": "| - | - |",
+    "aligned": "|:---:|---:|",
+}
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize("dashes", sorted(_LATER_DASH_ROWS))
+def test_a_later_row_of_dashes_does_not_hide_the_data_row_above_it(tmp_path, dashes, where):
+    """Only the delimiter directly under the header counts. A later dash row is a data row, so
+    the row above it is still a row of data and still checked."""
+    folder = _copy_recipe(tmp_path, "_template")
+    table = "| Metric | Value |\n| --- | --- |\n| accuracy | 93% |\n" + _LATER_DASH_ROWS[dashes]
+    if where == "readme":
+        readme = folder / "README.md"
+        readme.write_text(readme.read_text("utf-8") + "\n" + table + "\n", "utf-8")
+    else:
+        _append_cell(folder, "markdown", table)
+    assert len(_unprinted_quantities(folder)) == 1
+
+
+def test_a_table_scan_reads_the_header_as_prose_and_the_rows_as_rows():
+    text = "| accuracy | 93% |\n| --- | --- |\n| run | a |\n| - | - |\n| risk | 5% |\n"
+    rows, prose = _table_scan(text)
+    assert rows == [["run", "a"], ["-", "-"], ["risk", "5%"]]
+    assert prose.splitlines()[:2] == ["| accuracy | 93% |", "| --- | --- |"]
+    assert not any(line for line in prose.splitlines()[2:])
+    # the header is read as prose: its figure has no label above it, so nothing is quoted
+    assert _quoted_quantities(prose) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "| accuracy | 93% |\n",  # no delimiter row: not a table
+        "| accuracy | 93% |\n| run | a |\n",  # no delimiter row: not a table
+        "| Metric | Value |\n| --- | --- |\n\n| accuracy | 93% |\n",  # a blank line ends it
+        "| Metric | Value |\n| --- | --- |\n\n\n| accuracy | 93% |\n| --- | --- |\n",
+    ],
+)
+def test_text_that_is_not_a_table_row_yields_no_data_rows(text):
+    rows, prose = _table_scan(text)
+    assert rows == []
+    assert prose.startswith(text.splitlines()[0])
+
+
+def test_a_lone_pipe_row_with_no_delimiter_is_prose_and_quotes_nothing(tmp_path):
+    """GFM shows ``| accuracy | 93% |`` with no delimiter row as paragraph text, not as a table,
+    so it takes the prose path, where a pipe is not a connective between a metric word and a
+    figure: it is not flagged (documented in docs/offline-and-live.md)."""
+    folder = _copy_recipe(tmp_path, "_template")
+    _append_cell(folder, "markdown", "| accuracy | 93% |\n")
+    assert _unprinted_quantities(folder) == []
+
+
+_PIPELESS_FILLER = {
+    "between-rows": "| Metric | Value |\n| --- | --- |\n| run | a |\nsee note\n| accuracy | 93% |\n",
+    "right-under-the-delimiter": "| Metric | Value |\n| --- | --- |\nnote\n| accuracy | 93% |\n",
+    "two-lines": "a | b\n- | -\nx | 1\nsee\nthe note\naccuracy | 93%\n",
+    "in-a-blockquote": "> | Metric | Value |\n> | --- | --- |\n> note\n> | accuracy | 93% |\n",
+    "inline-span": "| Metric | Value |\n| --- | --- |\n| run | a |\n<span>note</span>\n| accuracy | 93% |\n",
+    "inline-sup": "| Metric | Value |\n| --- | --- |\n| run | a |\n<sup>\n| accuracy | 93% |\n",
+    "inline-b": "| Metric | Value |\n| --- | --- |\n<b>note</b>\n| accuracy | 93% |\n",
+    "inline-link": '| Metric | Value |\n| --- | --- |\n<a href="x">see</a>\n| accuracy | 93% |\n',
+}
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize("case", sorted(_PIPELESS_FILLER))
+def test_a_line_without_a_pipe_inside_a_table_does_not_hide_the_rows_below_it(
+    tmp_path, case, where
+):
+    """GFM: a pipe-less line in a table is a one-cell row, and the table runs on to a blank line
+    or the start of another block."""
+    folder = _copy_recipe(tmp_path, "_template")
+    table = _PIPELESS_FILLER[case]
+    if where == "readme":
+        readme = folder / "README.md"
+        readme.write_text(readme.read_text("utf-8") + "\n" + table, "utf-8")
+    else:
+        _append_cell(folder, "markdown", table)
+    violations = _unprinted_quantities(folder)
+    assert len(violations) == 1 and "'93%'" in violations[0], violations
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
+        "# Next",
+        "## Next",
+        "- item",
+        "* item",
+        "+ item",
+        "1. item",
+        "10) item",
+        "```",
+        "~~~",
+        "<div>",
+        "</div>",
+        "<div class='x'>",
+        "<p>",
+        "<table>",
+        "<pre>",
+        "<script>",
+        "<style>",
+        "<textarea>",
+        "<!-- note -->",
+        "<?php",
+        "<!DOCTYPE html>",
+        "<![CDATA[",
+        "---",
+        "***",
+        "___",
+        "- - -",
+    ],
+)
+def test_a_line_that_opens_another_block_ends_the_table(block):
+    rows, _ = _table_scan(f"a | b\n- | -\nx | 1\n{block}\naccuracy | 93%\n")
+    assert rows == [["x", "1"]]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "<span>note</span>",
+        "<sup>",
+        "<b>",
+        "<em>note</em>",
+        "<br>",
+        '<a href="x">see</a>',
+        "<code>x</code> and more",
+        "<divider>",
+        "<pretty>",
+    ],
+)
+def test_an_inline_tag_line_does_not_end_the_table(line):
+    """GFM ends a table only at an HTML block of type 1 to 6; an inline-tag line is a row."""
+    rows, _ = _table_scan(f"a | b\n- | -\nx | 1\n{line}\naccuracy | 93%\n")
+    assert rows == [["x", "1"], ["accuracy", "93%"]]
+
+
+_WRAPPED_SENTENCE = (
+    "| Metric | Value |\n| --- | --- |\n| run | a |\nOverall accuracy is\n93% on the set.\n"
+)
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+def test_a_sentence_that_wraps_under_a_table_is_read_as_one_paragraph(tmp_path, where):
+    """A pipe-less line stays in the prose, joined with its neighbours, so the metric word and the
+    figure of a wrapped sentence are still read together (a one-cell row each would split them)."""
+    folder = _copy_recipe(tmp_path, "_template")
+    if where == "readme":
+        readme = folder / "README.md"
+        readme.write_text(readme.read_text("utf-8") + "\n" + _WRAPPED_SENTENCE, "utf-8")
+    else:
+        _append_cell(folder, "markdown", _WRAPPED_SENTENCE)
+    before = _prose_quotes(_copy_recipe(tmp_path / "plain", "_template"))
+    new = [t for t in _prose_quotes(folder) if t not in before]
+    assert [(kind, quote) for _, kind, quote in new] == [("rate", "93%")], new
+    violations = _unprinted_quantities(folder)
+    assert len(violations) == 1 and "'93%'" in violations[0], violations
+
+
+def test_what_a_table_scan_quotes_is_the_row_text_not_the_prose_text():
+    rows, prose = _table_scan(_WRAPPED_SENTENCE)
+    assert rows == [["run", "a"]]
+    assert _table_row_quantities(["accuracy", "93%"]) == [("rate", "93%")]
+    assert [q for u in _markdown_units(prose) for q in _quoted_quantities(u)] == [("rate", "93%")]
+    rows, prose = _table_scan(_PIPELESS_FILLER["inline-span"])
+    assert rows == [["run", "a"], ["accuracy", "93%"]]
+    assert [q for row in rows for q in _table_row_quantities(row)] == [("rate", "93%")]
+    assert "<span>note</span>" in prose
+
+
+def test_a_pipeless_line_at_another_blockquote_depth_ends_the_table():
+    rows, _ = _table_scan("> a | b\n> - | -\n> x | 1\nplain\n> accuracy | 93%\n")
+    assert rows == [["x", "1"]]
+    rows, _ = _table_scan("> a | b\n> - | -\n> x | 1\n> > deeper\n> accuracy | 93%\n")
+    assert rows == [["x", "1"]]
+
+
+_LIST_TABLES = {
+    "dash-four-space-body": "-   Results\n\n    | Metric | Value |\n    | --- | --- |\n    | accuracy | 93% |\n",
+    "numbered": "10. Results\n\n    | Metric | Value |\n    | --- | --- |\n    | accuracy | 93% |\n",
+    "nested": "- a\n  - b\n\n      | Metric | Value |\n      | --- | --- |\n      | accuracy | 93% |\n",
+    "two-space": "- Results\n\n  | Metric | Value |\n  | --- | --- |\n  | accuracy | 93% |\n",
+    "indented-without-pipes": "    Metric | Value\n    --- | ---\n    accuracy | 93%\n",
+    "tab": "-\tResults\n\n\t| Metric | Value |\n\t| --- | --- |\n\t| accuracy | 93% |\n",
+}
+
+
+@pytest.mark.parametrize("where", ["readme", "markdown"])
+@pytest.mark.parametrize("case", sorted(_LIST_TABLES))
+def test_an_indented_table_is_read(tmp_path, case, where):
+    """A table nested in a list item is a table however deep it is indented. A table indented
+    four spaces outside a list is an indented code block in GFM and is read anyway: an extra flag
+    is safe, a hidden claim is not."""
+    folder = _copy_recipe(tmp_path, "_template")
+    table = _LIST_TABLES[case]
+    if where == "readme":
+        readme = folder / "README.md"
+        readme.write_text(readme.read_text("utf-8") + "\n" + table, "utf-8")
+    else:
+        _append_cell(folder, "markdown", table)
+    violations = _unprinted_quantities(folder)
+    assert len(violations) == 1 and "'93%'" in violations[0], violations
+
+
+def test_a_delimiter_of_another_width_still_starts_a_table(tmp_path):
+    """GFM does not make a table of a header and a delimiter with different cell counts, and
+    shows the lines as paragraph text, where the figure is still readable. The guard does not
+    compare the counts: it reads the rows below, and an extra flag is safe."""
+    for text in (
+        "| Metric | Value |\n| --- |\n| accuracy | 93% |\n",
+        "| Metric |\n| --- | --- |\n| accuracy | 93% |\n",
+        "Metric | Value\n--- | --- | ---\naccuracy | 93%\n",
+    ):
+        rows, _ = _table_scan(text)
+        assert rows == [["accuracy", "93%"]], text
+    folder = _copy_recipe(tmp_path, "_template")
+    _append_cell(folder, "markdown", "| Metric | Value |\n| --- |\n| accuracy | 93% |\n")
+    assert len(_unprinted_quantities(folder)) == 1
+
+
+def test_a_percentage_glued_to_an_identifier_is_not_a_quoted_quantity():
+    """#542: the prose side reads the same left boundary, so ``sku93%`` is not a quote of 93%
+    while a spaced ``93%`` is."""
+    assert _quoted_quantities("It reaches sku93% accuracy.") == []
+    assert _quoted_quantities("It reaches 93% accuracy.") == [("rate", "93%")]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("latency 180ms", [Decimal(180)]),
+        ("p50 latency 180ms", [Decimal(180)]),
+        ("rows=1,250 x1", [Decimal(1250)]),
+        ("sha e4b7a93 then 12,3456 .5", [Decimal(12345), Decimal(6), Decimal(5)]),
+        ("run_1.5 x1,250 QWx1.93Q F1 0.93", [Decimal("0.93")]),
+        ("a\u00e993 id-42", [Decimal(93), Decimal(42)]),
+        ("accuracy,93 0.5,93 x,1.93", [Decimal(93), Decimal("0.5"), Decimal(93), Decimal("1.93")]),
+        ("t01,0.93 F1,0.93 top5,93", [Decimal("0.93"), Decimal("0.93"), Decimal(93)]),
+        ("sku1,093 x1,250.5 t01,930", []),
+        ("v1.2.93 sku1.2.3.4 x1,250.5.6", []),
+        ("t01,1234 x1,2500", [Decimal(1234), Decimal(2500)]),
+    ],
+)
+def test_the_tokenizer_keeps_trailing_units_and_a_punctuation_separated_run(text, expected):
+    """#542: only the left boundary matters, so ``180ms`` stays; a comma group and a number after
+    a dot are read as before."""
+    assert _decimals(text) == expected
+
+
+@pytest.mark.parametrize(
+    "mantissa_and_exponent",
+    [
+        "1.0416666666666667e-05",
+        "0.8347222222222222e+00",
+        "1.2345678901234567e-05",
+        "1.2345678901234567e+16",
+        "12345678901234567e+3",
+    ],
+)
+def test_a_float_in_scientific_notation_keeps_its_mantissa(tmp_path, mantissa_and_exponent):
+    """A float printed with 16 or more mantissa digits and an exponent is a quantity: the
+    mantissa digits and the ``e`` after them look like a hex run, but ``_HASH_LIKE`` leaves
+    them. A prose quote of the printed value stays backed, and ``name.<digest>`` (a dot before a
+    real digest) is still replaced."""
+    assert (
+        _without_hash_like_tokens(f"p = {mantissa_and_exponent}") == f"p = {mantissa_and_exponent}"
+    )
+    mantissa = mantissa_and_exponent.split("e")[0]
+    if "." not in mantissa:
+        return
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    _append_cell(folder, "code", f"validation error rate: {mantissa_and_exponent}", cell_id="sci")
+    _append_cell(
+        folder,
+        "markdown",
+        f"The error rate is {mantissa} (a pipeline check, not a Jev result).",
+        cell_id="genuine",
+    )
+    assert [m for m in _unprinted_quantities(folder) if "genuine" in m] == []
+
+
+def test_a_pure_digit_dashed_id_is_not_a_uuid_and_stays_in_the_pool():
+    """The UUID branch needs a letter and a digit, like the hex branch: a pure-digit 8-4-4-4-12
+    id (a date-and-sequence batch id) is a run of numbers and stays."""
+    batch = "batch 20261114-0236-1000-0000-000000000042"
+    assert _without_hash_like_tokens(batch) == batch
+    assert _without_hash_like_tokens("run id: deadbeef-cafe-4a93-bead-facefacefeed") == (
+        "run id: <hash>"
+    )
+    assert _without_hash_like_tokens("id deadbeef-cafe-dead-beef-facefacefeed") == (
+        "id deadbeef-cafe-dead-beef-facefacefeed"
+    )
+
+
+@pytest.mark.parametrize("where", ["output", "tests"])
+def test_a_plain_number_on_an_audit_line_does_not_back_a_figure(tmp_path, where):
+    """The line-prefix rule still has a job once hash-like tokens are replaced: the ledger's other
+    fields, here a plain, non-hash number, stay out of the pool. Removing ``_without_audit_lines``
+    from ``_pool_text`` makes this fail, on either pool source."""
+    line = AUDIT_PREFIX + '{"requests":2,"spend_ratio":0.5123}'
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    if where == "output":
+        _append_cell(folder, "code", line, cell_id="ledger")
+    else:
+        (folder / "tests").mkdir(exist_ok=True)
+        (folder / "tests" / "test_ledger.py").write_text(
+            'EXPECTED = """\n' + line + '\n"""\n', "utf-8"
+        )
+    _append_cell(folder, "markdown", "The error rate is 0.5123.", cell_id="fabricated")
+    unbacked = _unprinted_quantities(folder)
+    assert any("0.5123" in message for message in unbacked), unbacked
+
+
 # #380: committed output whose number-ending segment carries no trailing newline. The last shape is
-# a quoted *fraction* backed through a printed percentage (a quoted percentage is backed by the bare
-# number anywhere, see below). Each shape is
+# a quoted *fraction* backed through a printed percentage (a quoted percentage needs a printed percentage
+# or fraction, see #536 below). Each shape is
 # (the segment that ends with the number, the segment that opens with the unit, a prose sentence
-# that quotes the fused quantity as a claim about Jev). The four unit patterns and ``_PERCENT``
-# bind a number to its unit with ``\s?``, so before #380 the one newline the output joins put
+# that quotes the fused quantity as a claim about Jev, the unit pattern that binds them, the quote
+# the guard reports for that sentence). The four unit patterns bind a number to its unit with
+# ``\s?`` (``_PERCENT``, with ``\s*`` since #542, the same way), so before #380 the one newline the
+# output joins put
 # between the two segments fused them and backed the sentence.
 _UNTERMINATED_SHAPES = {
     "latency": (
         "median latency 180",
         "ms over the sample",
         "Jev answers with a median latency of 180 ms.",
+        _LATENCY_MS,
+        "'180 ms'",
     ),
     "throughput": (
         "the replay handled 40",
         "requests per second offline",
         "Jev handles 40 requests per second.",
+        _THROUGHPUT,
+        "'40 requests per second'",
     ),
     "seconds": (
         "replay rows: 12",
         "seconds is the offline wall time",
         "A live Jev call takes 12 seconds of latency.",
+        _SECONDS,
+        "'12 seconds'",
     ),
     "price": (
         "budget line $",
         "0.25 per call, from the fixture invoice",
         "Each Jev call costs $0.25 per call.",
+        re.compile(_PRICE_AMOUNT, re.IGNORECASE),
+        "'$0.25 per call'",
     ),
     "fraction-via-percent": (
         "rows checked: 93",
         "% of the fixture file was read",
         # A printed percentage also backs its fraction, so the fused "93\n%" backed "0.93".
         "Jev reaches an accuracy of 0.93 on this task.",
+        _PERCENT,
+        "'0.93'",
     ),
-}
-
-# The quote the guard reports for each shape's sentence.
-_EXPECTED_QUOTE = {
-    "latency": "'180 ms'",
-    "throughput": "'40 requests per second'",
-    "seconds": "'12 seconds'",
-    "price": "'$0.25 per call'",
-    "fraction-via-percent": "'0.93'",
 }
 
 
@@ -12241,21 +17501,15 @@ def _append_unterminated_output(
     each, with no trailing newline added (unlike ``_append_cell``), the shape a cell that ends in
     ``print(..., end="")`` or ``sys.stdout.write(...)`` commits. ``outputs`` replaces them with
     explicit nbformat output dicts."""
-    if outputs is None:
-        outputs = [{"name": "stdout", "output_type": "stream", "text": [seg]} for seg in segments]
-    path = folder / "notebook.ipynb"
-    notebook = json.loads(path.read_text("utf-8"))
-    notebook["cells"].append(
-        {
-            "cell_type": "code",
-            "id": cell_id,
-            "metadata": {},
-            "execution_count": None,
-            "source": ["import sys\n", "sys.stdout.write('probe')\n"],
-            "outputs": outputs,
-        }
+    _append_cell(
+        folder,
+        "code",
+        "",
+        cell_id=cell_id,
+        terminated=False,
+        segments=segments,
+        outputs=outputs,
     )
-    path.write_text(json.dumps(notebook), "utf-8")
 
 
 def _stdout(text: str) -> dict:
@@ -12283,8 +17537,9 @@ def _display_data(text: str) -> dict:
 # display_data (what Jupyter really saves) and a second stdout stream. The guard reads each
 # committed output part as its own line, the same way ``_committed_output_lines`` does for every
 # other output check, so all checks agree on what one printed line is; that is why stdout+stdout
-# stays a fusion case. Jupyter itself merges consecutive same-name streams when it saves, so a
-# committed notebook does not hold that shape (the pools are identical over all 52 recipe folders).
+# stays a fusion case. ``tools/execute_notebook.py`` runs with ``coalesce_streams=True``, which
+# merges consecutive same-name streams before it commits, so a committed notebook does not hold
+# that shape (the pools are identical over all 52 recipe folders).
 _SECOND_OUTPUT = {
     "execute-result": _execute_result,
     "stderr": _stderr,
@@ -12304,7 +17559,7 @@ def test_an_unterminated_output_segment_does_not_fuse_a_number_to_the_next_unit(
     shows the case reaches that fusion (the joined output really does hold ``number\\nunit`` and
     the unit pattern really does match across it), the second that the guard now catches the
     sentence anyway."""
-    ends_with_number, begins_with_unit, sentence = _UNTERMINATED_SHAPES[shape]
+    ends_with_number, begins_with_unit, sentence, pattern, quote = _UNTERMINATED_SHAPES[shape]
     folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
     if where == "across two cells":
         _append_unterminated_output(folder, [ends_with_number], "ends-with-number")
@@ -12317,43 +17572,148 @@ def test_an_unterminated_output_segment_does_not_fuse_a_number_to_the_next_unit(
             outputs=[_stdout(ends_with_number), _SECOND_OUTPUT[where](begins_with_unit + "\n")],
         )
     fused = _scanned_output(folder)
-    pattern = {
-        "latency": _LATENCY_MS,
-        "throughput": _THROUGHPUT,
-        "seconds": _SECONDS,
-        "price": re.compile(_PRICE_AMOUNT, re.IGNORECASE),
-        "fraction-via-percent": _PERCENT,
-    }[shape]
     assert any("\n" in m.group(0) for m in pattern.finditer(fused)), fused
     _append_cell(folder, "markdown", sentence, cell_id="fabricated-quantity")
     unbacked = _unprinted_quantities(folder)
-    quote = _EXPECTED_QUOTE[shape]
     assert any("fabricated-quantity" in m and quote in m for m in unbacked), unbacked
 
 
-def test_a_quoted_percentage_is_still_backed_by_a_bare_number_on_another_line(tmp_path):
-    """The documented exception to #380's per-line reading: a quoted percentage is backed by the
-    bare printed number anywhere in the output (the metric pool), so ``93%`` quoted is backed by
-    a ``93`` printed on one line with its ``%`` on none. Intended, not a loophole."""
+def test_a_quoted_percentage_is_not_backed_by_a_bare_number_on_another_line(tmp_path):
+    """#536 closes the exception #380 left: a quoted percentage is not backed by a bare printed
+    number, so ``93%`` quoted is not backed by a ``93`` printed on one line with its ``%`` on
+    another. Pre-existing before #536, which removed it."""
     folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
     _append_unterminated_output(folder, ["rows checked: 93"], "number")
     _append_unterminated_output(folder, ["% of the fixture file was read\n"], "unit")
     sentence = "Jev reaches an accuracy of 93% on this task."
     assert ("rate", "93%") in _quoted_quantities(sentence), _quoted_quantities(sentence)
     _append_cell(folder, "markdown", sentence, cell_id="q")
-    assert [m for m in _unprinted_quantities(folder) if "'93%'" in m] == []
+    assert [m for m in _unprinted_quantities(folder) if "'93%'" in m]
 
 
-def test_a_number_and_its_unit_printed_on_one_line_is_still_backed(tmp_path):
-    """The other direction of #380: reading units per line removes nothing a recipe genuinely
-    prints. The same five sentences, each backed by one output line that prints the number with
-    its unit, unterminated or not, all pass."""
+# #536: (committed output or recipe test text, quoted sentence, is it backed). Each unbacked row
+# is a number that backed the quote before #536 (or, for a unit row, that the ruling excludes).
+_PERCENTAGE_BACKING = {
+    "issue-count": ("rows checked: 93", "Jev reaches an accuracy of 93%.", False),
+    "rounded-count": ("rows checked: 92.6", "Jev reaches an accuracy of 93%.", False),
+    "seconds": ("latency: 92.6 seconds", "Jev reaches an accuracy of 93%.", False),
+    "fractional-seconds": ("latency: 0.926 seconds", "Jev reaches an accuracy of 93%.", False),
+    "fractional-ms": ("latency: 0.926 ms", "Jev reaches an accuracy of 93%.", False),
+    "price": ("cost: $0.926 per call", "Jev reaches an accuracy of 93%.", False),
+    "per-second": ("rate: 0.926/s", "Jev reaches an accuracy of 93%.", False),
+    "tiny-percentage": ("error rate 0.93%", "Jev reaches an accuracy of 93%.", False),
+    "tiny-percentage-spaced": ("error rate 0.93 %", "Jev reaches an accuracy of 93%.", False),
+    "per-second-fraction": ("accuracy 0.93/s", "Jev reaches an accuracy of 93%.", False),
+    # The leftover percentage-pattern gaps of the #689 reviews (#542). A number that is a
+    # percentage or carries a rate unit is not a fraction, however the sign or unit is written.
+    "percent-word": ("error rate 0.93 percent", "Jev reaches an accuracy of 93%.", False),
+    "pct-word": ("error rate 0.93 pct", "Jev reaches an accuracy of 93%.", False),
+    "two-spaces-before-percent": ("error rate 0.93  %", "Jev reaches an accuracy of 93%.", False),
+    "full-width-percent": ("error rate 0.93\uff05", "Jev reaches an accuracy of 93%.", False),
+    "per-mille": ("error rate 0.93\u2030", "Jev reaches an accuracy of 93%.", False),
+    "per-sample": ("rate: 0.926/sample", "Jev reaches an accuracy of 93%.", False),
+    "per-day": ("rate: 0.926/day", "Jev reaches an accuracy of 93%.", False),
+    "per-query": ("rate: 0.926/query", "Jev reaches an accuracy of 93%.", False),
+    "per-item": ("rate: 0.926/item", "Jev reaches an accuracy of 93%.", False),
+    "per-tok": ("rate: 0.926/tok", "Jev reaches an accuracy of 93%.", False),
+    "per-1k": ("rate: 0.926/1k", "Jev reaches an accuracy of 93%.", False),
+    "per-sec-squared": ("accel: 0.926/sec\u00b2", "Jev reaches an accuracy of 93%.", False),
+    # Kills the two surviving ``_RATE_DENOMINATOR`` mutants: without its closing boundary ``/step``
+    # starts the unit ``/s`` and the backed row fails; without ``re.IGNORECASE`` ``/S`` is no unit
+    # and the unbacked row fails.
+    "slash-step-is-no-rate-unit": ("accuracy 0.93/step", "Jev reaches an accuracy of 93%.", True),
+    "per-capital-s": ("accuracy 0.93/S", "Jev reaches an accuracy of 93%.", False),
+    "per-cent-words": ("error rate 0.93 per cent", "Jev reaches an accuracy of 93%.", False),
+    # Only a token glued to a letter is refused, never a figure after a comma (#542 review): a CSV
+    # row without spaces still prints a real percentage.
+    "csv-word-comma-percent": ("accuracy,93%", "Jev reaches an accuracy of 93%.", True),
+    "csv-row-percent": ("jev,93.0%", "Jev reaches an accuracy of 93%.", True),
+    "csv-number-comma-percent": ("0.5,93%", "Jev reaches an accuracy of 93%.", True),
+    # A cell after a glued id is a figure, not the id's thousands tail (#542 review round 3).
+    "id-comma-fraction": ("t01,0.93", "Jev reaches an accuracy of 93%.", True),
+    "id-comma-percent": ("t01,93%", "Jev reaches an accuracy of 93%.", True),
+    "id-comma-long-fraction": ("t01,0.9474", "Jev reaches an accuracy of 95%.", True),
+    "metric-id-comma-fraction": ("F1,0.93", "Jev reaches an accuracy of 93%.", True),
+    "digit-id-comma-percent": ("top5,93%", "Jev reaches an accuracy of 93%.", True),
+    "r2-comma-fraction": ("R2,0.93", "Jev reaches an accuracy of 93%.", True),
+    # Pins ``_PERCENT``'s ``\s*``: a printed percentage after two spaces is still a percentage.
+    "printed-percentage-two-spaces": ("accuracy 93  %", "Jev reaches an accuracy of 93%.", True),
+    "slash-pair": ("precision/recall: 0.93/0.91", "Jev reaches a precision of 93%.", True),
+    "slash-pair-second": ("precision/recall: 0.91/0.93", "Jev reaches a recall of 93%.", True),
+    "spaced-slash-pair": (
+        "accuracy (val / test): 0.93 / 0.95",
+        "Jev reaches an accuracy of 93%.",
+        True,
+    ),
+    "bare-one": ("N: 1", "Jev reaches an accuracy of 100%.", False),
+    "unit-rate-complement": ("accuracy timing: 0.074 seconds", "Jev has a risk of 93%.", False),
+    "percentage": ("accuracy 93%", "Jev reaches an accuracy of 93%.", True),
+    "rounded-percentage": ("accuracy 92.6%", "Jev reaches an accuracy of 93%.", True),
+    "fraction": ("accuracy 0.93", "Jev reaches an accuracy of 93%.", True),
+    "rounded-fraction": ("accuracy 0.926", "Jev reaches an accuracy of 93%.", True),
+    "explicit-one": ("accuracy 1.0000", "Jev reaches an accuracy of 100%.", True),
+    "unit-and-fraction": ("latency 0.926 seconds; accuracy 0.93", "an accuracy of 93%", True),
+    "percentage-complement": ("accuracy 7.4%", "Jev has a risk of 93%.", True),
+    "fraction-complement": ("accuracy 0.074", "Jev has a risk of 93%.", True),
+}
+
+
+@pytest.mark.parametrize("source", ["output", "tests"])
+@pytest.mark.parametrize("case", sorted(_PERCENTAGE_BACKING))
+def test_a_quoted_percentage_needs_a_printed_percentage_or_fraction(tmp_path, case, source):
+    """#536: only a printed percentage or fraction backs a quoted percentage, from committed
+    output or from the recipe's tests; a count or a number with another unit does not."""
+    printed, sentence, backed = _PERCENTAGE_BACKING[case]
+    if source == "tests" and case.endswith("complement"):
+        pytest.skip("a complement is read from committed output lines only")
     folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
-    for i, (number, unit, _) in enumerate(_UNTERMINATED_SHAPES.values()):
-        joined = number + (" " if not number.endswith("$") else "") + unit
-        _append_unterminated_output(folder, [joined], f"printed-{i}")
-    for i, (_, _, sentence) in enumerate(_UNTERMINATED_SHAPES.values()):
-        _append_cell(folder, "markdown", sentence, cell_id=f"backed-{i}")
+    _append_cell(folder, "markdown", sentence, cell_id="percentage-quote")
+    assert _unprinted_quantities(folder), "the quote must start unbacked"
+    if source == "output":
+        _append_cell(folder, "code", printed, cell_id="percentage-evidence")
+    else:
+        (folder / "tests").mkdir(exist_ok=True)
+        (folder / "tests" / "test_evidence.py").write_text(f"VALUE = {printed!r}\n", "utf-8")
+    assert bool(_unprinted_quantities(folder)) is not backed, _unprinted_quantities(folder)
+
+
+def test_a_digit_split_across_unterminated_cells_does_not_back_the_joined_number(tmp_path):
+    """Review finding on #479: ``rows: 9`` then ``3 ms``, both unterminated, are two output lines,
+    so the 9 and the 3 never fuse into the ``93 ms`` the sentence quotes."""
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    _append_unterminated_output(folder, ["rows: 9"], "digit-head")
+    _append_unterminated_output(folder, ["3 ms"], "digit-tail")
+    _append_cell(folder, "markdown", "Jev answers with a median latency of 93 ms.", cell_id="q")
+    unbacked = _unprinted_quantities(folder)
+    assert any("q" in m and "'93 ms'" in m for m in unbacked), unbacked
+
+
+def test_append_cell_refuses_segments_and_outputs_together(tmp_path):
+    """``outputs`` replaces ``segments``; passing both used to drop ``segments`` silently."""
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    with pytest.raises(ValueError, match="not both"):
+        _append_cell(folder, "code", "", segments=["a"], outputs=[_stdout("b")])
+
+
+@pytest.mark.parametrize("terminated", [True, False], ids=["terminated", "unterminated"])
+@pytest.mark.parametrize(
+    "separator", ["", " ", "\t", "\u00a0"], ids=["none", "space", "tab", "nonbreaking-space"]
+)
+@pytest.mark.parametrize("shape", sorted(_UNTERMINATED_SHAPES))
+def test_a_number_and_its_unit_printed_on_one_line_is_still_backed(
+    tmp_path, shape, separator, terminated
+):
+    """The other direction of #380: each metric, price or time quantity is backed by its own
+    printed line with any supported horizontal separator, with or without a trailing newline.
+    Each case starts unbacked, so another shape's output cannot mask a missing unit match."""
+    folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
+    number, unit, sentence, _, quote = _UNTERMINATED_SHAPES[shape]
+    _append_cell(folder, "markdown", sentence, cell_id=f"backed-{shape}")
+    unbacked = _unprinted_quantities(folder)
+    assert any("backed-" in m and quote in m for m in unbacked), unbacked
+    joined = separator.join((number, unit))
+    _append_cell(folder, "code", joined, cell_id="printed", terminated=terminated)
+    assert _scanned_output(folder).endswith(joined + ("\n" if terminated else ""))
     assert [m for m in _unprinted_quantities(folder) if "backed-" in m] == []
 
 
@@ -12371,8 +17731,8 @@ def test_the_audit_line_pinned_in_the_recipes_own_tests_does_not_back_a_fabricat
     out``) is a different shape this test does not exercise and this match does not reach (#378
     measures both)."""
     audit_line = _real_audit_line()
-    assert Decimal(93) in _decimals(audit_line), (
-        "the synthetic audit line no longer contains the literal '93' this test pins -- "
+    assert Decimal(94) in _decimals(audit_line), (
+        "the synthetic audit line no longer reads a literal '94' this test pins -- "
         "its states must be changed so the defect it guards against is still exercised"
     )
     folder = _synthetic_recipe(tmp_path, ["x = 1\n"])
@@ -12380,9 +17740,13 @@ def test_the_audit_line_pinned_in_the_recipes_own_tests_does_not_back_a_fabricat
     (folder / "tests" / "test_ledger.py").write_text(
         'EXPECTED = """\n' + audit_line + '\n"""\n', "utf-8"
     )
-    _append_cell(folder, "markdown", "The accuracy is 93%.", cell_id="fabricated")
+    _append_cell(folder, "markdown", "The accuracy is 94%.", cell_id="fabricated")
+    # Since #536 the percent quote alone no longer shows audit exclusion (a bare 94 cannot back it
+    # anyway); the ordinary decimal 94.0 can, so it pins the exclusion on its own.
+    _append_cell(folder, "markdown", "The accuracy is 94.0.", cell_id="fabricated-decimal")
     unbacked = _unprinted_quantities(folder)
-    assert any("93" in message for message in unbacked), unbacked
+    assert any("fabricated-decimal" in m and "94.0" in m for m in unbacked), unbacked
+    assert any("94" in message for message in unbacked), unbacked
 
 
 _TWO_DATES = ("2026-03-02", "2026-03-09")
@@ -12441,3 +17805,827 @@ def test_a_recorded_answer_with_a_malformed_date_is_a_fixture_problem(tmp_path):
         mode, _, _, problems = _fixture_provenance(folder_i)
         assert mode is None and any("no capture date" in p for p in problems), bad
     assert _fixture_provenance(folder)[0] == "synthetic"
+
+
+@pytest.mark.parametrize(
+    "separator", ["\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"]
+)
+def test_cell_id_citations_preserve_non_line_separators(separator):
+    text = f"Intro{separator}~~~\n`python-rule`\n~~~"
+    assert _cell_id_citations(text, {"python-rule"}, "prose") == [
+        "prose: `python-rule` is a cell id, which only the .ipynb JSON shows"
+    ]
+    fenced = f"~~~\ncontent{separator}~~~\n`python-rule`\n~~~"
+    assert _cell_id_citations(fenced, {"python-rule"}, "prose") == []
+
+
+@pytest.mark.parametrize("ending", ["\n", "\r", "\r\n"])
+def test_cell_id_citations_recognize_real_fence_line_endings(ending):
+    text = ending.join(["Intro", "~~~", "`python-rule`", "~~~", "`python-rule`"])
+    assert _cell_id_citations(text, {"python-rule"}, "prose") == [
+        "prose: `python-rule` is a cell id, which only the .ipynb JSON shows"
+    ]
+    unclosed = ending.join(["Intro", "~~~", "`python-rule`"])
+    assert _cell_id_citations(unclosed, {"python-rule"}, "prose") == []
+
+
+@pytest.mark.parametrize(
+    "suffix,expected_count",
+    [
+        ("\v", 0),
+        ("\f", 0),
+        ("\x85", 0),
+        ("\u2028", 0),
+        ("\u2029", 0),
+        ("\xa0", 0),
+        ("\u2003", 0),
+        (" ", 1),
+        ("\t", 1),
+    ],
+)
+def test_cell_id_citations_require_ascii_fence_closing_whitespace(suffix, expected_count):
+    text = f"~~~\n~~~{suffix}\n`python-rule`"
+    hits = _cell_id_citations(text, {"python-rule"}, "prose")
+    assert len(hits) == expected_count, hits
+
+
+@pytest.mark.parametrize(
+    "case,text,expected_count",
+    [
+        ("html-comment-followed-by-prose", "<!--\n~~~\n-->\n\nSee `python-rule`.", 1),
+        ("list-closer-followed-by-prose", "- ~~~\n  example\n  ~~~\n\nRead `python-rule`.", 1),
+        ("list-contained-id", "- ~~~\n  `python-rule`\n  ~~~", 0),
+        ("ordered-list-contained-id", "1. ```text\n   `python-rule`\n   ```", 0),
+        ("quote-contained-id", "> ~~~\n> `python-rule`\n> ~~~", 0),
+        ("nested-list-quote", "> - ~~~\n>   `python-rule`\n>   ~~~\n\nRead `python-rule`.", 1),
+        (
+            "unclosed-list-fence-ends-at-container",
+            "- ~~~\n  `python-rule`\n\nRead `python-rule`.",
+            1,
+        ),
+        (
+            "unclosed-quote-fence-ends-at-container",
+            "> ~~~\n> `python-rule`\n\nRead `python-rule`.",
+            1,
+        ),
+        ("unclosed-document-fence", "~~~\n`python-rule`", 0),
+        ("raw-html-block-fence-lookalike", "<div>\n~~~\n</div>\n\nRead `python-rule`.", 1),
+        ("raw-pre-block-fence-lookalike", "<pre>\n~~~\n</pre>\n\nRead `python-rule`.", 1),
+        ("comment-in-list", "- <!--\n  ~~~\n  -->\n\nRead `python-rule`.", 1),
+        (
+            "genuine-fence-contains-comment-marker",
+            "~~~\n<!--\n`python-rule`\n~~~\n\nRead `python-rule`.",
+            1,
+        ),
+        (
+            "html-comment-followed-by-real-fence",
+            "<!--\n~~~\n-->\n\n~~~\n`python-rule`\n~~~\nRead `python-rule`.",
+            1,
+        ),
+    ],
+)
+def test_cell_id_citations_respect_commonmark_block_context(case, text, expected_count):
+    hits = _cell_id_citations(text, {"python-rule"}, "prose")
+    assert len(hits) == expected_count, (case, hits)
+    assert all("`python-rule`" in hit for hit in hits)
+
+
+def test_cell_id_citations_explicitly_select_context_on_their_private_scope_module():
+    assert _cell_id_scope.COMMONMARK_FENCE_CONTEXT is True
+    assert without_code_fences is _cell_id_scope.without_code_fences
+
+
+def test_cell_id_citations_conservatively_retain_text_beyond_parser_nesting_limit():
+    text = "> " * 25 + "~~~\n" + "> " * 25 + "`python-rule`"
+    assert len(_cell_id_citations(text, {"python-rule"}, "prose")) == 1
+
+
+# --------------------------------------------------------------------------------------------
+# Fixture arithmetic: a bounded AST policy, not whole-program numeric type inference.
+# --------------------------------------------------------------------------------------------
+
+
+def _fixture_builtin_aliases(tree: ast.Module) -> dict[str, str]:
+    """Resolve builtin spellings/imports conservatively; any other binding disables credit.
+
+    Binding discovery spans the whole file, including nested scopes. This may deny an integer
+    or rounding exemption unnecessarily, but a locally shadowed ``len``/``round`` cannot grant
+    one. Assignment aliases, getattr, star imports and other modules are not resolved.
+    """
+    names = {name: name for name in ("sum", "round", "len", "int", "bool", "range", "pow")}
+    bindings: dict[str, list[str | None]] = {}
+    type_parameter_nodes = tuple(
+        getattr(ast, name)
+        for name in ("TypeVar", "ParamSpec", "TypeVarTuple")
+        if hasattr(ast, name)
+    )
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            bindings.setdefault(node.id, []).append(None)
+        elif isinstance(node, ast.arg):
+            bindings.setdefault(node.arg, []).append(None)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bindings.setdefault(node.name, []).append(None)
+        elif isinstance(node, (ast.MatchAs, ast.MatchStar, ast.ExceptHandler)):
+            if node.name is not None:
+                bindings.setdefault(node.name, []).append(None)
+        elif isinstance(node, ast.MatchMapping):
+            if node.rest is not None:
+                bindings.setdefault(node.rest, []).append(None)
+        elif isinstance(node, type_parameter_nodes):
+            bindings.setdefault(node.name, []).append(None)
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                kind = "builtins" if alias.name == "builtins" else None
+                bindings.setdefault(alias.asname or alias.name.split(".")[0], []).append(kind)
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                kind = (
+                    alias.name
+                    if node.level == 0 and node.module == "builtins" and alias.name in names
+                    else None
+                )
+                bindings.setdefault(alias.asname or alias.name, []).append(kind)
+    for name, kinds in bindings.items():
+        names.pop(name, None)
+        if len(kinds) == 1 and kinds[0] is not None:
+            names[name] = kinds[0]
+    return names
+
+
+def _fixture_builtin(node: ast.AST, aliases: dict[str, str]) -> str | None:
+    if isinstance(node, ast.Name):
+        return aliases.get(node.id)
+    if (
+        isinstance(node, ast.Attribute)
+        and isinstance(node.value, ast.Name)
+        and aliases.get(node.value.id) == "builtins"
+    ):
+        return node.attr
+    return None
+
+
+def _fixture_integer_expr(node: ast.AST, aliases: dict[str, str]) -> bool:
+    """Integer literals, builtin integer results and integer-only arithmetic; no name inference."""
+    if isinstance(node, ast.Constant):
+        return type(node.value) in (int, bool)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub, ast.Invert)):
+        return _fixture_integer_expr(node.operand, aliases)
+    if isinstance(node, ast.Call):
+        return _fixture_builtin(node.func, aliases) in {"len", "int", "bool"}
+    if isinstance(node, ast.BinOp):
+        if isinstance(node.op, ast.Pow):
+            # int ** negative-int returns float; a name's sign is not inferred.
+            if not (
+                isinstance(node.right, ast.Constant)
+                and type(node.right.value) is int
+                and node.right.value >= 0
+            ):
+                return False
+        elif not isinstance(
+            node.op,
+            (ast.Add, ast.Sub, ast.Mult, ast.FloorDiv, ast.Mod, ast.BitAnd, ast.BitOr, ast.BitXor),
+        ):
+            return False
+        return _fixture_integer_expr(node.left, aliases) and _fixture_integer_expr(
+            node.right, aliases
+        )
+    return False
+
+
+def _fixture_integer_iterable(node: ast.AST, aliases: dict[str, str]) -> bool:
+    if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        return all(_fixture_integer_expr(item, aliases) for item in node.elts)
+    if isinstance(node, (ast.GeneratorExp, ast.ListComp, ast.SetComp)):
+        return _fixture_integer_expr(node.elt, aliases)
+    return (
+        isinstance(node, ast.Call)
+        and _fixture_builtin(node.func, aliases) == "range"
+        and not node.keywords
+        and 1 <= len(node.args) <= 3
+        and all(_fixture_integer_expr(arg, aliases) for arg in node.args)
+    )
+
+
+def _fixture_integer_sum(node: ast.Call, aliases: dict[str, str]) -> bool:
+    if not 1 <= len(node.args) <= 2 or not _fixture_integer_iterable(node.args[0], aliases):
+        return False
+    starts = node.args[1:] + [kw.value for kw in node.keywords if kw.arg == "start"]
+    return (
+        len(starts) <= 1
+        and all(kw.arg == "start" for kw in node.keywords)
+        and all(_fixture_integer_expr(start, aliases) for start in starts)
+    )
+
+
+def _fixture_directly_rounded(
+    node: ast.AST, parents: dict[ast.AST, ast.AST], aliases: dict[str, str]
+) -> bool:
+    """Only arithmetic between sum and a builtin round(expr, literal 0..10) is credited.
+
+    This is an explicit syntactic concession for existing rounded generators, not proof that
+    rounding any magnitude removes an ulp difference. No credit through another function,
+    a binding, round(..., 100), a shadowed builtin or a round call in a sibling expression.
+    """
+    while node in parents:
+        parent = parents[node]
+        if isinstance(parent, (ast.BinOp, ast.UnaryOp)):
+            node = parent
+            continue
+        return (
+            isinstance(parent, ast.Call)
+            and _fixture_builtin(parent.func, aliases) == "round"
+            and not parent.keywords
+            and len(parent.args) == 2
+            and parent.args[0] is node
+            and isinstance(parent.args[1], ast.Constant)
+            and type(parent.args[1].value) is int
+            and 0 <= parent.args[1].value <= 10
+        )
+    return False
+
+
+def _fixture_literal_numeric_kind(node: ast.AST) -> str | None:
+    """Recognize int/float literal arithmetic only; names, annotations and calls stay unknown."""
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        return type(node.value).__name__
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        return _fixture_literal_numeric_kind(node.operand)
+    if isinstance(node, ast.BinOp) and isinstance(
+        node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod)
+    ):
+        left = _fixture_literal_numeric_kind(node.left)
+        right = _fixture_literal_numeric_kind(node.right)
+        if left is not None and right is not None:
+            return "float" if "float" in (left, right) or isinstance(node.op, ast.Div) else "int"
+    return None
+
+
+def _fixture_arithmetic_violations(source: str) -> list[str]:
+    """Check every expression, including unused functions, without importing the builder.
+
+    Sum is denied unless its iterable AND start are mechanically integer-producing, or the
+    result is directly rounded (defined above). Unknown collections fail conservatively;
+    annotations never certify them. Powers are flagged only with literal-arithmetic float
+    evidence in either operand, for ** and builtin pow. This deliberately does not infer types
+    through names, attributes, imports of numeric libraries, annotations or function returns.
+    """
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        return [f"line {exc.lineno}: cannot parse build_fixtures.py: {exc.msg}"]
+    aliases = _fixture_builtin_aliases(tree)
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+    problems = []
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and _fixture_builtin(node.func, aliases) == "sum"
+            and not _fixture_integer_sum(node, aliases)
+            and not _fixture_directly_rounded(node, parents, aliases)
+        ):
+            problems.append(
+                f"line {node.lineno}: sum() requires a left-to-right accumulation loop unless "
+                "the iterable/start use recognized integer syntax (integer/bool literals, "
+                "builtin len/int/bool calls, integer-only arithmetic; literal collections, "
+                "comprehensions or range) or the result is directly rounded by builtin "
+                "round(expr, literal 0..10); unknown types are not certified"
+            )
+        operands = []
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow):
+            operands = [node.left, node.right]
+        elif isinstance(node, ast.Call) and _fixture_builtin(node.func, aliases) == "pow":
+            operands = node.args[:2] + [
+                keyword.value for keyword in node.keywords if keyword.arg in {"base", "exp"}
+            ]
+        if any(_fixture_literal_numeric_kind(operand) == "float" for operand in operands):
+            problems.append(
+                f"line {node.lineno}: float power with literal-arithmetic evidence requires "
+                "repeated multiplication; **/builtin pow may depend on platform libm"
+            )
+    return sorted(problems)
+
+
+@pytest.mark.parametrize(
+    "builder", sorted(RECIPES_DIR.glob("*/build_fixtures.py")), ids=lambda p: p.parent.name
+)
+def test_fixture_arithmetic_uses_deterministic_operations(builder):
+    """All builders, including unpublished recipes and _template; no legacy exemptions."""
+    problems = _fixture_arithmetic_violations(builder.read_text(encoding="utf-8"))
+    assert not problems, (
+        f"{builder.relative_to(REPO)}: fixture arithmetic must be deterministic across CI "
+        "interpreters (docs/fixtures.md#floats-in-a-generator):\n  " + "\n  ".join(problems)
+    )
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "result = sum([1.0, .35, .1225, .042875])",
+        "def dist(**given: float):\n    return 1.0 - sum(given.values())",
+        "result = sum(probabilities)",
+        "result = sum([1, 2], 0.0)",
+        "result = sum([1, 2], start=.5)",
+        "result = sum([1 / 2, 3 / 4])",
+        "result = sum([2 ** -1, 3])",
+        "result = sum(x for x in values)",
+        "result = sum(float(x) for x in values)",
+        "result = sum(*args)",
+        "result = round(sum(values), 100)",
+        "result = round(sum(values), places)",
+        "result = round(transform(sum(values)), 2)",
+        "result = round(other, 2) + sum(values)",
+        "def round(value, digits):\n    return value\nresult = round(sum(values), 2)",
+        "def len(value):\n    return .5\nresult = sum(len(x) for x in items)",
+        "def f(int):\n    return sum(int(x) for x in values)",
+        "import builtins as b\nresult = b.sum(values)",
+        "from builtins import sum as total\nresult = total(values)",
+        "def unused():\n    return sum([1.0, 2.0])",
+    ],
+)
+def test_fixture_arithmetic_rejects_float_and_uncertified_sums(source):
+    problems = _fixture_arithmetic_violations(source)
+    assert len(problems) == 1
+    assert "sum() requires a left-to-right accumulation loop" in problems[0]
+    assert "recognized integer syntax" in problems[0]
+    assert "unknown types are not certified" in problems[0]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "result = sum([1, 2, -3])",
+        "result = sum((1, 2), start=3)",
+        "result = sum({1, 2}, -3)",
+        "result = sum(range(3))",
+        "result = sum(len(r['passages']) for r in ROWS)",
+        "result = sum([int(x) + bool(x) for x in values])",
+        "result = sum([2 ** 3, 6 // 2, 3 * 4, 7 % 2])",
+        "result = round(remainder * w / sum(weights), 2)",
+        "result = round(remainder - sum(shares[:-1]), 2)",
+        "result = round(1.0 - peak - sum(shares.values()), 10)",
+        "result = round(remainder - sum(probs[o] for o in rest[:-1]), 10)",
+        "import builtins as b\nresult = b.sum(b.len(x) for x in items)",
+        "from builtins import len as size, sum as total\nresult = total(size(x) for x in items)",
+        "text = 'sum([1.0, .35]) and .35 ** k'\n# sum(probabilities)",
+        "total = 0.0\nfor value in values:\n    total += value",
+        "result = 2 ** 5",
+    ],
+)
+def test_fixture_arithmetic_accepts_integer_sums_rounding_strings_and_loops(source):
+    assert _fixture_arithmetic_violations(source) == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "result = .35 ** k",
+        "result = (-.08) ** k",
+        "result = (1 / 3) ** k",
+        "result = (1.0 - .65) ** k",
+        "result = 2 ** .5",
+        "result = pow(.35, k)",
+        "result = pow(base=.35, exp=k)",
+        "import builtins as b\nresult = b.pow(.35, k)",
+        "from builtins import pow as power\nresult = power(.35, k)",
+        "result = round(.35 ** k, 10)",
+    ],
+)
+def test_fixture_arithmetic_rejects_powers_with_literal_float_evidence(source):
+    problems = _fixture_arithmetic_violations(source)
+    assert len(problems) == 1
+    assert "literal-arithmetic evidence requires repeated multiplication" in problems[0]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "def f(decay: float, k: int):\n    return decay ** k",
+        "decay = .35\nresult = decay ** k",
+        "result = math.pow(.35, k)",
+        "result = np.sum(probabilities)",
+        "reducer = sum\nresult = reducer(probabilities)",
+        "def sum(values):\n    return .5\nresult = sum(values)",
+        "import builtins as b\nb = other\nresult = b.sum(values)",
+        "result = len([.5]) ** 2",
+    ],
+)
+def test_fixture_arithmetic_numeric_inference_and_alias_limits_are_explicit(source):
+    # These are reviewer work, not a claim that arbitrary numeric Python is deterministic.
+    assert _fixture_arithmetic_violations(source) == []
+
+
+def test_fixture_arithmetic_parse_errors_name_the_builder_requirement():
+    problems = _fixture_arithmetic_violations("result = sum(\n")
+    assert len(problems) == 1
+    assert "line 1: cannot parse build_fixtures.py" in problems[0]
+
+
+@pytest.mark.parametrize("level", [1, 2])
+@pytest.mark.parametrize("use_alias", [False, True])
+@pytest.mark.parametrize(
+    ("builtin", "expression"),
+    [
+        ("len", "sum({call}(x) for x in values)"),
+        ("int", "sum({call}(x) for x in values)"),
+        ("bool", "sum({call}(x) for x in values)"),
+        ("range", "sum({call}(3))"),
+        ("round", "{call}(sum(values), 2)"),
+    ],
+)
+def test_fixture_arithmetic_relative_builtins_cannot_grant_exemptions(
+    level, use_alias, builtin, expression
+):
+    name = "credited" if use_alias else builtin
+    imported = f"{builtin} as {name}" if use_alias else builtin
+    statement = "result = " + expression.format(call=name)
+    absolute = f"from builtins import {imported}\n{statement}"
+    relative = f"from {'.' * level}builtins import {imported}\n{statement}"
+    assert _fixture_arithmetic_violations(absolute) == []
+    problems = _fixture_arithmetic_violations(relative)
+    assert len(problems) == 1
+    assert "sum() requires a left-to-right accumulation loop" in problems[0]
+
+
+@pytest.mark.parametrize(
+    "binding_source",
+    [
+        "match value:\n    case {name}:\n        pass\n",
+        "match values:\n    case [*{name}]:\n        pass\n",
+        "match mapping:\n    case {{**{name}}}:\n        pass\n",
+        "try:\n    pass\nexcept Exception as {name}:\n    pass\n",
+        # Type parameter syntax and AST nodes exist on Python 3.12+ only.
+        *(
+            [
+                "def f[{name}]():\n    pass\n",
+                "def f[*{name}]():\n    pass\n",
+                "def f[**{name}]():\n    pass\n",
+            ]
+            if hasattr(ast, "TypeVar")
+            else []
+        ),
+    ],
+)
+@pytest.mark.parametrize("spelling", ["bare", "imported", "module"])
+@pytest.mark.parametrize(
+    ("builtin", "expression"),
+    [
+        ("len", "sum({call}(x) for x in values)"),
+        ("int", "sum({call}(x) for x in values)"),
+        ("bool", "sum({call}(x) for x in values)"),
+        ("range", "sum({call}(3))"),
+        ("round", "{call}(sum(values), 2)"),
+    ],
+)
+def test_fixture_arithmetic_string_binders_cannot_grant_exemptions(
+    binding_source, spelling, builtin, expression
+):
+    if spelling == "bare":
+        prefix, name, call = "", builtin, builtin
+    elif spelling == "imported":
+        prefix = f"from builtins import {builtin} as credited\n"
+        name, call = "credited", "credited"
+    else:
+        prefix, name, call = "import builtins as b\n", "b", f"b.{builtin}"
+    statement = "result = " + expression.format(call=call)
+    unshadowed = prefix + binding_source.format(name="unrelated") + statement
+    shadowed = prefix + binding_source.format(name=name) + statement
+    assert _fixture_arithmetic_violations(unshadowed) == []
+    problems = _fixture_arithmetic_violations(shadowed)
+    assert len(problems) == 1
+    assert "sum() requires a left-to-right accumulation loop" in problems[0]
+
+
+@pytest.mark.parametrize("prefix", ["../", "../../recipes/", "recipes/"])
+@pytest.mark.parametrize("angle", [False, True], ids=["bare-destination", "angle-destination"])
+@pytest.mark.parametrize("punctuation", [".", "…"])
+@pytest.mark.parametrize("tail", [")", " )", ' "Next")', " 'Next')", " (Next))", '\n "Next")'])
+def test_citation_link_destinations_keep_folder_punctuation_with_titles_and_whitespace(
+    prefix, angle, punctuation, tail
+):
+    """Link syntax never grants the sentence-punctuation exception to a real folder name."""
+
+    def linked(slug):
+        destination = prefix + slug
+        if angle:
+            destination = "<" + destination + ">"
+        return "see [next](" + destination + tail
+
+    published = "30-citation-verification"
+    assert not _citation_hits(linked(published), "prose")
+    assert _citation_hits(linked(published + punctuation), "prose")
+    assert _citation_hits(linked("99-not-a-recipe"), "prose")
+
+
+@pytest.mark.parametrize("wrapper", ["{}", "`{}`", "[next]({})", '[next]({} "Next")'])
+@pytest.mark.parametrize("prefix", ["./../", "../30-citation-verification/../"])
+def test_citation_relative_segments_cannot_hide_an_unpublished_recipe(wrapper, prefix):
+    """A slash before a later relative segment cannot suppress a recipe reference."""
+    assert _citation_hits(wrapper.format(prefix + "99-not-a-recipe/"), "prose")
+    assert not _citation_hits(wrapper.format(prefix + "01-sentiment-classification/"), "prose")
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "the PR in docs/glossary.md",
+        "batch 3 of docs/glossary.md",
+        "the brief from docs/glossary.md",
+        "the orchestrator in docs/glossary.md",
+        "acceptance criteria in docs/glossary.md",
+    ],
+)
+def test_the_committed_file_carve_out_belongs_to_rule_numbers_alone(sentence):
+    """A tracked path after any other process pointer is not a rule's target (#471)."""
+    assert _citation_hits(sentence, "prose")
+    assert not _citation_hits("rule 4 of docs/glossary.md", "prose")
+
+
+@pytest.mark.parametrize("sentence", ["send batch 3 of 5 to review", "ship wave 3 of 5 first"])
+def test_a_batch_number_is_ordinary_only_after_the_word_process(sentence):
+    """Only "process batch N of M" is input batching; the same number elsewhere is a pointer."""
+    assert _citation_hits(sentence, "prose")
+    assert not _citation_hits("process batch 3 of 5", "prose")
+
+
+# --------------------------------------------------------------------------------------------
+# check: a fixed-order Choice prints no first-option-lean or position statistic (#208)
+# --------------------------------------------------------------------------------------------
+
+_SHUFFLE_HELPERS = ("stable_permutation", "stable_shuffle")
+_POSITION_IDENTIFIER = re.compile(
+    r"first_?(listed_?|shown_?)?(option|choice)|first_?listed_?(share|rate|fraction|lean)|gold_?(match_?)?pos|position_?(count|share|bias|stat)"
+    r"|option_?position|^lean$|_lean$|^lean_",
+    re.IGNORECASE,
+)
+_POSITION_PRINT_TEXT = re.compile(
+    r"gold[-_ ]+(match[-_ ]+)?positions?\b|position[-_ ]+of[-_ ]+the[-_ ]+gold\b(?![-_ ]+standard)|first[- ](listed[- ])?(option|choice)[- ](share|lean|rate|fraction)"
+    r"|first[- ]listed[- ](share|rate|fraction|lean)|position(al)?[- ]bias|lean toward the first",
+    re.IGNORECASE,
+)
+
+
+def _cell_position_statistic_hits(source: str) -> list[str]:
+    """What in one code cell computes or labels a position statistic: an identifier named for a
+    first-option share or gold position, or a literal that prints one. A retriever's rank of the
+    gold item (``candidates.index(gold)``) is a retrieval measure, not a position statistic.
+    Prose that explains why a recipe prints none is markdown, so it is not read here. A cell that
+    does not parse (a ``%magic``) is skipped, and a string used as a dict key is not read."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return []
+    hits: list[str] = []
+    for node in ast.walk(tree):
+        identifier = None
+        if isinstance(node, ast.Name):
+            identifier = node.id
+        elif isinstance(node, ast.Attribute):
+            identifier = node.attr
+        elif isinstance(node, ast.keyword | ast.arg):
+            identifier = node.arg
+        if identifier and _POSITION_IDENTIFIER.search(identifier):
+            hits.append(f"the name {identifier!r}")
+        if (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and _POSITION_PRINT_TEXT.search(node.value)
+        ):
+            hits.append(f"the text {node.value.strip()[:40]!r}")
+    return hits
+
+
+def _cell_output_text(cell: dict) -> str:
+    parts = []
+    for output in cell.get("outputs", []):
+        text = output.get("text", "") or output.get("data", {}).get("text/plain", "")
+        parts.append("".join(text) if isinstance(text, list) else text)
+    return "\n".join(parts)
+
+
+def _uses_shuffle_helper(source: str) -> bool:
+    """True when ``source`` imports or calls ``stable_permutation`` or ``stable_shuffle``. Parsed
+    with ``ast``, so a comment, a docstring or a string that only names one does not count."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            func = node.func
+            name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
+            if name in _SHUFFLE_HELPERS:
+                return True
+        if isinstance(node, ast.Import | ast.ImportFrom) and any(
+            alias.name.rsplit(".", 1)[-1] in _SHUFFLE_HELPERS for alias in node.names
+        ):
+            return True
+    return False
+
+
+def _fixed_order_position_statistic_hits(cells: list[dict], py_sources: list[str]) -> list[str]:
+    """Hits for a recipe whose ``Choice`` options keep one fixed order. A recipe whose notebook
+    code or ``*.py`` files really call or import ``stable_permutation``/``stable_shuffle`` is
+    exempt as a whole, even if it also lists another ``Choice`` in a fixed order:
+    ``docs/fixtures.md`` lets it print where the gold option landed after shuffling, as a
+    statement about the fixtures."""
+    code = [cell_source(c) for c in cells if c["cell_type"] == "code"]
+    if any(_uses_shuffle_helper(source) for source in [*code, *py_sources]):
+        return []
+    hits = []
+    for cell in cells:
+        if cell["cell_type"] != "code":
+            continue
+        where = f"cell {cell.get('id', '?')}"
+        hits += [f"{where}: {what}" for what in _cell_position_statistic_hits(cell_source(cell))]
+        match = _POSITION_PRINT_TEXT.search(_cell_output_text(cell))
+        if match:
+            hits.append(f"{where}: printed output {match.group(0)!r}")
+    return hits
+
+
+@pytest.mark.parametrize("recipe", guarded("fixed_order_choice_position_statistic"))
+def test_fixed_order_choice_prints_no_position_statistic(recipe):
+    """#208, ``docs/fixtures.md`` ("Per-item option order"): a ``Choice`` listed in one fixed,
+    meaningful order prints no first-option-lean or gold-position statistic, because offline it
+    measures only the fixture author, never a model. Detected in code cells and their stored
+    output (not markdown, which may say why none is printed), for recipes that never use
+    ``stable_permutation``/``stable_shuffle`` (a real call or import, see
+    ``_uses_shuffle_helper``). Not seen: a statistic computed under other names, other wording or
+    in a helper the notebook only calls; a string dict key; an unparseable cell; output that is
+    only ``text/html``; and one printed by a shuffled recipe. Read as "gold position" (#684):
+    printed text with ``-``, ``_`` or repeated spaces between "gold", an optional "match" and
+    "position(s)", the phrase "position of the gold" (not "gold standard", "goldfish" or
+    "golden"), and the names ``gold_pos...`` and ``gold_match_pos...``."""
+    directory = TEMPLATE if recipe["slug"] == "_template" else recipe_dir(recipe)
+    sources = [p.read_text("utf-8") for p in sorted(directory.glob("*.py"))]
+    hits = _fixed_order_position_statistic_hits(notebook_cells(directory), sources)
+    assert not hits, (
+        "a fixed-order Choice prints no position statistic (docs/fixtures.md, 'Per-item option "
+        "order'): " + "; ".join(hits)
+    )
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "first_option_share = sum(a == options[0] for a in gold) / len(gold)",
+        "gold_positions = [o.index(g) for o, g in rows]",
+        'print("gold positions   rows")',
+        "lean = share_first(rows)",
+        "print('first-option lean:', 0.4)",
+        "print('first-listed share:', 0.4)",
+        "x = stats.first_option_share",
+        "report(gold_pos=1)",
+    ],
+)
+def test_position_statistic_in_code_is_a_hit(source):
+    cells = [{"cell_type": "code", "id": "c", "source": source, "outputs": []}]
+    assert _fixed_order_position_statistic_hits(cells, [])
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "rank = candidates.index(top)",
+        "rank_counts[f'position {candidates.index(gold) + 1}'] += 1",
+        "ordered = sorted(options)",
+        "print('accuracy', sum(a == g for a, g in pairs) / len(pairs))",
+    ],
+)
+def test_ordinary_option_code_is_not_a_position_statistic(source):
+    cells = [{"cell_type": "code", "id": "c", "source": source, "outputs": []}]
+    assert not _fixed_order_position_statistic_hits(cells, [])
+
+
+def test_position_statistic_is_read_from_stored_output_and_not_from_markdown():
+    printed = {
+        "cell_type": "code",
+        "id": "o",
+        "source": "show()",
+        "outputs": [{"output_type": "stream", "text": ["gold positions   rows\n"]}],
+    }
+    prose = {
+        "cell_type": "markdown",
+        "id": "m",
+        "source": "No first-option lean is printed; offline it would measure only the fixtures.",
+    }
+    assert _fixed_order_position_statistic_hits([printed], [])
+    assert not _fixed_order_position_statistic_hits([prose], [])
+
+
+def test_a_recipe_that_shuffles_per_item_may_print_where_gold_landed():
+    cells = [{"cell_type": "code", "id": "g", "source": 'print("gold positions")', "outputs": []}]
+    assert _fixed_order_position_statistic_hits(cells, [])
+    assert not _fixed_order_position_statistic_hits(cells, ["order = stable_shuffle(key, items)"])
+
+
+@pytest.mark.parametrize(
+    "py_source",
+    [
+        "# we do not use stable_shuffle here",
+        '"""Seeds the way stable_permutation does."""',
+        'NOTE = "stable_shuffle"',
+    ],
+)
+def test_a_mention_of_a_shuffle_helper_does_not_exempt_a_recipe(py_source):
+    cells = [{"cell_type": "code", "id": "g", "source": 'print("gold positions")', "outputs": []}]
+    assert _fixed_order_position_statistic_hits(cells, [py_source])
+
+
+@pytest.mark.parametrize(
+    "py_source",
+    [
+        "from jev_cookbook.fixtures import stable_permutation",
+        "import jev_cookbook.fixtures as f\norder = f.stable_shuffle(key, items)",
+    ],
+)
+def test_a_real_import_or_call_of_a_shuffle_helper_exempts_a_recipe(py_source):
+    cells = [{"cell_type": "code", "id": "g", "source": 'print("gold positions")', "outputs": []}]
+    assert not _fixed_order_position_statistic_hits(cells, [py_source])
+
+
+# The code and stored output of recipe 22's cell 23, abridged from main's cell 23 before #684 (it
+# omits the AssertionError guard and two output lines): a count of
+# ``candidates.index(gold) + 1`` over a Choice whose options are never shuffled, printed as a
+# "gold-match position" table. The guard missed it on its wording alone.
+_RECIPE_22_OLD_POSITION_CELL = {
+    "cell_type": "code",
+    "id": "rank",
+    "source": (
+        "rank_counts = Counter()\n"
+        "for e in scored:\n"
+        "    gold = labels[e.id]\n"
+        "    if gold == helpers.NO_MATCH:\n"
+        '        rank_counts["no_match"] += 1\n'
+        "        continue\n"
+        "    candidates, _answer = decide(e)\n"
+        '    rank_counts[f"position {candidates.index(gold) + 1}"] += 1\n'
+        "\n"
+        'print(f"gold-match position across {len(scored)} scored assets{check}:")\n'
+        "for position, count in sorted(rank_counts.items()):\n"
+        '    print(f"  {position}: {count}")'
+    ),
+    "outputs": [
+        {
+            "name": "stdout",
+            "output_type": "stream",
+            "text": [
+                "gold-match position across 40 scored assets (a pipeline check, not a Jev result):\n",
+                "  no_match: 10\n",
+                "  position 1: 24\n",
+            ],
+        }
+    ],
+}
+
+
+def test_the_old_recipe_22_gold_match_position_cell_is_a_hit():
+    """#684: the cell recipe 22 printed before it dropped the table is flagged, from its code
+    and, separately, from its stored output alone."""
+    cell = _RECIPE_22_OLD_POSITION_CELL
+    assert _fixed_order_position_statistic_hits([cell], [])
+    assert _cell_position_statistic_hits(cell["source"])
+    output_only = {**cell, "source": "show()"}
+    hits = _fixed_order_position_statistic_hits([output_only], [])
+    assert any("printed output" in hit for hit in hits)
+
+
+def test_the_old_recipe_22_cell_is_exempt_when_the_recipe_shuffles_per_item():
+    cells = [_RECIPE_22_OLD_POSITION_CELL]
+    assert not _fixed_order_position_statistic_hits(cells, ["order = stable_shuffle(key, items)"])
+
+
+@pytest.mark.parametrize("source", ["gold_match_position = 1", "print('gold match positions')"])
+def test_gold_match_position_wording_variants_are_hits(source):
+    cells = [{"cell_type": "code", "id": "c", "source": source, "outputs": []}]
+    assert _fixed_order_position_statistic_hits(cells, [])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "gold_position",
+        "gold  match__position",
+        "position of the gold match",
+        "Position of the gold record",
+    ],
+)
+def test_the_widened_position_wording_is_a_hit(text):
+    """#684: ``_`` and repeated separators, and the phrase "position of the gold", are read."""
+    cells = [{"cell_type": "code", "id": "c", "source": f"print({text!r})", "outputs": []}]
+    assert _fixed_order_position_statistic_hits(cells, [])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "position of the goldfish",
+        "position of the golden retriever",
+        "gold-standard positions",
+        "position of the gold standard in the table",
+    ],
+)
+def test_ordinary_gold_wording_is_not_a_position_statistic(text):
+    cells = [{"cell_type": "code", "id": "c", "source": f"print({text!r})", "outputs": []}]
+    assert not _fixed_order_position_statistic_hits(cells, [])

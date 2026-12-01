@@ -17,8 +17,8 @@ Answers are read by duck typing, with the attribute names of the typed answers i
 TypeSafe SDK: a Choice has ``choice``, ``probabilities`` and ``confidence``; a Score has
 ``score``, ``probabilities``, ``confidence`` and ``legend``; a Noul has ``noul`` only;
 a Box has a ``box`` mapping of normalized edges and optional ``confidence``.
-Every answer also has a ``provenance``. This module imports no SDK and no other part of
-``jev_cookbook``.
+Every answer also has a ``provenance``. This module imports no SDK; its only cookbook dependency is
+lightweight shared validation in ``_canonical``.
 """
 
 from __future__ import annotations
@@ -30,8 +30,8 @@ import textwrap
 import warnings
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
+from copy import deepcopy
 from dataclasses import dataclass
-from datetime import date
 from typing import Any
 
 import matplotlib as mpl
@@ -41,7 +41,10 @@ from matplotlib.axes import Axes
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.colors import LinearSegmentedColormap, to_rgb
 from matplotlib.figure import Figure
+from matplotlib.markers import MarkerStyle
 from matplotlib.text import Text
+
+from ._canonical import is_iso_date
 
 __all__ = [
     "CATEGORICAL",
@@ -139,8 +142,147 @@ def _register_cmap() -> None:
         mpl.colormaps.register(SEQUENTIAL_CMAP, name="jev_sequential")
 
 
+# Figures a chart helper returned in the current notebook cell that have not been displayed yet,
+# by id. Each entry holds the figure itself, not a weak reference: a chart from an unassigned
+# ``plot_*(...)`` statement has no other owner, so the garbage collector could free it before
+# the end of the cell and the cell would show nothing. Holding it also keeps its id from being
+# reused by a later figure. Filled only while the notebook display is registered (see
+# _register_notebook_display); emptied at the end of every cell, so nothing outlives its cell.
+_UNSHOWN: dict[int, Figure] = {}
+_DISPLAY_ACTIVE = False
+
+
+def _inline_backend_shows(root: Any) -> bool:
+    """True when matplotlib's inline backend itself displays ``root`` at the end of the cell.
+
+    A figure pyplot manages (``plt.subplots()``) has a canvas manager; under the inline backend
+    its own end-of-cell hook displays it, so showing it here as well would be a second image.
+    A helper's own ``Figure()`` has no manager, and the inline backend never sees it.
+    """
+    manager = getattr(getattr(root, "canvas", None), "manager", None)
+    return manager is not None and "inline" in str(mpl.get_backend()).lower()
+
+
+def _keep_display_mark() -> None:
+    """Make sure whichever ``Figure`` PNG formatter is active also marks a figure as displayed.
+
+    ``%matplotlib inline`` replaces the formatter :func:`_register_notebook_display` installed
+    with matplotlib's own, so ``display(fig)`` would no longer clear the figure from ``_UNSHOWN``
+    and the end-of-cell display would show it a second time. Wrap the current formatter (once)
+    so it records "displayed" and then delegates, keeping matplotlib's own rendering.
+    """
+    shell = _shell()
+    formatter = getattr(getattr(shell, "display_formatter", None), "formatters", {}).get(
+        "image/png"
+    )
+    if formatter is None:
+        return
+    current = formatter.type_printers.get(Figure)
+    if current is None or current is _figure_png or getattr(current, "_marks_displayed", False):
+        return
+
+    def marking(fig: Figure, *args: Any, **kwargs: Any) -> Any:
+        _UNSHOWN.pop(id(fig), None)
+        return current(fig, *args, **kwargs)
+
+    marking._marks_displayed = True  # type: ignore[attr-defined]
+    formatter.for_type(Figure, marking)
+
+
+def _track(fig: Any) -> Any:
+    """Note that a chart helper returned ``fig``, so the cell shows it even if it is not the
+    cell's result (see :func:`_show_unshown`). Returns ``fig`` unchanged."""
+    if _DISPLAY_ACTIVE:
+        _keep_display_mark()
+        root = _root_figure_of(fig)
+        if isinstance(root, Figure) and not _inline_backend_shows(root):
+            _UNSHOWN[id(root)] = root
+    return fig
+
+
+def _root_figure_of(fig: Any) -> Any:
+    try:
+        return fig.get_figure(root=True)
+    except TypeError:  # matplotlib before 3.10: a subfigure's ``figure`` is the root
+        return getattr(fig, "figure", fig)
+    except AttributeError:
+        return fig
+
+
+def _forget_unshown() -> None:
+    """Start of a cell: drop figures left over from a call made outside a cell run, and make
+    sure :func:`_close_result_figure` runs before the inline backend's own end-of-cell hook."""
+    _UNSHOWN.clear()
+    _keep_display_mark()
+    shell = _shell()
+    callbacks = getattr(getattr(shell, "events", None), "callbacks", {}).get("post_execute")
+    if callbacks and _close_result_figure in callbacks and callbacks[0] is not _close_result_figure:
+        callbacks.remove(_close_result_figure)
+        callbacks.insert(0, _close_result_figure)
+
+
+def _shell() -> Any:
+    try:
+        from IPython import get_ipython
+    except ImportError:
+        return None
+    return get_ipython()
+
+
+def _close_result_figure() -> None:
+    """End of cell, before the inline backend's hook: a pyplot figure that is the cell's result
+    was already displayed by the formatter, and the inline backend would display it again (it
+    shows, then closes, every open pyplot figure). Close it first when that backend would."""
+    shell = _shell()
+    count = getattr(shell, "execution_count", 0) or 0
+    # This cell's result, if it had one: IPython has already advanced the count by now. With
+    # history or the output cache off there is no such entry, and the lookup finds nothing.
+    outputs = getattr(shell, "user_ns", {}).get("Out")
+    result = None
+    if isinstance(outputs, dict) and count > 1:
+        result = outputs.get(count - 1)
+    if not isinstance(result, Figure):
+        return
+    root = _root_figure_of(result)
+    if not _inline_backend_shows(root):
+        return
+    try:
+        from matplotlib_inline.config import InlineBackend
+
+        if not InlineBackend.instance().close_figures:
+            return
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return
+    plt.close(root)
+
+
+def _show_unshown(result: Any = None) -> None:
+    """After a cell, display every helper figure the cell made but did not display.
+
+    A figure reaches the notebook through the PNG formatter only when it is the cell's result,
+    so a cell that ends with a ``print`` after its ``plot_*`` call used to commit no image at all,
+    with every check green (#232). Running after the cell, this shows such a figure once, below
+    the cell's printed output. Whether a figure was the cell's result is decided here from the
+    result itself (``result.result``), not from the formatter, because ``%matplotlib inline``
+    replaces the formatter and a figure it formats would otherwise be shown a second time.
+    """
+    figures = dict(_UNSHOWN)
+    _UNSHOWN.clear()
+    shown = getattr(result, "result", None)
+    if isinstance(shown, Figure):
+        figures.pop(id(_root_figure_of(shown)), None)
+    if not figures:
+        return
+    from IPython.display import display
+
+    for fig in figures.values():
+        display(fig)
+
+
 def _figure_png(fig: Figure) -> bytes:
     """The figure as PNG bytes, drawn with the Agg canvas (no pyplot, no GUI backend)."""
+    _UNSHOWN.pop(id(fig), None)  # displayed: the end-of-cell display must not repeat it
     buffer = io.BytesIO()
     FigureCanvasAgg(fig)  # a non-pyplot Figure has no canvas that can print PNG yet
     fig.savefig(buffer, format="png", bbox_inches="tight")
@@ -152,8 +294,11 @@ def _register_notebook_display() -> None:
 
     The chart helpers return figures that are not registered with pyplot, so the inline
     backend never sees them. This registers a PNG formatter for ``Figure`` on the running
-    shell's display formatter; outside IPython (a script, pytest) it does nothing, and so
-    does a missing IPython. Registering twice replaces the earlier formatter.
+    shell's display formatter, and an end-of-cell hook that displays any figure a chart helper
+    returned in the cell but that was not the cell's result (a ``print`` after the ``plot_*``
+    call), so statement order in a plotting cell cannot drop a figure. Outside IPython (a
+    script, pytest) it does nothing, and so does a missing IPython. Registering twice replaces
+    the earlier formatter and hook.
     """
     try:
         from IPython import get_ipython
@@ -162,14 +307,29 @@ def _register_notebook_display() -> None:
     shell = get_ipython()
     if shell is None or not hasattr(shell, "display_formatter"):
         return
+    global _DISPLAY_ACTIVE
     shell.display_formatter.formatters["image/png"].for_type(Figure, _figure_png)
+    events = getattr(shell, "events", None)
+    if events is not None:
+        for name, hook in (
+            ("pre_execute", _forget_unshown),
+            ("post_execute", _close_result_figure),
+            ("post_run_cell", _show_unshown),
+        ):
+            try:
+                events.unregister(name, hook)
+            except ValueError:  # not registered yet
+                pass
+            events.register(name, hook)
+        _DISPLAY_ACTIVE = True
 
 
 def apply_style() -> None:
     """Apply the cookbook style to matplotlib globally (call once, near the top).
 
     Under IPython (a notebook) it also makes a cell that ends with a returned ``Figure``
-    display as a PNG, whether or not ``%matplotlib inline`` was run.
+    display as a PNG, whether or not ``%matplotlib inline`` was run, and a chart helper's
+    figure display once at the end of its cell when the cell ends with something else.
     """
     _register_cmap()
     mpl.rcParams.update(rc_params())
@@ -205,13 +365,6 @@ SYNTHETIC_NOTICE = (
 )
 
 _MODES = ("synthetic", "scripted", "recorded", "live")
-
-
-def _is_iso_date(value: Any) -> bool:
-    try:
-        return isinstance(value, str) and date.fromisoformat(value).isoformat() == value
-    except ValueError:
-        return False
 
 
 @dataclass(frozen=True)
@@ -257,7 +410,7 @@ class RunInfo:
                 raise ValueError("a recorded run needs both model and recorded_on")
             for name in ("recorded_on", "recorded_until"):
                 value = getattr(self, name)
-                if value is not None and not _is_iso_date(value):
+                if value is not None and not is_iso_date(value):
                     raise ValueError(f"{name} must be a date as YYYY-MM-DD, got {value!r}")
             if self.recorded_until and self.recorded_until < self.recorded_on:
                 raise ValueError("recorded_until must not be earlier than recorded_on")
@@ -628,15 +781,22 @@ def plot_confusion_matrix(
     instead, and ``row_axis_title`` and ``col_axis_title`` to name the axes; ``counts`` is
     then ``len(row_labels)`` rows by ``len(col_labels)`` columns. Either one defaults to
     ``labels``, and the titles default to ``"Gold"`` (rows) and ``"Predicted"`` (columns).
-    A rectangular table's figure (when ``ax`` is not given) is sized from its cell counts and
-    then grown until no label, tick or title runs past the figure edge; a square table's
-    figure is sized exactly as before.
+    Passing explicit ``labels`` together with both axis overrides raises ``ValueError``;
+    implicit labels from a matrix object may be overridden on both axes.
+    A table's own figure (when ``ax`` is not given) is sized from its cell counts and then
+    grown, and a figure whose text already fits keeps its size. A rectangular figure grows
+    for its tick labels, axis labels and title. A square figure grows only for its whole row
+    and column labels (and the axis labels); its title is not measured, so a title wider
+    than a square figure still runs past its edge. That is a documented limit, ruled on in
+    #495 (https://github.com/Jev-Engineering/cookbook/issues/495#issuecomment-7088293175).
 
     A label longer than 14 characters is abbreviated to its first 11 plus ``...``. If that
     would make two different labels on an axis render as the same tick, no label on that axis
-    is abbreviated (and the column labels are rotated), so an axis never carries two
-    identical names.
+    is abbreviated, so an axis never carries two identical names. Whole labels on the columns
+    are also stood on end; whole labels on the rows are not rotated.
     """
+    if labels is not None and row_labels is not None and col_labels is not None:
+        raise ValueError("labels cannot be combined with both row_labels and col_labels")
     if hasattr(counts, "matrix") and hasattr(counts, "labels"):
         if labels is None:
             labels = counts.labels
@@ -644,7 +804,14 @@ def plot_confusion_matrix(
     rows = labels if row_labels is None else row_labels
     cols = labels if col_labels is None else col_labels
     if rows is None or cols is None:
-        raise ValueError("labels are required unless counts has .labels and .matrix")
+        missing = " and ".join(
+            name for name, value in (("row_labels", rows), ("col_labels", cols)) if value is None
+        )
+        raise ValueError(
+            "labels are required unless counts has .labels and .matrix; "
+            f"no labels were given for {missing} (pass labels for both axes, or "
+            "row_labels and col_labels)"
+        )
     arr = np.asarray(counts, dtype=float)
     n_rows, n_cols = len(rows), len(cols)
     if arr.shape != (n_rows, n_cols):
@@ -680,46 +847,80 @@ def plot_confusion_matrix(
                 ax.text(j, i, text, ha="center", va="center", color=colour)
         for spine in ax.spines.values():
             spine.set_visible(True)
-        if title:
-            ax.set_title(title)
+        heading = ax.set_title(title) if title else None
     if own_figure and n_rows != n_cols:
-        _grow_to_fit_text(fig)
-    return fig
+        _grow_to_fit_text(fig, ax, heading)
+    elif own_figure:
+        # Measuring runs the layout engine, which changes how the figure's first draw
+        # comes out. Probe a copy, and keep the original (so a square that already fits is
+        # rendered exactly as before) unless the copy had to grow. The title is deliberately
+        # not measured for a square: the centre title below is empty (the cookbook style
+        # places the real one at the left), so the probe sees none. Measuring it would
+        # resize committed square figures; see the limit pinned in
+        # tests/test_style_square_overflow.py and the ruling in #495 (https://github.com/Jev-Engineering/cookbook/issues/495#issuecomment-7088293175).
+        probe = deepcopy(fig)
+        probe_ax = probe.axes[0]
+        _grow_to_fit_text(probe, probe_ax, probe_ax.title if heading is not None else None)
+        if not np.array_equal(probe.get_size_inches(), fig.get_size_inches()):
+            fig = probe
+    return _track(fig)
 
 
-def _grow_to_fit_text(fig: Figure, rounds: int = 4, pad_px: float = 2.0) -> None:
-    """Enlarge ``fig`` until no text artist runs past its edge.
+def _grow_to_fit_text(
+    fig: Figure, ax: Axes, heading: Text | None, rounds: int = 4, pad_px: float = 2.0
+) -> None:
+    """Enlarge a confusion matrix until its tick labels, axis labels and title fit.
 
-    The size of a rectangular confusion matrix comes from its cell counts, which says nothing
-    about how long its labels are: two columns of short actions against long whole row
-    labels, or a few rows under whole rotated column labels, leave text cut off by the
-    figure edge. This measures the laid-out text and grows the figure in the direction that
-    is short (constrained layout re-centres the axes, so by twice the overflow) until it fits.
+    ``heading`` is the title to measure. A rectangular table passes its title; a square
+    table passes none, so a square's title is not measured (a documented limit, #495).
+
+    Cell annotations sit inside the axes. Exclude them while computing constrained layout,
+    and measure only the decorations that can overflow the figure. Executing the layout
+    engine directly avoids a full draw, including a draw of every annotation, when the
+    initial figure already fits. The annotations' layout flags are restored before returning.
     """
-    for _ in range(rounds):
-        with warnings.catch_warnings():
-            # An intermediate size can be too small for constrained layout, which then warns
-            # and asks for a larger figure: exactly what this loop goes on to do.
-            warnings.filterwarnings(
-                "ignore", message="constrained_layout not applied", category=UserWarning
-            )
-            fig.draw_without_rendering()
-        boxes = [
-            t.get_window_extent()
-            for t in fig.findobj(Text)
-            if t.get_visible() and t.get_text().strip()
-        ]
-        if not boxes:
-            return
-        width_px, height_px = fig.bbox.width, fig.bbox.height
-        over_x = max(0.0, -min(b.x0 for b in boxes), max(b.x1 for b in boxes) - width_px)
-        over_y = max(0.0, -min(b.y0 for b in boxes), max(b.y1 for b in boxes) - height_px)
-        if over_x == 0.0 and over_y == 0.0:
-            return
-        w, h = fig.get_size_inches()
-        grow_w = 2 * (over_x + pad_px) / fig.dpi if over_x else 0.0
-        grow_h = 2 * (over_y + pad_px) / fig.dpi if over_y else 0.0
-        fig.set_size_inches(w + grow_w, h + grow_h)
+    labels = [*ax.get_xticklabels(), *ax.get_yticklabels(), ax.xaxis.label, ax.yaxis.label]
+    if heading is not None:
+        labels.append(heading)
+    annotations = [(text, text.get_in_layout()) for text in ax.texts]
+    for text, _ in annotations:
+        text.set_in_layout(False)
+    # Give the layout engine a renderer without falling back to drawing the whole figure.
+    FigureCanvasAgg(fig)
+    layout = fig.get_layout_engine()
+    try:
+        for _ in range(rounds):
+            with warnings.catch_warnings():
+                # An intermediate size can be too small for constrained layout; grow again.
+                warnings.filterwarnings(
+                    "ignore", message="constrained_layout not applied", category=UserWarning
+                )
+                layout.execute(fig)
+            renderer = fig.canvas.get_renderer()
+            # Layout moves the axes after measuring their decorations. Refresh label/title
+            # positions against the final axes geometry before checking the full extents.
+            # Extra artists are excluded so no cell annotation is measured here.
+            ax.get_tightbbox(renderer, for_layout_only=True, bbox_extra_artists=[])
+            boxes = [
+                text.get_window_extent(renderer)
+                for text in labels
+                if text.get_visible() and text.get_text().strip()
+            ]
+            if not boxes:
+                return
+            width_px, height_px = fig.bbox.width, fig.bbox.height
+            over_x = max(0.0, -min(b.x0 for b in boxes), max(b.x1 for b in boxes) - width_px)
+            over_y = max(0.0, -min(b.y0 for b in boxes), max(b.y1 for b in boxes) - height_px)
+            if over_x == 0.0 and over_y == 0.0:
+                return
+            w, h = fig.get_size_inches()
+            # Constrained layout re-centres the axes, so grow by twice the overflow.
+            grow_w = 2 * (over_x + pad_px) / fig.dpi if over_x else 0.0
+            grow_h = 2 * (over_y + pad_px) / fig.dpi if over_y else 0.0
+            fig.set_size_inches(w + grow_w, h + grow_h)
+    finally:
+        for text, in_layout in annotations:
+            text.set_in_layout(in_layout)
 
 
 _LEGEND_CORNERS = ("lower right", "upper right")
@@ -821,7 +1022,7 @@ def plot_answer_probabilities(
             # last: where it can go depends on the layout the title leaves.
             ax.axhline(score_pos, color=MAGENTA, linestyle="--", linewidth=2.0, label="score")
             _place_score_legend(ax)
-    return fig
+    return _track(fig)
 
 
 _SWEEP_METRICS = ("precision", "recall", "f1")
@@ -889,7 +1090,7 @@ def plot_threshold_sweep(
         ax.legend(loc="best")
         if title:
             ax.set_title(title)
-    return fig
+    return _track(fig)
 
 
 def plot_risk_coverage(
@@ -934,7 +1135,7 @@ def plot_risk_coverage(
             # is not cut in half by the axes edge, and give them a marker of the style's own
             # when the axes was made outside style_context (matplotlib's default cycle has none).
             (points,) = ax.plot(x, y, label=label, linestyle="none", clip_on=False)
-            if points.get_marker() in (None, "None", "none", "", " "):
+            if not MarkerStyle(points.get_marker()):
                 points.set_marker(_MARKERS[0])
         if reference_risk is not None and not math.isnan(reference_risk):
             ax.axhline(
@@ -952,4 +1153,4 @@ def plot_risk_coverage(
             ax.legend(loc="best")
         if title:
             ax.set_title(title)
-    return fig
+    return _track(fig)

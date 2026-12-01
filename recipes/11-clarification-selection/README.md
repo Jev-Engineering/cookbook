@@ -14,22 +14,19 @@ step needs. Python owns everything else: the state Jev sees (the task descriptio
 else), the stored question text for each catalog entry (the model never writes it, only picks
 the identifier), and the rule that asks a confident real match's stored question, accepts
 `no_clarification_needed` as a final "nothing to ask" result whatever its confidence, and sends
-anything else uncertain to an explicit `review` outcome instead of guessing. The notebook shows
+anything else uncertain to an explicit [`review`](../../docs/glossary.md#review) outcome instead of guessing. The notebook shows
 three typed answers up close (a task that could plausibly need two different follow-ups, a task
 that needs none of them, and a validation task whose stored answer is simply wrong), then the
-rule, then an evaluation that reports the accuracy of the selected follow-up across all seven
-options, the coarser accuracy of the ask-or-proceed decision underneath it, and a coverage,
-accuracy and risk computed from what the rule itself did -- not from reapplying a confidence gate
+rule, then an evaluation that reports the [accuracy](../../docs/glossary.md#accuracy) of the selected follow-up across all seven
+options, the coarser accuracy of the ask-or-proceed decision underneath it, and a [coverage](../../docs/glossary.md#coverage),
+accuracy and [risk](../../docs/glossary.md#risk) computed from what the rule itself did — not from reapplying a [confidence gate](../../docs/glossary.md#confidence-gate)
 the rule's `no_clarification_needed` branch never uses. The 40 stored answers in `fixtures/` are
 all synthetic.
 
 ## Run it offline
 
-From the repository root, in an environment with
-`pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python 3.14; this is the install
-the `Notebook (<recipe>)` CI job uses, and the one that reproduces the committed notebook outputs
-byte for byte, see [docs/recipe-template.md](../../docs/recipe-template.md) step 6; `".[dev]"`
-alone is enough for the fixture and test commands below, which do not re-execute the notebook):
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/11-clarification-selection
@@ -40,6 +37,12 @@ pytest recipes/11-clarification-selection
 The notebook needs no network and no API key. It runs with this folder as its working directory,
 replays the stored answers in `fixtures/responses.json`, and imports only the standard library and
 `jev_cookbook`. Its first output says which mode ran.
+
+Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
+`Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
+3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
+[docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
 
@@ -71,10 +74,10 @@ wrong and confident through the confidence gate (a spend-breakdown request read 
 scope when it is really missing its format), and one wrong but caught by the gate at low
 confidence (an access-level request misread as missing a recipient instead). The fourth is in
 `test` too, and wrong in a different way again: a travel-booking request read as needing nothing
-asked when it is really missing a budget, at a confidence that sits *below* the gate -- a
+asked when it is really missing a budget, at a confidence that sits *below* the gate — a
 confidence-only rule would have caught it, but the `no_clarification_needed` branch never checks
 confidence at all, so it is delivered as a final result anyway. Its accuracy of the selected
-follow-up, confusion matrix, per-option precision and recall, the accuracy of the coarser
+follow-up, confusion matrix, per-option [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall), the accuracy of the coarser
 ask-or-proceed decision, and the coverage, accuracy and risk of the rule's own outcomes check that
 the pipeline works; they say nothing about how Jev performs, how fast it is, or what it costs. This
 recipe has no recorded fixtures.
@@ -83,7 +86,7 @@ recipe has no recorded fixtures.
 
 This recipe's pull request changes only `recipes/11-clarification-selection/`. The root `README.md`
 is generated: its catalog tables are regenerated inside this same pull request by a separate
-integration worker, once this branch is handed over to them -- never by the recipe builder's own
+integration worker, once this branch is handed over to them — never by the recipe builder's own
 commits. While this recipe remains unpublished and that handover has not yet happened,
 `Catalog (README is current)` is expected to be red on its pull request, which is not a defect to
 fix here; once the catalog is regenerated for it, the check turns green and stays that way. No

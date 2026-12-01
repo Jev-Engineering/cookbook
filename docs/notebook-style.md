@@ -25,6 +25,10 @@ themselves, so they look right even if `apply_style()` was not called.
 snippets inside a fenced block — uses the ASCII double-hyphen, ` -- `, instead, because source
 files stay ASCII-only; a notebook's code cells follow that rule, and its markdown cells, being
 prose, use `—`.
+The distinction follows Markdown context: fenced and indented code blocks and inline
+code spans remain code inside a markdown cell. Visible link labels are prose; link
+destinations and HTML attributes are markup. The prose check uses CommonMark parsing
+with typography transformations disabled, so it cannot silently convert a violation.
 
 ## Run header
 
@@ -156,7 +160,9 @@ After (the same level, default `width`):
 All helpers take plain arrays or mappings, return a matplotlib `Figure` (the one that owns
 `ax` when you pass `ax=`), never call `plt.show()`, and work on the `Agg` backend. The
 figures are not registered with pyplot, so a notebook does not show them twice: end the
-cell with the returned figure, or call `fig.savefig(...)`.
+cell with the returned figure, or let `apply_style()` show it at the end of the cell (see
+"Where a figure appears"). A figure you assign and save with `fig.savefig(...)` is still shown
+once in that cell.
 
 **Print what you plot.** CI's figure comparison is loose by design (it compares what a figure
 shows, not its exact pixels, so a moved line or marker still passes); the number that is actually
@@ -165,6 +171,25 @@ same data, rounded, in the same cell — the confusion matrix's counts, a sweep'
 reader (and a diff) can see the numbers a figure draws without reading pixels. See
 [recipe-template.md](recipe-template.md), "Choices the template makes for you", for the worked
 example.
+
+**Where a figure appears.** A chart helper's figure reaches the notebook as the cell's result when
+the cell ends with the `plot_*` call. When it does not (a `print` after the call), `apply_style()`
+shows the figure once at the end of the cell, below the cell's printed output, so statement order
+can no longer drop a committed figure. Put the `print` before the `plot_*` call anyway: the
+numbers then read above the figure that draws them, and the cell's output order matches its source.
+A figure is shown in the cell that drew it; to draw several panels into one figure, pass `ax=`
+and end the cell with that figure. Behaviour to know: a trailing semicolon (`plot_*(...);`) no
+longer hides the figure, because the figure is shown at the end of the cell whatever the cell
+returns; assigning a figure (`fig = plot_*(...)`) and ending a later cell with `fig` shows it in
+both cells; and a cell that raises after the call shows the figure below the traceback. A figure
+that pyplot manages (`fig, ax = plt.subplots()` with `ax=ax`) is left to matplotlib's inline
+backend and is shown once, as is a chart that is the cell's result after `%matplotlib inline`.
+After `apply_style()`, a pyplot figure that is a cell's result (`fig` ending the cell, not only a
+cookbook chart) is closed once it has been displayed, so the inline backend does not show it
+again. That is a global effect on any pyplot figure, and it applies only when the inline backend
+closes figures after display (its default).
+
+### Figure title disclosure
 
 **Title convention.** A figure's `title=` carries the pipeline-check disclosure, `{check}`, when
 it is plotted in a synthetic or scripted run, and no other disclosure label: a figure is read
@@ -213,11 +238,18 @@ came with them:
 - `plot_confusion_matrix` takes one `labels` list for both axes, as it always has. A table whose
   rows and columns are different quantities (gold content against the final action) is a plain
   array with `row_labels` and `col_labels` (either defaults to `labels`) and, to name the axes,
-  `row_axis_title` and `col_axis_title`. `ConfusionMatrix` does not change: it stays one
+  `row_axis_title` and `col_axis_title`. Passing explicit `labels` together with both axis
+  overrides raises `ValueError`; implicit labels from a matrix object can be overridden on
+  either or both axes. `ConfusionMatrix` does not change: it stays one
   vocabulary, so its "gold option / predicted option" wording stays true, and a two-vocabulary
   table is not a `ConfusionMatrix`. Abbreviation is judged on each axis on its own. A
-  rectangular table's figure starts from its cell counts and grows until no label or title
-  runs past the figure edge; a square table's figure is sized exactly as before.
+  table's own figure starts from its cell counts and grows when text runs past the figure
+  edge; text that already fits keeps the figure's size. A rectangular figure grows for its
+  tick labels, axis labels and title. A square figure grows only for its whole row and
+  column labels (and axis labels); its title is not measured, so a title wider than a square
+  figure still runs past its edge. This is a documented limit: measuring it would resize
+  committed square figures (see the ruling on
+  [#495](https://github.com/Jev-Engineering/cookbook/issues/495#issuecomment-7088293175)). When an `ax` is supplied, its caller controls the figure size.
 - Abbreviating a label past 14 characters stays the default presentation. Wrapping or
   rotating every long label would move each committed matrix that has one (recipe 47 among
   them); only an axis on which abbreviation would merge two different labels gives it up.

@@ -11,16 +11,17 @@ Jev supplies one narrow judgment, a typed `Score` over a four-level clarity rubr
 the identifier that never reaches the model, the fixed cutoff that decides which levels count as
 needing an edit, and the confidence threshold, chosen on `validation` and then frozen, that
 decides whether an answer is trustworthy enough to act on at all. An answer too uncertain to act
-on goes to an explicit `review` outcome instead of being reported as a result. The notebook shows
+on goes to an explicit [`review`](../../docs/glossary.md#review) outcome instead of being reported as a result. The notebook shows
 three typed answers up close (process-speak that names no outcome, a response written to try to
 steer its own score, and an immediately clear one), then the rule, then an evaluation that reports
 exact-level agreement and mean absolute error against the human rubric, the distribution over
-levels for a couple of `test` responses, and the coverage, accuracy and risk the frozen threshold
+levels for a couple of `test` responses, and the [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and [risk](../../docs/glossary.md#risk) the frozen threshold
 buys.
 
 ## Run it offline
 
-From the repository root, in an environment with `pip install -e ".[dev]"`:
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
 
 ```bash
 python -m jev_cookbook.fixtures validate recipes/03-response-clarity-scoring
@@ -35,7 +36,7 @@ replays the stored answers in `fixtures/responses.json`, and imports only the st
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
 3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
-notebook — `.[dev]` above is for `ruff` and `pytest`, which that job does not run; see
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
 [docs/recipe-template.md](../../docs/recipe-template.md) step 6).
 
 ## Switch to live
@@ -64,7 +65,7 @@ In live mode this notebook makes exactly **40** requests, each decided once. Set
 The committed run replays 40 invented support responses with hand-written (synthetic) answers,
 some wrong on purpose (a self-contradicting response, a response written to try to steer its own
 score, and others). One `test` response (`t14-contradiction`) is scored wrong *and* confidently, at
-a confidence above the threshold this notebook freezes on `validation`, so the selective-prediction
+a confidence above the threshold this notebook freezes on `validation`, so the [selective-prediction](../../docs/glossary.md#selective-prediction)
 numbers show a real, non-zero risk on `test` rather than a guarantee that happens to hold. Its
 exact-level agreement, mean absolute error, and the coverage of the frozen confidence threshold
 check that the pipeline works; they say nothing about how Jev performs, how fast it is, or what it
