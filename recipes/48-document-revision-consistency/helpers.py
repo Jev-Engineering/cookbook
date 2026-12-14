@@ -299,6 +299,24 @@ class RevisionOutcome:
     consistency: dict[str, LabelDecision] | None
 
 
+def _tripping_answers(
+    consistency_answers: dict[str, Any], decisions: dict[str, LabelDecision], field: str
+) -> dict[str, Any]:
+    """The stage-two answers that sent a candidate to review, keyed by label (#222, gap 1).
+
+    A review queue entry's ``answer`` is read as the answer that sent the item to review. Once
+    stage one has cleared its gate, the review comes from stage two, so the entry records the
+    stage-two answers whose ``field`` (``"gated"`` or ``"tag"``) is set, in ``CONSISTENCY_LABELS``
+    order: the proposition below the consistency gate, or the one flagged inconsistent, and
+    both when both did. The confident stage-one choice is already in the queued item.
+    """
+    return {
+        label: consistency_answers[label].to_dict()
+        for label in CONSISTENCY_LABELS
+        if getattr(decisions[label], field)
+    }
+
+
 def decide(
     item_id: str,
     key: str,
@@ -330,7 +348,8 @@ def decide(
     still a decision this slot went through, and ``store.history`` is allowed to show that).
     For a real candidate: below the shared consistency gate on either proposition, or flagged
     inconsistent on either, the candidate's text is never written -- the item goes to review
-    and the slot's live value is provably unchanged. Only a confident, confidently-consistent
+    with the stage-two answer of each proposition that sent it there (not the confident
+    stage-one choice) and the slot's live value is provably unchanged. Only a confident, confidently-consistent
     candidate is written as the slot's new live value; the text it replaces is never touched
     and stays reachable in ``store.history``.
     """
@@ -371,7 +390,7 @@ def decide(
         queue.submit(
             {"key": key, "choice": choice_answer.choice},
             REASON_REVIEW_CONFIDENCE,
-            answer=choice_answer,
+            answer=_tripping_answers(consistency_answers, decisions, "gated"),
             step=step,
         )
         return RevisionOutcome(
@@ -388,7 +407,7 @@ def decide(
         queue.submit(
             {"key": key, "choice": choice_answer.choice},
             REASON_REVIEW_INCONSISTENT,
-            answer=choice_answer,
+            answer=_tripping_answers(consistency_answers, decisions, "tag"),
             step=step,
         )
         return RevisionOutcome(
