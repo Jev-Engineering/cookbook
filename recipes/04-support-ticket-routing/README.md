@@ -64,14 +64,15 @@ In live mode this notebook makes exactly **40** requests, each decided once. Set
 - **N:** 19 `validation` and 19 `test` examples are scored (40 in the fixtures; the 2 `demo`
   examples are shown in the notebook but never scored).
 
-The committed run replays 40 invented tickets with hand-written (synthetic) answers, two wrong on
-purpose: one wrong and confident (a ticket about a broken export button that also asks for a new
-export format, read as a feature request instead of the technical issue it is), and one wrong but
-not confident (a ticket mixing an invoice complaint, a search bug and a feature request, read as
-billing instead of the `unclear_request` it is). Its accuracy, confusion matrix, per-category
-metrics and the coverage and risk of the frozen confidence threshold check that the pipeline works;
-they say nothing about how Jev performs, how fast it is, or what it costs. This recipe has no
-recorded fixtures.
+The committed run replays 40 invented tickets with hand-written (synthetic) answers, three wrong
+on purpose: one wrong and confident (a ticket about a broken export button that also asks for a new
+export format, read as a feature request instead of the technical issue it is), and two wrong but
+not confident (a ticket about unreadable dark mode that also asks for a dark theme, read as a
+feature request instead of the technical issue it is, and a ticket mixing an invoice complaint, a
+search bug and a feature request, read as billing instead of the `unclear_request` it is). Its
+accuracy, confusion matrix, per-category metrics and the coverage and risk of the frozen
+confidence threshold check that the pipeline works; they say nothing about how Jev performs, how
+fast it is, or what it costs. This recipe has no recorded fixtures.
 
 ## Pull request rules
 
