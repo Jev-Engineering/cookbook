@@ -383,7 +383,7 @@ def test_the_named_hard_cases_are_in_both_scored_splits():
         assert any(r[3] == "panel_running" and not r[4] for r in chosen), split  # clean cabinet
 
 
-def test_stored_answers_are_not_all_right_on_test():
+def test_the_outcomes_delivered_wrong_on_test_are_the_named_ones():
     # The errors the notebook's prose names, under the frozen settings: a missed cable (t04),
     # a dark photograph delivered as powered_off (t08), and a dry stain read as a leak (t10).
     policy = frozen_policy()
