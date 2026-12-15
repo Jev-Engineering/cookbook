@@ -165,6 +165,7 @@ def test_accepted_change_is_simulated_with_history_and_interval():
     assert row["kind"] == "record_phase_change"
     assert row["executed"] is False
     payload = row["payload"]
+    assert payload["outcome"] == outcome.outcome == helpers.RECORD
     assert payload["transition"] == "map_to_combat"
     assert payload["interval"] == [12.0, 13.2]
     assert [h["phase"] for h in payload["phase_history"]] == ["map", "combat", "combat"]
@@ -189,6 +190,7 @@ def test_demo_helper_sends_an_uncertain_or_jumping_live_answer_to_review(choice)
     assert len(actions) == 0
     (row,) = reviews.to_dicts()
     assert row["item"]["example"] == "d01"
+    assert row["item"]["outcome"] == helpers.REVIEW == "review"
 
 
 def test_every_replay_key_in_the_fixtures_matches_the_current_questions():
@@ -286,7 +288,7 @@ def test_baseline_defers_a_fade_and_a_flash():
     assert helpers.baseline(by_id("t04").fields, 20.0, RECIPE) == "uncertain"
 
 
-def test_stored_answers_include_one_confident_wrong_fade():
+def test_stored_answers_are_not_all_right_above_the_frozen_gate():
     labels = load_labels(RECIPE)
     validation = [e for e in examples() if e.split == "validation"]
     val = {e.id: stored_answers(e) for e in validation}
@@ -297,13 +299,16 @@ def test_stored_answers_include_one_confident_wrong_fade():
         [helpers.lowest_confidence(val[e.id], 3) for e in named],
         target_accuracy=1.0,
     )
-    wrong_accepted = []
-    for e in (e for e in examples() if e.split == "test"):
-        reply = stored_answers(e)
-        outcome = helpers.route(e.fields, reply, threshold)
-        if outcome.accepted and outcome.prediction != helpers.expected_prediction(labels[e.id]):
-            wrong_accepted.append(e.id)
-    assert wrong_accepted == ["t08"]
+    test = [e for e in examples() if e.split == "test"]
+    replies = {e.id: stored_answers(e) for e in test}
+    wrong_and_confident = [
+        e.id
+        for e in test
+        if helpers.predict(e.fields, replies[e.id]) != helpers.expected_prediction(labels[e.id])
+        and helpers.lowest_confidence(replies[e.id], 3) >= threshold
+        and helpers.route(e.fields, replies[e.id], threshold).accepted
+    ]
+    assert wrong_and_confident == ["t08"]
 
 
 def test_notebook_objective_is_target_accuracy_and_it_calls_the_demo_helper():

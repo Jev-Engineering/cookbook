@@ -36,6 +36,9 @@ PHASES = ("combat", "menu", "map", "rewards")
 UNCERTAIN = "uncertain"
 OPTIONS = (*PHASES, UNCERTAIN)
 UNCHANGED = "unchanged"
+# The routing outcome for anything Python will not record unattended (docs/glossary.md#review).
+REVIEW = "review"
+RECORD = "record_phase_change"
 MAX_FRAMES = 3
 MAX_GAP_SECONDS = 2.0
 
@@ -237,6 +240,11 @@ class Outcome:
     reason: str
     interval: tuple | None
 
+    @property
+    def outcome(self):
+        """Where Python routes the transition: a simulated record, or ``review``."""
+        return RECORD if self.accepted else REVIEW
+
 
 def route(fields, answers, threshold):
     """No answer can bypass time validation, the phase graph or the confidence gate."""
@@ -305,6 +313,7 @@ def log_outcome(ident, outcome, answers, actions, reviews, *, fields):
     source = fields.get("frames") if isinstance(fields, dict) else None
     payload = {
         "example": ident,
+        "outcome": outcome.outcome,
         "transition": outcome.prediction,
         "interval": outcome.interval,
         "phase_history": phase_history(fields, answers),
@@ -314,9 +323,7 @@ def log_outcome(ident, outcome, answers, actions, reviews, *, fields):
         "unsampled_source_frames": len(source) - len(sampled) if sampled else None,
     }
     if outcome.accepted:
-        actions.record(
-            "record_phase_change", payload, answer=answers_record(answers), rule=outcome.reason
-        )
+        actions.record(RECORD, payload, answer=answers_record(answers), rule=outcome.reason)
     else:
         reviews.submit(payload, outcome.reason, answer=answers_record(answers))
 
