@@ -307,6 +307,32 @@ def test_the_closeup_rule():
     assert found.box == pytest.approx(closeup.transform.to_original(rectangle))
 
 
+def test_only_an_inner_closeup_edge_sends_the_final_rectangle_to_review():
+    # On tile_1 a coarse rectangle at its top-left corner gives a close-up whose left and top
+    # edges are the picture's own; its right and bottom edges cut the picture.
+    closeup = helpers.cut_closeup(tiles()[0], tile_box(10, 10, 40, 40))
+    assert closeup.crop[:2] == (0, 0)
+    corner = {"left": 0.0, "top": 0.0, "right": 0.5, "bottom": 0.5}
+    kept = helpers.closeup_step(closeup, box_answer(corner, 0.9), 0.5)
+    assert kept.kind == "located"
+    for cut in (
+        {"left": 0.5, "top": 0.2, "right": 1.0, "bottom": 0.6},
+        {"left": 0.2, "top": 0.5, "right": 0.6, "bottom": 1.0},
+    ):
+        stopped = helpers.closeup_step(closeup, box_answer(cut, 0.9), 0.5)
+        assert (stopped.kind, stopped.reason) == (
+            "review",
+            "the final rectangle touches a close-up edge inside the picture",
+        )
+    # in the middle of a tile every close-up edge cuts the picture
+    middle = helpers.cut_closeup(tiles()[0], tile_box(300, 200, 340, 240))
+    for cut in (
+        {"left": 0.0, "top": 0.3, "right": 0.4, "bottom": 0.6},
+        {"left": 0.3, "top": 0.0, "right": 0.6, "bottom": 0.4},
+    ):
+        assert helpers.closeup_step(middle, box_answer(cut, 0.9), 0.5).kind == "review"
+
+
 def test_a_rectangle_only_counts_on_a_present_target():
     target = full_box(100, 100, 140, 130)
     located = helpers.Localized(

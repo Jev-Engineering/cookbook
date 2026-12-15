@@ -343,6 +343,23 @@ def region_step(tile: Tile, answer: Any) -> Localized | None:
     return None
 
 
+def touches_closeup_edge(closeup: Closeup, box: Any) -> bool:
+    """Does ``box`` (on the close-up) come within ``EDGE_MARGIN`` pixels of an edge of the
+    close-up's content that cuts the full picture? A close-up cut around part of the target
+    returns a rectangle against that edge. An edge of the full picture does not count, and
+    neither does padding: the content window of the transform is what is compared."""
+    width, height = closeup.image.size
+    left, top, right, bottom = normalized_to_pixels(normalized_box(box), width, height)
+    o_left, o_top, o_right, o_bottom = closeup.transform.original_window
+    d_left, d_top, d_right, d_bottom = closeup.transform.derived_window
+    return (
+        (o_left > 0 and left <= d_left * width + EDGE_MARGIN)
+        or (o_top > 0 and top <= d_top * height + EDGE_MARGIN)
+        or (o_right < 1 and right >= d_right * width - EDGE_MARGIN)
+        or (o_bottom < 1 and bottom >= d_bottom * height - EDGE_MARGIN)
+    )
+
+
 def closeup_step(closeup: Closeup, answer: Any, box_gate: float | None) -> Localized:
     """The final verdict from the close-up's rectangle, mapped back to the full picture."""
     _check_gate("box_gate", box_gate)
@@ -359,6 +376,10 @@ def closeup_step(closeup: Closeup, answer: Any, box_gate: float | None) -> Local
         return Localized(REVIEW, None, "the final rectangle is not a valid box")
     if mapped is None:
         return Localized(REVIEW, None, "the final rectangle lies only in padding")
+    if touches_closeup_edge(closeup, answer.box):
+        return Localized(
+            REVIEW, None, "the final rectangle touches a close-up edge inside the picture"
+        )
     return Localized(LOCATED, mapped, "confident rectangle, mapped to the full picture")
 
 
