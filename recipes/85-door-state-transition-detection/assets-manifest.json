@@ -16,7 +16,7 @@
         "variant": 24
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "description": "Invented door, shut (panel openness 0); frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -40,7 +40,7 @@
         "variant": 24
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance clear; frame 1.",
+      "description": "Invented door, open (panel openness 1); frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -64,7 +64,7 @@
         "variant": 24
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 2.",
+      "description": "Invented door, shut (panel openness 0); frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -88,7 +88,7 @@
         "variant": 24
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance clear; frame 3.",
+      "description": "Invented door, open (panel openness 1); frame 3.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -112,7 +112,7 @@
         "variant": 24
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 4.",
+      "description": "Invented door, shut (panel openness 0); frame 4.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -136,7 +136,7 @@
         "variant": 12
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "description": "Invented door, shut (panel openness 0); frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -160,7 +160,7 @@
         "variant": 12
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.5; nuisance clear; frame 1.",
+      "description": "Invented door, partly open (panel openness 0.5); frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -184,7 +184,7 @@
         "variant": 12
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance clear; frame 2.",
+      "description": "Invented door, open (panel openness 1); frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -208,7 +208,7 @@
         "variant": 13
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance clear; frame 0.",
+      "description": "Invented door, open (panel openness 1); frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -232,7 +232,7 @@
         "variant": 13
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.5; nuisance clear; frame 1.",
+      "description": "Invented door, partly open (panel openness 0.5); frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -256,7 +256,7 @@
         "variant": 13
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 2.",
+      "description": "Invented door, shut (panel openness 0); frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -280,7 +280,7 @@
         "variant": 14
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance dim; frame 0.",
+      "description": "Invented door, shut (panel openness 0); the scene grows darker frame by frame; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -304,7 +304,7 @@
         "variant": 14
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance dim; frame 1.",
+      "description": "Invented door, shut (panel openness 0); the scene grows darker frame by frame; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -328,7 +328,7 @@
         "variant": 14
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance dim; frame 2.",
+      "description": "Invented door, shut (panel openness 0); the scene grows darker frame by frame; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -352,7 +352,7 @@
         "variant": 15
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance shift; frame 0.",
+      "description": "Invented door, open (panel openness 1); the whole camera view pans slightly; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -376,7 +376,7 @@
         "variant": 15
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance shift; frame 1.",
+      "description": "Invented door, open (panel openness 1); the whole camera view pans slightly; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -400,7 +400,7 @@
         "variant": 15
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance shift; frame 2.",
+      "description": "Invented door, open (panel openness 1); the whole camera view pans slightly; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -424,7 +424,7 @@
         "variant": 16
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance large_shift; frame 0.",
+      "description": "Invented door, shut (panel openness 0); the whole camera view pans noticeably; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -448,7 +448,7 @@
         "variant": 16
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance large_shift; frame 1.",
+      "description": "Invented door, shut (panel openness 0); the whole camera view pans noticeably; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -472,7 +472,7 @@
         "variant": 16
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance large_shift; frame 2.",
+      "description": "Invented door, shut (panel openness 0); the whole camera view pans noticeably; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -496,7 +496,7 @@
         "variant": 17
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance occluded; frame 0.",
+      "description": "Invented doorway hidden behind a grey-blue panel, so the door's state cannot be seen; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -520,7 +520,7 @@
         "variant": 17
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.5; nuisance occluded; frame 1.",
+      "description": "Invented doorway hidden behind a grey-blue panel, so the door's state cannot be seen; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -544,7 +544,7 @@
         "variant": 17
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance occluded; frame 2.",
+      "description": "Invented doorway hidden behind a grey-blue panel, so the door's state cannot be seen; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -568,7 +568,7 @@
         "variant": 18
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance absent; frame 0.",
+      "description": "Invented wall, floor, picture and box with no door in view; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -592,7 +592,7 @@
         "variant": 18
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance absent; frame 1.",
+      "description": "Invented wall, floor, picture and box with no door in view; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -616,7 +616,7 @@
         "variant": 18
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance absent; frame 2.",
+      "description": "Invented wall, floor, picture and box with no door in view; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -640,7 +640,7 @@
         "variant": 19
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance partial; frame 0.",
+      "description": "Invented doorway mostly hidden by a green cabinet; only a hinge-side strip of the door shows, so its state cannot be seen; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -664,7 +664,7 @@
         "variant": 19
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.5; nuisance partial; frame 1.",
+      "description": "Invented doorway mostly hidden by a green cabinet; only a hinge-side strip of the door shows, so its state cannot be seen; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -688,7 +688,7 @@
         "variant": 19
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance partial; frame 2.",
+      "description": "Invented doorway mostly hidden by a green cabinet; only a hinge-side strip of the door shows, so its state cannot be seen; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -712,7 +712,7 @@
         "variant": 20
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "description": "Invented door, shut (panel openness 0); frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -736,7 +736,7 @@
         "variant": 20
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 1.",
+      "description": "Invented door, shut (panel openness 0); frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -760,7 +760,7 @@
         "variant": 20
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance clear; frame 2.",
+      "description": "Invented door, open (panel openness 1); frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -784,7 +784,7 @@
         "variant": 21
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance shadow; frame 0.",
+      "description": "Invented door, shut (panel openness 0); frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -808,7 +808,7 @@
         "variant": 21
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance shadow; frame 1.",
+      "description": "Invented door, shut (panel openness 0); a shadow falls across the right part of the door; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -832,7 +832,7 @@
         "variant": 21
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance shadow; frame 2.",
+      "description": "Invented door, shut (panel openness 0); a shadow falls across the right part of the door; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -856,7 +856,7 @@
         "variant": 22
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "description": "Invented door, shut (panel openness 0); frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -880,7 +880,7 @@
         "variant": 22
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.3; nuisance clear; frame 1.",
+      "description": "Invented door, partly open (panel openness 0.3); frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -904,7 +904,7 @@
         "variant": 22
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.7; nuisance clear; frame 2.",
+      "description": "Invented door, partly open (panel openness 0.7); frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -928,7 +928,7 @@
         "variant": 23
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance outside; frame 0.",
+      "description": "Invented door, shut (panel openness 0); a figure moves along the wall left of the door; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -952,7 +952,7 @@
         "variant": 23
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance outside; frame 1.",
+      "description": "Invented door, shut (panel openness 0); a figure moves along the wall left of the door; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -976,7 +976,7 @@
         "variant": 23
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance outside; frame 2.",
+      "description": "Invented door, shut (panel openness 0); a figure moves along the wall left of the door; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1000,7 +1000,7 @@
         "variant": 0
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "description": "Invented door, shut (panel openness 0); frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1024,7 +1024,7 @@
         "variant": 0
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.5; nuisance clear; frame 1.",
+      "description": "Invented door, partly open (panel openness 0.5); frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1048,7 +1048,7 @@
         "variant": 0
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance clear; frame 2.",
+      "description": "Invented door, open (panel openness 1); frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1072,7 +1072,7 @@
         "variant": 1
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance clear; frame 0.",
+      "description": "Invented door, open (panel openness 1); frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1096,7 +1096,7 @@
         "variant": 1
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.5; nuisance clear; frame 1.",
+      "description": "Invented door, partly open (panel openness 0.5); frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1120,7 +1120,7 @@
         "variant": 1
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 2.",
+      "description": "Invented door, shut (panel openness 0); frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1144,7 +1144,7 @@
         "variant": 2
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance light; frame 0.",
+      "description": "Invented door, shut (panel openness 0); the scene grows brighter frame by frame; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1168,7 +1168,7 @@
         "variant": 2
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance light; frame 1.",
+      "description": "Invented door, shut (panel openness 0); the scene grows brighter frame by frame; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1192,7 +1192,7 @@
         "variant": 2
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance light; frame 2.",
+      "description": "Invented door, shut (panel openness 0); the scene grows brighter frame by frame; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1216,7 +1216,7 @@
         "variant": 3
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance shift; frame 0.",
+      "description": "Invented door, open (panel openness 1); the whole camera view pans slightly; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1240,7 +1240,7 @@
         "variant": 3
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance shift; frame 1.",
+      "description": "Invented door, open (panel openness 1); the whole camera view pans slightly; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1264,7 +1264,7 @@
         "variant": 3
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance shift; frame 2.",
+      "description": "Invented door, open (panel openness 1); the whole camera view pans slightly; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1288,7 +1288,7 @@
         "variant": 4
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "description": "Invented door, shut (panel openness 0); frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1312,7 +1312,7 @@
         "variant": 4
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 1.",
+      "description": "Invented door, shut (panel openness 0); frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1336,7 +1336,7 @@
         "variant": 4
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 2.",
+      "description": "Invented door, shut (panel openness 0); frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1360,7 +1360,7 @@
         "variant": 5
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance dim; frame 0.",
+      "description": "Invented door, shut (panel openness 0); the scene grows darker frame by frame; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1384,7 +1384,7 @@
         "variant": 5
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.5; nuisance dim; frame 1.",
+      "description": "Invented door, partly open (panel openness 0.5); the scene grows darker frame by frame; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1408,7 +1408,7 @@
         "variant": 5
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance dim; frame 2.",
+      "description": "Invented door, open (panel openness 1); the scene grows darker frame by frame; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1432,7 +1432,7 @@
         "variant": 6
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance occluded; frame 0.",
+      "description": "Invented doorway hidden behind a grey-blue panel, so the door's state cannot be seen; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1456,7 +1456,7 @@
         "variant": 6
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.5; nuisance occluded; frame 1.",
+      "description": "Invented doorway hidden behind a grey-blue panel, so the door's state cannot be seen; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1480,7 +1480,7 @@
         "variant": 6
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance occluded; frame 2.",
+      "description": "Invented doorway hidden behind a grey-blue panel, so the door's state cannot be seen; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1504,7 +1504,7 @@
         "variant": 7
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance absent; frame 0.",
+      "description": "Invented wall, floor, picture and box with no door in view; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1528,7 +1528,7 @@
         "variant": 7
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance absent; frame 1.",
+      "description": "Invented wall, floor, picture and box with no door in view; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1552,7 +1552,7 @@
         "variant": 7
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance absent; frame 2.",
+      "description": "Invented wall, floor, picture and box with no door in view; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1576,7 +1576,7 @@
         "variant": 8
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance partial; frame 0.",
+      "description": "Invented doorway mostly hidden by a green cabinet; only a hinge-side strip of the door shows, so its state cannot be seen; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1600,7 +1600,7 @@
         "variant": 8
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.5; nuisance partial; frame 1.",
+      "description": "Invented doorway mostly hidden by a green cabinet; only a hinge-side strip of the door shows, so its state cannot be seen; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1624,7 +1624,7 @@
         "variant": 8
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance partial; frame 2.",
+      "description": "Invented doorway mostly hidden by a green cabinet; only a hinge-side strip of the door shows, so its state cannot be seen; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1648,7 +1648,7 @@
         "variant": 9
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance outside; frame 0.",
+      "description": "Invented door, shut (panel openness 0); a figure moves along the wall left of the door; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1672,7 +1672,7 @@
         "variant": 9
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance outside; frame 1.",
+      "description": "Invented door, shut (panel openness 0); a figure moves along the wall left of the door; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1696,7 +1696,7 @@
         "variant": 9
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance outside; frame 2.",
+      "description": "Invented door, shut (panel openness 0); a figure moves along the wall left of the door; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1720,7 +1720,7 @@
         "variant": 10
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance covered_last; frame 0.",
+      "description": "Invented door, open (panel openness 1); frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1744,7 +1744,7 @@
         "variant": 10
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.5; nuisance covered_last; frame 1.",
+      "description": "Invented door, partly open (panel openness 0.5); frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1768,7 +1768,7 @@
         "variant": 10
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance covered_last; frame 2.",
+      "description": "Invented doorway hidden behind a grey-blue panel, so the door's state cannot be seen; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1792,7 +1792,7 @@
         "variant": 11
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance shift; frame 0.",
+      "description": "Invented door, open (panel openness 1); the whole camera view pans slightly; frame 0.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1816,7 +1816,7 @@
         "variant": 11
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0.5; nuisance shift; frame 1.",
+      "description": "Invented door, partly open (panel openness 0.5); the whole camera view pans slightly; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1840,7 +1840,7 @@
         "variant": 11
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance shift; frame 2.",
+      "description": "Invented door, shut (panel openness 0); the whole camera view pans slightly; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,

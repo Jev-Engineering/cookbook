@@ -128,6 +128,36 @@ def draw_frame(openness, nuisance, frame_index, variant):
     return image
 
 
+SCENE_NOTES = {
+    "light": "the scene grows brighter frame by frame; ",
+    "dim": "the scene grows darker frame by frame; ",
+    "shift": "the whole camera view pans slightly; ",
+    "large_shift": "the whole camera view pans noticeably; ",
+    "outside": "a figure moves along the wall left of the door; ",
+}
+
+
+def describe(openness, nuisance, frame_index):
+    """What a reader who cannot see the image would need: only what the pixels show."""
+    if nuisance == "absent":
+        return f"Invented wall, floor, picture and box with no door in view; frame {frame_index}."
+    if nuisance == "occluded" or (nuisance == "covered_last" and frame_index == 2):
+        return (
+            "Invented doorway hidden behind a grey-blue panel, so the door's state cannot be "
+            f"seen; frame {frame_index}."
+        )
+    if nuisance == "partial":
+        return (
+            "Invented doorway mostly hidden by a green cabinet; only a hinge-side strip of the "
+            f"door shows, so its state cannot be seen; frame {frame_index}."
+        )
+    state = {0: "shut", 1: "open"}.get(openness, "partly open")
+    note = SCENE_NOTES.get(nuisance, "")
+    if nuisance == "shadow" and frame_index > 0:
+        note = "a shadow falls across the right part of the door; "
+    return f"Invented door, {state} (panel openness {openness}); {note}frame {frame_index}."
+
+
 def fields_for(row):
     ident, _split, positions, nuisance, *_ = row
     times = [8.0 + i * 0.7 for i in range(len(positions))]
@@ -169,7 +199,7 @@ def build_assets(rows, *, overwrite=False):
                         "variant": variant,
                     },
                     "licence": "CC0-1.0",
-                    "description": f"Invented door with panel openness {openness}; nuisance {nuisance}; frame {i}.",
+                    "description": describe(openness, nuisance, i),
                     "attestations": {
                         "synthetic": True,
                         "real_photo": False,
