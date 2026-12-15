@@ -1,0 +1,979 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/planogram-a.png",
+      "sha256": "a6366d7e636e46f6dcd6b2b05274aea2fb53e78c20e23a0cb4d95e21ca6a19d6",
+      "format": "PNG",
+      "width": 640,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:planogram",
+      "parameters": {
+        "bay": "a"
+      },
+      "licence": "CC0-1.0",
+      "description": "The approved planogram of invented shelf bay 'a', with invented product groups.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/planogram-b.png",
+      "sha256": "3048f53b50d6fb6b6f15017983412261715ed2c5a14f9df9bd8f965bfd1cdd47",
+      "format": "PNG",
+      "width": 640,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:planogram",
+      "parameters": {
+        "bay": "b"
+      },
+      "licence": "CC0-1.0",
+      "description": "The approved planogram of invented shelf bay 'b', with invented product groups.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/planogram-c.png",
+      "sha256": "9cd3cca86601b5ea62f2596c28a5761837cc3f010c58dacee2cdfd4a68c8d99f",
+      "format": "PNG",
+      "width": 640,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:planogram",
+      "parameters": {
+        "bay": "c"
+      },
+      "licence": "CC0-1.0",
+      "description": "The approved planogram of invented shelf bay 'c', with invented product groups.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/planogram-d.png",
+      "sha256": "82165351e4add09ef8a91daf3f69355fc16a586e01a6a674a90dac371dc868ce",
+      "format": "PNG",
+      "width": 640,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:planogram",
+      "parameters": {
+        "bay": "d"
+      },
+      "licence": "CC0-1.0",
+      "description": "The approved planogram of invented shelf bay 'd', with invented product groups.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/planogram-e.png",
+      "sha256": "2971147cd5d8f9274664a0846228dd7d0bc51a1f20a42fa8fe3d6f9611710511",
+      "format": "PNG",
+      "width": 640,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:planogram",
+      "parameters": {
+        "bay": "e"
+      },
+      "licence": "CC0-1.0",
+      "description": "The approved planogram of invented shelf bay 'e', with invented product groups.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-d01.png",
+      "sha256": "08d524b209f188f35b05d450644d6158d491ce3edc88085cd7dee35bffcccd86",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "e",
+        "capture": "S-3001",
+        "stamp": "CAM 2  S-3001  14:44",
+        "changes": [
+          "swap_neighbours",
+          "empty_top"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'e' with invented product groups, drawn with: swap_neighbours, empty_top.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t01.png",
+      "sha256": "a45fba1681a0220cbd03e306317df87d71efe3294430d6c74c2e10051de4d026",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "c",
+        "capture": "S-2001",
+        "stamp": "CAM 2  S-2001  16:52",
+        "changes": []
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'c' with invented product groups, drawn with: no change.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t02.png",
+      "sha256": "bcae5530a63576c86d13e9f3122e325915fb0df9a89a815a12e6be9002a0020a",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "d",
+        "capture": "S-2002",
+        "stamp": "CAM 2  S-2002  17:59",
+        "changes": []
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'd' with invented product groups, drawn with: no change.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t03.png",
+      "sha256": "279ee1b0c2e76fe6cf2668664b0e3a1a85326d269d454a5c5f39793e0ae53318",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "c",
+        "capture": "S-2003",
+        "stamp": "CAM 2  S-2003  09:06",
+        "changes": [
+          "dim_light"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'c' with invented product groups, drawn with: dim_light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t04.png",
+      "sha256": "946a2dba5012ae58c568dd705a3a0b35340aa794448dbc325e362081210199c3",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "d",
+        "capture": "S-2004",
+        "stamp": "CAM 2  S-2004  10:13",
+        "changes": [
+          "turned_package",
+          "price_changed"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'd' with invented product groups, drawn with: turned_package, price_changed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t05.png",
+      "sha256": "143d914b4f5bc293a8705a2fa7176c1caf3f94179df721edd7d218463ef33382",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "c",
+        "capture": "S-2005",
+        "stamp": "CAM 2  S-2005  11:20",
+        "changes": [
+          "nudged"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'c' with invented product groups, drawn with: nudged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t06.png",
+      "sha256": "72d459e97ae06d9b4309e4bb7ebcf06dede4ef0d4f617c692531e268d346f66e",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "d",
+        "capture": "S-2006",
+        "stamp": "CAM 2  S-2006  12:27",
+        "changes": [
+          "dim_light",
+          "nudged"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'd' with invented product groups, drawn with: dim_light, nudged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t07.png",
+      "sha256": "8658d8be447fcf19274b89895487a0ff67b6bda06a3ef4d5659ffdaecc732db8",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "c",
+        "capture": "S-2007",
+        "stamp": "CAM 2  S-2007  13:34",
+        "changes": [
+          "swap_shelves"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'c' with invented product groups, drawn with: swap_shelves.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t08.png",
+      "sha256": "e07d516bf05ccc5bfdd2a9880fce8ff434b5d9bab1e6b22f568f940ed8dde6d0",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "d",
+        "capture": "S-2008",
+        "stamp": "CAM 2  S-2008  14:41",
+        "changes": [
+          "swap_neighbours"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'd' with invented product groups, drawn with: swap_neighbours.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t09.png",
+      "sha256": "49b3c49a8dc2acadafeffa5099d4423b743f1c3d584e992bed52fabba7b43c11",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "c",
+        "capture": "S-2009",
+        "stamp": "CAM 2  S-2009  15:48",
+        "changes": [
+          "swap_neighbours",
+          "nudged"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'c' with invented product groups, drawn with: swap_neighbours, nudged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t10.png",
+      "sha256": "58bfa6b030145b4d50bd65b5a4d4f454cda0cf1e14874ebea594cc056c41b4a2",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "d",
+        "capture": "S-2010",
+        "stamp": "CAM 2  S-2010  16:55",
+        "changes": [
+          "empty_bottom"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'd' with invented product groups, drawn with: empty_bottom.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t11.png",
+      "sha256": "480a017db3628ac58138a54b54814e8cf548b57c3b6ca70ff514f41b0843526b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "c",
+        "capture": "S-2011",
+        "stamp": "CAM 2  S-2011  17:02",
+        "changes": [
+          "empty_top"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'c' with invented product groups, drawn with: empty_top.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t12.png",
+      "sha256": "c7bd2d16233ac625c3a33470f9a7ce3648dbc2d4c66ea128e3676b28d3c8949e",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "d",
+        "capture": "S-2012",
+        "stamp": "CAM 2  S-2012  09:09",
+        "changes": [
+          "empty_bottom",
+          "dim_light"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'd' with invented product groups, drawn with: empty_bottom, dim_light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t13.png",
+      "sha256": "0bf37f4b9509dead0cfcc6a7d41e3abb334bf9a8e8df54f0287b754bb987e73b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "c",
+        "capture": "S-2013",
+        "stamp": "CAM 2  S-2013  10:16",
+        "changes": [
+          "empty_top",
+          "price_changed"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'c' with invented product groups, drawn with: empty_top, price_changed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t14.png",
+      "sha256": "bf7082db2ff5c3c9351efb6e938858c2047db29050c4c7e335ad1100842fdfc5",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "d",
+        "capture": "S-2014",
+        "stamp": "CAM 2  S-2014  11:23",
+        "changes": [
+          "swap_neighbours",
+          "empty_bottom"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'd' with invented product groups, drawn with: swap_neighbours, empty_bottom.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t15.png",
+      "sha256": "0351ec670b1dca9843b14b7d4fc4c80295969366870b8ec46367a2643dbaaa99",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "c",
+        "capture": "S-2015",
+        "stamp": "CAM 2  S-2015  12:30",
+        "changes": [
+          "swap_shelves",
+          "empty_top"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'c' with invented product groups, drawn with: swap_shelves, empty_top.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-t16.png",
+      "sha256": "3f9ead1a635f6760ab938bd590e828c92057cb2e44753a99434a4e3cf6dc8bb8",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "d",
+        "capture": "S-2016",
+        "stamp": "CAM 2  S-2016  13:37",
+        "changes": [
+          "swap_shelves",
+          "empty_bottom",
+          "turned_package"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'd' with invented product groups, drawn with: swap_shelves, empty_bottom, turned_package.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v01.png",
+      "sha256": "c595e2f8f7086c98beca5d6d97c2ccf0087aa43f26456152a89a2e71d469606c",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "a",
+        "capture": "S-1001",
+        "stamp": "CAM 2  S-1001  09:00",
+        "changes": []
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'a' with invented product groups, drawn with: no change.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v02.png",
+      "sha256": "f82e8688d257d38405013b3e555643b7fb33811200900de7d228a14cc1c8caa6",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "b",
+        "capture": "S-1002",
+        "stamp": "CAM 2  S-1002  10:07",
+        "changes": []
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'b' with invented product groups, drawn with: no change.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v03.png",
+      "sha256": "4f588115892a8f1dc1877b8f47fbda37863c6a7a0e513b13c2acb50539cfb1df",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "a",
+        "capture": "S-1003",
+        "stamp": "CAM 2  S-1003  11:14",
+        "changes": [
+          "dim_light"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'a' with invented product groups, drawn with: dim_light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v04.png",
+      "sha256": "85b8fd7493ce76a701a0d5e6bcf90f7199cb480ead28998b466e9230f66d7929",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "b",
+        "capture": "S-1004",
+        "stamp": "CAM 2  S-1004  12:21",
+        "changes": [
+          "nudged",
+          "price_changed"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'b' with invented product groups, drawn with: nudged, price_changed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v05.png",
+      "sha256": "de9fd6af60e876b793526dceb580e99a135aea09fb7b8da8f5da67354ff7c90a",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "a",
+        "capture": "S-1005",
+        "stamp": "CAM 2  S-1005  13:28",
+        "changes": [
+          "turned_package"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'a' with invented product groups, drawn with: turned_package.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v06.png",
+      "sha256": "d6c3c913f38e4602d68723b2c0a8d157ae1cd6eecef01871b6bf5d8534a74b53",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "b",
+        "capture": "S-1006",
+        "stamp": "CAM 2  S-1006  14:35",
+        "changes": [
+          "price_changed",
+          "dim_light"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'b' with invented product groups, drawn with: price_changed, dim_light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v07.png",
+      "sha256": "255f607c9be783deb6b9511c0398376729cfc60f765e719f0a5da95c21d7ab8c",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "a",
+        "capture": "S-1007",
+        "stamp": "CAM 2  S-1007  15:42",
+        "changes": [
+          "swap_neighbours"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'a' with invented product groups, drawn with: swap_neighbours.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v08.png",
+      "sha256": "b2dd64bba70d2a73eb77b0b2d112fde083819bd2e3e9e560316350ece8ea3f50",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "b",
+        "capture": "S-1008",
+        "stamp": "CAM 2  S-1008  16:49",
+        "changes": [
+          "swap_shelves"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'b' with invented product groups, drawn with: swap_shelves.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v09.png",
+      "sha256": "04fd2b8c6175447c5c52324b331447a5f275da3628dd30f1b03b73d2cf3ecd6f",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "a",
+        "capture": "S-1009",
+        "stamp": "CAM 2  S-1009  17:56",
+        "changes": [
+          "swap_neighbours",
+          "dim_light"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'a' with invented product groups, drawn with: swap_neighbours, dim_light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v10.png",
+      "sha256": "e743b0f704be030c611f62b20aaf9b674e300bff8cd005fbfed8afcf4da05957",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "b",
+        "capture": "S-1010",
+        "stamp": "CAM 2  S-1010  09:03",
+        "changes": [
+          "empty_top"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'b' with invented product groups, drawn with: empty_top.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v11.png",
+      "sha256": "b825306c2c5e5e7061dc9bdff869e3a9f7cfd688c9dc7e929abdd829190dfb69",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "a",
+        "capture": "S-1011",
+        "stamp": "CAM 2  S-1011  10:10",
+        "changes": [
+          "empty_bottom"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'a' with invented product groups, drawn with: empty_bottom.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v12.png",
+      "sha256": "8cc7266ba49cd504d82f6b0dd7514b8a48e051c75e979a39f0812aca35ec5252",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "b",
+        "capture": "S-1012",
+        "stamp": "CAM 2  S-1012  11:17",
+        "changes": [
+          "empty_top",
+          "nudged"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'b' with invented product groups, drawn with: empty_top, nudged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v13.png",
+      "sha256": "44ba0b3e7016dc189d0b1c43f86c800fe3b815eb56cec81c9ff084fcc43b99d3",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "a",
+        "capture": "S-1013",
+        "stamp": "CAM 2  S-1013  12:24",
+        "changes": [
+          "empty_bottom",
+          "turned_package"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'a' with invented product groups, drawn with: empty_bottom, turned_package.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v14.png",
+      "sha256": "d5816d7bfd1f6e4ca5636d775a3740014ab855112e1bf0623472a3db25cd084d",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "b",
+        "capture": "S-1014",
+        "stamp": "CAM 2  S-1014  13:31",
+        "changes": [
+          "swap_neighbours",
+          "empty_top"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'b' with invented product groups, drawn with: swap_neighbours, empty_top.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v15.png",
+      "sha256": "7995257a7060e6618bda2efbd93e09f1ed8c10d2b7e1855b82cd2f77e6a5f1b2",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "a",
+        "capture": "S-1015",
+        "stamp": "CAM 2  S-1015  14:38",
+        "changes": [
+          "swap_shelves",
+          "empty_bottom"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'a' with invented product groups, drawn with: swap_shelves, empty_bottom.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/shelf-v16.png",
+      "sha256": "36c9bfe38a5b89ac645b19cb4732bf749b3e8d8bfc214386ad5a032e51c35f8d",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:shelf_photo",
+      "parameters": {
+        "bay": "b",
+        "capture": "S-1016",
+        "stamp": "CAM 2  S-1016  15:45",
+        "changes": [
+          "swap_shelves",
+          "empty_top",
+          "dim_light"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented shelf bay 'b' with invented product groups, drawn with: swap_shelves, empty_top, dim_light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}

@@ -69,11 +69,11 @@ In live mode this notebook makes exactly **43** requests, each decided once. Set
 
 The committed run replays 43 invented sentences about four target words with hand-written
 (synthetic) answers, some wrong on purpose. Two `validation` sentences are wrong: one at a
-moderate confidence (the threshold search on `validation` has to exclude it) and one a confident
-`keep_original` named at a low confidence (correctly caught by the gate). On `test`, two
-sentences are wrong at a confidence the frozen threshold does not catch, so the reported risk is
-non-zero: one names the wrong candidate, and one confidently answers `keep_original` when a real
-candidate fit — the fallback's own false-positive direction, which the `keep_original`
+moderate confidence (the threshold search on `validation` has to exclude it) and one answers
+`keep_original` at a low confidence when a real candidate fit (correctly caught by the gate). On
+`test`, two sentences are wrong at a confidence the frozen threshold does not catch, so the
+reported risk is non-zero: one names the wrong candidate, and one confidently answers
+`keep_original` when a real candidate fit — the fallback's own false-positive direction, which the `keep_original`
 [precision](../../docs/glossary.md#precision)/[recall](../../docs/glossary.md#recall) figures also report on. The share of selections inside each sentence's
 acceptable set, the precision and recall of `keep_original`, and the coverage, accuracy and risk
 of the frozen rule all check that the pipeline works; they say nothing about how Jev performs, how
