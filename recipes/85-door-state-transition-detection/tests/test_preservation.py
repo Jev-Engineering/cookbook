@@ -9,6 +9,7 @@ covered by the exact canonical scaffold tests. Negative controls use disposable 
 import copy
 import hashlib
 import importlib.util
+import io
 import json
 import subprocess
 import sys
@@ -260,3 +261,27 @@ def test_explicit_mode_preserves_malformed_evidence_before_any_write(tmp_path):
     assert refused.returncode != 0
     assert "nothing was written" in refused.stderr
     assert snapshot(folder) == before
+
+
+def test_equal_pixels_keep_committed_bytes_only_where_the_encoder_is_not_canonical(
+    tmp_path, monkeypatch
+):
+    module = load_module_at(SCRIPT, "door_generator_bytes")
+    original = (RECIPE / "assets" / "t09-2.png").read_bytes()
+    buffer = io.BytesIO()
+    Image.open(io.BytesIO(original)).save(buffer, "PNG", compress_level=1)
+    reencoded = buffer.getvalue()
+    assert reencoded != original
+    target = tmp_path / "t09-2.png"
+    target.write_bytes(reencoded)
+    monkeypatch.setattr(module, "bytes_are_canonical", lambda: False)
+    assert module.select_bytes(target, original, False) == reencoded
+    changed = io.BytesIO()
+    Image.new("RGB", Image.open(io.BytesIO(original)).size, "white").save(changed, "PNG")
+    with pytest.raises(ValueError, match="refusing changed image"):
+        module.select_bytes(target, changed.getvalue(), False)
+    monkeypatch.setattr(module, "bytes_are_canonical", lambda: True)
+    with pytest.raises(ValueError, match="refusing changed image"):
+        module.select_bytes(target, original, False)
+    assert module.select_bytes(target, original, True) == original
+    assert target.read_bytes() == reencoded
