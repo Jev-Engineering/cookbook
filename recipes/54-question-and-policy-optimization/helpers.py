@@ -10,13 +10,11 @@ from jev_cookbook.evaluation import (
     evaluate_outcomes,
     select_confidence_threshold,
 )
-from jev_cookbook.fixtures import stable_shuffle
 from jev_cookbook.simulation import fill_review_queue
 
 OPTIONS = ("documentation", "specialist", "needs_review")
 REVIEW = "review"
 ANSWERED = "answered"
-SEED = 54
 NOUL_CUTS = (0.6, 0.8)
 SCORE_FLOORS = (1.0, 1.75)
 TARGET_ACCURACY = 0.8
@@ -166,7 +164,7 @@ def search(rows, labels, variants, collected, ledger):
         raise ValueError("search labels must be validation only")
     variants = validate_variants(variants)
     trials = []
-    for variant in stable_shuffle(f"recipe54:{SEED}", variants):
+    for variant in variants:
         vid = variant["id"]
         if set(collected[vid]) != set(ids):
             raise ValueError("search answers must be validation only")
@@ -220,7 +218,6 @@ def search(rows, labels, variants, collected, ledger):
     )
     winner = max(trials, key=lambda pm: pm[1]["utility"])[0]
     return {
-        "seed": SEED,
         "variants": variants,
         "policies": [asdict(p) for p in frozen],
         "baseline": asdict(baseline),
