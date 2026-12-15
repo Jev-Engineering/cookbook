@@ -397,7 +397,7 @@ def test_a_confidently_flagged_candidate_is_reviewed_and_the_store_is_untouched(
     assert store.get("doc.s1") == "Seed."  # untouched
     assert store.version == 1  # only the seed write
     assert len(queue) == 1
-    # The queue records the answer that flagged it, not the confident stage-one choice (#222).
+    # The queue records the answer that flagged it, not the confident stage-one choice.
     (entry,) = queue.pending()
     assert set(entry.answer) == {label}
     assert entry.answer[label]["noul"] == 1.0
@@ -441,7 +441,7 @@ def test_a_low_confidence_consistency_answer_is_reviewed_even_when_the_tag_reads
     ],
 )
 def test_a_stage_two_review_records_the_answer_that_sent_it_there(fact, ref, reason, recorded):
-    """#222, gap 1: a queue entry's ``answer`` is read as the answer that sent the item to
+    """A queue entry's ``answer`` is read as the answer that sent the item to
     review. A stage-two review is caused by a consistency answer, so recording the confident
     stage-one choice beside "confidence below the threshold" would name an answer that was
     never below it. The entry records exactly the propositions that tripped, and only those."""

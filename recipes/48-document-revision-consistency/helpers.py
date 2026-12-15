@@ -302,7 +302,7 @@ class RevisionOutcome:
 def _tripping_answers(
     consistency_answers: dict[str, Any], decisions: dict[str, LabelDecision], field: str
 ) -> dict[str, Any]:
-    """The stage-two answers that sent a candidate to review, keyed by label (#222, gap 1).
+    """The stage-two answers that sent a candidate to review, keyed by label.
 
     A review queue entry's ``answer`` is read as the answer that sent the item to review. Once
     stage one has cleared its gate, the review comes from stage two, so the entry records the
