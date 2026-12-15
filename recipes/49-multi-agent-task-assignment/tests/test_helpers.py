@@ -66,18 +66,26 @@ def test_every_replay_key_in_the_fixtures_matches_the_current_question():
     questions = helpers.build_questions()
     demo_count = 0
     scored_keys = set()
+    gate_demo_keys = set()
     for example in load_inputs(RECIPE):
         if example.split == "demo":
             demo_count += 1
-            assert example.replay_keys == ()
+            if example.fields["subtask_id"] == helpers.DEMO_GATE_SUBTASK.id:
+                key = replay_key(helpers.build_state(example.fields), questions)
+                assert example.replay_keys == (key,)
+                gate_demo_keys.add(key)
+            else:
+                assert example.replay_keys == ()
         else:
             assert example.split in ("validation", "test")
             key = replay_key(helpers.build_state(example.fields), questions)
             assert example.replay_keys == (key,)
             assert key not in scored_keys
             scored_keys.add(key)
-    assert demo_count == 2
+    assert demo_count == 6
     assert len(scored_keys) == 72
+    assert len(gate_demo_keys) == 4
+    assert not gate_demo_keys & scored_keys
 
 
 def test_every_stored_answers_top_choice_matches_its_own_spec():
@@ -89,8 +97,8 @@ def test_every_stored_answers_top_choice_matches_its_own_spec():
     questions = helpers.build_questions()
     for ident, split, agent_id, subtask_id, _label, shape, peak in bf.ROWS:
         state = helpers.build_state(bf._fields(split, agent_id, subtask_id))
-        if split == "demo":
-            assert shape is None and peak is None
+        if shape is None:
+            assert split == "demo" and peak is None
             with pytest.raises(ReplayMiss):
                 backend.decide(state, questions)
             continue
@@ -190,3 +198,40 @@ def test_stored_answers_are_not_all_right():
         if score_level(decide(e)) != labels[e.id] and decide(e).confidence >= threshold
     ]
     assert wrong_and_confident, "expected at least one confidently wrong test answer"
+
+
+def test_the_gate_demo_subtask_goes_to_review_for_low_confidence_at_the_frozen_threshold():
+    # The cache-migration demo rows exist so the notebook can show the confidence gate firing on
+    # a stored answer. Recompute the frozen threshold the way the notebook does, from the
+    # validation pairs only, and check the scheduler sends the demo subtask to review for that
+    # reason, not for any other.
+    backend = get_backend(fixtures=responses_path(RECIPE))
+    questions = helpers.build_questions()
+    labels = load_labels(RECIPE)
+    examples = load_inputs(RECIPE)
+    validation = [e for e in examples if e.split == "validation"]
+    answers = {
+        e.id: backend.decide(helpers.build_state(e.fields), questions)["suitability"]
+        for e in validation
+    }
+    threshold = select_confidence_threshold(
+        [score_level(answers[e.id]) == labels[e.id] for e in validation],
+        [answers[e.id].confidence for e in validation],
+        min_coverage=0.9,
+    )
+    gate = helpers.DEMO_GATE_SUBTASK
+    scores = {
+        (e.fields["agent_id"], gate.id): backend.decide(helpers.build_state(e.fields), questions)[
+            "suitability"
+        ]
+        for e in examples
+        if e.split == "demo" and e.fields["subtask_id"] == gate.id
+    }
+    capable = {a.id for a in helpers.VALIDATION_AGENTS if gate.required_skill in a.skills}
+    assert {agent_id for agent_id, _ in scores} == capable
+    result = helpers.assign(helpers.VALIDATION_AGENTS, (gate,), scores, threshold)
+    decision = result.by_id()[gate.id]
+    assert decision.outcome == helpers.REVIEW
+    assert decision.reason == helpers.BELOW_CONFIDENCE_THRESHOLD
+    assert decision.agent_id is not None
+    assert decision.confidence < threshold
