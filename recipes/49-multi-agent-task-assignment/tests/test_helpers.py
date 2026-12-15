@@ -1,12 +1,6 @@
 """Tests for recipe 49's helpers. They load the helpers by file path.
 
-The constraint fuzz and its mutation proofs live in ``tests/test_constraints.py``, not here:
-the recipe guard's strong-form check walks THIS file's own
-``test_stored_answers_are_not_all_right`` function body as text, scanning forward to the next
-top-level ``def``/``class`` to find where it ends. A decorated test function placed immediately
-after it would fold the decorator line into that scan (a decorator is neither ``def`` nor
-``class``), and parsing the result can raise on otherwise-unrelated source. So this file keeps
-the strong-form test last, and nothing that needs a decorator anywhere near it.
+The constraint fuzz and its mutation proofs live in ``tests/test_constraints.py``.
 """
 
 import importlib.util

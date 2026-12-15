@@ -222,8 +222,8 @@ check id                              rule -> detection
                                        ``print`` of the words (in the cell, or bound to a name
                                        in any cell). A recipe with no gate fails unless it is
                                        a named gate-free design (``GATE_FREE_DESIGNS``), which
-                                       is not applicable; the eight published recipes that
-                                       show no such review are skipped with a recorded reason
+                                       is not applicable; a published recipe that shows
+                                       no such review is skipped with a recorded reason
                                        (``REASON_NOT_IN_COMMITTED_OUTPUT``, #342).
 ``confidence_gate_from_shared_helper``
                                        #282: a recipe whose executable code gates on
@@ -474,7 +474,7 @@ Scope decisions (see the pull request body for the full reasoning):
   not satisfy the check by a comment. Two closed, named lists record what the published set
   looked like when this landed: ``GATE_FREE_DESIGNS`` (recipe 28, by design; not applicable to
   either check, in the style of ``NAMED_DOMAIN_OUTCOME_EXEMPTIONS``) and
-  ``REASON_NOT_IN_COMMITTED_OUTPUT`` (eight recipes whose live gate no committed output shows
+  ``REASON_NOT_IN_COMMITTED_OUTPUT`` (recipes whose live gate no committed output shows
   producing a review: recorded drift owned by #342, in the ``see #NNN`` convention of
   ``tests/recipe_guard_known_failures.py``, but reported as a SKIP after the static half has held
   in full, which a strict xfail would not do). Both are strict, so a stale entry fails. A recipe
@@ -5156,27 +5156,13 @@ GATE_FREE_DESIGNS = {
 # skip carrying the recorded reason. The list is closed (a recipe pull request cannot add to it)
 # and strict both ways: a recipe on it whose output starts showing a rule-produced review fails
 # until the entry is removed, and a recipe off it must show one.
-_NO_REVIEW_IN_OUTPUT = (
-    "the live confidence-gated review branch is reachable from the notebook, but no committed "
-    "output shows a review whose reason it produced; see #342"
-)
 REASON_NOT_IN_COMMITTED_OUTPUT = {
-    slug: _NO_REVIEW_IN_OUTPUT
-    for slug in (
-        "42-outbound-disclosure-screening",
-        "43-failure-recovery-selection",
-        "45-memory-reconciliation",
-        "46-semantic-context-paging",
-        "48-document-revision-consistency",
-        "49-multi-agent-task-assignment",
-        "50-model-comparison-and-calibration",
-    )
-} | {
-    "36-card-game-action-selection": (
-        "the live confidence-gated review branch is reachable from the notebook, and the "
-        "evaluation cell prints how many turns the gate sends to review, but labels the count "
-        "with helpers.REASON_LOW_CONFIDENCE and takes it from evaluate_selective, which re-applies "
-        "the gate, rather than from a review the rule returned; see #342"
+    "49-multi-agent-task-assignment": (
+        "the live confidence-gated review branch is reachable from the notebook, but on the "
+        "committed fixtures the frozen threshold (0.5417, chosen with min_coverage=0.9) is the "
+        "lowest confidence tier in the pool, so helpers.assign sends no subtask to review for "
+        "that reason in either scenario and no output can show one; clearing it needs a fixture "
+        "or design decision; see #342"
     ),
 }
 
@@ -5699,7 +5685,7 @@ def test_the_confidence_gate_reason_string_is_exact(recipe):
     * a committed notebook output shows a review whose reason the rule produced: the words in the
       output of a cell whose own code does not write them (``_cells_showing_the_reason``), so a
       literal-only ``print`` is not evidence, in the cell or carried into it from another cell
-      by a name (``_names_carrying_the_reason``). The eight published recipes whose output shows
+      by a name (``_names_carrying_the_reason``). Published recipes whose output shows
       no such review are named in ``REASON_NOT_IN_COMMITTED_OUTPUT`` as recorded drift (#342),
       strictly, and are SKIPPED with that reason once the rest of the check has held (see its
       comment);
