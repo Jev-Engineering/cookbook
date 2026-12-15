@@ -1,0 +1,41 @@
+{
+  "train": {
+    "count": 128,
+    "inputs.jsonl": {
+      "start": 0,
+      "length": 226496,
+      "sha256": "29f6c80e79de3aa38629ffa3c40003af33d9fdee71ab87a71aadde3ec8f89676"
+    },
+    "labels.jsonl": {
+      "start": 0,
+      "length": 34112,
+      "sha256": "1e0de4870b19aa98c6da30ded94d5c9bf1fe6edba20709752373d8b53b49e162"
+    }
+  },
+  "validation": {
+    "count": 64,
+    "inputs.jsonl": {
+      "start": 226496,
+      "length": 112672,
+      "sha256": "b202ebd1bccd24d363dbe1423bf987fa71bfb8c2265a4f48128472cba72b2822"
+    },
+    "labels.jsonl": {
+      "start": 34112,
+      "length": 16993,
+      "sha256": "8b0c333357f8f31a22b6c66dfee3d55b5a3ffe72784f6f7fd2c85819f63ff2e7"
+    }
+  },
+  "test": {
+    "count": 64,
+    "inputs.jsonl": {
+      "start": 339168,
+      "length": 115296,
+      "sha256": "d3b9c85bc7eab70ee7c6f97fda07d659182786c9fed18671c5f2d7f43d170e10"
+    },
+    "labels.jsonl": {
+      "start": 51105,
+      "length": 16989,
+      "sha256": "0021bb53440bd2998b337a8059d20ca186c797e7abe1c1196dca414f715174af"
+    }
+  }
+}

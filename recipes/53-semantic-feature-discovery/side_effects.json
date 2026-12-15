@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "none": "The study returns predictions and diagnostic notes; no queue, action log, store or simulator is created.",
+  "not_side_effects": {
+    "SplitReader": "Tracks split access and a one-shot permit; reads fixture spans and writes no simulation sink.",
+    "ValidationBudget": "Tracks reserved computation units and trial values in memory; writes no simulation sink."
+  }
+}

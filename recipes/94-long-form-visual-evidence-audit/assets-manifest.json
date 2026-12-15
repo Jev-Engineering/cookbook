@@ -1,0 +1,605 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/photo-d01.png",
+      "sha256": "6ca4020530906056ad9537162a9068d53e23b323c848c0b2242c5e8940c9008f",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-07",
+        "claim": "guard",
+        "view": "covered",
+        "seed": 301
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-07, standing in for a photograph; the belt guard is hidden under a cover (seed 301).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t01.png",
+      "sha256": "0c0e8677fd517ecceb5c6ebed7d83a4f679c0c614e6a0a7c1ef7fed7e80dd007",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-04",
+        "claim": "guard",
+        "view": "fitted",
+        "seed": 201
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-04, standing in for a photograph; the belt guard is fitted over the belt drive (seed 201).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t02.png",
+      "sha256": "e1edfd4a43a19b59dfd26d4f074d30a57dce7d77de5b6b4e6c7af9a533255141",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-07",
+        "claim": "tray",
+        "view": "dry",
+        "seed": 202
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-07, standing in for a photograph; the drip tray is dry (seed 202).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t03.png",
+      "sha256": "6b92c160bd969de09a1343c1efddbcf28ff015dd2f9a5402b93de2d492eb7169",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-03",
+        "claim": "guard",
+        "view": "missing",
+        "seed": 203
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-03, standing in for a photograph; the belt guard is missing, with the belt and pulleys exposed (seed 203).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t04.png",
+      "sha256": "32227921db62e9896548f7074f7b9050d717571f38cb4f4feedc181f15849084",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-09",
+        "claim": "tray",
+        "view": "wet",
+        "seed": 204
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-09, standing in for a photograph; the drip tray is wet, with a blue puddle and a drip (seed 204).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t05.png",
+      "sha256": "0bc069953f233d312123cac7d95b3ff4c7215b03521c3e47e66c10032292ff6a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-11",
+        "claim": "guard",
+        "view": "covered",
+        "seed": 205
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-11, standing in for a photograph; the belt guard is hidden under a cover (seed 205).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t06.png",
+      "sha256": "ee414bec15e84ba9b7fe78807a04e7ed540e146f085256c48331104f6d64fa37",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-07",
+        "claim": "tray",
+        "view": "covered",
+        "seed": 206
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-07, standing in for a photograph; the drip tray is hidden under a cover (seed 206).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t07.png",
+      "sha256": "ca9e9bade2e170c6ed5911167f39714d399e57d1b45fb2b225a27ef023d8cf14",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-04",
+        "claim": "guard",
+        "view": "covered",
+        "seed": 207
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-04, standing in for a photograph; the belt guard is hidden under a cover (seed 207).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t08.png",
+      "sha256": "e6e5d4b6a37b7e37fed49b0d044217e8031c56315553d36aebcc6174b339c194",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-09",
+        "claim": "tray",
+        "view": "covered",
+        "seed": 208
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-09, standing in for a photograph; the drip tray is hidden under a cover (seed 208).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t09.png",
+      "sha256": "4fdad31287542c667690054928ae854e6d60ee8302d0ca947d12ef0383421a34",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-03",
+        "claim": "guard",
+        "view": "covered",
+        "seed": 209
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-03, standing in for a photograph; the belt guard is hidden under a cover (seed 209).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t10.png",
+      "sha256": "4312eb2e0640b31e3c5d174816a5ea325985e408aea41776d02dcd866f1a54a1",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-11",
+        "claim": "tray",
+        "view": "covered",
+        "seed": 210
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-11, standing in for a photograph; the drip tray is hidden under a cover (seed 210).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t11.png",
+      "sha256": "a8f5b00dddfd8fcc8bbfce3c40a1141ddba122cf06c5edbfee691f736808912d",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-07",
+        "claim": "guard",
+        "view": "fitted",
+        "seed": 211
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-07, standing in for a photograph; the belt guard is fitted over the belt drive (seed 211).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t12.png",
+      "sha256": "485d3bb1df2539b7aab57df19d25774c58a21aa18bc4bc036ec42650a0613da2",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-11",
+        "claim": "guard",
+        "view": "missing",
+        "seed": 212
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-11, standing in for a photograph; the belt guard is missing, with the belt and pulleys exposed (seed 212).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v01.png",
+      "sha256": "7adfded706781d4b331161e22ae05f0ea3515d22630458ac13d9e0d1e9cf376b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-07",
+        "claim": "guard",
+        "view": "fitted",
+        "seed": 101
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-07, standing in for a photograph; the belt guard is fitted over the belt drive (seed 101).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v02.png",
+      "sha256": "fa302aeeb51c43c03e6060c452a901592d8ef5ac6877b81fb96eeb694c7ac5ef",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-04",
+        "claim": "tray",
+        "view": "dry",
+        "seed": 102
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-04, standing in for a photograph; the drip tray is dry (seed 102).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v03.png",
+      "sha256": "bfce25e7e2ea57c963105ed04eb5fe9a92536c8263b059adb9b312bbd16c38ac",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-09",
+        "claim": "guard",
+        "view": "missing",
+        "seed": 103
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-09, standing in for a photograph; the belt guard is missing, with the belt and pulleys exposed (seed 103).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v04.png",
+      "sha256": "1ce66634c685b022b2856a4ec516ef9cd3eda41b6417fab9661b065735f8a5e7",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-03",
+        "claim": "tray",
+        "view": "wet",
+        "seed": 104
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-03, standing in for a photograph; the drip tray is wet, with a blue puddle and a drip (seed 104).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v05.png",
+      "sha256": "1c363daec3c5945ce12e52750c1318d53458fc838dc848d36857ed58e88aec1b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-07",
+        "claim": "guard",
+        "view": "covered",
+        "seed": 105
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-07, standing in for a photograph; the belt guard is hidden under a cover (seed 105).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v06.png",
+      "sha256": "fd8278d49260038c2ea4469c16b7dc00a5e9fd386a685d5ee45e3892f50caedd",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-11",
+        "claim": "tray",
+        "view": "covered",
+        "seed": 106
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-11, standing in for a photograph; the drip tray is hidden under a cover (seed 106).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v07.png",
+      "sha256": "ad9bfc4faa9396a6b75aa480ebb63cda4327b9ec57541bfd9e65b314f621ceb5",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-04",
+        "claim": "guard",
+        "view": "covered",
+        "seed": 107
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-04, standing in for a photograph; the belt guard is hidden under a cover (seed 107).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v08.png",
+      "sha256": "bed73fe69f222b3eedd4267b8d75c18f03c08e591633d5546b16ded68ebc0cac",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-09",
+        "claim": "tray",
+        "view": "covered",
+        "seed": 108
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-09, standing in for a photograph; the drip tray is hidden under a cover (seed 108).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v09.png",
+      "sha256": "fe11a16474ab9960e4e3cec40404aa07f7ddd99198658748ffe4d2380fac3796",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-04",
+        "claim": "guard",
+        "view": "fitted",
+        "seed": 109
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-04, standing in for a photograph; the belt guard is fitted over the belt drive (seed 109).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v10.png",
+      "sha256": "fc05182a847df3b4f907b94fd25e5977196157ec7776cc50996350461dd1334e",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-03",
+        "claim": "tray",
+        "view": "dry",
+        "seed": 110
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-03, standing in for a photograph; the drip tray is dry (seed 110).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v11.png",
+      "sha256": "0acab7ea576d0c0e0807ef1648cc982e4d4b6633e255422b51350af5c81b676e",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-11",
+        "claim": "guard",
+        "view": "missing",
+        "seed": 111
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-11, standing in for a photograph; the belt guard is missing, with the belt and pulleys exposed (seed 111).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v12.png",
+      "sha256": "e3220c4f8f4305664b632be6c59cf86cb084e88cc1a5b9f4fea1a323cf4162e3",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_photo",
+      "parameters": {
+        "tag": "PUMP-07",
+        "claim": "tray",
+        "view": "dry",
+        "seed": 112
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented inspection drawing of a belt-driven pump tagged PUMP-07, standing in for a photograph; the drip tray is dry (seed 112).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
