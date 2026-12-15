@@ -109,7 +109,6 @@ check. The full contract is [CONTRIBUTING.md](../../CONTRIBUTING.md).
 - S02: [TypeSafe AI: Primitives (Questions)](https://docs.typesafe.ai/primitives)
 - S03: [TypeSafe AI: Confidence](https://docs.typesafe.ai/confidence)
 - S09: [TypeSafe AI: Images](https://docs.typesafe.ai/images)
-- S10: [TypeSafe AI: Box](https://docs.typesafe.ai/primitives/box)
 - S11: [TypeSafe AI: Models and long context](https://docs.typesafe.ai/models)
 - S12: [TypeSafe AI: Jev 1.14 release](https://typesafe.ai/blog/jev-1-14)
 
