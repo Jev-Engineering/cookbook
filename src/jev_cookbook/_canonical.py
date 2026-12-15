@@ -15,20 +15,23 @@ MAX_DEPTH = 64  # the fixture nesting limit (docs/fixtures.md): containers neste
 _IMAGE_FORMATS = {"png": "png", "jpeg": "jpeg", "jpg": "jpeg"}
 
 
-def finite_number(value: Any, name: str, *, unit: bool = False, positive: bool = False) -> float:
+def finite_number(
+    value: Any, name: str, *, unit: bool = False, positive: bool = False, what: str = "number"
+) -> float:
     """Return a finite non-negative real as a float, optionally in [0, 1] or positive.
 
     Booleans are not numbers here. Signed zero is preserved unless ``positive`` is set;
-    with both options, the accepted interval is (0, 1].
+    with both options, the accepted interval is (0, 1]. ``what`` only words the error for a
+    value that is not a finite real ("must be a finite number", or "... number of seconds").
     """
     if isinstance(value, bool) or not isinstance(value, Real):
-        raise ValueError(f"{name} must be a finite number")
+        raise ValueError(f"{name} must be a finite {what}")
     try:
         number = float(value)
     except OverflowError as exc:
-        raise ValueError(f"{name} must be a finite number") from exc
+        raise ValueError(f"{name} must be a finite {what}") from exc
     if not math.isfinite(number):
-        raise ValueError(f"{name} must be a finite number")
+        raise ValueError(f"{name} must be a finite {what}")
     if number < 0 or (unit and number > 1) or (positive and number == 0):
         if unit:
             bound = "in (0, 1]" if positive else "in [0, 1]"
@@ -36,6 +39,18 @@ def finite_number(value: Any, name: str, *, unit: bool = False, positive: bool =
             bound = "positive" if positive else "non-negative"
         raise ValueError(f"{name} must be {bound}")
     return number
+
+
+def seconds(value: Any, name: str, *, positive: bool = False) -> float:
+    """A finite, non-negative (or, with ``positive``, strictly positive) number of seconds.
+
+    The one seconds rule of the package (#532): ``frames`` checks frame timestamps and window
+    parameters with it and ``evaluation`` checks transition times and tolerances with it, so the
+    two cannot drift apart. It is :func:`finite_number` with the error worded in seconds: booleans
+    and non-reals are refused, an overflowing ``float`` conversion is a ``ValueError`` chained to
+    the ``OverflowError``, and ``-0.0`` stays ``-0.0`` unless ``positive`` refuses it.
+    """
+    return finite_number(value, name, positive=positive, what="number of seconds")
 
 
 def is_iso_date(value: Any) -> bool:
@@ -77,6 +92,24 @@ def canonical_image_format(declared: Any) -> str:
     if canonical is None:
         raise ValueError("image asset format must be png or jpeg (jpg is an alias of jpeg)")
     return canonical
+
+
+def string_values(value: Any, *, include_keys: bool = False):
+    """Yield strings in traversal order, optionally including object keys before their values.
+
+    Only values can carry image references, so keys stay excluded by default. Shared by
+    ``backends`` (asset references) and ``vision`` (reference counts and request text).
+    """
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, Mapping):
+        for key, part in value.items():
+            if include_keys:
+                yield from string_values(key, include_keys=True)
+            yield from string_values(part, include_keys=include_keys)
+    elif isinstance(value, (list, tuple)):
+        for part in value:
+            yield from string_values(part, include_keys=include_keys)
 
 
 def check_depth(value: Any, where: str = "value", limit: int = MAX_DEPTH) -> None:

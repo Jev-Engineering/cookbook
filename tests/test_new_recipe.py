@@ -2465,7 +2465,7 @@ def test_the_text_scaffolds_mention_neither_images_nor_assets(catalog, recipes):
 
 def test_the_image_scaffold_emits_no_private_shared_name(image_scaffold):
     detector = load_module_at(
-        Path(__file__).with_name("test_no_private_shared_names.py"), "private_names_for_image_test"
+        Path(__file__).with_name("private_names.py"), "private_names_for_image_test"
     )
     emitted = list(detector.python_sources(image_scaffold))
     assert {p.name for p, _ in emitted} >= {
