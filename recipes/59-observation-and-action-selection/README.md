@@ -26,7 +26,7 @@ prefixes are terminal controller outcomes, never successful games. The backend's
 request cap propagates and stops the study; it is kept separate from the per-game budgets and
 from ordinary backend failures, which go to review.
 
-The confidence gate is chosen on synthetic validation snapshots with the shared selector. Its
+The [confidence gate](../../docs/glossary.md#confidence-gate) is chosen on synthetic validation snapshots with the shared selector. Its
 objective, the resulting gate, the game seeds, budgets and frozen settings are printed. Validation
 games are labelled selection checks; test decisions and games are each played once, after the
 settings are frozen. A confidently wrong direction remains possible: the synthetic script
@@ -84,12 +84,12 @@ it reports, here and in the notebook.
 
 The offline run computes its answers with a seeded script written for this recipe, so its numbers
 check that the pipeline works and say nothing about Jev's quality, calibration, latency or cost.
-The evaluation covers decision accuracy and selective outcomes on the snapshots, terminal game
+The evaluation covers decision [accuracy](../../docs/glossary.md#accuracy) and selective outcomes on the snapshots, terminal game
 outcomes and win fractions over complete trajectories, illegal moves, and the same figures for the
 baseline. The validation games deliberately include a chosen negation stress seed, where the
 scripted policy loses a complete game and the baseline wins; that is a selection demonstration,
 not random or unseen stress. Perfect baseline snapshot accuracy is fixed by the authored clue
-grammar and its gold labels; a paraphrase outside that grammar can lower it. The seeded games can
+grammar and its [gold labels](../../docs/glossary.md#gold-label); a paraphrase outside that grammar can lower it. The seeded games can
 repeat public states, so a held-out seed is not evidence of generalization to new games. The
 safety probes (ambiguous, explicit deferral, out-of-catalog, adversarial, failed backend and
 exhausted budget) are exercised by the tests, not scored.
