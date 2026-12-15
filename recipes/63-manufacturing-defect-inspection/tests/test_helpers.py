@@ -1,0 +1,451 @@
+"""Tests for recipe 63's helpers. They load the helpers by file path."""
+
+import ast
+import importlib.util
+import inspect
+import itertools
+import json
+import math
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+from jev_cookbook import NoulAnswer, Provenance, ScoreAnswer, get_backend, load_helpers, replay_key
+from jev_cookbook import synthetic_images as si
+from jev_cookbook.evaluation import select_confidence_threshold
+from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
+from jev_cookbook.simulation import ReviewQueue
+
+RECIPE = Path(__file__).resolve().parent.parent
+helpers = load_helpers(RECIPE)
+
+KINDS = ("scratch", "dent", "missing_component", "incorrect_assembly")
+
+
+def noul(probability):
+    return NoulAnswer(probability, Provenance.synthetic())
+
+
+def score(*weights):
+    total = 0
+    for weight in weights:
+        total += weight
+    return ScoreAnswer.from_probabilities(
+        [weight / total for weight in weights], list(helpers.LEVELS), Provenance.synthetic()
+    )
+
+
+LOW = score(80, 10, 5, 5)  # most probable level 0, position about 0.12, confidence 0.80
+MAJOR_SURE = score(4, 6, 80, 10)  # most probable level 2, position about 0.65, confidence 0.80
+MAJOR_UNSURE = score(4, 40, 44, 12)  # most probable level 2, position about 0.55, confidence 0.44
+
+
+def answers(**overrides):
+    """Five answers: every Noul a clear no and the severity low, then ``overrides``."""
+    result = {kind: noul(0.05) for kind in KINDS}
+    result["severity"] = LOW
+    result.update(overrides)
+    return result
+
+
+POLICY = helpers.Policy(dict.fromkeys(KINDS, 0.5), 0.5, 0.6)
+
+
+def all_results(split):
+    backend = get_backend(fixtures=responses_path(RECIPE), images=True)
+    questions = helpers.build_questions()
+    labels = load_labels(RECIPE)
+    chosen = [e for e in load_inputs(RECIPE) if e.split == split]
+    results = []
+    for example in chosen:
+        state, assets = helpers.build_request(example.fields)
+        results.append(backend.decide(state, questions, assets=assets))
+    return chosen, results, [labels[e.id] for e in chosen]
+
+
+def frozen_policy(target_accuracy=1.0):
+    _examples, results, golds = all_results("validation")
+    thresholds = helpers.choose_noul_thresholds(results, golds)
+    cutoff = helpers.choose_severity_cutoff(results, golds)
+    gate, _candidates = helpers.choose_gate(
+        results, golds, thresholds, cutoff, target_accuracy=target_accuracy
+    )
+    return helpers.Policy(thresholds, cutoff, gate)
+
+
+def load_generator():
+    spec = importlib.util.spec_from_file_location(
+        "recipe63_build_fixtures_for_helpers_test", RECIPE / "build_fixtures.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_questions_are_built_by_python():
+    questions = helpers.build_questions()
+    assert list(questions) == [*KINDS, "severity"]
+    kinds = [question.to_dict()["type"] for question in questions.values()]
+    assert kinds == ["noul"] * 4 + ["score"]
+    for kind in KINDS:
+        assert questions[kind].instructions.startswith(helpers.CONTEXT)
+        assert questions[kind].instructions.endswith(helpers.STATEMENTS[kind])
+    assert "is not a defect" in helpers.CONTEXT
+    assert questions["severity"].instructions.endswith(
+        "Measure every scratch or dent by its longest side against the width of one screw head. "
+        "How severe is the most severe defect on this unit?"
+    )
+    assert questions["severity"].criteria == list(helpers.LEVELS)
+    assert helpers.LEVEL_NAMES == ("cosmetic", "minor", "major", "critical")
+    assert helpers.MAJOR == 2
+
+
+def test_every_rubric_level_stands_alone():
+    # TypeSafe judges each level on its own, so no level may lean on its neighbours.
+    for level in helpers.LEVELS:
+        for word in ("previous", "above", "below", "worse", "better", "level"):
+            assert word not in level.lower(), (word, level)
+
+
+def test_no_proposition_is_worded_negatively():
+    # A high noul must mean the defect is there: no "free of", "no", "not damaged" proposition.
+    for kind in KINDS:
+        statement = helpers.STATEMENTS[kind]
+        assert "free of" not in statement
+        assert not statement.startswith(("No ", "Nothing", "Not "))
+
+
+def test_every_replay_key_in_the_fixtures_matches_the_current_question():
+    # One request per unit: the five questions are independent, so they share it. The key
+    # covers the image's bytes, so a changed picture fails here.
+    questions = helpers.build_questions()
+    for example in load_inputs(RECIPE):
+        state, assets = helpers.build_request(example.fields)
+        assert example.replay_keys == (replay_key(state, questions, assets=assets),)
+
+
+def test_every_photo_can_be_redrawn_from_its_manifest_entry():
+    # A shared scene is rebuilt from the generator and parameters its entry records and compared
+    # with the committed file. A function in build_fixtures.py is covered by the test that reruns
+    # that script and compares every fixture, manifest and image byte. A different script
+    # requires extending that regeneration test and this coverage assertion together.
+    manifest = json.loads((RECIPE / "assets-manifest.json").read_text("utf-8"))
+    assert manifest["assets"], "the image recipe must have manifest entries"
+    for entry in manifest["assets"]:
+        module, separator, function = entry["generator"].partition(":")
+        assert separator and function, "each entry must name a generator function"
+        if module == "jev_cookbook.synthetic_images":
+            assert si.check_reproducible(RECIPE, entry) in ("unchanged", "kept-committed-bytes")
+        else:
+            assert module == "build_fixtures.py", "extend the regeneration test for this script"
+            script = RECIPE / module
+            assert script.is_file(), "the declared generator script must exist"
+            definitions = ast.parse(script.read_text("utf-8")).body
+            assert any(
+                isinstance(node, ast.FunctionDef) and node.name == function for node in definitions
+            )
+            coverage = RECIPE / "tests" / "test_build_fixtures.py"
+            assert coverage.is_file(), "custom scenes need the fixture/image regeneration test"
+            checks = ast.parse(coverage.read_text("utf-8")).body
+            assert any(
+                isinstance(node, ast.FunctionDef)
+                and node.name == "test_the_generator_reproduces_the_committed_fixtures_and_images"
+                for node in checks
+            )
+
+
+def test_a_request_carries_the_photo_once_and_no_gold_field():
+    fields = {"unit": "U-1", "photo": "assets/unit-v01.png"}
+    state, assets = helpers.build_request(fields)
+    assert list(state) == ["photo"]
+    assert list(assets) == [state["photo"]]
+    assert "U-1" not in json.dumps(state)
+
+
+def test_the_gold_label_is_read_from_the_defects_drawn():
+    assert helpers.gold_label(["scratch_medium", "connector_reversed"]) == {
+        "scratch": True,
+        "dent": False,
+        "missing_component": False,
+        "incorrect_assembly": True,
+        "severity": {"scratch": 1, "incorrect_assembly": 3},
+    }
+    # A benign look-alike alters pixels but is none of the kinds.
+    assert helpers.gold_label(["glare_streak", "corner_shadow"]) == {
+        "scratch": False,
+        "dent": False,
+        "missing_component": False,
+        "incorrect_assembly": False,
+        "severity": {},
+    }
+    with pytest.raises(ValueError, match="is not one of"):
+        helpers.gold_label(["rust_spot"])
+    with pytest.raises(ValueError, match="two scratch defects"):
+        helpers.gold_label(["scratch_fine", "scratch_long"])
+
+
+def test_the_marks_measure_what_the_catalogue_says_against_one_screw_head():
+    # The sizes the notebook's hard-case prose states, from the generator's own geometry: the
+    # boundary scratch is 68 pixels, just under three screw heads (72), and labelled minor; the
+    # long one is over three and labelled major.
+    generator = load_generator()
+    lengths = {
+        name: round(math.dist(start, end)) for name, (start, end) in generator.SCRATCHES.items()
+    }
+    assert lengths == {
+        "scratch_fine": 16,
+        "scratch_medium": 50,
+        "scratch_boundary": 68,
+        "scratch_long": 111,
+    }
+    head = helpers.SCREW_HEAD
+    for name, length in lengths.items():
+        level = helpers.DEFECTS[name][1]
+        expected = 0 if length <= head else 1 if length <= 3 * head else 2
+        assert level == expected, name
+    for name, ((left, top, right, bottom), _size) in generator.DENTS.items():
+        longest = max(right - left, bottom - top)
+        level = helpers.DEFECTS[name][1]
+        if name == "dent_shallow":
+            # Drawn at 50 percent of its 40-pixel box: 20 pixels, under one screw head.
+            assert longest // 2 <= head and level == 0
+        else:
+            assert level == (1 if longest <= 3 * head else 2), name
+
+
+def test_the_gold_disposition_rejects_at_major_and_above():
+    assert helpers.gold_disposition({"severity": {}}) == "accept"
+    assert helpers.gold_disposition({"severity": {"scratch": 1, "dent": 0}}) == "accept"
+    assert helpers.gold_disposition({"severity": {"missing_component": 2}}) == "reject"
+    assert helpers.gold_disposition({"severity": {"incorrect_assembly": 3, "dent": 1}}) == "reject"
+
+
+def test_a_tag_is_decisive_only_when_no_other_defect_rejects_the_unit():
+    assert helpers.decisive_kinds(helpers.gold_label(["screw_missing"])) == ["missing_component"]
+    assert helpers.decisive_kinds(helpers.gold_label(["scratch_medium"])) == []
+    both = helpers.gold_label(["screw_missing", "cover_reversed"])
+    assert helpers.decisive_kinds(both) == []
+    mixed = helpers.gold_label(["dent_wide", "connector_reversed"])
+    assert helpers.decisive_kinds(mixed) == ["incorrect_assembly"]
+
+
+def test_nothing_detected_is_an_accept_and_the_severity_is_not_read():
+    disposition = helpers.decide("U-1", answers(severity=score(2, 2, 6, 90)), POLICY)
+    assert (disposition.kind, disposition.reason, disposition.found) == (
+        "accept",
+        "no defect detected",
+        (),
+    )
+    assert disposition.level is None and disposition.confidence is None
+
+
+def test_a_confident_severity_at_or_above_the_cutoff_rejects():
+    result = answers(missing_component=noul(0.9), severity=MAJOR_SURE)
+    disposition = helpers.decide("U-1", result, POLICY)
+    assert (disposition.kind, disposition.reason) == (
+        "reject",
+        "a confident severity at or above the cutoff",
+    )
+    assert disposition.found == ("missing_component",) and disposition.level == 2
+
+
+def test_an_unsure_severity_is_a_review_never_an_accept_or_a_reject():
+    result = answers(scratch=noul(0.9), dent=noul(0.8), severity=MAJOR_UNSURE)
+    disposition = helpers.decide("U-1", result, POLICY)
+    assert (disposition.kind, disposition.reason) == ("review", "confidence below the threshold")
+    assert disposition.found == ("scratch", "dent")
+
+
+def test_a_confident_severity_below_the_cutoff_accepts():
+    disposition = helpers.decide("U-1", answers(scratch=noul(0.7)), POLICY)
+    assert (disposition.kind, disposition.reason) == (
+        "accept",
+        "a confident severity below the cutoff",
+    )
+
+
+def test_with_no_validated_gate_every_detected_defect_is_a_review():
+    policy = helpers.Policy(dict.fromkeys(KINDS, 0.5), 0.5, None)
+    result = answers(incorrect_assembly=noul(0.9), severity=MAJOR_SURE)
+    disposition = helpers.decide("U-1", result, policy)
+    assert (disposition.kind, disposition.reason) == ("review", "no validated threshold")
+
+
+def test_a_setting_outside_zero_to_one_is_an_error():
+    with pytest.raises(ValueError, match="gate"):
+        helpers.decide("U-1", answers(), helpers.Policy(dict.fromkeys(KINDS, 0.5), 0.5, 1.5))
+    with pytest.raises(ValueError, match="cutoff"):
+        helpers.decide("U-1", answers(), helpers.Policy(dict.fromkeys(KINDS, 0.5), -0.1, 0.5))
+
+
+def test_the_rule_holds_over_a_grid_of_answers():
+    # Every combination of three probabilities of yes for each of two kinds (the other two held
+    # at a clear no) and three severities: the disposition follows the rule whatever the
+    # answers are.
+    for p_scratch, p_missing, severity in itertools.product(
+        (0.1, 0.5, 0.9), (0.1, 0.5, 0.9), (LOW, MAJOR_SURE, MAJOR_UNSURE)
+    ):
+        result = answers(scratch=noul(p_scratch), missing_component=noul(p_missing))
+        result["severity"] = severity
+        disposition = helpers.decide("grid", result, POLICY)
+        if p_scratch < 0.5 and p_missing < 0.5:
+            assert disposition.kind == "accept"
+        elif severity is MAJOR_SURE:
+            assert disposition.kind == "reject"
+        elif severity is MAJOR_UNSURE:
+            assert disposition.kind == "review"
+        else:
+            assert disposition.kind == "accept"
+
+
+def test_the_gate_is_none_when_no_cutoff_reaches_the_target():
+    result = answers(scratch=noul(0.9), severity=MAJOR_SURE)
+    gold = helpers.gold_label(["scratch_medium"])  # minor, so rejecting it is wrong
+    thresholds = dict.fromkeys(KINDS, 0.5)
+    assert helpers.choose_gate([result], [gold], thresholds, 0.5, target_accuracy=1.0) == (None, 1)
+    assert helpers.choose_gate([answers()], [gold], thresholds, 0.5, target_accuracy=1.0) == (
+        None,
+        0,
+    )
+
+
+def test_queue_reviews_writes_only_the_reviews_of_the_test_split():
+    policy = frozen_policy()
+    examples, results, _golds = all_results("test")
+    dispositions = [
+        helpers.decide(e.fields["unit"], r, policy) for e, r in zip(examples, results, strict=True)
+    ]
+    queue = ReviewQueue()
+    helpers.queue_reviews(queue, dispositions)
+    pending = [(item.item, item.reason) for item in queue.pending()]
+    assert pending == [
+        (
+            {"unit": "U-4213", "found": ["scratch", "incorrect_assembly"], "severity": "major"},
+            "confidence below the threshold",
+        ),
+        (
+            {
+                "unit": "U-4218",
+                "found": ["scratch", "dent", "incorrect_assembly"],
+                "severity": "minor",
+            },
+            "confidence below the threshold",
+        ),
+    ]
+
+
+def test_the_fixture_set_covers_every_combination_and_every_decisive_tag():
+    labels = load_labels(RECIPE)
+    for split in ("validation", "test"):
+        rows = [labels[e.id] for e in load_inputs(RECIPE) if e.split == split]
+        combinations = Counter(helpers.truth_combination(r) for r in rows)
+        assert len(combinations) == 16, split  # every truth combination of the four kinds
+        for kind in KINDS:
+            assert any(r[kind] for r in rows) and not all(r[kind] for r in rows)
+            assert any(kind in helpers.decisive_kinds(r) for r in rows), (split, kind)
+
+
+def test_the_named_hard_cases_are_in_both_scored_splits():
+    generator = load_generator()
+    drawn = {row[0]: row[4] for row in generator.ROWS}
+    labels = load_labels(RECIPE)
+    for split in ("validation", "test"):
+        ids = [e.id for e in load_inputs(RECIPE) if e.split == split]
+        clean = [i for i in ids if helpers.truth_combination(labels[i]) == (False,) * 4]
+        assert any(not drawn[i] for i in clean), split  # a unit with nothing on it
+        assert any("glare_streak" in drawn[i] for i in clean), split  # light that looks like a mark
+        assert any("corner_shadow" in drawn[i] for i in clean), (
+            split
+        )  # shadow that looks like a dent
+        assert any("scratch_boundary" in drawn[i] for i in ids), split  # just under the line
+        mixed = [
+            i
+            for i in ids
+            if len(set(labels[i]["severity"].values())) >= 2
+            and helpers.gold_disposition(labels[i]) == "reject"
+        ]
+        assert mixed, split  # several defects of different severity on one unit
+
+
+def test_stored_answers_are_not_all_right_above_the_frozen_gate():
+    # Re-derive the gate on validation with the selection written out, then require a test unit
+    # with a detected defect whose severity lands on the wrong side of the cutoff at a confidence
+    # at or above the gate: a mistake the gate lets through, which is what evaluating on test
+    # exists to catch.
+    _examples, val_results, val_golds = all_results("validation")
+    thresholds = helpers.choose_noul_thresholds(val_results, val_golds)
+    cutoff = helpers.choose_severity_cutoff(val_results, val_golds)
+    right, confidence = [], []
+    for result, gold in zip(val_results, val_golds, strict=True):
+        if any(result[kind].noul >= thresholds[kind] for kind in KINDS):
+            right.append(helpers.severity_is_right(result, gold, cutoff))
+            confidence.append(result["severity"].confidence)
+    gate = select_confidence_threshold(right, confidence, target_accuracy=1.0)
+
+    examples, test_results, test_golds = all_results("test")
+    wrong_and_confident = [
+        e.id
+        for e, result, gold in zip(examples, test_results, test_golds, strict=True)
+        if any(result[kind].noul >= thresholds[kind] for kind in KINDS)
+        and not helpers.severity_is_right(result, gold, cutoff)
+        and result["severity"].confidence >= gate
+    ]
+    assert wrong_and_confident == ["t06"]
+
+
+def test_a_missed_defect_is_accepted_without_reading_the_severity():
+    # t10's reversed connector is critical, but its Noul stays under the threshold, so nothing
+    # is detected and the gate never sees the unit: the error the gate cannot catch.
+    policy = frozen_policy()
+    examples, results, golds = all_results("test")
+    by_id = {
+        e.id: (helpers.decide(e.fields["unit"], r, policy), g)
+        for e, r, g in zip(examples, results, golds, strict=True)
+    }
+    disposition, gold = by_id["t10"]
+    assert (disposition.kind, disposition.reason) == ("accept", "no defect detected")
+    assert helpers.gold_disposition(gold) == "reject"
+
+
+def test_the_selections_use_the_f1_objective_and_the_target_accuracy():
+    # The value a test re-derives pins an objective only if no other objective reaches the same
+    # value on this pool, so the committed sources are what pin it.
+    noul_source = inspect.getsource(helpers.choose_noul_thresholds)
+    assert 'objective="f1"' in noul_source
+    cutoff_source = inspect.getsource(helpers.choose_severity_cutoff)
+    assert 'objective="f1"' in cutoff_source
+    gate_source = inspect.getsource(helpers.choose_gate)
+    assert "target_accuracy=target_accuracy" in gate_source
+    assert "min_coverage" not in gate_source
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    cell = next(c for c in notebook["cells"] if c.get("id") == "python-rule")
+    source = "".join(cell["source"])
+    assert "target_accuracy=1.0" in source
+    assert "min_coverage" not in source
+
+
+def test_the_next_steps_exercise_turns_a_test_review_into_a_wrong_accept():
+    # Next steps: target_accuracy 1.0 -> 0.95 lowers the gate. On test, t18's review becomes a
+    # verdict, coverage rises and so does the risk among delivered dispositions (t18 is
+    # accepted against a gold reject); t13 stays a review.
+    examples, test_results, test_golds = all_results("test")
+    gold = {e.id: helpers.gold_disposition(g) for e, g in zip(examples, test_golds, strict=True)}
+
+    def run(target):
+        policy = frozen_policy(target)
+        kinds = {
+            e.id: helpers.decide(e.fields["unit"], r, policy).kind
+            for e, r in zip(examples, test_results, strict=True)
+        }
+        delivered = [i for i, kind in kinds.items() if kind != "review"]
+        wrong = sum(kinds[i] != gold[i] for i in delivered)
+        return policy.gate, kinds, len(delivered), wrong
+
+    gate_1, kinds_1, delivered_1, wrong_1 = run(1.0)
+    gate_95, kinds_95, delivered_95, wrong_95 = run(0.95)
+    assert gate_95 < gate_1
+    assert [i for i, kind in kinds_1.items() if kind == "review"] == ["t13", "t18"]
+    assert (kinds_95["t13"], kinds_95["t18"]) == ("review", "accept")
+    assert delivered_95 > delivered_1
+    assert wrong_95 / delivered_95 > wrong_1 / delivered_1
