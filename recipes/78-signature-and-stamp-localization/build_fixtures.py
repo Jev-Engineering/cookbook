@@ -467,7 +467,8 @@ def main():
     for name, rows in (("inputs.jsonl", inputs), ("labels.jsonl", labels)):
         write_text(folder / name, "".join(json.dumps(row) + "\n" for row in rows))
     protected_message = (
-        "refusing to overwrite recorded or malformed responses; use --force explicitly. "
+        f"refusing to overwrite {response_path}: it holds recorded or malformed responses; "
+        "use --force explicitly. "
         "Inputs, labels and the asset manifest were regenerated."
     )
     if response_is_protected:
