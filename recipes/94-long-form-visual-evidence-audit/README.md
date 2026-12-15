@@ -2,7 +2,7 @@
 
 **Recipe 94** · Level 4 (Advanced) · Decision type: `Noul`
 
-Compare inspection photographs with individual statements in an extended report or maintenance history using opt-in long context while Python preserves evidence provenance and review outcomes.
+Compare inspection photographs with individual statements in an extended report or maintenance history using opt-in long context while Python preserves evidence provenance and [review](../../docs/glossary.md#review) outcomes.
 
 ## What it teaches
 

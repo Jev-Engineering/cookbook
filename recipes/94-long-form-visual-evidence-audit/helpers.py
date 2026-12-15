@@ -350,11 +350,11 @@ def audit(example: str, fields: dict[str, Any], answers: Any, threshold: Any) ->
     values = probabilities(answers)
     if values is None:
         return Audit(example, REVIEW, "invalid or missing answer", None)
-    certainty = min(noul_confidence(values))
-    if certainty < threshold or not claim_eligible(certainty):
-        return Audit(example, REVIEW, "confidence below the threshold", certainty)
+    confidence = min(noul_confidence(values))
+    if confidence < threshold or not claim_eligible(confidence):
+        return Audit(example, REVIEW, "confidence below the threshold", confidence)
     outcome, reason = compose([value > 0.5 for value in values])
-    return Audit(example, outcome, reason, certainty)
+    return Audit(example, outcome, reason, confidence)
 
 
 def evidence_links(fields: dict[str, Any], reference: str) -> dict[str, Any]:
