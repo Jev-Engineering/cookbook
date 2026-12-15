@@ -1,5 +1,5 @@
 {
-  "079932d5213bba01d2329916289e7b478180bd8d5f61ae0e126f81d687f844bb": {
+  "06af9f1da221a6ab615f7fdf94255d491dfa08956db97b85dac16e599aec89f3": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -8,7 +8,7 @@
     "answers": {
       "photo_shows": {
         "type": "noul",
-        "noul": 0.05,
+        "noul": 0.94,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -17,7 +17,7 @@
       },
       "photo_contradicts": {
         "type": "noul",
-        "noul": 0.06,
+        "noul": 0.04,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -26,7 +26,7 @@
       },
       "record_supports": {
         "type": "noul",
-        "noul": 0.1,
+        "noul": 0.91,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -107,43 +107,7 @@
       }
     }
   },
-  "1f57f2523f591f38cbf1612f5be2041600663bc0f51f0f1fb6bd3ca84f94ce51": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "photo_shows": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "photo_contradicts": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "record_supports": {
-        "type": "noul",
-        "noul": 0.84,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "2b1f02407b8e74feb0c8abcb9bab9530dbe76b345d7265d8c685b5b43545eb35": {
+  "1e9e72cade42d6a7896a2377d0e8314de0c3c4b1a4ba748ff382fe90d1b5b262": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -215,7 +179,7 @@
       }
     }
   },
-  "34d3168ca24b4251034f77aaf374caed332b632d9d54ae02704103aad393b53f": {
+  "2e346112851110d57418ea60d5ca8002646c5b8e77318010644b38206f245429": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -224,7 +188,7 @@
     "answers": {
       "photo_shows": {
         "type": "noul",
-        "noul": 0.07,
+        "noul": 0.06,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -242,7 +206,43 @@
       },
       "record_supports": {
         "type": "noul",
-        "noul": 0.83,
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2fe7e27345f5b430fe19492811d092a954db943dd042ffd672a4a750e27a9999": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "photo_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "photo_contradicts": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "record_supports": {
+        "type": "noul",
+        "noul": 0.1,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -287,6 +287,42 @@
       }
     }
   },
+  "50ec62e49fdd57e9f5b4d8ccf947a98a57d5b81c315d313927cc968c607b6c61": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "photo_shows": {
+        "type": "noul",
+        "noul": 0.58,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "photo_contradicts": {
+        "type": "noul",
+        "noul": 0.08,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "record_supports": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
   "556eb4c4faff46ae70fce12fc4c8e391bac0ad358e3a97bd5d0f4f9b6f0186a6": {
     "model": "synthetic",
     "usage": {
@@ -323,7 +359,7 @@
       }
     }
   },
-  "6936c55fe5c69ac7978c482c8fb5610a144e5fe6d797e0d895be7ebb9d588daa": {
+  "5921ed6b16c4b1c7fdd0b9aae2a2d8af98804e9465b9539adfcbfa9426728e44": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -332,7 +368,7 @@
     "answers": {
       "photo_shows": {
         "type": "noul",
-        "noul": 0.06,
+        "noul": 0.05,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -341,7 +377,7 @@
       },
       "photo_contradicts": {
         "type": "noul",
-        "noul": 0.05,
+        "noul": 0.93,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -350,7 +386,43 @@
       },
       "record_supports": {
         "type": "noul",
-        "noul": 0.2,
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "66964355995508de8a02d621845f5f4a8777d973836256d56e0676b0f2bee9c4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "photo_shows": {
+        "type": "noul",
+        "noul": 0.08,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "photo_contradicts": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "record_supports": {
+        "type": "noul",
+        "noul": 0.86,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -395,7 +467,7 @@
       }
     }
   },
-  "78152f34e2efdf9d50cde9bce5c55875ce1f2f0de82c468a10185996d397e5db": {
+  "6fe1c3206bf245ff8029324523da1f96146465ec222b7265bea670b5e9dc9978": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -404,7 +476,7 @@
     "answers": {
       "photo_shows": {
         "type": "noul",
-        "noul": 0.9,
+        "noul": 0.06,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -422,43 +494,7 @@
       },
       "record_supports": {
         "type": "noul",
-        "noul": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "9049dbe241717f2593a18fa78dcca28a6a1651ad8658f9e53f471ed0212f2b3a": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "photo_shows": {
-        "type": "noul",
-        "noul": 0.93,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "photo_contradicts": {
-        "type": "noul",
-        "noul": 0.05,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "record_supports": {
-        "type": "noul",
-        "noul": 0.1,
+        "noul": 0.2,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -503,186 +539,6 @@
       }
     }
   },
-  "a217392ae494b574b13426043d213d5020adb62c22253e3d4aafe144d515dd82": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "photo_shows": {
-        "type": "noul",
-        "noul": 0.58,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "photo_contradicts": {
-        "type": "noul",
-        "noul": 0.08,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "record_supports": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "a42793775258cd1c093ed04435ce835af6e4a46cd1a737a547e0ec0d4fc66365": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "photo_shows": {
-        "type": "noul",
-        "noul": 0.05,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "photo_contradicts": {
-        "type": "noul",
-        "noul": 0.93,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "record_supports": {
-        "type": "noul",
-        "noul": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "a7ecdb19f526d2907cbe3f2e5bd573ebc6634ce80abce1fb2eaf1f0adf295b61": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "photo_shows": {
-        "type": "noul",
-        "noul": 0.08,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "photo_contradicts": {
-        "type": "noul",
-        "noul": 0.06,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "record_supports": {
-        "type": "noul",
-        "noul": 0.86,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "aa804b4614ce74ff092b8f9e4c0836df4cf3f297b69bb1c6e8d90e03aa84abf7": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "photo_shows": {
-        "type": "noul",
-        "noul": 0.08,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "photo_contradicts": {
-        "type": "noul",
-        "noul": 0.35,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "record_supports": {
-        "type": "noul",
-        "noul": 0.05,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "b55a594a86a9e67401eba72f8b5125ad6040e494b50269703d291e4a84646f5c": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "photo_shows": {
-        "type": "noul",
-        "noul": 0.06,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "photo_contradicts": {
-        "type": "noul",
-        "noul": 0.05,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "record_supports": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
   "be7b1623c5bd83c6999c7b3f7b873fe7c71af5e2e89cdbb6c152bc1dc2693576": {
     "model": "synthetic",
     "usage": {
@@ -719,7 +575,7 @@
       }
     }
   },
-  "c51c56276028c73aa407b2ed67e26e10a809027a816eab1d59eb5c7d19d75d5d": {
+  "cb40414dc1cffb15572ece7eeb41ce93ff2e997bb805f64e1a9cc163f8cb07d6": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -728,7 +584,7 @@
     "answers": {
       "photo_shows": {
         "type": "noul",
-        "noul": 0.05,
+        "noul": 0.08,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -737,7 +593,7 @@
       },
       "photo_contradicts": {
         "type": "noul",
-        "noul": 0.91,
+        "noul": 0.35,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -746,7 +602,7 @@
       },
       "record_supports": {
         "type": "noul",
-        "noul": 0.06,
+        "noul": 0.05,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -783,42 +639,6 @@
       "record_supports": {
         "type": "noul",
         "noul": 0.06,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "d220474feb2baa27c0c946922df2317e419ae6c7277a30e60070d33bc4018616": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "photo_shows": {
-        "type": "noul",
-        "noul": 0.94,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "photo_contradicts": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "record_supports": {
-        "type": "noul",
-        "noul": 0.91,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -891,6 +711,186 @@
       "record_supports": {
         "type": "noul",
         "noul": 0.08,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e0d8ee1f9a8105bdcfebc6cd98b69d26b62cfd8d4e54e55e51384c3a5494169d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "photo_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "photo_contradicts": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "record_supports": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e859f2dec3ad34581ab889456ccb2083c9b56501239d5d7079be66fb2573a666": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "photo_shows": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "photo_contradicts": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "record_supports": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f522dcf2d1298789053304254397b547eb398a8c82ef3d010d7d5fde0b29bf81": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "photo_shows": {
+        "type": "noul",
+        "noul": 0.07,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "photo_contradicts": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "record_supports": {
+        "type": "noul",
+        "noul": 0.83,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ff14a93948b1a271c6671328e84d0b7c9005b9d32ee61eec41905fb2a459444b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "photo_shows": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "photo_contradicts": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "record_supports": {
+        "type": "noul",
+        "noul": 0.84,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ff1ef64899d90871a0e91be63fa678ace2ed722ef5b1fa9cc363007ee7e1e007": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "photo_shows": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "photo_contradicts": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "record_supports": {
+        "type": "noul",
+        "noul": 0.88,
         "provenance": {
           "source": "synthetic",
           "model": null,

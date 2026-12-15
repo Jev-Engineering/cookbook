@@ -181,7 +181,7 @@ ROWS = [
         "PUMP-04",
         "2026-03-12",
         109,
-        (0.9, 0.05, 0.88),
+        (0.1, 0.05, 0.88),
     ),
     (
         "v10",
@@ -391,7 +391,7 @@ ROWS = [
         "PUMP-11",
         "2026-03-11",
         212,
-        (0.05, 0.91, 0.06),
+        (0.05, 0.09, 0.06),
     ),
     (
         "d01",
@@ -530,11 +530,15 @@ def _fields(row):
 
 
 def gold_claims(row):
-    """The gold tag of each proposition, from what was drawn and which entry was placed."""
-    claim, view, evidence = row[3], row[4], row[5]
+    """The gold tag of each proposition, from what was drawn and which entry was placed.
+
+    A photograph of another asset shows nothing about the audited asset, whatever state the
+    drawn part is in, so both photograph tags are false for it."""
+    asset, claim, view, evidence, photo_asset = row[2], row[3], row[4], row[5], row[8]
+    same_asset = photo_asset == asset
     return {
-        "photo_shows": view == SHOWS[claim],
-        "photo_contradicts": view == CONTRADICTS[claim],
+        "photo_shows": same_asset and view == SHOWS[claim],
+        "photo_contradicts": same_asset and view == CONTRADICTS[claim],
         "record_supports": evidence is not None and evidence[0] == "observed",
     }
 

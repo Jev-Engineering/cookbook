@@ -6,7 +6,7 @@
 {"id": "v06", "label": {"claims": {"photo_shows": false, "photo_contradicts": false, "record_supports": false}, "outcome": "review"}}
 {"id": "v07", "label": {"claims": {"photo_shows": false, "photo_contradicts": false, "record_supports": false}, "outcome": "review"}}
 {"id": "v08", "label": {"claims": {"photo_shows": false, "photo_contradicts": false, "record_supports": true}, "outcome": "report_only"}}
-{"id": "v09", "label": {"claims": {"photo_shows": true, "photo_contradicts": false, "record_supports": true}, "outcome": "review"}}
+{"id": "v09", "label": {"claims": {"photo_shows": false, "photo_contradicts": false, "record_supports": true}, "outcome": "review"}}
 {"id": "v10", "label": {"claims": {"photo_shows": true, "photo_contradicts": false, "record_supports": false}, "outcome": "photo_supported"}}
 {"id": "v11", "label": {"claims": {"photo_shows": false, "photo_contradicts": true, "record_supports": false}, "outcome": "contradicted"}}
 {"id": "v12", "label": {"claims": {"photo_shows": true, "photo_contradicts": false, "record_supports": true}, "outcome": "review"}}
@@ -21,4 +21,4 @@
 {"id": "t09", "label": {"claims": {"photo_shows": false, "photo_contradicts": false, "record_supports": true}, "outcome": "report_only"}}
 {"id": "t10", "label": {"claims": {"photo_shows": false, "photo_contradicts": false, "record_supports": false}, "outcome": "review"}}
 {"id": "t11", "label": {"claims": {"photo_shows": true, "photo_contradicts": false, "record_supports": true}, "outcome": "photo_supported"}}
-{"id": "t12", "label": {"claims": {"photo_shows": false, "photo_contradicts": true, "record_supports": false}, "outcome": "review"}}
+{"id": "t12", "label": {"claims": {"photo_shows": false, "photo_contradicts": false, "record_supports": false}, "outcome": "review"}}
