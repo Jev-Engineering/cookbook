@@ -10,7 +10,14 @@ from pathlib import Path
 
 import pytest
 
-from jev_cookbook import NoulAnswer, Provenance, ScoreAnswer, get_backend, load_helpers, replay_key
+from jev_cookbook import (
+    NoulAnswer,
+    Provenance,
+    ReplayBackend,
+    ScoreAnswer,
+    load_helpers,
+    replay_key,
+)
 from jev_cookbook import synthetic_images as si
 from jev_cookbook.evaluation import select_confidence_threshold
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
@@ -57,7 +64,7 @@ STANDARD = {"colour_temperature_k": 5000, "exposure_ev": 0.0}
 
 def all_results(split):
     """The examples of ``split`` that are asked, their stored answers and their gold labels."""
-    backend = get_backend(fixtures=responses_path(RECIPE), images=True)
+    backend = ReplayBackend.from_json(responses_path(RECIPE))
     labels = load_labels(RECIPE)
     chosen = [
         e
@@ -85,7 +92,7 @@ def frozen_policy(target_accuracy=1.0):
 
 def verdicts_of(split, policy):
     """Every verdict of ``split`` in fixture order: retakes from ``precheck``, the rest decided."""
-    backend = get_backend(fixtures=responses_path(RECIPE), images=True)
+    backend = ReplayBackend.from_json(responses_path(RECIPE))
     verdicts = {}
     for example in load_inputs(RECIPE):
         if example.split != split:
