@@ -34,19 +34,18 @@ Live calls are opt-in and change nothing but the backend. Install the SDK
 `JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
 of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
-and always runs offline. The live backend's default request budget is 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)); every attempt counts
-against that budget, including each retry.
+and always runs offline. Never put a key in a notebook or a fixture.
 
 This notebook makes **one request per example always** (the revision `Choice`) **plus one more
 exactly when that choice both clears the gate and names a real candidate** (the two-proposition
-consistency `Noul` battery) — never a fixed count, and never more than once per example for
-either request (`decide_choice_once`'s cache guard). This notebook makes exactly **36** calls
-against the committed fixtures and the frozen gates they select. The theoretical worst case, if
-every live answer happened to need stage two, is 44 (22 examples × 2); raise
-`JEV_COOKBOOK_LIVE_MAX_REQUESTS` to at least **44** before running this notebook live, so a
-different real answer pattern cannot stop it partway through with `BudgetExceeded`. Never put a
-key in a notebook or a fixture.
+consistency `Noul` battery), and never more than once per example for either request
+(`decide_choice_once`'s cache guard). The committed fixtures and the frozen gates they select fix
+the usual count; a live answer that differs from the committed one can send an example down the
+longer path, which is why the cap below is higher than that count.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **36** requests, each decided once when every live answer matches the committed one, and up to **44** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=44` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 
