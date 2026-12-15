@@ -34,18 +34,19 @@ Live calls are opt-in and change nothing but the backend. Install the SDK
 `JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
 of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
-and always runs offline. The live backend's default request budget is 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)); every attempt counts
-against that budget, including each retry. In live mode this notebook makes exactly one request
-for each of the 50 texts in `fixtures/` (16 `train`, 16 `validation`, 16 `test`, 2 `demo`), and no
-other: each text is decided once, in the "One answer up close" section, and every later section
-reuses that same stored answer rather than asking again (the answer cell counts and prints the
-real request total, instrumented at the one place requests are made). Each request carries all
-six features' propositions together, so it answers 300 individual true-or-false judgments (50
-texts times six features) in those 50 requests, not 300 requests. 50 is more than the live
-backend's default request budget of 25 (`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)),
-so set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=50` or higher before running this notebook live, or it
-stops partway through with `BudgetExceeded`. Never put a key in a notebook or a fixture.
+and always runs offline. Never put a key in a notebook or a fixture.
+
+In live mode this notebook makes one request for each text in `fixtures/` (the `train`,
+`validation`, `test` and `demo` splits), and no other: each text is decided once, in the "One
+answer up close" section, and every later section reuses that same stored answer rather than
+asking again (the answer cell counts and prints the real request total, instrumented at the one
+place requests are made). Each request carries all six features' propositions together, so one
+request answers a true-or-false judgment for every feature of its text, rather than one request
+per feature.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **50** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=50` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 
