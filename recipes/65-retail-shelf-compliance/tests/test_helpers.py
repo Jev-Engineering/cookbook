@@ -12,7 +12,7 @@ import pytest
 
 from jev_cookbook import Noul, NoulAnswer, Provenance, get_backend, load_helpers, replay_key
 from jev_cookbook import synthetic_images as si
-from jev_cookbook.evaluation import noul_confidence
+from jev_cookbook.evaluation import noul_confidence, select_confidence_threshold
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
 from jev_cookbook.simulation import ReviewQueue
 from jev_cookbook.vision import image_request_profile
@@ -306,15 +306,27 @@ def test_the_named_hard_cases_are_in_both_scored_splits():
 
 
 def test_stored_answers_are_not_all_right_above_the_frozen_gate():
-    # A confident wrong finding on test, which is what evaluating on test exists to catch, and
-    # gate-caught reviews beside it.
-    test = findings("test", frozen_policy())
-    wrong = [
-        i
-        for i, (finding, gold) in test.items()
-        if finding.kind != "review" and not helpers.finding_is_right(finding, gold)
+    # Re-derive the gate on validation with the selection written out, then require a test
+    # answer on the wrong side of its business threshold at a confidence at or above the gate:
+    # a mistake the gate lets through, which is what evaluating on test exists to catch.
+    _examples, val_results, val_golds = all_results("validation")
+    thresholds = helpers.choose_thresholds(val_results, val_golds)
+    right, confidence = [], []
+    for result, gold in zip(val_results, val_golds, strict=True):
+        for p in PROPOSITIONS:
+            right.append((result[p].noul >= thresholds[p]) == gold[p])
+            confidence.append(helpers.confidence_of(result[p].noul))
+    gate = select_confidence_threshold(right, confidence, target_accuracy=1.0)
+
+    examples, test_results, test_golds = all_results("test")
+    wrong_and_confident = [
+        (e.id, p)
+        for e, result, gold in zip(examples, test_results, test_golds, strict=True)
+        for p in PROPOSITIONS
+        if (result[p].noul >= thresholds[p]) != gold[p]
+        and helpers.confidence_of(result[p].noul) >= gate
     ]
-    assert wrong == ["t05"]
+    assert wrong_and_confident == [("t05", "misplaced_group")]
 
 
 def test_the_selections_use_the_f1_objective_and_the_target_accuracy():
