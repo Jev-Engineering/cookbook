@@ -1,0 +1,24 @@
+{"id": "v01", "label": {"check": "pressure_switch", "outcome": "pressure_switch", "case": "plain", "symptoms": ["gauge_high"]}}
+{"id": "v02", "label": {"check": "drain_valve", "outcome": "drain_valve", "case": "plain", "symptoms": ["gauge_low"]}}
+{"id": "v03", "label": {"check": "thermal_overload", "outcome": "thermal_overload", "case": "conflicting_models", "symptoms": ["amber_lamp"]}}
+{"id": "v04", "label": {"check": "intake_filter", "outcome": "intake_filter", "case": "conflicting_models", "symptoms": ["amber_lamp"]}}
+{"id": "v05", "label": {"check": "drain_valve", "outcome": "drain_valve", "case": "deep_bulletin", "symptoms": ["gauge_low", "red_lamp"]}}
+{"id": "v06", "label": {"check": "no_listed_check", "outcome": "no_listed_check", "case": "no_listed_check", "symptoms": ["glass_cracked"]}}
+{"id": "v07", "label": {"check": "oil_level", "outcome": "oil_level", "case": "plain", "symptoms": ["oil_low"]}}
+{"id": "v08", "label": {"check": "thermal_overload", "outcome": "thermal_overload", "case": "plain", "symptoms": ["red_lamp"]}}
+{"id": "v09", "label": {"check": "thermal_overload", "outcome": "thermal_overload", "case": "plain", "symptoms": ["red_lamp"]}}
+{"id": "v10", "label": {"check": "thermal_overload", "outcome": "thermal_overload", "case": "conflicting_models", "symptoms": ["amber_lamp"]}}
+{"id": "v11", "label": {"check": "pressure_switch", "outcome": "review", "case": "metadata", "symptoms": ["gauge_high"]}}
+{"id": "v12", "label": {"check": "no_listed_check", "outcome": "no_listed_check", "case": "no_listed_check", "symptoms": ["glass_cracked"]}}
+{"id": "t01", "label": {"check": "drain_valve", "outcome": "drain_valve", "case": "plain", "symptoms": ["gauge_low"]}}
+{"id": "t02", "label": {"check": "pressure_switch", "outcome": "pressure_switch", "case": "plain", "symptoms": ["gauge_high"]}}
+{"id": "t03", "label": {"check": "thermal_overload", "outcome": "thermal_overload", "case": "conflicting_models", "symptoms": ["amber_lamp"]}}
+{"id": "t04", "label": {"check": "intake_filter", "outcome": "intake_filter", "case": "conflicting_models", "symptoms": ["amber_lamp"]}}
+{"id": "t05", "label": {"check": "drain_valve", "outcome": "drain_valve", "case": "deep_bulletin", "symptoms": ["gauge_low", "red_lamp"]}}
+{"id": "t06", "label": {"check": "drain_valve", "outcome": "drain_valve", "case": "deep_bulletin", "symptoms": ["gauge_low", "red_lamp"]}}
+{"id": "t07", "label": {"check": "no_listed_check", "outcome": "no_listed_check", "case": "no_listed_check", "symptoms": ["glass_cracked"]}}
+{"id": "t08", "label": {"check": "no_listed_check", "outcome": "no_listed_check", "case": "no_listed_check", "symptoms": ["glass_cracked"]}}
+{"id": "t09", "label": {"check": "oil_level", "outcome": "oil_level", "case": "plain", "symptoms": ["oil_low"]}}
+{"id": "t10", "label": {"check": "thermal_overload", "outcome": "thermal_overload", "case": "plain", "symptoms": ["red_lamp"]}}
+{"id": "t11", "label": {"check": "thermal_overload", "outcome": "review", "case": "metadata", "symptoms": ["red_lamp"]}}
+{"id": "t12", "label": {"check": "intake_filter", "outcome": "intake_filter", "case": "conflicting_models", "symptoms": ["amber_lamp"]}}
