@@ -52,16 +52,18 @@ modes. Install the SDK (`pip install -e ".[live]"`) and set `TYPESAFE_API_KEY`,
 in Jupyter (not a dependency of this repository), or record answers with the recorder described
 in [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` always removes
 `JEV_COOKBOOK_*` and `TYPESAFE_*` from the kernel's environment, so it never runs live and never
-writes a live outcome into a committed notebook.
+writes a live outcome into a committed notebook. Never put a key in a notebook, a fixture, or any
+other committed file.
 
-`fixtures/` holds 40 examples, but this notebook makes far fewer than 40 calls in live mode: a
-response the normaliser can settle on its own (an exact match after normalising, or any response
-to a number question) never reaches Jev, and each of the rest is decided once and the stored
-answer reused wherever it is shown again. In live mode this notebook makes exactly **17** calls,
-one for each of the 17 examples (8 `validation`, 8 `test`, 1 `demo`) that `helpers.settle` leaves
-unsettled, and no other. That is well below the live backend's default request budget of 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)). Never put a key in a
-notebook, a fixture, or any other committed file.
+Only some of the examples in `fixtures/` reach Jev in live mode. A response the normaliser can
+settle on its own (an exact match after normalising, or any response to a number question) never
+reaches Jev; live mode asks one question for each example that `helpers.settle` leaves unsettled,
+and no other, and each of those is decided once and the stored answer reused wherever it is shown
+again.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **17** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=17` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 
