@@ -377,8 +377,14 @@ def verify_configurations(
 
     Two configurations that selected the same passages in the same order would send the verifier
     the same request, so it is sent once and both read its answer. A configuration whose cut left
-    no evidence makes no request, as in :func:`ask_verdict`."""
-    asked: dict[tuple[str, ...], Any] = {}
+    no evidence makes no request, as in :func:`ask_verdict`. A run in ``prepared`` that already
+    has its verdict is not asked again, and its answer is reused for any other configuration that
+    selected the same evidence."""
+    asked: dict[tuple[str, ...], Any] = {
+        tuple(c.passage_id for c in run.evidence): run.verdict
+        for run in prepared.values()
+        if run.evidence and run.verdict is not None
+    }
     runs = {}
     for config, run in prepared.items():
         ids = tuple(c.passage_id for c in run.evidence)

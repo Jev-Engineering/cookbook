@@ -736,3 +736,38 @@ def test_t02_is_right_without_its_second_fact_so_only_answer_support_counts_it()
         "full": (["t02-p2"], True, False),
     }
     assert runs["full"].verdict.confidence == pytest.approx(0.7)
+
+
+@pytest.mark.parametrize("same_evidence", [True, False])
+def test_the_demo_cells_reuse_the_full_verdict_when_none_reads_the_same_passages(same_evidence):
+    # The notebook's d01 cells ask the full pipeline's verdict first, then run `none` through
+    # verify_configurations with that run. Live, the full cut could pick the first TOP_K passages
+    # in retrieval order, which is what `none` reads; that verdict request is then identical and
+    # must not be sent twice. Offline the cuts differ, and `none` sends its own one request.
+    hard = next(e for e in load_inputs(RECIPE) if e.id == "d01")
+    backend = AuditedBackend(spec_backend(hard))
+    cands, keep, relevance = helpers.ask_stage_one(backend, hard.fields, "full")
+    if same_evidence:
+        evidence = tuple(cands[: helpers.TOP_K])
+    else:
+        evidence = helpers.select_evidence(cands, "full", keep, relevance)
+    verdict_full = helpers.ask_verdict(backend, hard.fields["claim"], evidence)
+    run_full = helpers.PipelineRun(
+        hard.id, "full", tuple(cands), evidence, keep, relevance, verdict_full
+    )
+    before = backend.audit()["decide_calls"]
+    prepared = helpers.prepare_configurations(backend, hard.id, hard.fields, ("none",))
+    runs = helpers.verify_configurations(
+        backend, hard.fields["claim"], {"full": run_full, **prepared}
+    )
+    sent = backend.audit()["decide_calls"] - before
+    assert runs["full"].verdict is verdict_full
+    if same_evidence:
+        assert runs["none"].evidence == evidence
+        assert sent == 0
+        assert runs["none"].verdict is verdict_full
+    else:
+        assert runs["none"].evidence != evidence
+        assert sent == 1
+    audit = backend.audit()
+    assert audit["decide_calls"] == audit["distinct_requests"]
