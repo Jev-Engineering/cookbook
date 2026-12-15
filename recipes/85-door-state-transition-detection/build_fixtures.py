@@ -49,7 +49,7 @@ ROWS = [
     ("t06", "test", (0, .5, 1), "occluded", "indeterminate", "uncertain", .96),
     ("t07", "test", (0, 0, 0), "absent", "indeterminate", "uncertain", .92),
     ("t08", "test", (0, .5, 1), "partial", "indeterminate", "opened", .58),
-    ("t09", "test", (0, 1, 0), "clear", "indeterminate", "uncertain", .91),
+    ("t09", "test", (0, 0, 1), "clear", "opened", "unchanged", .71),
     ("t10", "test", (0, 0, 0), "shadow", "unchanged", "opened", .97),
     ("t11", "test", (0, .3, .7), "clear", "opened", "opened", .84),
     ("t12", "test", (0, 0, 0), "outside", "unchanged", "unchanged", .68),
@@ -72,8 +72,6 @@ def draw_frame(openness, nuisance, frame_index, variant):
     shift = 0
     if nuisance in ("shift", "large_shift"):
         shift = frame_index * (5 if nuisance == "shift" else 18)
-    if nuisance == "partial":
-        shift = 200
     left, top, right, bottom = 132 + shift, 48, 278 + shift, 290
     if nuisance != "absent":
         draw.rectangle((left - 8, top - 8, right + 8, bottom), fill=(75, 76, 81))
@@ -101,6 +99,14 @@ def draw_frame(openness, nuisance, frame_index, variant):
         draw.ellipse((x - 4, 164, x + 4, 172), fill=(236, 209, 121))
     if nuisance == "outside":
         draw.rectangle((25 + frame_index * 20, 170, 42 + frame_index * 20, 280), fill=(44, 86, 116))
+    if nuisance == "partial":
+        # A near cabinet leaves only a hinge-side strip of the doorway in view. The panel always
+        # covers that strip, and its edges, inner trim and handle stay hidden, so the open/shut
+        # state cannot be told from these pixels.
+        cabinet = (96, 108, 92)
+        draw.rectangle((left + 10, top - 12, right + 14, bottom), fill=cabinet)
+        draw.rectangle((left - 12, top - 12, left + 10, top + 12), fill=cabinet)
+        draw.rectangle((left - 12, bottom - 12, left + 10, bottom), fill=cabinet)
     if nuisance == "occluded" or (nuisance == "covered_last" and frame_index == 2):
         draw.rectangle((113, 30, 295, 294), fill=(108, 130, 148))
         draw.line((119, 40, 289, 280), fill=(157, 176, 189), width=8)

@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 
 from jev_cookbook import Choice
+from jev_cookbook.accounting import load_budget
 from jev_cookbook.frames import (
     frame_intervals,
     frame_timestamps,
@@ -40,7 +41,6 @@ GOLD_TO_CHOICE = {
 REVIEW = "review"
 MAX_FRAMES = 3
 MAX_GAP_SECONDS = 2.0
-MAX_REQUESTS = 26
 DOOR_REGION = (132, 48, 278, 290)
 BASELINE_CANDIDATES = ((0.12, 12.0), (0.12, 25.0), (0.24, 12.0), (0.24, 25.0))
 
@@ -182,12 +182,20 @@ def log_demos(demo, demo_answer, invalid_demo, threshold, actions, reviews):
     )
 
 
+def request_cap():
+    """The live request cap, declared once in request_budget.json beside this file."""
+    return load_budget(Path(__file__).resolve().parent).cap
+
+
 class Session:
     """One cached, bounded request per observation; failures consume the recipe budget."""
 
-    def __init__(self, backend, recipe_dir=None, max_requests=MAX_REQUESTS):
-        if type(max_requests) is not int or not 0 <= max_requests <= MAX_REQUESTS:
-            raise ValueError("request budget must be an integer from 0 through 26")
+    def __init__(self, backend, recipe_dir=None, max_requests=None):
+        cap = request_cap()
+        if max_requests is None:
+            max_requests = cap
+        if type(max_requests) is not int or not 0 <= max_requests <= cap:
+            raise ValueError(f"request budget must be an integer from 0 through {cap}")
         self.backend = backend
         self.recipe_dir = recipe_dir
         self.max_requests = max_requests

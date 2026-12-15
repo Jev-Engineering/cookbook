@@ -771,7 +771,7 @@
     },
     {
       "path": "assets/t08-0.png",
-      "sha256": "87243365c2af70c099ef625a1e0f062bf1ec957e6da5d029cf3ac0b6e1a693f2",
+      "sha256": "b283d991b50d93bb2783f2dd3b7f6179c0f71430eded077255ffee678fc5b121",
       "format": "PNG",
       "width": 400,
       "height": 320,
@@ -795,7 +795,7 @@
     },
     {
       "path": "assets/t08-1.png",
-      "sha256": "e022b84868a82e666f0e049323e93ffc777170d451a3ab57f5af56d185fa60f1",
+      "sha256": "b283d991b50d93bb2783f2dd3b7f6179c0f71430eded077255ffee678fc5b121",
       "format": "PNG",
       "width": 400,
       "height": 320,
@@ -819,7 +819,7 @@
     },
     {
       "path": "assets/t08-2.png",
-      "sha256": "a82c8936a2844e088a5e0387e52c5dd268df140189a64464c4934684060a74f4",
+      "sha256": "b283d991b50d93bb2783f2dd3b7f6179c0f71430eded077255ffee678fc5b121",
       "format": "PNG",
       "width": 400,
       "height": 320,
@@ -867,20 +867,20 @@
     },
     {
       "path": "assets/t09-1.png",
-      "sha256": "4973c0f8ed0796bf9ca377657b09956f8f65a365cbb7e5d872433f220ceaf965",
+      "sha256": "c364ae60d2d18da5ed3c7fbbce7a6a1c9175d8cdadb298f267f00deffec2280e",
       "format": "PNG",
       "width": 400,
       "height": 320,
       "origin": "generated",
       "generator": "build_fixtures.py:draw_frame",
       "parameters": {
-        "openness": 1,
+        "openness": 0,
         "nuisance": "clear",
         "frame_index": 1,
         "variant": 20
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance clear; frame 1.",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 1.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -891,20 +891,20 @@
     },
     {
       "path": "assets/t09-2.png",
-      "sha256": "c364ae60d2d18da5ed3c7fbbce7a6a1c9175d8cdadb298f267f00deffec2280e",
+      "sha256": "4973c0f8ed0796bf9ca377657b09956f8f65a365cbb7e5d872433f220ceaf965",
       "format": "PNG",
       "width": 400,
       "height": 320,
       "origin": "generated",
       "generator": "build_fixtures.py:draw_frame",
       "parameters": {
-        "openness": 0,
+        "openness": 1,
         "nuisance": "clear",
         "frame_index": 2,
         "variant": 20
       },
       "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 2.",
+      "description": "Invented door with panel openness 1; nuisance clear; frame 2.",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -1707,7 +1707,7 @@
     },
     {
       "path": "assets/v09-0.png",
-      "sha256": "8d9de0aa7dd8b474d8d4ee5596f744fd74a95bea57cac34fabe82a2bdd1df044",
+      "sha256": "2e75c13fff0b84a277ba4499595fe6170d86a7c5defd16ce98d5933e88c38a90",
       "format": "PNG",
       "width": 400,
       "height": 320,
@@ -1731,7 +1731,7 @@
     },
     {
       "path": "assets/v09-1.png",
-      "sha256": "4d6f3a013adcfd5a907a9dda93b24b75884d56ff199545e788df4f867b019acc",
+      "sha256": "2e75c13fff0b84a277ba4499595fe6170d86a7c5defd16ce98d5933e88c38a90",
       "format": "PNG",
       "width": 400,
       "height": 320,
@@ -1755,7 +1755,7 @@
     },
     {
       "path": "assets/v09-2.png",
-      "sha256": "819cd0622ac1ff881353422b38c3f20fba4313716ec853f4ebee127015e1ce84",
+      "sha256": "2e75c13fff0b84a277ba4499595fe6170d86a7c5defd16ce98d5933e88c38a90",
       "format": "PNG",
       "width": 400,
       "height": 320,

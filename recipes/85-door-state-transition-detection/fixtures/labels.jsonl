@@ -18,7 +18,7 @@
 {"id": "t06", "label": {"transition": "indeterminate"}}
 {"id": "t07", "label": {"transition": "indeterminate"}}
 {"id": "t08", "label": {"transition": "indeterminate"}}
-{"id": "t09", "label": {"transition": "indeterminate"}}
+{"id": "t09", "label": {"transition": "opened"}}
 {"id": "t10", "label": {"transition": "unchanged"}}
 {"id": "t11", "label": {"transition": "opened"}}
 {"id": "t12", "label": {"transition": "unchanged"}}

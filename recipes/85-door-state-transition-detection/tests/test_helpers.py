@@ -205,23 +205,23 @@ def test_budget_cache_and_failed_attempts_are_enforced():
     assert failed.requests == 1
 
 
-def test_full_run_preserves_25_original_requests_and_adds_one_last_frame_demo():
+def test_full_run_makes_exactly_the_requests_declared_once_in_the_budget_file():
+    declared = json.loads((RECIPE / "request_budget.json").read_text("utf-8"))["backends"]["main"]
+    assert helpers.request_cap() == declared["requests"]
+    with pytest.raises(ValueError, match="request budget"):
+        helpers.Session(None, RECIPE, max_requests=declared["requests"] + 1)
     backend = AuditedBackend(get_backend(fixtures=responses_path(RECIPE)), label="main")
     session = helpers.Session(backend, RECIPE)
-    for example in [e for e in examples() if e.id != "d03"]:
+    assert session.max_requests == declared["requests"]
+    for example in examples():
         session.decide(example)
         session.decide(example)
-    assert session.requests == 25
-    assert len(session.cache) == 25
-    last = next(e for e in examples() if e.id == "d03")
-    session.decide(last)
-    session.decide(last)
-    assert session.requests == 26
-    assert len(session.cache) == 26
+    assert session.requests == declared["requests"]
+    assert len(session.cache) == declared["requests"]
     audit = json.loads(backend.audit_json().removeprefix("JEV_REQUEST_AUDIT "))["backends"][0]
-    assert audit["decide_calls"] == 26
-    assert audit["distinct_requests"] == 26
-    assert audit["profile_totals"] == {"images": 78, "distinct_images": 63}
+    assert audit["decide_calls"] == declared["requests"]
+    assert audit["distinct_requests"] == declared["requests"]
+    assert audit["profile_totals"] == declared["profile"]
 
 
 def test_baseline_reacts_to_door_pixels_and_does_not_read_labels_or_names(tmp_path):
@@ -354,7 +354,8 @@ def test_every_gold_label_uses_the_current_classification_transition_schema():
             assert helpers.expected_choice(labels[example.id]) in helpers.OPTIONS
     assert labels["t03"] == {"transition": "unchanged"}
     assert labels["t06"] == {"transition": "indeterminate"}  # occluded
-    assert labels["t08"] == {"transition": "indeterminate"}  # partly visible
+    assert labels["t08"] == {"transition": "indeterminate"}  # only a hinge-side strip in view
+    assert labels["t09"] == {"transition": "opened"}  # changes only at the last sampled frame
     assert helpers.expected_choice(labels["t06"]) == "uncertain"
 
 
@@ -391,6 +392,26 @@ def test_shared_image_profile_counts_repeated_identical_samples_and_preflights(m
     assert [frame["frame_index"] for frame in state["frames"]] == [0, 2, 4]
 
 
+def test_partly_visible_doors_hide_the_state_change_their_gold_calls_indeterminate():
+    labels = load_labels(RECIPE)
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "door_partial_generator", RECIPE / "build_fixtures.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for row in [row for row in module.ROWS if row[3] == "partial"]:
+        assert labels[row[0]] == {"transition": "indeterminate"}
+        assert len(set(row[2])) > 1  # the panel does move behind the cabinet
+        example = next(e for e in examples() if e.id == row[0])
+        pixels = set()
+        for frame in example.fields["frames"]:
+            with Image.open(resolve_asset_path(frame["path"], root=RECIPE)) as image:
+                pixels.add(image.convert("RGB").tobytes())
+        assert len(pixels) == 1
+
+
 def test_transition_metrics_resolved_subset_keeps_all_sequence_review_denominators():
     from jev_cookbook.evaluation import evaluate_outcomes, transition_metrics
 
@@ -423,18 +444,19 @@ def test_transition_metrics_resolved_subset_keeps_all_sequence_review_denominato
     result = transition_metrics(
         [helpers.decode_gold(labels[test[i].id]) for i in resolved],
         [(outcomes[i].prediction if outcomes[i].accepted else "uncertain", None) for i in resolved],
-        tolerance_seconds=0,
+        tolerance_seconds=0.7,
         max_sampling_interval_seconds=0.7,
     )
     assert all_sequences.n_total == 12
     assert all_sequences.n_answered == 7
     assert all_sequences.risk == pytest.approx(1 / 7)
-    assert len(test) - len(resolved) == 4  # uncertain gold remains in the all-sequence score
-    assert result.n_examples == 8
+    assert len(test) - len(resolved) == 3  # indeterminate gold stays in the all-sequence score
+    assert result.n_examples == 9
     assert result.n_resolved == 7
-    assert result.n_uncertain == 1
+    assert result.n_uncertain == 2
     assert result.exact_correct == 6
-    assert result.exact_accuracy_all == 6 / 8
+    assert result.exact_accuracy_all == 6 / 9
+    assert not result.tolerance_below_sampling_interval
     assert result.n_timed == 0  # no model or Python timing estimate is claimed
     assert [e.id for e, o in zip(test, outcomes, strict=True) if not o.accepted] == [
         "t06",
@@ -447,6 +469,6 @@ def test_transition_metrics_resolved_subset_keeps_all_sequence_review_denominato
         "no determinate transition",
         "no determinate transition",
         "confidence below the threshold",
-        "no determinate transition",
+        "confidence below the threshold",  # t09: a missed last-frame opening, held for review
         "confidence below the threshold",
     ]

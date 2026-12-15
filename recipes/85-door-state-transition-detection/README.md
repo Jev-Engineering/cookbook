@@ -8,7 +8,8 @@ the full timestamp order, samples with `jev_cookbook.frames`, chooses a validati
 or sends an observation to [review](../../docs/glossary.md#review). No hardware is involved.
 
 The sampling demo shows why identical sampled endpoints cannot prove that no opening occurred
-between captures. An additional labeled, unscored demo opens only at the last sampled frame.
+between captures. An additional labeled, unscored demo opens only at the last sampled frame,
+and held-out test example t09 scores the same last-frame change.
 Fixture-derived image paths are contained to the recipe root for requests, display and
 the pixel baseline; absolute paths and escaping traversal/symlinks are rejected. A pixel baseline
 measures dark-gap area and motion in a fixed region; lighting, shadows,
@@ -97,8 +98,6 @@ objective; the preserved confidently wrong shadow answer tests that held-out ris
 
 No exact transition instant, unobserved cycle, real-camera reliability, latency, cost or model
 quality is measured.
-Publication still needs the root README integration step and two independent Opus reviews of
-the same final head.
 
 Continue with [tool outcome verification](../29-tool-outcome-verification/) and
 [sentiment classification](../01-sentiment-classification/).
