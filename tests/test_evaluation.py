@@ -18,6 +18,8 @@ from jev_cookbook import evaluation as ev
 from jev_cookbook import get_backend, load_helpers
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path, select_split
 
+from .module_loader import load_module_at
+
 REPO = Path(__file__).resolve().parent.parent
 
 
@@ -2694,82 +2696,25 @@ def test_accepted_when_and_acts_when_must_return_a_bool_not_a_truthy_value():
 # ---------------------------------------------------------------- transitions: #340 frames follow-ups
 
 
+_PRIVATE_NAMES = load_module_at(
+    Path(__file__).with_name("private_names.py"), "private_names_for_evaluation"
+)
+
+
 def _private_names_imported(source: str) -> list[str]:
     """Private names of another jev_cookbook module that a top-level module reaches into.
 
-    Reported: a private imported name in ``from .m import _x`` / ``from jev_cookbook.m import _x``
-    / ``from . import _x``, and a private attribute reached on a name bound to a jev_cookbook
-    module or to the package itself (``frames._x``, ``jev_cookbook.frames._x``, ``jc.frames._x``,
-    ``f._x``). A name counts as a module path only when it is a real module or package under
-    ``src/jev_cookbook`` (at any depth); module paths are never reported, so
-    ``from . import _canonical`` and ``from .fixtures import _scan`` are allowed. Level > 1
-    raises ValueError.
+    The package policy of the one shared scanner in ``tests/private_names.py`` (#532), which also
+    runs over every package module in ``tests/test_no_private_shared_names.py``. Underscore modules
+    (``_canonical``) may be imported; a private member of any module may not.
     """
-    import ast
-
-    def private(name: str) -> bool:
-        return name.startswith("_") and not (name.startswith("__") and name.endswith("__"))
-
-    package_dir = Path(ev.__file__).parent
-    modules = {  # every real dotted module path in the package, at any depth
-        ".".join(
-            ["jev_cookbook", *path.relative_to(package_dir).with_suffix("").parts]
-        ).removesuffix(".__init__")
-        for path in package_dir.rglob("*.py")
-    }
-    reported: list[str] = []
-    bound: dict[str, str] = {}  # local name -> dotted jev_cookbook module path
-    tree = ast.parse(source)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom):
-            if node.level > 1:
-                raise ValueError(f"nested relative import (level {node.level}) is not supported")
-            if node.level == 1:
-                path = ".".join(["jev_cookbook", *([node.module] if node.module else [])])
-            else:
-                path = node.module or ""
-            if path.split(".")[0] != "jev_cookbook":
-                continue
-            for alias in node.names:
-                if f"{path}.{alias.name}" in modules:  # `from . import m`: binds a module
-                    bound[alias.asname or alias.name] = f"{path}.{alias.name}"
-                elif private(alias.name):
-                    reported.append(f"from {path} import {alias.name}")
-        elif isinstance(node, ast.Import):
-            for alias in node.names:
-                if alias.name.split(".")[0] != "jev_cookbook":
-                    continue
-                if alias.asname:
-                    bound[alias.asname] = alias.name
-                else:
-                    bound["jev_cookbook"] = "jev_cookbook"
-    inner = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Attribute) or id(node) in inner:
-            continue
-        attrs: list[str] = []
-        base: ast.expr = node
-        while isinstance(base, ast.Attribute):
-            attrs.insert(0, base.attr)
-            base = base.value
-        if not isinstance(base, ast.Name) or base.id not in bound:
-            continue
-        current = bound[base.id]
-        for attr in attrs:
-            if f"{current}.{attr}" in modules:
-                current = f"{current}.{attr}"
-            elif private(attr):
-                reported.append(f"{current}.{attr}")
-                break
-            else:
-                break
-    return reported
+    return _PRIVATE_NAMES.private_shared_uses(source, package="jev_cookbook")
 
 
 def test_evaluation_imports_no_private_name_from_another_module():
     # #340: evaluation.py imported the private `frames._seconds`. A private name is not an
-    # interface between modules; the seconds rule is now this module's own private check.
-    # The package-wide rule is #532; this is the rule for evaluation.py alone.
+    # interface between modules; since #532 the seconds rule is `_canonical.seconds`, shared by
+    # frames and evaluation. The package-wide rule is in test_no_private_shared_names.py.
     source = Path(ev.__file__).read_text(encoding="utf-8")
     assert _private_names_imported(source) == []
     # and the same source with the old import put back is caught, so this cannot pass vacuously
@@ -2822,47 +2767,19 @@ def test_the_private_import_guard_catches_the_listed_spellings(source, expected)
     assert _private_names_imported(source) == expected
 
 
-def test_the_private_import_guard_refuses_nested_relative_imports():
-    # the guard resolves relative imports for a top-level module only; `from .. import x` would
-    # resolve to the wrong package, so it fails loudly
-    with pytest.raises(ValueError, match="nested relative import"):
+def test_the_private_import_guard_refuses_a_relative_import_above_the_package():
+    # evaluation.py is a top-level module, so `from .. import x` would leave jev_cookbook: the
+    # guard fails loudly rather than resolving it to some other package
+    with pytest.raises(ValueError, match="beyond the top"):
         _private_names_imported("from .. import x")
 
 
-@pytest.mark.parametrize(
-    "value",
-    [
-        0,
-        0.0,
-        1,
-        2.5,
-        10**6,
-        np.float64(0.25),
-        np.int64(3),
-        -0.0,
-        -1,
-        -1e-12,
-        True,
-        False,
-        float("nan"),
-        float("inf"),
-        -float("inf"),
-        "1.0",
-        None,
-        10**400,
-        [1.0],
-    ],
-)
-def test_the_seconds_rule_in_evaluation_matches_the_one_in_frames(value):
-    from jev_cookbook import frames
+def test_evaluation_and_frames_share_the_one_seconds_rule():
+    # #532: one implementation of the seconds rule, so no parity test has to keep copies in step;
+    # its contract is pinned once, in tests/test_shared_checks.py
+    from jev_cookbook import _canonical, frames
 
-    def outcome(check):
-        try:
-            return ("ok", check(value, "t"))
-        except ValueError as exc:
-            return ("error", str(exc))
-
-    assert outcome(ev._seconds) == outcome(frames._seconds)
+    assert ev._seconds is frames._seconds is _canonical.seconds
 
 
 def test_tolerance_correct_is_cumulative_while_the_within_outcome_is_exclusive():

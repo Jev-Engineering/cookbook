@@ -2451,11 +2451,9 @@ def test_a_shape_at_the_bounds_is_accepted_and_clipped(shape, extra):
     for corner, side in ((-8192, 1568), (8192, 1)):
         with pytest.raises(ValueError, match="lies entirely outside"):
             _draw(si.Canvas(640, 400), shape, corner, corner, side, side, extra)
-    # left/right triangles take one step per pixel of the box, so each side is tested at 1568
-    # on its own (with the other small) rather than as one 1568 x 1568 box
-    slow = extra.get("direction") in ("left", "right")
-    boxes = ((-400, 10, 1568, 8), (10, -400, 8, 1568)) if slow else ((-400, -400, 1568, 1568),)
-    for x, y, w, h in boxes:
+    # every shape takes one span per canvas row (#537), so each is tested as a full 1568 box
+    # and with each side at 1568 on its own
+    for x, y, w, h in ((-400, -400, 1568, 1568), (-400, 10, 1568, 8), (10, -400, 8, 1568)):
         drawn = _draw(si.Canvas(640, 400), shape, x, y, w, h, extra)
         assert drawn.pixels is not None
         left, top, right, bottom = drawn.pixels

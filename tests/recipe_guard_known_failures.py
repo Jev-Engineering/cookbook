@@ -27,8 +27,9 @@ The protocol, so later readers do not have to reconstruct it from a diff:
   fix round 1, which tightened four checks and added two more -- `metric_lines_carry_check` and
   `next_steps_inbound_links`; its fix round 2, which turned `review_value_is_review`'s 06 and
   21 skips into two more entries by implementing the trace that check's docstring had sketched;
-  and #244's `threshold_objective_pin`, added below -- are all exactly that). It may not add an
-  entry for a check that already existed and already passed.
+  #244's `threshold_objective_pin` and #208's `metric_at_a_bound_is_explained`, added below --
+  are all exactly that). It may not add an entry for a check that already existed and already
+  passed.
 * **Every entry's reason string names the check's own rule in one clause and ends with
   ``see #NNN``**, where ``#NNN`` is the issue whose work list actually owns clearing the entry --
   not necessarily #163. Every entry here before #244 traces to the #163 sweep (`issue #76` /
@@ -37,7 +38,8 @@ The protocol, so later readers do not have to reconstruct it from a diff:
   ``see #244`` instead: that check is #244's own addition, the drift it reveals is #244's own
   scope (its acceptance criteria ask for exactly this per-recipe audit), and #163's sweep has no
   mandate over a check #163 never named -- grepping for ``#163`` must not silently swallow
-  another issue's work list, and grepping for ``#244`` must find these entries. (A corollary,
+  another issue's work list, and grepping for ``#244`` must find these entries. The
+  `metric_at_a_bound_is_explained` entries say ``see #208`` for the same reason. (A corollary,
   not yet exercised: `tests/test_recipe_guard.py::guarded`'s xfail `reason=` no longer prepends a
   hardcoded ``"#163: "`` to every entry regardless of which issue it names -- it now shows the
   reason string's own citation unchanged, since that assumption stopped being true the moment a
@@ -101,3 +103,58 @@ KNOWN_FAILURES: dict[tuple[str, str], str] = {
         "35-semantic-feature-extraction",
     )
 }
+
+# #208's ``metric_at_a_bound_is_explained`` reveals these on the day it lands: each recipe prints at
+# least one metric exactly at a bound (1.0000, 0.0000, 100% or 0%) with no explanation, on the line
+# or in the prose either side of its cell, of what forces it or what would make it fall. Some of
+# them may already explain the number in other words than the ones CONTRIBUTING.md section 2 lists;
+# a #208 sweep rewords or adds the sentence and removes the entry.
+_METRIC_AT_A_BOUND_REASON = (
+    "metric_at_a_bound_is_explained (#208): a metric printed exactly at a bound has no "
+    "explanation beside it of what forces it or what would make it fall; see #208"
+)
+
+KNOWN_FAILURES.update(
+    {
+        (slug, "metric_at_a_bound_is_explained"): _METRIC_AT_A_BOUND_REASON
+        for slug in (
+            "01-sentiment-classification",
+            "02-refund-intent-detection",
+            "03-response-clarity-scoring",
+            "04-support-ticket-routing",
+            "05-document-classification",
+            "06-multiple-topic-labels",
+            "08-faq-selection",
+            "09-file-organization",
+            "10-answer-relevance-check",
+            "11-clarification-selection",
+            "12-thesaurus-word-selection",
+            "13-candidate-rewrite-selection",
+            "14-source-span-selection",
+            "16-discord-moderation-triage",
+            "17-passage-reranking",
+            "19-ci-failure-classification",
+            "20-claim-support-classification",
+            "21-quiz-answer-adjudication",
+            "24-incident-priority-composition",
+            "29-tool-outcome-verification",
+            "33-schema-field-mapping",
+            "34-evidence-relationship-labels",
+            "36-card-game-action-selection",
+            "38-abstention-and-review-queues",
+            "39-document-extraction-cascade",
+            "40-hierarchical-classification",
+            "41-approval-scope-review",
+            "42-outbound-disclosure-screening",
+            "44-plan-constraint-assessment",
+            "46-semantic-context-paging",
+            "47-evidence-conflict-diagnosis",
+            "48-document-revision-consistency",
+            "49-multi-agent-task-assignment",
+            "50-model-comparison-and-calibration",
+            "52-retrieval-pipeline-evaluation",
+            "61-screenshot-error-state-recognition",
+            "62-visual-regression-detection",
+        )
+    }
+)
