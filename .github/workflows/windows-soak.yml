@@ -38,7 +38,9 @@ jobs:
     name: Soak run ${{ matrix.run }}
     needs: plan
     runs-on: windows-latest
-    timeout-minutes: 30
+    # Room for the whole suite (WINDOWS_SUITE_SECONDS) plus the largest subprocess hang guard, so a
+    # hang is a named test failure, not a killed job: tests/executor_budget.py (#117).
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       max-parallel: 1

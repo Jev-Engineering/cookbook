@@ -50,13 +50,14 @@ both modes. Install the SDK (`pip install -e ".[live]"`) and set `TYPESAFE_API_K
 Jupyter (not a dependency of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` always removes `JEV_COOKBOOK_*` and
 `TYPESAFE_*` from the kernel's environment, so it never runs live and never writes a live outcome
-into a committed notebook. In live mode this notebook makes exactly one call for each of the 31
-examples in `fixtures/`, and no other (each ticket is decided once and the stored answer is reused
-wherever it is shown again). That is more than the live backend's default request budget of 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)); every attempt counts
-against that budget, including each retry, so set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=31` or higher
-before running this notebook live, or it stops partway through with `BudgetExceeded`. Never put a
-key in a notebook, a fixture, or any other committed file.
+into a committed notebook. Never put a key in a notebook, a fixture, or any other committed file.
+
+Live mode asks one question for each example in `fixtures/` and no other: each ticket is decided
+once and the stored answer is reused wherever it is shown again.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **31** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=31` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 

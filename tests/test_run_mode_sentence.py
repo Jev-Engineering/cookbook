@@ -29,22 +29,26 @@ Labelling (#326), checked in a synthetic or scripted run of every carrying noteb
 
 1. An output line with the selection label also has the pipeline-check label. Every such line is
    checked.
-2. A line ``METRIC_LINE`` matches has the pipeline-check label. It matches a lower-case
-   ``accuracy``, ``precision``, ``recall``, ``f1``, ``coverage``, ``risk`` or ``beats`` with a
-   decimal after it, and ``validation`` or ``test`` followed by ``examples``, ``documents``,
-   ``fields`` or ``pairs`` and later ``: N``. Every other line that rules 1 and 4 do not reach can
-   lose its pipeline-check label unseen. Known misses: a value whose line has no such word, or has
-   it only after the number (recipe 22's baseline accuracies and error counts, 49's leak sweep), a
-   count such as ``15 of 19``, other metric names and capitalised ones.
+2. A line ``METRIC_LINE`` matches has the pipeline-check label. It matches ``accuracy``,
+   ``precision``, ``recall``, ``f1``, ``coverage`` or ``risk`` in any case (recipe 35's ``P=``,
+   ``R=``, ``F1=`` rows), ``beats``, ``agreement``, ``attack success`` or ``false positives`` with a
+   decimal after it; ``baseline`` with a decimal or an ``N/M`` straight after the next colon
+   (recipe 22's baseline accuracies, 49's baseline scores); ``N/M correct``; and ``validation`` or
+   ``test`` followed by ``examples``, ``documents``, ``fields`` or ``pairs`` and later ``: N``.
+   Every other line that rules 1, 4 and 5 do not reach can lose its pipeline-check label unseen.
+   Known misses: a value whose line has no such word, or has it only after the number (recipe 22's
+   error counts and 49's leak-sweep rows, which only rules 1 and 5 reach, on ``validation``), a
+   count such as ``15 of 19``, and other metric names.
 3. A line ``VALIDATION_LINE`` matches has the selection label. It matches a line that starts (after
    spaces) with ``validation, N``, ``validation (N``, ``validation: N/``, or ``validation score``,
    ``validation action log``, ``validation review queue`` or ``validation headline`` and a digit
-   later, each optionally after ``best``. Every other ``validation`` line can lose its selection
-   label unseen. Known misses: a line that does not start with the word (recipe 22's baseline lines,
-   all of 49's leak sweep and the ``swept``, ``chosen word`` and indented baseline lines above it,
-   the thresholds and the accuracy, coverage and risk lines under a ``validation, N examples``
-   heading) and other spellings after it (``validation threshold 0.50 ...``, ``validation,
-   evaluate_outcomes: ...``).
+   later, each optionally after ``best``; a line that starts with ``validation`` (optionally after
+   ``best``) and has a decimal before any parenthesis (``validation threshold 0.50 ...``,
+   ``validation agreement with the gold label: 0.95``); and a line with ``on validation`` or
+   ``from validation`` and a number after it. Every other ``validation`` line that rule 5 does not
+   reach can lose its selection label unseen. Known misses: other spellings that do not start with
+   the word (``in validation``, ``36 validation pairs``) and a heading's indented lines that carry
+   no pipeline-check label.
 4. A matrix ``MATRIX_START`` matches, one printed as a nested list or a numpy array whose first row
    starts ``[[`` and a digit, has the pipeline-check label on that row, on a heading directly above
    it, or on its line of class names or a heading above that. A heading is a line that ends in a
@@ -53,8 +57,14 @@ Labelling (#326), checked in a synthetic or scripted run of every carrying noteb
    is what the other carrying notebooks that print one use (nothing here checks the headings,
    column lines or rows of those), and a labelled line that ends in a colon but is not the matrix's
    heading.
+5. Under a heading that carries the selection label (a line that is not indented and ends in a
+   colon, such as recipe 22's ``validation, 20 examples ...:`` or 49's leak-sweep heading), an
+   indented line that carries the pipeline-check label also has the selection label. An indented
+   line with neither label, such as a per-example line, is not read.
 
-``test_the_metric_label_checks_fail_on_an_unlabelled_line`` mutates lines of each of the four kinds.
+``test_the_metric_label_checks_fail_on_an_unlabelled_line`` mutates lines of the first four kinds,
+and ``test_the_tightened_patterns_fail_on_an_unlabelled_line`` the spellings rules 2, 3 and 5 gained
+after #665 and #727 had labelled those lines.
 
 What it deliberately does NOT claim, because it is not true of the published set: that every
 printed line carries a label. An individual answer or a per-example line may carry none and still
@@ -264,8 +274,10 @@ def test_the_paragraph_is_verbatim_and_its_claims_hold_in_the_committed_output(p
 # spellings the module docstring lists. Only notebooks whose run is synthetic or scripted are held
 # to it (a recorded run prints no pipeline-check label).
 METRIC_LINE = re.compile(
-    r"\b(accuracy|precision|recall|f1|coverage|risk)\b.*\d\.\d"
-    r"|\bbeats\b.*\d\.\d"
+    r"\b(?i:accuracy|precision|recall|f1|coverage|risk)\b.*\d\.\d"
+    r"|\b(?:beats|agreement|attack success|false positives)\b.*\d\.\d"
+    r"|\bbaseline\b[^:\[]*:\s*\d+(?:\.\d|/\d)"
+    r"|\b\d+/\d+ correct\b"
     r"|\b(validation|test) (examples|documents|fields|pairs)\b.*: \d+"
 )
 
@@ -280,6 +292,8 @@ def run_modes(lines: list[str]) -> set[str]:
 # 19 test examples``) or describes the fixture set (``validation: 20 episodes``) is not matched.
 VALIDATION_LINE = re.compile(
     r"^\s*(?:best )?validation(?:(?: score| action log| review queue| headline).*|: \d+/| \(|, )\d"
+    r"|^\s*(?:best )?validation\b[^()]*\d\.\d"
+    r"|\b(?:on|from) validation\b.*(?<![\w-])\d"
 )
 # The first row of a matrix printed as a nested list or an array, and the start of the line of class
 # names that may precede it. No other printed matrix (an aligned table, `name  [1, 0]` rows) is
@@ -309,23 +323,47 @@ def unlabelled_matrices(cell: dict) -> list[str]:
     return found
 
 
+def checked_lines_missing_their_heading_selection(cell: dict) -> list[str]:
+    """Indented lines one cell prints under a heading that carries the selection label (a line that
+    is not indented and ends in a colon), which carry the pipeline-check label but not the
+    selection label: a figure listed under a `validation` heading that dropped the label its
+    heading has. An indented line with no label at all, such as a per-example line, is not read."""
+    found = []
+    heading = False
+    for line in output_lines({"cells": [cell]}):
+        if not line[:1].isspace():
+            heading = SELECTION in line and line.rstrip().endswith(":")
+        elif heading and CHECK in line and SELECTION not in line:
+            found.append(line)
+    return found
+
+
 def unlabelled_metric_lines(nb: dict) -> list[str]:
-    """Lines a synthetic or scripted run prints that break one of the four numbered rules in
+    """Lines a synthetic or scripted run prints that break one of the five numbered rules in
     the module docstring, each limited to the spellings it lists there."""
     lines = list(output_lines(nb))
     if not run_modes(lines) & {"synthetic", "scripted"}:
         return []
-    return [
-        line
-        for line in lines
-        if (CHECK not in line and (SELECTION in line or METRIC_LINE.search(line)))
-        or (SELECTION not in line and VALIDATION_LINE.search(line))
-    ] + [line for cell in nb["cells"] for line in unlabelled_matrices(cell)]
+    return (
+        [
+            line
+            for line in lines
+            if (CHECK not in line and (SELECTION in line or METRIC_LINE.search(line)))
+            or (SELECTION not in line and VALIDATION_LINE.search(line))
+        ]
+        + [line for cell in nb["cells"] for line in unlabelled_matrices(cell)]
+        + [
+            line
+            for cell in nb["cells"]
+            if cell["cell_type"] == "code"
+            for line in checked_lines_missing_their_heading_selection(cell)
+        ]
+    )
 
 
 @pytest.mark.parametrize("path", NOTEBOOKS, ids=lambda p: p.parent.name)
 def test_every_metric_line_is_labelled_in_a_synthetic_or_scripted_run(path):
-    """#326: the lines the four rules recognise carry their label in every notebook that
+    """#326: the lines the five rules recognise carry their label in every notebook that
     carries the paragraph. The recipes this was filed for (06-10, 18, 37, 39, 47 and 49) are held
     to it like the rest; the only exemption is the closed legacy list."""
     nb = load(path)
@@ -399,6 +437,55 @@ def test_the_metric_label_checks_fail_on_an_unlabelled_line():
             lambda t, start=start: t.replace(f" ({SELECTION})", "") if t.startswith(start) else t,
         )
         assert len(unlabelled_metric_lines(check_only)) == 1, (recipe, start)
+
+
+# The spellings the patterns and the heading rule took on after #665 and #727 had labelled them:
+# (recipe, a text the mutated line starts with after its indent, a text it must also contain, the
+# label stripped from it). Each case names one line, and that line alone must turn the check red.
+TIGHTENED_CASES = (
+    # Rule 2: a metric line without the pipeline-check label.
+    ("22-cmdb-asset-matching", "baseline (best overlap", "0.7500", CHECK),
+    ("49-multi-agent-task-assignment", "alphabetical baseline", "3/6 correct", CHECK),
+    ("56-adversarial-harness-evaluation", "combined", "attack success 0.0833", CHECK),
+    ("35-semantic-feature-extraction", "expresses_frustration", "P=0.8000", CHECK),
+    ("03-response-clarity-scoring", "exact-level agreement", "", CHECK),
+    # Rule 3: a `validation` line without the selection label.
+    ("10-answer-relevance-check", "validation threshold 0.03", "", SELECTION),
+    ("21-quiz-answer-adjudication", "validation agreement", "", SELECTION),
+    ("20-claim-support-classification", "baseline accuracy on validation", "", SELECTION),
+    # Rule 5: a figure under a selection-labelled `validation` heading that dropped the label.
+    ("22-cmdb-asset-matching", "baseline (always link", "0.7000", SELECTION),
+    ("49-multi-agent-task-assignment", "level 4", "overlap", SELECTION),
+)
+
+
+@pytest.mark.parametrize("recipe, start, contains, label", TIGHTENED_CASES)
+def test_the_tightened_patterns_fail_on_an_unlabelled_line(recipe, start, contains, label):
+    """#326 asked for the check to be tightened so that a new unlabelled metric line fails. These
+    are the lines the module docstring used to list as known misses (recipe 22's baselines,
+    49's baselines and leak sweep, the ``validation threshold`` spelling, capitalised and other
+    metric names): strip one label off one of them and the check turns red."""
+    paths = [path for path in NOTEBOOKS if path.parent.name.startswith(recipe.split("-")[0] + "-")]
+    assert len(paths) == 1, recipe
+    nb = load(paths[0])
+    assert unlabelled_metric_lines(nb) == []
+    if label == CHECK:
+        # Keep the selection label (rule 1 would catch a selection line anyway), so only rule 2
+        # can see the line.
+        target = lambda t: SELECTION not in t  # noqa: E731
+    else:
+        target = lambda t: True  # noqa: E731
+    hits = []
+
+    def change(text: str) -> str:
+        if text.lstrip().startswith(start) and contains in text and target(text) and not hits:
+            hits.append(text)
+            return text.replace(f" ({label})", "")
+        return text
+
+    stripped = mutated(nb, change)
+    assert len(hits) == 1, (recipe, start)
+    assert len(unlabelled_metric_lines(stripped)) == 1, (recipe, start)
 
 
 def mutated(nb: dict, change) -> dict:

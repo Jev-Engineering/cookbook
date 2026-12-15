@@ -34,6 +34,7 @@ from typing import Any, Protocol, runtime_checkable
 
 import numpy as np
 
+from ._canonical import seconds as _seconds
 from .frames import TIME_EPSILON
 
 __all__ = [
@@ -2369,27 +2370,6 @@ def sum_usage(usages: Iterable[Mapping[str, Any] | None]) -> UsageTotals:
 
 
 # --------------------------------------------------------------------------- Transitions
-
-
-def _seconds(value: Any, name: str) -> float:
-    """A finite, non-negative number of seconds, or ``ValueError`` naming ``name``.
-
-    The same rule ``jev_cookbook.frames`` applies to its own timestamps, kept here as this
-    module's own private check rather than imported from the private name in ``frames`` (a
-    private name is not an interface between modules; ``tests/test_evaluation.py`` pins that the
-    two rules agree). Unlike ``frames._seconds`` it has no ``positive=`` option, because no caller
-    here needs a strictly positive time; add it (and extend the parity test) if one does."""
-    if isinstance(value, bool) or not isinstance(value, numbers.Real):
-        raise ValueError(f"{name} must be a finite number of seconds")
-    try:
-        number = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} must be a finite number of seconds") from exc
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be a finite number of seconds")
-    if number < 0:
-        raise ValueError(f"{name} must be non-negative")
-    return number
 
 
 @dataclass(frozen=True)

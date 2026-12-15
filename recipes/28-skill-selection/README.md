@@ -49,16 +49,15 @@ Live calls are opt-in and change nothing but the backend. Install the SDK
 `JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
 of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
-and always runs offline. The live backend's default request budget is 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)); every attempt counts
-against that budget, including each retry. In live mode this notebook makes exactly one call for
-each of the 150 (task, skill) requests in `fixtures/` — one relevance `Score` question per
-candidate skill a task retrieved, not one call per task, so the count is 50 tasks times 3
-retrieved candidates each — and no other: every request is decided once (cached by its example
-id) and the stored answer is reused wherever it is shown again. That is more than the live
-backend's default request budget of 25, so set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=150` or higher
-before running this notebook live, or it stops partway through with `BudgetExceeded`. Never put a
-key in a notebook, a fixture, or any other committed file.
+and always runs offline. Never put a key in a notebook, a fixture, or any other committed file.
+
+Requests are per (task, skill) pair, not per task: each task asks one relevance `Score` question
+for every candidate skill it retrieved. Each pair is decided once (cached by its example id), and
+the stored answer is reused wherever it is shown again.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **150** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=150` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 
