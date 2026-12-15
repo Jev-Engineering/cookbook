@@ -1,0 +1,581 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/pa-2041.png",
+      "sha256": "cf1dfb955403156a1793c60ced8f4268571b8b74fe753b38a910061cbb645c86",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-2041",
+        "kind": "signature",
+        "layout": "standard",
+        "situation": "normal"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, standard layout, with the requested signature normal.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-2042.png",
+      "sha256": "e5803b668ec95870e72a7d50b7d5b83cae3af0758318e56a6eb13a26f78442bf",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-2042",
+        "kind": "stamp",
+        "layout": "shifted",
+        "situation": "normal"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, shifted layout, with the requested stamp normal.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-2043.png",
+      "sha256": "5329efe079aae98fce0f8dcb2e1207350ab3a724a8296ed591c1b3a0944d8739",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-2043",
+        "kind": "signature",
+        "layout": "shifted",
+        "situation": "faint"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, shifted layout, with the requested signature faint.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-2044.png",
+      "sha256": "309b2383bc9749e8e55cca15fae83467983012f19f042495b3fe260df8f806d7",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-2044",
+        "kind": "stamp",
+        "layout": "standard",
+        "situation": "decoy"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, standard layout, with the requested stamp decoy.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-2045.png",
+      "sha256": "4945bc1042b5b83bd39a1430986cd39cc29fdb0115ea76609a08bc5dfd3bdf55",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-2045",
+        "kind": "signature",
+        "layout": "standard",
+        "situation": "absent"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, standard layout, with the requested signature absent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-2046.png",
+      "sha256": "7f7e0d9c4f990dce9f12729b846fe74c53958a12f7b98e3dcea5a9ecf48d9fb5",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-2046",
+        "kind": "stamp",
+        "layout": "standard",
+        "situation": "absent"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, standard layout, with the requested stamp absent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-2047.png",
+      "sha256": "2250d7ce2a027a99ea2da0bc08b39c2f7d181ee746236466ffc10a48f3d6004d",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-2047",
+        "kind": "signature",
+        "layout": "shifted",
+        "situation": "duplicate"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, shifted layout, with the requested signature duplicate.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-2048.png",
+      "sha256": "2d211660f21ae06bc462455d7a27a33b3dedfff0364323b5213522453d0ed6bc",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-2048",
+        "kind": "stamp",
+        "layout": "clipped",
+        "situation": "normal"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, clipped layout, with the requested stamp normal.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-2049.png",
+      "sha256": "e623c901326dc1cef1b8c9c9ee46f45f8e7713ae29a96d3760044e47c7f6bb44",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-2049",
+        "kind": "signature",
+        "layout": "standard",
+        "situation": "decoy"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, standard layout, with the requested signature decoy.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-2050.png",
+      "sha256": "c66f927b1582989d9981c81a147d00bc0d404aa02a3a8b5a018e6a97789e0692",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-2050",
+        "kind": "stamp",
+        "layout": "shifted",
+        "situation": "faint"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, shifted layout, with the requested stamp faint.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-3101.png",
+      "sha256": "cb3eb0b9597086112cdc4bb780d7a7da92443f80cc8e7aac35d4b74f4cc6448b",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-3101",
+        "kind": "signature",
+        "layout": "standard",
+        "situation": "normal"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, standard layout, with the requested signature normal.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-3102.png",
+      "sha256": "95ee5113eab726fa13c64f87440cb7d6543e156a39f5c243ee65ca48057ec563",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-3102",
+        "kind": "stamp",
+        "layout": "shifted",
+        "situation": "normal"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, shifted layout, with the requested stamp normal.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-3103.png",
+      "sha256": "c7a014108ceeba9757f47a98d1b3cfcaf16f2e339ec75324fe5671ed77fb2849",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-3103",
+        "kind": "stamp",
+        "layout": "clipped",
+        "situation": "normal"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, clipped layout, with the requested stamp normal.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-3104.png",
+      "sha256": "e286e1ded6f50df7db8786e59e430fe50264a95235849a546f309c84b90fc280",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-3104",
+        "kind": "signature",
+        "layout": "shifted",
+        "situation": "decoy"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, shifted layout, with the requested signature decoy.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-3105.png",
+      "sha256": "8f5144176e035caf8f97f8174a7e82aaf46131d5f98e3538ee87d3e785a786e6",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-3105",
+        "kind": "signature",
+        "layout": "standard",
+        "situation": "absent"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, standard layout, with the requested signature absent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-3106.png",
+      "sha256": "dd77c8560a1411443e3353036e67aae9c47643aad9e284c7763cb21bdae3a2f0",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-3106",
+        "kind": "stamp",
+        "layout": "shifted",
+        "situation": "absent"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, shifted layout, with the requested stamp absent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-3107.png",
+      "sha256": "16208a331d01885bfaa4d9762b4bd5eca3dac91a7b623d096be549eec3dd6a9e",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-3107",
+        "kind": "signature",
+        "layout": "clipped",
+        "situation": "faint"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, clipped layout, with the requested signature faint.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-3108.png",
+      "sha256": "816b46f4f7f29ab34115dc05a4ed221ba78aea7849231cd0a59fe1d7afe0f864",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-3108",
+        "kind": "stamp",
+        "layout": "standard",
+        "situation": "duplicate"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, standard layout, with the requested stamp duplicate.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-3109.png",
+      "sha256": "3e4c4ffdecc077277f147e4fc62b7a890cce281c84deee65649c49378499188e",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-3109",
+        "kind": "stamp",
+        "layout": "standard",
+        "situation": "decoy"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, standard layout, with the requested stamp decoy.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-3110.png",
+      "sha256": "e8f5b17da4cbf7977c32eae2e06a3474b49a341d2038ca29fa316ebb84396178",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-3110",
+        "kind": "signature",
+        "layout": "standard",
+        "situation": "faint"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, standard layout, with the requested signature faint.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-3111.png",
+      "sha256": "a9d670c840c4a4f12488bbddcfaa816c71f99fea58c34771cd31e90775f64d6c",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-3111",
+        "kind": "signature",
+        "layout": "shifted",
+        "situation": "normal"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, shifted layout, with the requested signature normal.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-3112.png",
+      "sha256": "837647dee72d6fcdb493f13d5e8e0f5347c721b93f4df660510d62f9f4af4370",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-3112",
+        "kind": "stamp",
+        "layout": "standard",
+        "situation": "absent"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, standard layout, with the requested stamp absent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-9001.png",
+      "sha256": "bcd9c8558313ce3a9b6a8ec4851fdd34d6d5ce695a414a4780c2a7b00920ac00",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-9001",
+        "kind": "stamp",
+        "layout": "standard",
+        "situation": "normal"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, standard layout, with the requested stamp normal.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/pa-9002.png",
+      "sha256": "87c7ceffb5ce09efe2857db2b84f8e437c1bbc9398cf04f03314e82420b46b7e",
+      "format": "PNG",
+      "width": 384,
+      "height": 512,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render",
+      "parameters": {
+        "document": "PA-9002",
+        "kind": "signature",
+        "layout": "shifted",
+        "situation": "absent"
+      },
+      "licence": "CC0-1.0",
+      "description": "A fictional scanned purchase approval form, shifted layout, with the requested signature absent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
