@@ -14,7 +14,7 @@ contract is [CONTRIBUTING.md](../CONTRIBUTING.md).
 | `Notebook (<recipe>)` | no | One job per recipe folder (the names change with the recipes, so they cannot be required one by one). Executes the notebook offline, compares it with the committed one, scans the fresh copy. |
 | `Notebooks (discover)` | no | Chooses the recipes to run and passes them on as a matrix. |
 | `Fixtures (validate)` | yes | Every folder under `recipes/` must have a `fixtures/` folder and must pass the fixture validator. |
-| `Scope (recipe pull requests)` | yes | The allowlist for recipe pull requests, in its own workflow (`scope.yml`). It runs on `pull_request` (opened, synchronize, reopened, edited); the job runs the base commit's script, though since 2026-12-02 the workflow file itself is the pull request's own copy (see "The scope check"), and it **re-runs when the description or the base branch is edited**, because it classifies a pull request by its closing references: a result that survived a later `Closes #N` would be stale. The `Notebooks` workflow does not re-run on edits. See "The scope check". |
+| `Scope (recipe pull requests)` | yes | The allowlist for recipe pull requests, in its own workflow (`scope.yml`). It runs on `pull_request` (opened, synchronize, reopened, edited); the job runs the base commit's script, though since #808 the workflow file itself is the pull request's own copy (see "The scope check"), and it **re-runs when the description or the base branch is edited**, because it classifies a pull request by its closing references: a result that survived a later `Closes #N` would be stale. The `Notebooks` workflow does not re-run on edits. See "The scope check". |
 
 Require all three named ones in branch protection, but they are not equivalent for a tool that also
 judges current `main`: `Notebooks (execute)` and `Fixtures (validate)` have `push: branches:
@@ -37,7 +37,7 @@ notebook outputs)`) are unchanged.
 A workflow GitHub refuses to start is not an ordinary red check: from 2026-12-03 every `Scope` run
 ended in `startup_failure` with no job, because GitHub began blocking `pull_request_target` by
 default in public repositories on 2026-12-02 unless an Actions event policy allows it. `scope.yml`
-has run on `pull_request` since then (see "The scope check" below), so a pull request that changes
+has run on `pull_request` since #808 (see "The scope check" below), so a pull request that changes
 it runs its own changed copy: the change is exercised on that pull request, and must be observed
 again on the next recipe pull request once it is merged. The check below is standing, not
 one-time — it is owed after every later change to this file, not only the first one. (Before the
@@ -61,8 +61,8 @@ workflow's own scratch demo step (run `37581785708`, branch `scratch/ci-69-scope
 `Scope` check on a pull request. Point 3 is therefore still to be observed on a real recipe pull
 request.
 
-1. a `Scope` run exists with `event: pull_request` (`gh run list --workflow Scope`; runs before
-   2026-12-03 are `pull_request_target`);
+1. a `Scope` run exists with `event: pull_request` (`gh run list --workflow Scope`; runs before #808
+   merged are `pull_request_target`, and those from 2026-12-03 until then never started);
 2. that run's check appears on the pull request's **head commit**, under exactly the name `Scope
    (recipe pull requests)`, in `statusCheckRollup`;
 3. a path outside the allowlist on that pull request is rejected (`REJECT:` with the path);
@@ -79,8 +79,8 @@ request opened after the merge is what shows the change on `main` is live:
    reads it after the change — today that is
    `git --config-env=http.https://github.com/.extraheader=AUTH_HEADER` — and not the line it read
    before. This is what tells "the change is live" apart from "`main` had not updated yet when this
-   recipe pull request ran"; a green check alone does not, since the base's old copy prints a green
-   check too;
+   recipe pull request ran"; a green check alone does not, since a recipe pull request whose
+   branch predates the change runs the old workflow and prints a green check too;
 3. that same step actually fetched the pull request head — a `* [new ref] refs/pull/<N>/head ->
    pull/head` line, no `could not read Username`, no `403`/`Authentication failed` — rather than
    merely exiting 0, and the following `git cat-file -e "$HEAD_SHA^{commit}"` did not print
@@ -569,13 +569,16 @@ malformed or drifted responses files fail as the validator defines ([fixtures.md
 `tools/check_recipe_scope.py` is the allowlist from [CONTRIBUTING.md](../CONTRIBUTING.md),
 enforced. It runs on `pull_request`, and the job checks out the base commit for the script: a pull
 request that edits `tools/check_recipe_scope.py` is still judged by the base's copy of the script.
-Until 2026-12-02 it ran on `pull_request_target`, so the workflow file also came from the base
+Until #808 it ran on `pull_request_target`, so the workflow file also came from the base
 branch. GitHub now blocks `pull_request_target` by default in public repositories unless an Actions
 event policy allows it, so the trigger is `pull_request`, and **the workflow file is the pull
 request's own copy**: a pull request that edits `.github/workflows/scope.yml` could replace the step
 with `exit 0` and get a green check under the required name. To restore the stronger design, an
 admin adds an Actions event policy that allows `pull_request_target` for this workflow file
-(Settings > Actions > Policies) and the trigger goes back. The job keeps the posture it had under
+(Settings > Actions > Policies) and the trigger goes back. Two smaller differences: a fork pull
+request from a first-time contributor may wait for a maintainer to approve the run, and a pull
+request with a merge conflict gets no run until the conflict is resolved; either way the check is
+missing, not green. The job keeps the posture it had under
 `pull_request_target`: `permissions: contents: read` and no secret; the pull request head is fetched as git objects (`refs/pull/N/head`), never
 checked out, and the script reads only git objects of `--base` and `--head`; `persist-credentials:
 false`, and the token reaches one `git fetch` only. **No step may run, install, import or source a
