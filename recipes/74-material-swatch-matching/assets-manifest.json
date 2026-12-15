@@ -367,7 +367,7 @@
     },
     {
       "path": "assets/query-t13.png",
-      "sha256": "a5ba1f9275ee8ef283531273c1af138353d932f0d2f6a06c8e993526aa9cd1d8",
+      "sha256": "3120beea1b8e778070f579e4209e380a761a677723a3b67cb7f9f6542b9ee0b0",
       "format": "PNG",
       "width": 320,
       "height": 360,
@@ -395,7 +395,7 @@
     },
     {
       "path": "assets/query-t14.png",
-      "sha256": "930d9b024430a3ef3e28784f7287a8e2b0755075ba29e39cc12d5bcd20f0e67e",
+      "sha256": "d739afecb2228990cb59c601b8d6bbff148d7a63a5ecbb0842d5d9af7fef3cdb",
       "format": "PNG",
       "width": 320,
       "height": 360,
@@ -787,7 +787,7 @@
     },
     {
       "path": "assets/query-v12.png",
-      "sha256": "f2d85c4ffa08dbb3fda2593767f6140e1d292659d67b0562e95a341b8b06b5b6",
+      "sha256": "fad8a3fe8dfbdd13304a9e5b77f4712cb1d221599346d5b5a51b7a88929d9848",
       "format": "PNG",
       "width": 320,
       "height": 360,
@@ -815,7 +815,7 @@
     },
     {
       "path": "assets/query-v13.png",
-      "sha256": "12bc0f94ca93ed13a6d40030def4e7672d367b624e7fa334675fb2d1382378af",
+      "sha256": "58dd76956797f26efd548e46cc16d276718ca6821be7d86feb2440d36ee79a29",
       "format": "PNG",
       "width": 320,
       "height": 360,

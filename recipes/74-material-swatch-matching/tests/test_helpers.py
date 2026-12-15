@@ -247,6 +247,24 @@ def test_the_gold_label_is_the_swatch_no_match_or_uncertain():
     assert helpers.gold_label(None) == "no_match"
 
 
+def test_soft_focus_pictures_leave_no_cue_that_tells_the_close_pair_apart():
+    """visible_features labels soft-focus KESAX and NABAN uncertain, so the pictures must not
+    tell them apart either. Weave and fleck cover different amounts of the stripes, and blurring
+    a textured card kept that difference as stripe contrast; soft focus is drawn without texture,
+    so the two blur to the same pixels at every seed and shift. In sharp light the texture shows
+    and the two pictures differ."""
+    module = load_build_fixtures()
+
+    def pixels(name, condition, seed):
+        row = ("x", "test", "Q-0", name, condition, seed, ("uncertain", 50, name, 20))
+        image = module.draw(row).image
+        return (image() if callable(image) else image).tobytes()
+
+    for seed in (22, 23, 43, 44, 7):
+        assert pixels("KESAX", "soft", seed) == pixels("NABAN", "soft", seed)
+        assert pixels("KESAX", "studio", seed) != pixels("NABAN", "studio", seed)
+
+
 def test_soft_focus_makes_a_swatch_uncertain_only_when_another_swatch_shares_the_rest():
     # Only the close pair shares everything but the texture, so only they become uncertain when
     # the texture cannot be seen.

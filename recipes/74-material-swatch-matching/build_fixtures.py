@@ -254,7 +254,7 @@ def draw_swatch(
     is smooth, weave, fleck or grain. ``condition`` is "reference" or one of
     ``helpers.CONDITIONS``: "studio" (plain background, even white light), "warm" and "cool" (the
     whole picture tinted by ``TINTS``), "dim" (a shadow), "table" (a table under the card) or
-    "soft" (a box blur that wipes out the one-pixel texture and keeps the large pattern). ``dx``
+    "soft" (drawn without texture, then box blurred, so only colour and the large pattern stay). ``dx``
     and ``dy`` shift the card in the frame; ``sample=False`` leaves it out. Every length is an
     integer, so the pixels are the same on every Python."""
     if condition != "reference" and condition not in helpers.CONDITIONS:
@@ -277,7 +277,11 @@ def draw_swatch(
         canvas.rect(left + 6, top + 6, size, size, "mid")
         canvas.rect(left, top, size, size, COLOURS[colour])
         draw_pattern(canvas, left, top, size, colour, pattern)
-        draw_texture(canvas, left, top, size, colour, texture)
+        if condition != "soft":
+            # Out of focus, no texture survives. Weave and fleck cover different amounts of the
+            # stripes, so blurring a textured card would leave a contrast cue that tells the
+            # close pair apart; skipping the texture makes them blur to the same pixels.
+            draw_texture(canvas, left, top, size, colour, texture)
         canvas.rect(left, top, size, size, outline="ink", outline_width=2)
     if condition in TINTS:
         tint(canvas, TINTS[condition])

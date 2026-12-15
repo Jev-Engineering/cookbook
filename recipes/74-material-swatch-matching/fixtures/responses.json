@@ -28,64 +28,6 @@
       }
     }
   },
-  "102874875995285c8139aa5cc71fd72e259d40175b6b426ab9cfb7c6dfd9412c": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "swatch": {
-        "type": "choice",
-        "choice": "NABAN",
-        "probabilities": {
-          "KESAX": 0.011363636363636364,
-          "NABAN": 0.5227272727272727,
-          "LIPIX": 0.011363636363636364,
-          "NOTUN": 0.011363636363636364,
-          "RINER": 0.011363636363636364,
-          "PRANIS": 0.011363636363636364,
-          "no_match": 0.011363636363636364,
-          "uncertain": 0.4090909090909091
-        },
-        "confidence": 0.45454545454545453,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "131086c0c7e8801b46fd26ed4b71cd90b2fc241c0bcbb3a544c275565b607109": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "swatch": {
-        "type": "choice",
-        "choice": "uncertain",
-        "probabilities": {
-          "KESAX": 0.16666666666666666,
-          "NABAN": 0.011904761904761904,
-          "LIPIX": 0.011904761904761904,
-          "NOTUN": 0.011904761904761904,
-          "RINER": 0.011904761904761904,
-          "PRANIS": 0.011904761904761904,
-          "no_match": 0.011904761904761904,
-          "uncertain": 0.7619047619047619
-        },
-        "confidence": 0.727891156462585,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
   "1697e20db7395b73411e1f9372f9af378683cde087027a8a2ebcbec7cd5ac9e9": {
     "model": "synthetic",
     "usage": {
@@ -318,7 +260,7 @@
       }
     }
   },
-  "7f09d2eb85ff586677cf168a198b2b9556964945fb29767dc86b5b486f99d3b3": {
+  "7ed419c97476c54e553d49275661e4946b5bff8d3534d30ec2c63a4f98389032": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -327,18 +269,18 @@
     "answers": {
       "swatch": {
         "type": "choice",
-        "choice": "uncertain",
+        "choice": "KESAX",
         "probabilities": {
-          "KESAX": 0.26506024096385544,
-          "NABAN": 0.012048192771084338,
-          "LIPIX": 0.012048192771084338,
-          "NOTUN": 0.012048192771084338,
-          "RINER": 0.012048192771084338,
-          "PRANIS": 0.012048192771084338,
-          "no_match": 0.012048192771084338,
-          "uncertain": 0.6626506024096386
+          "KESAX": 0.4864864864864865,
+          "NABAN": 0.013513513513513514,
+          "LIPIX": 0.013513513513513514,
+          "NOTUN": 0.013513513513513514,
+          "RINER": 0.013513513513513514,
+          "PRANIS": 0.013513513513513514,
+          "no_match": 0.013513513513513514,
+          "uncertain": 0.43243243243243246
         },
-        "confidence": 0.6144578313253012,
+        "confidence": 0.41312741312741313,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -455,6 +397,64 @@
           "uncertain": 0.010869565217391304
         },
         "confidence": 0.7267080745341615,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "9ac115de50de5fe435afd70aa0754167b68409cf56dc27415d0882c204b121e5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "swatch": {
+        "type": "choice",
+        "choice": "NABAN",
+        "probabilities": {
+          "KESAX": 0.011363636363636364,
+          "NABAN": 0.5227272727272727,
+          "LIPIX": 0.011363636363636364,
+          "NOTUN": 0.011363636363636364,
+          "RINER": 0.011363636363636364,
+          "PRANIS": 0.011363636363636364,
+          "no_match": 0.011363636363636364,
+          "uncertain": 0.4090909090909091
+        },
+        "confidence": 0.45454545454545453,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ab3c8ba9c13dc8aed38c45fd416ced1c1ff13cfa5cf18ee87680c5a68f0947c8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "swatch": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "KESAX": 0.16666666666666666,
+          "NABAN": 0.011904761904761904,
+          "LIPIX": 0.011904761904761904,
+          "NOTUN": 0.011904761904761904,
+          "RINER": 0.011904761904761904,
+          "PRANIS": 0.011904761904761904,
+          "no_match": 0.011904761904761904,
+          "uncertain": 0.7619047619047619
+        },
+        "confidence": 0.727891156462585,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -724,6 +724,35 @@
       }
     }
   },
+  "dc5d6c9d5d1a88ee362a82eba5d04db156623a09b5b3a083f453711fff109198": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "swatch": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "KESAX": 0.26506024096385544,
+          "NABAN": 0.012048192771084338,
+          "LIPIX": 0.012048192771084338,
+          "NOTUN": 0.012048192771084338,
+          "RINER": 0.012048192771084338,
+          "PRANIS": 0.012048192771084338,
+          "no_match": 0.012048192771084338,
+          "uncertain": 0.6626506024096386
+        },
+        "confidence": 0.6144578313253012,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
   "dd6e697e2926add9da5b6e83bbd5b44bf1814c2ec00b937386e635e5e89fb599": {
     "model": "synthetic",
     "usage": {
@@ -803,35 +832,6 @@
           "uncertain": 0.010869565217391304
         },
         "confidence": 0.8012422360248447,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "fa18993e63d4cd09cab9a563e7829913f741b00a4e5e8fbfc529aa695d222523": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "swatch": {
-        "type": "choice",
-        "choice": "KESAX",
-        "probabilities": {
-          "KESAX": 0.4864864864864865,
-          "NABAN": 0.013513513513513514,
-          "LIPIX": 0.013513513513513514,
-          "NOTUN": 0.013513513513513514,
-          "RINER": 0.013513513513513514,
-          "PRANIS": 0.013513513513513514,
-          "no_match": 0.013513513513513514,
-          "uncertain": 0.43243243243243246
-        },
-        "confidence": 0.41312741312741313,
         "provenance": {
           "source": "synthetic",
           "model": null,

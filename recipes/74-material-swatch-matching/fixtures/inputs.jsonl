@@ -9,8 +9,8 @@
 {"id": "v09", "split": "validation", "fields": {"capture": "Q-1009", "image": "assets/query-v09.png", "condition": "studio"}, "replay_keys": ["c7b05791f4ba53295fb38294fe480def1badc49279daff1e00dbf852aa899195"]}
 {"id": "v10", "split": "validation", "fields": {"capture": "Q-1010", "image": "assets/query-v10.png", "condition": "studio"}, "replay_keys": ["5d50ad739de86a40653b6cbcd0654fbcae0ea384f28f87d0ee47d96e140f2e78"]}
 {"id": "v11", "split": "validation", "fields": {"capture": "Q-1011", "image": "assets/query-v11.png", "condition": "cool"}, "replay_keys": ["c48e2a0a8e099b25532177b4e2e1112313da2a9fe5bbf256939833695aec9741"]}
-{"id": "v12", "split": "validation", "fields": {"capture": "Q-1012", "image": "assets/query-v12.png", "condition": "soft"}, "replay_keys": ["7f09d2eb85ff586677cf168a198b2b9556964945fb29767dc86b5b486f99d3b3"]}
-{"id": "v13", "split": "validation", "fields": {"capture": "Q-1013", "image": "assets/query-v13.png", "condition": "soft"}, "replay_keys": ["102874875995285c8139aa5cc71fd72e259d40175b6b426ab9cfb7c6dfd9412c"]}
+{"id": "v12", "split": "validation", "fields": {"capture": "Q-1012", "image": "assets/query-v12.png", "condition": "soft"}, "replay_keys": ["dc5d6c9d5d1a88ee362a82eba5d04db156623a09b5b3a083f453711fff109198"]}
+{"id": "v13", "split": "validation", "fields": {"capture": "Q-1013", "image": "assets/query-v13.png", "condition": "soft"}, "replay_keys": ["9ac115de50de5fe435afd70aa0754167b68409cf56dc27415d0882c204b121e5"]}
 {"id": "v14", "split": "validation", "fields": {"capture": "Q-1014", "image": "assets/query-v14.png", "condition": "soft"}, "replay_keys": ["fe1c08c6c927612750d43c789927c00322aefb7f3e41bd97b86bbbc0af2a039b"]}
 {"id": "t01", "split": "test", "fields": {"capture": "Q-2001", "image": "assets/query-t01.png", "condition": "table"}, "replay_keys": ["1697e20db7395b73411e1f9372f9af378683cde087027a8a2ebcbec7cd5ac9e9"]}
 {"id": "t02", "split": "test", "fields": {"capture": "Q-2002", "image": "assets/query-t02.png", "condition": "studio"}, "replay_keys": ["3dfb3a84a3f80937b41d0f8ad364dd83e039c35359e19d68c8be57ab782d2638"]}
@@ -24,8 +24,8 @@
 {"id": "t10", "split": "test", "fields": {"capture": "Q-2010", "image": "assets/query-t10.png", "condition": "studio"}, "replay_keys": ["93fe8c6742f0c08700c52a14046234c8707bb526eed1d631820277a8a2c4d96e"]}
 {"id": "t11", "split": "test", "fields": {"capture": "Q-2011", "image": "assets/query-t11.png", "condition": "table"}, "replay_keys": ["feffbdbdeb00db27a76f8d443bd6387e4e4add23b7daa04fc5072c50f87c5421"]}
 {"id": "t12", "split": "test", "fields": {"capture": "Q-2012", "image": "assets/query-t12.png", "condition": "warm"}, "replay_keys": ["e948aae3a1d2b3e47dec64d65a790016d4c40f1dc3826694f173f92f048619ad"]}
-{"id": "t13", "split": "test", "fields": {"capture": "Q-2013", "image": "assets/query-t13.png", "condition": "soft"}, "replay_keys": ["131086c0c7e8801b46fd26ed4b71cd90b2fc241c0bcbb3a544c275565b607109"]}
-{"id": "t14", "split": "test", "fields": {"capture": "Q-2014", "image": "assets/query-t14.png", "condition": "soft"}, "replay_keys": ["fa18993e63d4cd09cab9a563e7829913f741b00a4e5e8fbfc529aa695d222523"]}
+{"id": "t13", "split": "test", "fields": {"capture": "Q-2013", "image": "assets/query-t13.png", "condition": "soft"}, "replay_keys": ["ab3c8ba9c13dc8aed38c45fd416ced1c1ff13cfa5cf18ee87680c5a68f0947c8"]}
+{"id": "t14", "split": "test", "fields": {"capture": "Q-2014", "image": "assets/query-t14.png", "condition": "soft"}, "replay_keys": ["7ed419c97476c54e553d49275661e4946b5bff8d3534d30ec2c63a4f98389032"]}
 {"id": "t15", "split": "test", "fields": {"capture": "Q-2015", "image": "assets/query-t15.png", "condition": "soft"}, "replay_keys": ["9866dc567a50f1be9bfb28e31f1dd3c4183eab1614695f93164edb730c55158d"]}
 {"id": "t16", "split": "test", "fields": {"capture": "Q-2016", "image": "assets/query-t16.png", "condition": "table"}, "replay_keys": ["ce3c5d8c58eaf45ab2d37dbced3711ad7da4d51c3c402685980a1ed5f622175e"]}
 {"id": "d01", "split": "demo", "fields": {"capture": "Q-3001", "image": "assets/query-d01.png", "condition": "warm"}, "replay_keys": ["b11ba2b6b748633f0a2b735ebaf9cb180e2583848413f8f8157d805fc87f14d5"]}
