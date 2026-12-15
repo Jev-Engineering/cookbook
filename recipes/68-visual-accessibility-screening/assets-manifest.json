@@ -1,0 +1,1070 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/screen-d01.png",
+      "sha256": "058b2288bed1bb124d31f77b53ddee3d9ff28d65bc15cd85d5606dbcf634d3d5",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "e",
+        "capture": "A-3001",
+        "changes": [
+          "title_clipped",
+          "help_faint",
+          "badge_over_value"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'e', drawn with: title_clipped, help_faint, badge_over_value.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t01.png",
+      "sha256": "9ff53b86171c3666fa4b3afa38b38e67658055b9f49cd712a7c729f9b31215eb",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "c",
+        "capture": "A-2001",
+        "changes": []
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'c', drawn with: no change.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t02.png",
+      "sha256": "caf901bcff63dfaea6c328254428f0a352fdd29cb7c02aa1905370c43aa60c6c",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "d",
+        "capture": "A-2002",
+        "changes": [
+          "title_ellipsis",
+          "badge_beside_field"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'd', drawn with: title_ellipsis, badge_beside_field.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t03.png",
+      "sha256": "4c51f39d745fda91c5f231d1ccedcc79ce6c4b456303144d306f22a6b00638e0",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "c",
+        "capture": "A-2003",
+        "changes": [
+          "help_on_accent",
+          "chips_compact"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'c', drawn with: help_on_accent, chips_compact.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t04.png",
+      "sha256": "d8c801c138613de4be71f67b4920dab9680db0c6a12e4008a1909692015b74cb",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "d",
+        "capture": "A-2004",
+        "changes": [
+          "help_tinted"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'd', drawn with: help_tinted.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t05.png",
+      "sha256": "a8282c557f1f02672a0bbf18b5e084934b329a1f0553fa984ef7c7ab72c62655",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "c",
+        "capture": "A-2005",
+        "changes": [
+          "value_clipped"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'c', drawn with: value_clipped.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t06.png",
+      "sha256": "7aa0b1f81eba07e819eeab389947ab6f9d5543c5de42ac7b7260c49d9c448a87",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "d",
+        "capture": "A-2006",
+        "changes": [
+          "help_faint"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'd', drawn with: help_faint.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t07.png",
+      "sha256": "a4f97bd1d131e66328bd62cd30ff619e88008b9d4a957c810e4faba3de5c980a",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "c",
+        "capture": "A-2007",
+        "changes": [
+          "chips_crowded"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'c', drawn with: chips_crowded.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t08.png",
+      "sha256": "c6fda5f4f9b5390ef5b710e561056b64f70fcd006de06a21cb038f3a3b672560",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "d",
+        "capture": "A-2008",
+        "changes": [
+          "badge_over_value"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'd', drawn with: badge_over_value.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t09.png",
+      "sha256": "5ad5755bf7a4f8c51e8cd1426e6011951f9de58e477eeed4fdd215f74aee3442",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "c",
+        "capture": "A-2009",
+        "changes": [
+          "title_clipped",
+          "help_muted"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'c', drawn with: title_clipped, help_muted.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t10.png",
+      "sha256": "0e3c67a4a46c767c9af463a27ca9aa4c5b267957660bef08cd01a227cd020105",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "d",
+        "capture": "A-2010",
+        "changes": [
+          "value_clipped",
+          "buttons_crowded"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'd', drawn with: value_clipped, buttons_crowded.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t11.png",
+      "sha256": "0c3e18d134620572490cca5152632a25cd435aff15e70007279cbd3ef5491c05",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "c",
+        "capture": "A-2011",
+        "changes": [
+          "title_clipped",
+          "tooltip_over_field"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'c', drawn with: title_clipped, tooltip_over_field.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t12.png",
+      "sha256": "d9cb2662f08224abc51a943aded2e9881923abc3b48c196812021de3c677a466",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "d",
+        "capture": "A-2012",
+        "changes": [
+          "help_faint",
+          "chips_crowded"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'd', drawn with: help_faint, chips_crowded.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t13.png",
+      "sha256": "202b47e03e0896ec56a0b83ba3b830bda9919331cff00bb13a2b5afbbb21c645",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "c",
+        "capture": "A-2013",
+        "changes": [
+          "help_muted",
+          "badge_over_value"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'c', drawn with: help_muted, badge_over_value.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t14.png",
+      "sha256": "f017b73aaee8a1c3a9388ffd8dda16f24594ca1504290782d15a87131c117b4f",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "d",
+        "capture": "A-2014",
+        "changes": [
+          "buttons_crowded",
+          "tooltip_over_field"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'd', drawn with: buttons_crowded, tooltip_over_field.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t15.png",
+      "sha256": "41bf978075f78089674dd859f4d0b04e910126a82c09e10d14c408ad19151aed",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "c",
+        "capture": "A-2015",
+        "changes": [
+          "value_clipped",
+          "help_faint",
+          "chips_crowded"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'c', drawn with: value_clipped, help_faint, chips_crowded.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t16.png",
+      "sha256": "d8ef0544e5f77ca28cf58b785cb939320d975aa5c41292496dc86e0090f19168",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "d",
+        "capture": "A-2016",
+        "changes": [
+          "title_clipped",
+          "help_muted",
+          "badge_over_value"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'd', drawn with: title_clipped, help_muted, badge_over_value.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t17.png",
+      "sha256": "e3195d626ac7cce2645094550343fea5e5375ecc5d4a72e816fa8d69b32fbf95",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "c",
+        "capture": "A-2017",
+        "changes": [
+          "value_clipped",
+          "buttons_crowded",
+          "tooltip_over_field"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'c', drawn with: value_clipped, buttons_crowded, tooltip_over_field.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t18.png",
+      "sha256": "33e9b04da38a1340e5286c9d430777f582f2753194ea8a779b14b1380897bac2",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "d",
+        "capture": "A-2018",
+        "changes": [
+          "help_faint",
+          "chips_crowded",
+          "badge_over_value"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'd', drawn with: help_faint, chips_crowded, badge_over_value.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t19.png",
+      "sha256": "026b1dfbd6a0fc62f20ce533b7dfe0ba244c2193389a01a904080c370d13dde9",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "c",
+        "capture": "A-2019",
+        "changes": [
+          "title_clipped",
+          "help_muted",
+          "buttons_crowded",
+          "tooltip_over_field"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'c', drawn with: title_clipped, help_muted, buttons_crowded, tooltip_over_field.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-t20.png",
+      "sha256": "cc84ade145f1033f5bc3b11da882e920073183f16fe466667469f29e5d1aa29b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "d",
+        "capture": "A-2020",
+        "changes": [
+          "title_ellipsis",
+          "buttons_crowded",
+          "badge_beside_field"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'd', drawn with: title_ellipsis, buttons_crowded, badge_beside_field.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v01.png",
+      "sha256": "6b8ad0ea6664f7d31d27a3db545289960ace2922d930b658aa003a1029ed1c4b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "a",
+        "capture": "A-1001",
+        "changes": []
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'a', drawn with: no change.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v02.png",
+      "sha256": "c3d9e72ebb3d8ad9c192c0f84bad84db65dc6522e6a8cd310ed2e8fcca83ad69",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "b",
+        "capture": "A-1002",
+        "changes": [
+          "title_ellipsis",
+          "chips_compact"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'b', drawn with: title_ellipsis, chips_compact.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v03.png",
+      "sha256": "998b158468c6e41973e4a7d90043b9dcc65b955ea70638bbc88c9e5f43d0bd04",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "a",
+        "capture": "A-1003",
+        "changes": [
+          "help_tinted",
+          "badge_beside_field"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'a', drawn with: help_tinted, badge_beside_field.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v04.png",
+      "sha256": "245f71cae12122dd06ab7978684c1f203dab8aca338bc0e00bafa97d1ebcc8bd",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "b",
+        "capture": "A-1004",
+        "changes": [
+          "help_on_accent"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'b', drawn with: help_on_accent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v05.png",
+      "sha256": "33c7c75e554104f6d35d9743bd43cadc892cbdef780ef3e533fcd5380fbcb14a",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "a",
+        "capture": "A-1005",
+        "changes": [
+          "title_clipped"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'a', drawn with: title_clipped.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v06.png",
+      "sha256": "efa5b108464664ef5f1327e9b77ccb67481f17b8531fb02375cf866a37611ce8",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "b",
+        "capture": "A-1006",
+        "changes": [
+          "help_muted"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'b', drawn with: help_muted.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v07.png",
+      "sha256": "5d3075b9b0bc6ade98e8f57c0106dafbc9d43cfdff1d64f4073f0cb54298d594",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "a",
+        "capture": "A-1007",
+        "changes": [
+          "buttons_crowded"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'a', drawn with: buttons_crowded.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v08.png",
+      "sha256": "a50640dba8ad16ea43333e3dc6685cb46466d244ace6249a843479dd3d3d6f62",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "b",
+        "capture": "A-1008",
+        "changes": [
+          "tooltip_over_field"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'b', drawn with: tooltip_over_field.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v09.png",
+      "sha256": "3ec0fd8dbdf91caea26fbdd6e751c2b5f4f6f80647235ce29067b8fbb60d814a",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "a",
+        "capture": "A-1009",
+        "changes": [
+          "value_clipped",
+          "help_faint"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'a', drawn with: value_clipped, help_faint.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v10.png",
+      "sha256": "faf43fed9bef58bad07ff92ee8cb9156bd91cd42c25840c24b4c0976d26b5b90",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "b",
+        "capture": "A-1010",
+        "changes": [
+          "title_clipped",
+          "chips_crowded"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'b', drawn with: title_clipped, chips_crowded.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v11.png",
+      "sha256": "233b14f5340e008653206a27c01a5a296e61225e5bdbbb44e3a0864811004631",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "a",
+        "capture": "A-1011",
+        "changes": [
+          "value_clipped",
+          "badge_over_value"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'a', drawn with: value_clipped, badge_over_value.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v12.png",
+      "sha256": "a2a8354aaef00ff5dc905753fb1013d4ec171f5a21b1d43239a98a195cc9eb76",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "b",
+        "capture": "A-1012",
+        "changes": [
+          "help_muted",
+          "buttons_crowded"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'b', drawn with: help_muted, buttons_crowded.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v13.png",
+      "sha256": "967f61110dc345304d35d55885c18131f6d4b1de27b94e2608c7ac3ff29ca33a",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "a",
+        "capture": "A-1013",
+        "changes": [
+          "help_faint",
+          "tooltip_over_field"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'a', drawn with: help_faint, tooltip_over_field.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v14.png",
+      "sha256": "6d7f2ad4fd83b6846038b375baa760b9c5044c64322eb4f3e30357e656d81b4e",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "b",
+        "capture": "A-1014",
+        "changes": [
+          "chips_crowded",
+          "badge_over_value"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'b', drawn with: chips_crowded, badge_over_value.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v15.png",
+      "sha256": "f41b2d083c1b849dd4805c0cc6d84429822a7521406ea7c0931317623d05b665",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "a",
+        "capture": "A-1015",
+        "changes": [
+          "title_clipped",
+          "help_muted",
+          "buttons_crowded"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'a', drawn with: title_clipped, help_muted, buttons_crowded.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v16.png",
+      "sha256": "ef5ca7a0cab841836f81990c51936f0a650b7b5f467c1edc2381da42cb496a41",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "b",
+        "capture": "A-1016",
+        "changes": [
+          "value_clipped",
+          "help_faint",
+          "tooltip_over_field"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'b', drawn with: value_clipped, help_faint, tooltip_over_field.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v17.png",
+      "sha256": "34aba748a2976d865c15d22ca6729886de25ff584c7fae467d9feb6592f106f9",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "a",
+        "capture": "A-1017",
+        "changes": [
+          "title_clipped",
+          "chips_crowded",
+          "badge_over_value"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'a', drawn with: title_clipped, chips_crowded, badge_over_value.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v18.png",
+      "sha256": "7d7cca0a556e5caae76adbdea8693e6d138dd7b741a73b431b6b6798499a69ee",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "b",
+        "capture": "A-1018",
+        "changes": [
+          "help_muted",
+          "buttons_crowded",
+          "tooltip_over_field"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'b', drawn with: help_muted, buttons_crowded, tooltip_over_field.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v19.png",
+      "sha256": "0fcc24774f76d1733e8fac46a6c9e2f6b97ef739bcb830d2ce6d04cf5bede1b3",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "a",
+        "capture": "A-1019",
+        "changes": [
+          "value_clipped",
+          "help_faint",
+          "chips_crowded",
+          "badge_over_value"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'a', drawn with: value_clipped, help_faint, chips_crowded, badge_over_value.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/screen-v20.png",
+      "sha256": "584c62448708d133a011549e14dcfb929566f66c632bd8532c54717fcb09eee3",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:app_screen",
+      "parameters": {
+        "base": "b",
+        "capture": "A-1020",
+        "changes": [
+          "title_ellipsis",
+          "help_faint",
+          "chips_compact"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented app settings screen, base 'b', drawn with: title_ellipsis, help_faint, chips_compact.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
