@@ -74,6 +74,13 @@ def test_the_no_plant_description_follows_the_condition():
         "An invented potted plant with 2 pairs of green round leaves and a pink flower, a white "
         "plant label covering its flower, drawn under 'far' conditions (seed 7)."
     )
+    amber = ("a1", "test", "P-9", "RIZOX", None, "dim", 8, 3, ("RIZOX", 60, "RAGOS", 9))
+    assert "and an amber flower, drawn under" in module.describe(amber)
+    assert [module.flower_phrase(f) for f in ("none", "pink", "amber")] == [
+        "no flower",
+        "a pink flower",
+        "an amber flower",
+    ]
 
 
 def test_every_committed_query_differs_from_every_labeled_example():

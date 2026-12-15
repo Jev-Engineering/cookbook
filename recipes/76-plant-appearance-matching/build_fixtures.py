@@ -352,6 +352,14 @@ def draw(row):
     )
 
 
+def flower_phrase(flower):
+    """How a description names a plant's flower: "no flower", "a pink flower", "an amber flower"."""
+    if flower == "none":
+        return "no flower"
+    article = "an" if flower[0] in "aeiou" else "a"
+    return f"{article} {flower} flower"
+
+
 def describe(row):
     """What a query picture shows, for the manifest."""
     _ident, _split, _capture, design, hidden, condition, seed, pairs, _answer = row
@@ -362,7 +370,7 @@ def describe(row):
             f"{condition!r} conditions (seed {seed})."
         )
     tag = f", a white plant label covering its {hidden}" if hidden else ""
-    bloom = "no flower" if drawn["flower"] == "none" else f"a {drawn['flower']} flower"
+    bloom = flower_phrase(drawn["flower"])
     return (
         f"An invented potted plant with {pairs} pairs of {drawn['colour']} {drawn['leaf']} "
         f"leaves and {bloom}{tag}, drawn under {condition!r} conditions (seed {seed})."
@@ -404,7 +412,7 @@ def write_images(rows, overwrite, rendered=None):
         path = group.example_path(size)
         status = canvas.write(HERE, path, overwrite=overwrite)
         print(f"{status}: {path}")
-        bloom = "no flower" if group.flower == "none" else f"a {group.flower} flower"
+        bloom = flower_phrase(group.flower)
         description = (
             f"The {size} labeled example of the invented appearance group {group.name}: a potted "
             f"plant with {EXAMPLE_PAIRS[size]} pairs of {group.colour} {group.leaf} leaves and "
