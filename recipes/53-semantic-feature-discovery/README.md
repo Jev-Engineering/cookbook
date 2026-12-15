@@ -10,8 +10,10 @@ classifier, and compare it with recipe 35's feature set and a train-majority bas
 Each text supplies six independent Noul statements (the published recipe 35 feature set) and
 one proposed procedural-detail Score with a verbal rubric. Definitions are fixture inputs;
 the notebook proposes none. One request answers all questions. Python selects per-feature
-business thresholds and an uncertainty diagnostic on validation, then trains each Bernoulli
+[business thresholds](../../docs/glossary.md#business-threshold) and an uncertainty diagnostic on validation, then trains each Bernoulli
 Naive Bayes candidate on train alone and scores a finite subset schedule on validation.
+The diagnostic marks uncertain readings for [review](../../docs/glossary.md#review) as notes only: it queues
+nothing and never changes a classifier bit.
 
 The computation budget reserves a unit before each of six threshold selections, one pooled
 diagnostic selection and nine classifier configurations, with each classifier reservation
@@ -74,15 +76,15 @@ scored splits. This makes the full feature universe useful by design. Deliberate
 Noul and Score readings give the pipeline real errors to detect. The comparison measures
 this synthetic construction, not feature discovery on real labels or Jev's quality, latency
 or cost. The majority baseline's figure is fixed by target balance and its train tie rule.
-The notebook reports decision disagreements as well as aggregate accuracy.
+The notebook reports decision disagreements as well as aggregate [accuracy](../../docs/glossary.md#accuracy).
 
 Train uses separately authored desktop-session comments and its own fixed response pools;
 validation has different wording and readings. Test uses separately authored tablet-workspace comments and its own fixed detail,
 probability, error and target-exception schedules. The mandatory Noul truth patterns recur
 across scored splits; complete answer-and-gold observations and normalized text bodies do
 not. Tests require zero complete-record multiset and normalized-body intersection for every
-split pair, including partial-copy mutation controls. Repeated truth vectors are finite
-factorial coverage, not independent samples from a population. These preauthored synthetic controls are a harness check, not a
+split pair, including partial-copy mutation controls. Repeated truth vectors are a finite
+factorial design, not independent samples from a population. These preauthored synthetic controls are a harness check, not a
 newly blinded model study.
 
 To produce real sample results, a maintainer would deliberately record the same request

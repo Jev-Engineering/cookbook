@@ -116,7 +116,7 @@ def make_train_rows():
             label = {
                 "features": dict(zip(helpers.FEATURE35, bits, strict=True)),
                 "detail": 2 if detail else 0,
-                "follow_up": sum(bits) + int(detail) >= 4,
+                "follow_up": sum(int(bit) for bit in bits) + int(detail) >= 4,
             }
             rows.append(
                 (f"tr{mask:02d}{int(detail)}", "train", fields, label, (probabilities, score))
@@ -159,7 +159,7 @@ def make_test_rows():
             if detail
             else "I have no navigation sequence to describe in this comment."
         )
-        target = sum(bits) + int(detail) >= 4
+        target = sum(int(bit) for bit in bits) + int(detail) >= 4
         if mask in TEST_TARGET_EXCEPTIONS:
             target = not target
         yes = (0.94, 0.93, 0.96, 0.95, 0.92, 0.97)
@@ -216,7 +216,7 @@ def make_rows():
                     else "This is general feedback without procedural details."
                 )
                 features = dict(zip(helpers.FEATURE35, bits, strict=True))
-                target = sum(bits) + int(detail) >= 4
+                target = sum(int(bit) for bit in bits) + int(detail) >= 4
                 if split != "train" and mask == 63:
                     target = not target  # exception: target is deliberately imperfect
                 probabilities = [0.9 if bit else 0.1 for bit in bits]
@@ -259,7 +259,7 @@ def answers_for(spec, provenance: Provenance):
 def write_split_index(inputs, labels):
     """Describe contiguous byte spans so selection never loads held-out examples."""
     index = {
-        split: {"count": sum(r["split"] == split for r in inputs)}
+        split: {"count": sum(int(r["split"] == split) for r in inputs)}
         for split in ("train", "validation", "test")
     }
     split_of = {r["id"]: r["split"] for r in inputs}
