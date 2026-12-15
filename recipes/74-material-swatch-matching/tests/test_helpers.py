@@ -89,7 +89,7 @@ def test_three_pairs_of_swatches_differ_in_one_feature_and_only_one_in_a_hideabl
         for second in range(first + 1, len(collection)):
             differing = [
                 a
-                for a in helpers.ATTRIBUTES
+                for a in helpers.APPEARANCE
                 if getattr(collection[first], a) != getattr(collection[second], a)
             ]
             if len(differing) == 1:

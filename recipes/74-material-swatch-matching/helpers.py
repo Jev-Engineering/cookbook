@@ -44,7 +44,7 @@ ANSWERED, REVIEW = "answered", "review"  # what decide_swatch returns
 # The visual features that make up a material's appearance, in the order the question names them:
 # its colour (a named colour, never a number), its pattern (the large repeat) and its texture (the
 # fine surface detail).
-ATTRIBUTES = ("colour", "pattern", "texture")
+APPEARANCE = ("colour", "pattern", "texture")
 
 # How each photograph was taken. "studio" is the reference's own even white light on a plain
 # background, with the sample only shifted in the frame; "warm", "cool" and "dim" change the light;
@@ -97,7 +97,7 @@ def visible_features(
 ) -> dict[str, str | None] | None:
     """What a photograph taken under ``condition`` shows of a material's ``appearance``.
 
-    ``appearance`` maps each of ``ATTRIBUTES`` to the feature the material has, or is ``None``
+    ``appearance`` maps each of ``APPEARANCE`` to the feature the material has, or is ``None``
     for a photograph with no sample in it. A feature that ``condition`` hides (``HIDES``) maps to
     ``None``; every other feature is shown as it is. Light changes how a colour looks, not which
     material it is, so no lighting condition hides a feature.
@@ -106,25 +106,25 @@ def visible_features(
         raise ValueError(f"unknown condition {condition!r}: expected one of {CONDITIONS}")
     if appearance is None:
         return None
-    if set(appearance) != set(ATTRIBUTES):
-        raise ValueError(f"appearance must name exactly {ATTRIBUTES}, got {sorted(appearance)}")
+    if set(appearance) != set(APPEARANCE):
+        raise ValueError(f"appearance must name exactly {APPEARANCE}, got {sorted(appearance)}")
     hidden = HIDES.get(condition)
-    return {a: None if a == hidden else appearance[a] for a in ATTRIBUTES}
+    return {a: None if a == hidden else appearance[a] for a in APPEARANCE}
 
 
 def candidates(visible: Mapping[str, str | None]) -> list[str]:
     """The collection's swatches whose appearance agrees with every feature that can be seen.
 
-    ``visible`` maps each of ``ATTRIBUTES`` to the feature seen in a query, or to ``None`` for a
+    ``visible`` maps each of ``APPEARANCE`` to the feature seen in a query, or to ``None`` for a
     feature the photograph does not show. A swatch is a candidate when each seen feature equals
     its own and each hidden feature is allowed to be anything.
     """
-    if set(visible) != set(ATTRIBUTES):
-        raise ValueError(f"visible must name exactly {ATTRIBUTES}, got {sorted(visible)}")
+    if set(visible) != set(APPEARANCE):
+        raise ValueError(f"visible must name exactly {APPEARANCE}, got {sorted(visible)}")
     return [
         swatch.name
         for swatch in COLLECTION
-        if all(visible[a] is None or visible[a] == getattr(swatch, a) for a in ATTRIBUTES)
+        if all(visible[a] is None or visible[a] == getattr(swatch, a) for a in APPEARANCE)
     ]
 
 
