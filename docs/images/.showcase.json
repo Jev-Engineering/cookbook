@@ -1,0 +1,160 @@
+{
+ "config_sha256": "2e037177d2e93c7b51a4f3230e5750a29284bde1dc2c6c7fcfaf88fb960e6ee7",
+ "evidence": {
+  "config_sha256": "2e037177d2e93c7b51a4f3230e5750a29284bde1dc2c6c7fcfaf88fb960e6ee7",
+  "inputs": {
+   "description": "Build typed Jev decisions with offline-first Jupyter notebook recipes for Choice, Noul, Score, and Box.",
+   "icon_sha256": "2a104e6142a1dce95b5682422ce2781ede161c63bcd01146d1e4cc6437802d66",
+   "language": "Jupyter Notebook",
+   "license": "MIT",
+   "override_sha256": "0891405ce6d43c8ab41991991637fbbca8a17a2341a19dd37f6f4bd3ab80775d",
+   "owner": "Jev-Engineering",
+   "repo": "cookbook",
+   "topics": [
+    "cookbook",
+    "jev",
+    "jupyter-notebook",
+    "library",
+    "python",
+    "system-one",
+    "tutorials",
+    "typed-decisions",
+    "typesafe"
+   ],
+   "type": "library",
+   "visibility": "public"
+  },
+  "missing": [],
+  "outputs": {
+   "README.md": {
+    "sha256": "35e346f43e1e6a7cb459e03f249df23aa2669484e59e1833dea0d69fa5c0fa3e"
+   },
+   "assets/banner.png": {
+    "sha256": "0d9eb20ae0dd6ef0c30fa0e6476fd49b6ec8413d5f27180515342ae175776ddf"
+   },
+   "docs/images/banner.png": {
+    "sha256": "0ad07c3c6b91c7a97ec08af8136d53939a544aa0878ee7a10f13ee279ed86a51"
+   },
+   "docs/images/card.svg": {
+    "sha256": "09e58eb9e83124a881d0a244e049d96ec3920c3d93a81bb821fa1a57afb9feec"
+   }
+  },
+  "pending_jobs": false,
+  "scope": "recorded-outputs",
+  "version": 1
+ },
+ "fingerprint": "dbf630a52ef4fee58d0d9d932769b48bc51fbdd41c08bf9fe5bb8dbd613126a3",
+ "inputs": {
+  "description": "Build typed Jev decisions with offline-first Jupyter notebook recipes for Choice, Noul, Score, and Box.",
+  "icon_sha256": "2a104e6142a1dce95b5682422ce2781ede161c63bcd01146d1e4cc6437802d66",
+  "language": "Jupyter Notebook",
+  "license": "MIT",
+  "override_sha256": "0891405ce6d43c8ab41991991637fbbca8a17a2341a19dd37f6f4bd3ab80775d",
+  "owner": "Jev-Engineering",
+  "repo": "cookbook",
+  "topics": [
+   "cookbook",
+   "jev",
+   "jupyter-notebook",
+   "library",
+   "python",
+   "system-one",
+   "tutorials",
+   "typed-decisions",
+   "typesafe"
+  ],
+  "type": "library",
+  "visibility": "public"
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 91824,
+   "chips": [
+    {
+     "box": [
+      520,
+      243.0,
+      64.1,
+      38
+     ],
+     "kind": "key",
+     "source": "override",
+     "text": "Jev"
+    },
+    {
+     "box": [
+      596.1,
+      243.0,
+      146.1,
+      38
+     ],
+     "kind": "attr",
+     "source": "manifest",
+     "text": "Python 3.10+"
+    },
+    {
+     "box": [
+      754.3,
+      243.0,
+      91.6,
+      38
+     ],
+     "kind": "attr",
+     "source": "readme",
+     "text": "Offline"
+    },
+    {
+     "box": [
+      857.8,
+      243.0,
+      63.6,
+      38
+     ],
+     "kind": "attr",
+     "source": "license",
+     "text": "MIT"
+    }
+   ],
+   "fingerprint": "dbf630a52ef4fee58d0d9d932769b48bc51fbdd41c08bf9fe5bb8dbd613126a3",
+   "icon_source": "repo",
+   "px": [
+    2560,
+    720
+   ],
+   "repository_id": 1407870562,
+   "scale": 2,
+   "sha256": "0ad07c3c6b91c7a97ec08af8136d53939a544aa0878ee7a10f13ee279ed86a51"
+  },
+  "card.svg": {
+   "bytes": 23080,
+   "fingerprint": "dbf630a52ef4fee58d0d9d932769b48bc51fbdd41c08bf9fe5bb8dbd613126a3",
+   "repository_id": 1407870562,
+   "sha256": "09e58eb9e83124a881d0a244e049d96ec3920c3d93a81bb821fa1a57afb9feec"
+  }
+ },
+ "provenance": {
+  "fingerprint": "dbf630a52ef4fee58d0d9d932769b48bc51fbdd41c08bf9fe5bb8dbd613126a3",
+  "first_run_at": "2026-12-15T11:09:31Z",
+  "last_changed_at": "2026-12-15T11:10:41Z",
+  "last_run_at": "2026-12-15T11:10:41Z",
+  "publisher": "CompleteTech LLC",
+  "run_count": 2,
+  "skill": "github-showcase-skill",
+  "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
+  "skill_version": "1.0.0",
+  "standard": "ct-std-v1",
+  "surfaces": [
+   "README.md",
+   "assets/banner.png",
+   "docs/images/banner.png",
+   "docs/images/card.svg"
+  ],
+  "target": {
+   "id": "Jev-Engineering/cookbook",
+   "kind": "repo"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
