@@ -34,18 +34,18 @@ Live calls are opt-in and change nothing but the backend. Install the SDK
 `JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
 of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
-and always runs offline. In live mode this notebook makes exactly one request for each of the 37
-accessible examples in `fixtures/` (each example is decided once, through a cache every decide
-call shares, and the stored answer is reused wherever it is shown again); every request carries
-all three domains' propositions together, so it answers 111 individual yes-or-no decisions (37
-passages times three domains) in those 37 requests, not 111 requests. The five `restricted`
-passages in `fixtures/` (four `validation`/`test`, one `demo`) are never sent, in any mode, and
-so never count against this budget at all. 37 is more than the live backend's default request
-budget of 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)), so set
-`JEV_COOKBOOK_LIVE_MAX_REQUESTS=37` or higher before running this notebook live, or it stops
-partway through with `BudgetExceeded`. Every attempt counts against that budget, including each
-retry. Never put a key in a notebook, a fixture, or any other committed file.
+and always runs offline. Never put a key in a notebook, a fixture, or any other committed file.
+
+In live mode this notebook makes one request for each accessible example in `fixtures/`: each
+example is decided once, through a cache every decide call shares, and the stored answer is reused
+wherever it is shown again. Every request carries all three domains' propositions together, so one
+request answers a yes-or-no decision for every domain of its passage, rather than one request per
+domain. The `restricted` passages in `fixtures/` (in `validation`, `test` and `demo`) are never
+sent, in any mode, so they never count against the cap.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **37** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=37` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 
