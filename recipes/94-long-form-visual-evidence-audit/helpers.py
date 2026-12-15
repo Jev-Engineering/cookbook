@@ -62,7 +62,7 @@ AREAS = ("bay 1", "bay 2", "bay 3", "bay 4", "bay 5", "the pipe rack", "the moto
 
 # The condition each kind of audited statement asserts, as the statement words it.
 STATEMENTS = {
-    "guard": "Belt guard on {asset} is fitted and both fixings are tight.",
+    "guard": "Belt guard on {asset} is fitted over the belt drive.",
     "tray": "Drip tray under {asset} is dry, with no leak at the pump seal.",
 }
 # The part each kind of statement is about, as the entries name it.
@@ -377,11 +377,14 @@ def evidence_links(fields: dict[str, Any], reference: str) -> dict[str, Any]:
         and part in row["text"].lower()
         and any(n in row["text"] for n in names)
     ]
+    # Capture metadata may be missing: that statement is already headed for review, and the
+    # review item still has to be recorded, so a missing field is kept as null.
+    capture = fields.get("photo") or {}
     photo = {
         "photo": reference,
-        "photo_path": fields["photo"]["path"],
-        "photo_asset": fields["photo"]["asset"],
-        "photo_taken": fields["photo"]["taken"],
+        "photo_path": capture.get("path"),
+        "photo_asset": capture.get("asset"),
+        "photo_taken": capture.get("taken"),
     }
     return {
         "photo_shows": dict(photo),

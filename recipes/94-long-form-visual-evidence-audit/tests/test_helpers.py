@@ -110,9 +110,9 @@ def test_every_scene_can_be_redrawn_from_its_manifest_entry():
 def test_the_report_is_generated_from_its_parameters_and_its_key_is_pinned():
     report = helpers.build_report(REPORT)
     assert helpers.build_report(copy.deepcopy(REPORT)) == report
-    assert len(report.text) == 40112 and len(report.entries) == 424
+    assert len(report.text) == 40105 and len(report.entries) == 424
     assert report.statement["entry"] == "E-0382" and report.statement["date"] == "2026-03-13"
-    assert report.statement["text"] == "Belt guard on PUMP-07 is fitted and both fixings are tight."
+    assert report.statement["text"] == "Belt guard on PUMP-07 is fitted over the belt drive."
     assert report.evidence_entry == "E-0213"
     evidence = next(row for row in report.entries if row["entry"] == "E-0213")
     assert "bay 3 circulation pump" in evidence["text"] and "PUMP-07" not in evidence["text"]
@@ -121,7 +121,7 @@ def test_the_report_is_generated_from_its_parameters_and_its_key_is_pinned():
     assert set(state) == {"report", "statement", "photo"}
     assert state["statement"] == {"entry": "E-0382", "text": report.statement["text"]}
     key = key_of(fields())
-    assert key == "46af110e5fc6cecf36452558111d62268a33ba3ca51fba0d16de5747a64548a6"
+    assert key == "18cfab153dc5deb789b1da05a9a5be3031ae25de2c0a2e9741cd418602295c4a"
     assert key_of(fields({"seed": 6})) != key
     assert key_of(fields({"target_characters": 41000})) != key
 
@@ -133,7 +133,7 @@ def test_a_report_grows_to_its_target_and_its_size_is_characters_and_bytes():
     state, questions, _assets = helpers.build_request(fields(), RECIPE)
     size = helpers.request_size(state, questions)
     assert set(size) == {"characters", "utf8_bytes"}
-    assert size["characters"] >= 40112 and size["utf8_bytes"] >= size["characters"]
+    assert size["characters"] >= 40105 and size["utf8_bytes"] >= size["characters"]
 
 
 def test_report_parameters_are_checked():
@@ -286,10 +286,27 @@ def test_dispatch_writes_literal_findings_and_reviews_and_never_executes():
     links = entry["payload"]["evidence_links"]["record_supports"]
     assert links["statement_entry"] == "E-0382"
     assert links["entries_naming_asset_and_part"] == ["E-0213"]
-    assert links["report_characters"] == 40112 and links["report_utf8_bytes"] == 40112
+    assert links["report_characters"] == 40105 and links["report_utf8_bytes"] == 40105
     item = queue.to_dicts()[0]
     assert item["reason"] == "photograph is of another asset"
     assert item["item"]["evidence_links"]["photo_shows"]["photo"].startswith("image:sha256:")
+
+
+@pytest.mark.parametrize("missing", ["asset", "taken"])
+def test_a_statement_with_missing_capture_metadata_still_reaches_the_review_queue(missing):
+    queue, log = ReviewQueue(), ActionLog()
+    result = SimpleNamespace(
+        answers=answers((0.94, 0.04, 0.91)), to_dict=lambda: {"answers": "kept"}
+    )
+    broken = fields()
+    del broken["photo"][missing]
+    decided = helpers.audit("x3", broken, result.answers, 0.5)
+    assert (decided.outcome, decided.reason) == ("review", "incomplete photograph metadata")
+    helpers.dispatch(decided, result, broken, queue, log)
+    assert len(log) == 0 and len(queue) == 1
+    item = queue.to_dicts()[0]
+    assert item["reason"] == "incomplete photograph metadata"
+    assert item["item"]["evidence_links"]["photo_shows"][f"photo_{missing}"] is None
 
 
 def test_stored_answers_are_not_all_right():
