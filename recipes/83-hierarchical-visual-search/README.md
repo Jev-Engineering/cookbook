@@ -41,7 +41,7 @@ python tools/execute_notebook.py recipes/83-hierarchical-visual-search
 pytest recipes/83-hierarchical-visual-search
 ```
 
-The notebook runs from this folder with no network and no API key, replaying `fixtures/` and reading the images in `assets/`. `build_fixtures.py` draws those images and writes `assets-manifest.json`, which records where each came from, its licence and what it is attested not to be ([docs/fixtures.md](../../docs/fixtures.md#image-provenance-manifest)); [docs/vision.md](../../docs/vision.md) covers loading images and Box answers. The tiles and close-ups are not saved: Python cuts them from those pictures on every run, and their PNG bytes are part of each request's replay key.
+The notebook runs from this folder with no network and no API key, replaying `fixtures/` and reading the images in `assets/`. `build_fixtures.py` draws those images and writes `assets-manifest.json`, which records where each came from, its licence and what it is attested not to be ([docs/fixtures.md](../../docs/fixtures.md#image-provenance-manifest)); [docs/vision.md](../../docs/vision.md) covers loading images and Box answers. The tiles and close-ups are not saved: Python cuts them from those pictures on every run, and their PNG bytes are part of each request's replay key. So replay needs a PNG encoder that writes the same bytes as the one the fixtures were recorded with: the constraints install below pins the Pillow the fixtures were recorded with, whose PyPI wheel links a classic zlib (see `bytes_are_canonical` in `jev_cookbook.synthetic_images`). An encoder that compresses differently, such as a Pillow linked to zlib-ng, makes every tile and close-up miss replay, while the full pictures, read from `assets/`, still match.
 
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
@@ -53,10 +53,11 @@ notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does
 
 Live calls are opt-in and change nothing but the backend. Install the SDK
 (`pip install -e ".[live]"`) and set `TYPESAFE_API_KEY`, `JEV_COOKBOOK_LIVE=1` and
-`JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
-of this repository), or record answers with the recorder described in
-[docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
-and always runs offline.
+`JEV_COOKBOOK_LIVE_MODEL=jev-1.14.0`: the close-up step asks a Box question, and Box needs that
+pinned model, so the live backend refuses `jev-latest` and `jev-preview` here. Then open
+`notebook.ipynb` from this folder in Jupyter (not a dependency of this repository), or record
+answers with the recorder described in [docs/live.md](../../docs/live.md).
+`tools/execute_notebook.py` removes those variables on purpose and always runs offline.
 
 Every picture's search stops as soon as a rule decides, after its first, second or third step,
 so a live answer that differs from the committed one can lengthen or shorten the run. The first

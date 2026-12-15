@@ -356,6 +356,15 @@ def gold_label(canvas):
     return drawn.label() if drawn else si.absent_label()
 
 
+def _frozen_gate(pool):
+    """The gate the notebook freezes for ``pool``: ``helpers.NO_GATE`` when the pool is empty or
+    no confidence has only right answers at or above it, as in its python-rule cell."""
+    try:
+        return select_confidence_threshold(*pool, target_accuracy=GATE_ACCURACY)
+    except ValueError:
+        return helpers.NO_GATE
+
+
 def simulate(rows, *, canvases=None):
     """Search every row as the notebook does; return ``(keys per row, responses per row)``."""
     if canvases is None:
@@ -376,12 +385,8 @@ def simulate(rows, *, canvases=None):
     validation = by_split.get("validation", [])
     searches = run(validation, 0.0, 0.0)
     labels = [gold_label(canvases[index]) for index in validation]
-    tile_gate = select_confidence_threshold(
-        *helpers.tile_pool(searches, labels), target_accuracy=GATE_ACCURACY
-    )
-    box_gate = select_confidence_threshold(
-        *helpers.box_pool(searches, labels), target_accuracy=GATE_ACCURACY
-    )
+    tile_gate = _frozen_gate(helpers.tile_pool(searches, labels))
+    box_gate = _frozen_gate(helpers.box_pool(searches, labels))
     run(by_split.get("test", []), tile_gate, box_gate)
     run(by_split.get("demo", []), 0.0, 0.0)
     return keys, responses

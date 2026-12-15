@@ -91,13 +91,16 @@ def frozen_gates():
     validation = [e for e in load_inputs(RECIPE) if e.split == "validation"]
     searches = [helpers.search(backend, e.fields["image"], 0.0, 0.0) for e in validation]
     gold_labels = [labels[e.id] for e in validation]
-    tile_gate = select_confidence_threshold(
-        *helpers.tile_pool(searches, gold_labels), target_accuracy=1.0
+
+    def frozen(pool):
+        try:
+            return select_confidence_threshold(*pool, target_accuracy=1.0)
+        except ValueError:  # an empty pool, or no confidence with only right answers above it
+            return helpers.NO_GATE
+
+    return frozen(helpers.tile_pool(searches, gold_labels)), frozen(
+        helpers.box_pool(searches, gold_labels)
     )
-    box_gate = select_confidence_threshold(
-        *helpers.box_pool(searches, gold_labels), target_accuracy=1.0
-    )
-    return tile_gate, box_gate
 
 
 # -- questions -------------------------------------------------------------------------------
