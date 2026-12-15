@@ -48,7 +48,7 @@ UNKNOWN = "unknown"
 ANSWERED, REVIEW = "answered", "review"  # what decide_symbol returns
 
 # The two parts of a drawn symbol, in the order the gold rule compares them.
-ATTRIBUTES = ("layout", "body")
+SYMBOL_PARTS = ("layout", "body")
 
 # How far the crop reaches past the proposed window on each side, as a fraction of its size.
 CROP_MARGIN = 0.25
@@ -136,8 +136,8 @@ def candidates(visible: Mapping[str, str | None]) -> list[str]:
     when the crop does not hold the whole body. A symbol is a candidate when its layout is the
     one seen and its body is the one seen, or the body is not visible.
     """
-    if set(visible) != set(ATTRIBUTES):
-        raise ValueError(f"visible must name exactly {ATTRIBUTES}, got {sorted(visible)}")
+    if set(visible) != set(SYMBOL_PARTS):
+        raise ValueError(f"visible must name exactly {SYMBOL_PARTS}, got {sorted(visible)}")
     if visible["layout"] is None:
         raise ValueError("the layout of a drawn symbol is always visible in its crop")
     return [
