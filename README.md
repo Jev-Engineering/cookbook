@@ -1,3 +1,13 @@
+<!-- showcase:banner:start -->
+<p align="center">
+  <img src="docs/images/banner.png" alt="cookbook by Jev Engineering" width="100%">
+</p>
+<!-- showcase:banner:end -->
+
+<!-- showcase:nav:start -->
+**Jev Engineering** · [All repositories](https://github.com/Jev-Engineering) · [Docs](docs/) · [Contributing](CONTRIBUTING.md) · [Security](https://github.com/Jev-Engineering/.github/blob/main/SECURITY.md)
+<!-- showcase:nav:end -->
+
 <p align="center">
   <img src="assets/banner.png" alt="Pink banner in the style of a retro desktop: the title Jev Cookbook, the line 100 notebook recipes for typed decisions, five small chips reading +choice, +noul, +score, +box and +python in control, and windows labelled Choice, Noul, Score and Box showing an option list, a probability bar, a rubric chart and a rectangle drawn around a target, plus a Text + vision window reading 100 planned recipes, Offline first. Live opt-in." width="100%">
 </p>
@@ -9,9 +19,9 @@
 **100 notebook recipes for typed decisions with Jev, covering text and images, starting from a first `Choice` question.**
 
 <!-- catalog:progress:start -->
-![Recipes: 58 of 100 published](https://img.shields.io/badge/Recipes-58%20of%20100%20published-F386A1?style=flat-square&labelColor=1E1E1E) ![Status: in progress](https://img.shields.io/badge/Status-in%20progress-E551BA?style=flat-square&labelColor=1E1E1E) ![Categories: 15](https://img.shields.io/badge/Categories-15-F386A1?style=flat-square&labelColor=1E1E1E) ![Levels: 5](https://img.shields.io/badge/Levels-5-F386A1?style=flat-square&labelColor=1E1E1E)
+![Recipes: 62 of 100 published](https://img.shields.io/badge/Recipes-62%20of%20100%20published-F386A1?style=flat-square&labelColor=1E1E1E) ![Status: in progress](https://img.shields.io/badge/Status-in%20progress-E551BA?style=flat-square&labelColor=1E1E1E) ![Categories: 15](https://img.shields.io/badge/Categories-15-F386A1?style=flat-square&labelColor=1E1E1E) ![Levels: 5](https://img.shields.io/badge/Levels-5-F386A1?style=flat-square&labelColor=1E1E1E)
 <!-- catalog:progress:end -->
-![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-F386A1?style=flat-square&labelColor=1E1E1E) [![License: MIT](https://img.shields.io/badge/License-MIT-DEDEDE?style=flat-square&labelColor=1E1E1E)](LICENSE)
+![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-F386A1?style=flat-square&labelColor=1E1E1E) [![License: MIT](https://img.shields.io/badge/License-MIT-64748B?style=flat-square&labelColor=1E1E1E)](LICENSE)
 
 [Quick start](#quick-start) · [How a recipe works](#how-a-recipe-works) · [Decision types](#decision-types) · [Levels](#difficulty-levels) · [Categories](#browse-by-category) · [Recipes](#the-recipes) · [Sources](#sources) · [Contributing](#contributing)
 
@@ -237,12 +247,12 @@ Controlled optimization studies or closed-loop simulations requiring budgets, ba
 
 | # | Recipe | Category | Decision | Status |
 | :---: | --- | --- | --- | --- |
-| 53 | **Semantic feature discovery**<br>Judge text against externally proposed semantic features, select a feature set through a budgeted validation search, and evaluate the frozen downstream classifier on an untouched test set. | Evaluation & optimization | `Noul` + `Score` | Coming soon · [#53](https://github.com/Jev-Engineering/cookbook/issues/53) |
+| 53 | **Semantic feature discovery**<br>Judge text against externally proposed semantic features, select a feature set through a budgeted validation search, and evaluate the frozen downstream classifier on an untouched test set. | Evaluation & optimization | `Noul` + `Score` | [Open notebook](recipes/53-semantic-feature-discovery/notebook.ipynb) |
 | 54 | **Question and policy optimization**<br>Optimize Jev question wording, criteria, and decision thresholds with an external search loop, then compare frozen variants on an untouched test set. | Evaluation & optimization | `Choice` + `Noul` + `Score` | Coming soon · [#54](https://github.com/Jev-Engineering/cookbook/issues/54) |
 | 55 | **Adaptive model routing**<br>Use Jev judgments to drive a model-routing policy and compare quality, latency, and cost across traffic mixes while Python enforces budgets and fallback rules. | Evaluation & optimization | `Choice` + `Score` | Coming soon · [#55](https://github.com/Jev-Engineering/cookbook/issues/55) |
 | 56 | **Adversarial harness evaluation**<br>Evaluate Jev screening at input, retrieved-context, proposed-action, and output boundaries using adversarial replay while measuring attack success, false positives, and task completion. | Trust & security | `Noul` | [Open notebook](recipes/56-adversarial-harness-evaluation/notebook.ipynb) |
 | 57 | **Evidence graph updates**<br>Combine entity, relationship, and evidence judgments into a proposed graph update that Python validates and applies transactionally in a simulated store with replayable provenance. | Data quality & knowledge graphs | `Choice` + `Noul` | [Open notebook](recipes/57-evidence-graph-updates/notebook.ipynb) |
-| 58 | **Simulated process supervision**<br>Select supervisory responses to simulated PLC fault descriptions and telemetry while Python enforces interlocks and a separate controller handles timing and actuation. | Games & simulation | `Choice` + `Noul` | Coming soon · [#58](https://github.com/Jev-Engineering/cookbook/issues/58) |
+| 58 | **Simulated process supervision**<br>Select supervisory responses to simulated PLC fault descriptions and telemetry while Python enforces interlocks and a separate controller handles timing and actuation. | Games & simulation | `Choice` + `Noul` | [Open notebook](recipes/58-simulated-process-supervision/notebook.ipynb) |
 | 59 | **Observation and action selection**<br>Choose the next permitted observation and subsequent legal action in a partially observed game, then compare complete trajectories with a rule-based baseline. | Games & simulation | `Choice` | Coming soon · [#59](https://github.com/Jev-Engineering/cookbook/issues/59) |
 | 60 | **Factory production control**<br>Select bounded production goals and recovery actions from structured factory state while a Factorio-style simulator executes predefined action templates and measures throughput, stalls, and resource use. | Games & simulation | `Choice` + `Noul` + `Score` | Coming soon · [#60](https://github.com/Jev-Engineering/cookbook/issues/60) |
 
@@ -273,7 +283,7 @@ Context-sensitive matching, scoring, or verification with candidate sets and exp
 | 74 | **Material swatch matching**<br>Match a textile, paint, flooring, or material photograph to a controlled collection of visual swatches, with no-match and uncertain outcomes for appearance ambiguity. | Visual criteria & reference matching | `Choice` | Coming soon · [#422](https://github.com/Jev-Engineering/cookbook/issues/422) |
 | 75 | **Generated-art style consistency**<br>Score a generated illustration against separate art-direction criteria illustrated by a supplied moodboard, using explicit rubric levels and retaining each criterion score. | Visual criteria & reference matching | `Score` | Coming soon · [#423](https://github.com/Jev-Engineering/cookbook/issues/423) |
 | 76 | **Plant appearance matching**<br>Compare a plant photograph with labeled visual examples to suggest a candidate appearance group, including unknown for unsupported or ambiguous matches. | Visual criteria & reference matching | `Choice` | Coming soon · [#424](https://github.com/Jev-Engineering/cookbook/issues/424) |
-| 85 | **Door state transition detection**<br>Classify a door as opened, closed, unchanged, or uncertain across chronologically ordered PNG or JPEG frames sampled by Python. | Multiframe & temporal understanding | `Choice` | Coming soon · [#404](https://github.com/Jev-Engineering/cookbook/issues/404) |
+| 85 | **Door state transition detection**<br>Classify a door as opened, closed, unchanged, or uncertain across chronologically ordered PNG or JPEG frames sampled by Python. | Multiframe & temporal understanding | `Choice` | [Open notebook](recipes/85-door-state-transition-detection/notebook.ipynb) |
 | 86 | **Object arrival/departure detection**<br>Determine whether a specified package, vehicle, or other object appeared, disappeared, remained, or is uncertain across ordered still frames of a scene. | Multiframe & temporal understanding | `Choice` | Coming soon · [#430](https://github.com/Jev-Engineering/cookbook/issues/430) |
 
 #### Multimodal level 3 · Intermediate
@@ -285,7 +295,7 @@ Multiple judgments or stages, structured evidence, deterministic composition, an
 | 62 | **Visual regression detection**<br>Compare before-and-after screenshots for missing elements, misalignment, clipping, and other predefined visual changes, then score each change against an explicit severity rubric. | Image understanding & visual judgments | `Noul` + `Score` | [Open notebook](recipes/62-visual-regression-detection/notebook.ipynb) |
 | 63 | **Manufacturing defect inspection**<br>Check synthetic product photographs for scratches, dents, missing components, and incorrect assembly with independent judgments and a defined defect-severity rubric. | Image understanding & visual judgments | `Noul` + `Score` | Coming soon · [#412](https://github.com/Jev-Engineering/cookbook/issues/412) |
 | 64 | **Field maintenance photo triage**<br>Classify predefined equipment conditions in maintenance photographs and independently flag visible corrosion, leaks, or disconnected cabling for a simulated review queue. | Image understanding & visual judgments | `Choice` + `Noul` | Coming soon · [#413](https://github.com/Jev-Engineering/cookbook/issues/413) |
-| 65 | **Retail shelf compliance**<br>Compare shelf photographs with an approved planogram image using independent checks for misplaced or missing product groups while Python combines the findings. | Image understanding & visual judgments | `Noul` | Coming soon · [#414](https://github.com/Jev-Engineering/cookbook/issues/414) |
+| 65 | **Retail shelf compliance**<br>Compare shelf photographs with an approved planogram image using independent checks for misplaced or missing product groups while Python combines the findings. | Image understanding & visual judgments | `Noul` | [Open notebook](recipes/65-retail-shelf-compliance/notebook.ipynb) |
 | 67 | **Product finish verification**<br>Compare a product photograph with a visual reference using separate color, material, and finish checks and explicit similarity rubrics under controlled imaging conditions. | Image understanding & visual judgments | `Noul` + `Score` | Coming soon · [#416](https://github.com/Jev-Engineering/cookbook/issues/416) |
 | 68 | **Visual accessibility screening**<br>Flag apparent text clipping, low contrast, crowding, and overlapping UI components with independent screenshot judgments to identify candidates for further accessibility testing. | Image understanding & visual judgments | `Noul` | Coming soon · [#417](https://github.com/Jev-Engineering/cookbook/issues/417) |
 | 77 | **Visual browser element locator**<br>Locate a named button, form input, or menu item in a screenshot and check target presence before Python draws the rectangle and previews a simulated browser action. | Bounding boxes & spatial reasoning | `Box` + `Noul` | [Open notebook](recipes/77-visual-browser-element-locator/notebook.ipynb) |
@@ -299,7 +309,7 @@ Multiple judgments or stages, structured evidence, deterministic composition, an
 | 90 | **Assembly progression recognition**<br>Identify the predefined assembly stage reached in a chronological photograph sequence, retaining unknown or inconsistent outcomes for review. | Multiframe & temporal understanding | `Choice` | Coming soon · [#433](https://github.com/Jev-Engineering/cookbook/issues/433) |
 | 91 | **Sports action phase recognition**<br>Classify a short ordered still-image sequence as preparation, execution, recovery, or an unrecognized movement using supplied phase definitions. | Multiframe & temporal understanding | `Choice` | Coming soon · [#434](https://github.com/Jev-Engineering/cookbook/issues/434) |
 | 92 | **Video highlight candidate detection**<br>Score frame sequences for separately defined highlight signals such as visible reactions or unusual scene changes while Python samples video and maps candidate windows to timestamps. | Multiframe & temporal understanding | `Score` | Coming soon · [#435](https://github.com/Jev-Engineering/cookbook/issues/435) |
-| 93 | **Image-grounded bug report verification**<br>Check whether a screenshot supports each claimed bug symptom using the description, error logs, and expected behavior, preserving evidence links for a simulated review queue. | Multimodal & long context | `Noul` | Coming soon · [#436](https://github.com/Jev-Engineering/cookbook/issues/436) |
+| 93 | **Image-grounded bug report verification**<br>Check whether a screenshot supports each claimed bug symptom using the description, error logs, and expected behavior, preserving evidence links for a simulated review queue. | Multimodal & long context | `Noul` | [Open notebook](recipes/93-image-grounded-bug-report-verification/notebook.ipynb) |
 
 #### Multimodal level 4 · Advanced
 
@@ -308,9 +318,9 @@ Stateful workflows, provenance, adversarial cases, model calibration, or several
 | # | Recipe | Category | Decision | Status |
 | :---: | --- | --- | --- | --- |
 | 80 | **Game HUD perception**<br>Identify and locate a requested energy meter, card, action button, or enemy indicator in a synthetic screenshot of an invented, unbranded deck-building game HUD, with absent and ambiguous outcomes before any simulated action. | Bounding boxes & spatial reasoning | `Box` + `Choice` | Coming soon · [#406](https://github.com/Jev-Engineering/cookbook/issues/406) |
-| 83 | **Hierarchical visual search**<br>Select among Python-generated image tiles, retaining no-match and uncertain outcomes, then progressively localize a small target while Python maps the final rectangle back to the full image. | Bounding boxes & spatial reasoning | `Choice` + `Box` | Coming soon · [#407](https://github.com/Jev-Engineering/cookbook/issues/407) |
+| 83 | **Hierarchical visual search**<br>Select among Python-generated image tiles, retaining no-match and uncertain outcomes, then progressively localize a small target while Python maps the final rectangle back to the full image. | Bounding boxes & spatial reasoning | `Choice` + `Box` | [Open notebook](recipes/83-hierarchical-visual-search/notebook.ipynb) |
 | 84 | **Bounding-box self-verification**<br>Check target presence, localize it, and ask independent questions about whether it continues past each crop edge so Python can adjust the rectangle within fixed retry and size limits. | Bounding boxes & spatial reasoning | `Box` + `Noul` | Coming soon · [#429](https://github.com/Jev-Engineering/cookbook/issues/429) |
-| 94 | **Long-form visual evidence audit**<br>Compare inspection photographs with individual statements in an extended report or maintenance history using opt-in long context while Python preserves evidence provenance and review outcomes. | Multimodal & long context | `Noul` | Coming soon · [#437](https://github.com/Jev-Engineering/cookbook/issues/437) |
+| 94 | **Long-form visual evidence audit**<br>Compare inspection photographs with individual statements in an extended report or maintenance history using opt-in long context while Python preserves evidence provenance and review outcomes. | Multimodal & long context | `Noul` | [Open notebook](recipes/94-long-form-visual-evidence-audit/notebook.ipynb) |
 | 95 | **AI livestream overlay verification**<br>Compare gameplay frames and recorded agent state with displayed strategy, phase, and action overlays to flag unsupported status claims in a simulated livestream review. | Multimodal & long context | `Noul` | Coming soon · [#409](https://github.com/Jev-Engineering/cookbook/issues/409) |
 | 96 | **Multilingual visual instruction verification**<br>Classify whether synthetic drawings of signage support instructions across languages, comparing pinned Jev 1.13 and 1.14 versions on identical labeled tasks with an uncertain outcome. | Multimodal & long context | `Choice` | Coming soon · [#438](https://github.com/Jev-Engineering/cookbook/issues/438) |
 | 97 | **Photo-based equipment troubleshooting**<br>Combine a photographed symptom, equipment model information, and a long troubleshooting manual to select candidate diagnostic checks from a supplied catalog for simulated review. | Multimodal & long context | `Choice` | Coming soon · [#439](https://github.com/Jev-Engineering/cookbook/issues/439) |
@@ -370,6 +380,32 @@ The use cases are proposed applications. Their ranks are curriculum judgments, n
 Recipes are built against one contract, described in [CONTRIBUTING.md](CONTRIBUTING.md): offline by default, synthetic fixtures, Python in control of every side effect, and no quality claim without a measured run. Progress is tracked in [issues](https://github.com/Jev-Engineering/cookbook/issues) and [milestones](https://github.com/Jev-Engineering/cookbook/milestones), with each recipe's assigned issue recorded in its catalog entry (`issue` is null until one is assigned). A recipe's rank is not its issue number; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <p align="center">
-<sub>An independent project by <a href="https://github.com/Jev-Engineering">Jev-Engineering</a> · Steward: Complete Tech LLC · MIT licensed<br>
+<sub>An independent project by <a href="https://github.com/Jev-Engineering">Jev-Engineering</a> · Steward: CompleteTech LLC · MIT licensed<br>
 Not an official TypeSafe AI publication. The pink, ink and pixel-window styling is a nod to <a href="https://typesafe.ai">typesafe.ai</a>; Jev, System One and TypeSafe are their respective owner's names.</sub>
 </p>
+
+## License
+
+<!-- showcase:license -->
+<!-- showcase:license:sha256=1e1da3e1b8f3b1434745e8bb2b65c4b9646d9e9805dee9275d59268bfda85bc4 -->
+<!-- showcase:license:body:start -->
+Code and documentation are licensed under the MIT License; see `LICENSE`.
+<!-- showcase:license:body:end -->
+
+<!-- showcase:credit:start -->
+<!-- generated-by: github-showcase-skill v=1.0.0 std=ct-std-v1 -->
+<p align="center"><sub>README styled with <a href="https://github.com/CompleteTech-Skills/github-showcase-skill">github-showcase-skill</a> by CompleteTech LLC · <a href="https://github.com/CompleteTech-Skills/github-showcase-skill#quick-start">Get the skill</a></sub></p>
+<!-- showcase:credit:end -->
+
+<!-- showcase:footer:start -->
+<p align="center">
+  <a href="https://www.complete.tech">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CompleteTech-Skills/github-showcase-skill/main/assets/brand/logo-dark.png">
+      <img src="https://raw.githubusercontent.com/CompleteTech-Skills/github-showcase-skill/main/assets/brand/logo.png" alt="CompleteTech LLC" width="200">
+    </picture>
+  </a>
+  <br>
+  Built by <a href="https://www.complete.tech">CompleteTech LLC</a> · Innovation at Every Integration
+</p>
+<!-- showcase:footer:end -->
