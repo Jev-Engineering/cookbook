@@ -258,7 +258,18 @@ the README and every markdown cell for them:
   shuffled recipe offered as evidence about the model, and those stay the reviewer's job.
 - A metric that is perfect by construction, printed with its pipeline-check label and without
   saying that the fixtures or the selection force it. [CONTRIBUTING.md](../CONTRIBUTING.md), section 2,
-  defines "cannot come out otherwise" and lists the three signs to look for by hand.
+  defines "cannot come out otherwise" and lists the three signs to look for by hand. The recipe
+  guard check `metric_at_a_bound_is_explained` takes the first sign only: a metric printed exactly
+  at a bound (`1.0000` or `0.0000` at any precision, `100%` or `0%`) must be explained, on its own
+  output line or in the nearest markdown either side of its cell, in the words section 2 lists.
+  It does not see a table whose metric names sit only in a header row, an abbreviated metric
+  (`P=`, `R=`), a figure, or a line labelled as a selection step (that one is
+  [recipe-template.md](recipe-template.md)'s "A number the selection forces says so"), and it
+  cannot tell whether the explanation it finds is true or is about that number. The other two
+  signs, a label whose every flip changes no composed outcome and a per-label score that no stored
+  answer makes wrong, would need each recipe's own rule run over flipped answers, which the guard
+  cannot do generically; when such a score is perfect the check reads it at `1.0000`, and anywhere
+  else it stays the reviewer's.
 - A composed coverage, accuracy or risk that a Python check dominates (it fixes the outcome of most
   of the rows counted as answered), reported with no split over the rows whose outcome the model's
   answer decided, no decision-level comparison with its baselines, or a baseline figure that cannot

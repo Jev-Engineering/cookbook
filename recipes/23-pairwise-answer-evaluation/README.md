@@ -48,17 +48,16 @@ Live calls are opt-in and change nothing but the backend. Install the SDK
 `JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
 of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
-and always runs offline.
+and always runs offline. Never put a key in a notebook or a fixture.
 
-Every comparison needs two calls, not one: the two candidates in one order, then the same two
-with the order swapped. This notebook makes exactly 82 calls in live mode (two for each of the
-41 comparisons in `fixtures/`, including the two `demo` ones shown up close), and no other: each
-request is cached by comparison id and order, so an answer shown earlier and scored again later
-is never requested twice. 82 is well above the live backend's default request budget of 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)); every attempt counts
-against that budget, including each retry, so set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=82` or higher
-before running this notebook live, or it stops partway through with `BudgetExceeded`. Never put a
-key in a notebook or a fixture.
+Every comparison needs two requests, not one: the two candidates in one order, then the same two
+with the order swapped. Both orders are asked for every comparison in `fixtures/`, including the
+`demo` ones shown up close, and each request is cached by comparison id and order, so an answer
+shown earlier and scored again later is never requested twice.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **82** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=82` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 

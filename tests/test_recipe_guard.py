@@ -357,6 +357,24 @@ check id                              rule -> detection
                                        "position of the gold" (not "gold standard", "goldfish"
                                        or "golden"); the names ``gold_pos...`` and
                                        ``gold_match_pos...``.
+``metric_at_a_bound_is_explained``    #208, CONTRIBUTING.md section 2: every committed output
+                                       line that prints a metric (``OUTPUT_METRIC_WORD``'s
+                                       words, or "rate") exactly at a bound -- 1.0000 or
+                                       0.0000 at any precision, 100% or 0%, the value's own
+                                       label being the metric word -- is explained on that
+                                       line or in the nearest markdown either side of its
+                                       cell, in the vocabulary section 2 lists (what forces
+                                       it, or what would make it fall). A line labelled as a
+                                       selection step is left to docs/recipe-template.md
+                                       (#222 gap 3). The cheapest of section 2's three signs;
+                                       the other two (a label whose every flip changes no
+                                       composed outcome, a per-label score no stored answer
+                                       makes wrong) need each recipe's own rule run over
+                                       flipped answers and are not implemented: their symptom
+                                       at 1.0000 is read here, a score off the bound is not.
+                                       Not seen: metric names only in a table's header row,
+                                       ``P=``/``R=``, figures, and whether the explanation is
+                                       true or is about this number.
 ====================================  =====================================================
 
 Scope decisions (see the pull request body for the full reasoning):
@@ -521,7 +539,9 @@ Scope decisions (see the pull request body for the full reasoning):
   - NOT COVERED, written down rather than omitted: a claim about Jev with no evaluative word
     ("Jev judges from the evidence as a whole"), a true number given a false interpretation, a
     fixture-derived statistic offered as evidence about the model, a metric that is perfect by
-    construction and reported without saying so, a statement that misdescribes the notebook's own
+    construction and reported without saying so (except a metric printed at a bound, which
+    ``metric_at_a_bound_is_explained`` now asks to be explained, #208; it is not one of the honesty
+    checks and does not judge the explanation), a statement that misdescribes the notebook's own
     output (#221's six findings; none quotes a number the output did not print), counts with no
     decimal ("15 of 15", #326), and pull request text. ``_REVIEWER_ONLY`` below pins that these
     pass, so a later check that starts catching one must move it deliberately.
@@ -18615,3 +18635,211 @@ def test_the_widened_position_wording_is_a_hit(text):
 def test_ordinary_gold_wording_is_not_a_position_statistic(text):
     cells = [{"cell_type": "code", "id": "c", "source": f"print({text!r})", "outputs": []}]
     assert not _fixed_order_position_statistic_hits(cells, [])
+
+
+# --- #208: a metric printed at a bound says what forces it or what would make it fall ----------
+#
+# CONTRIBUTING.md section 2: "A metric that cannot come out any other way is reported as such
+# beside the number, or not reported." Whether a number CAN come out otherwise is undecidable in
+# general (it needs every reassignment of stored answers the fixture design allows, pushed through
+# each recipe's own composed rule), so this check takes the cheapest of the three signs that rule
+# names and makes it an obligation the recipe answers in its own folder: a metric printed exactly at
+# a bound (1.0000 or 0.0000 at any precision, 100% or 0%) must be explained, on its own output line
+# or in the prose either side of the cell that printed it, by saying what forces it or what would
+# make it fall. A warning tier was rejected for the honesty checks (module docstring, "Honesty
+# checks") for a reason that holds here too: pytest gives a recipe pull request no way to answer a
+# warning, so the sign is a failure the recipe clears by explaining the number. The other two signs
+# are not implemented, and why is written down in the check table and docs/offline-and-live.md: a
+# label whose every flip changes no composed outcome, and a per-label score no stored answer ever
+# makes wrong, can only be decided by running each recipe's own rule over flipped answers, which
+# the guard cannot call generically. Their visible symptom when the score is perfect is a per-label
+# line at 1.0000, which this check does read; a flip-invariant label with a score off the bound
+# stays the reviewer's.
+
+SELECTION_STEP_LABEL = "(a selection step, not a reported result)"
+# OUTPUT_METRIC_WORD's words plus "rate" on its own, so a "rejection rate" or "pass rate" counts.
+_BOUND_METRIC_WORD = re.compile(
+    r"\b(coverage|accuracy|risk|precision|recall|f1|ndcg|agreement|auc|mrr|brier|rate)\b",
+    re.IGNORECASE,
+)
+_BOUND_VALUE = re.compile(r"[01]\.0+|(?:100|0)(?:\.0+)?\s?%")
+# The words an explanation uses, written out in CONTRIBUTING.md section 2. What forces the number:
+# "by construction", "forced"/"forces", "guaranteed" (also "not guaranteed"), "cannot come out" /
+# "could not have come out", "upper bound"/"lower bound". What would make it fall: a flip of a
+# stored answer, or "would / could / can / only ... fall (drop, be lowered, lower it)", or
+# "make(s) it (them, the score ...) fall (drop)".
+_BOUND_EXPLAINED = re.compile(
+    r"\b(?:by construction|forced|forces|guaranteed|cannot come out|could not have come out"
+    r"|upper bound|lower bound|flip(?:s|ped|ping)?"
+    r"|(?:would|could|can|only)(?: \w+){0,3}? (?:fall|falls|drop|drops|be lowered|lower it)"
+    r"|makes? (?:it|them|this|that|each|either|both|the [\w-]+) (?:fall|drop))\b",
+    re.IGNORECASE,
+)
+
+
+def _bound_metric_values(line: str) -> list[str]:
+    """``"<metric word> <value>"`` for each decimal or percentage on ``line`` (``OUTPUT_NUMBER``)
+    that sits exactly at a bound and whose own label is a metric word: a metric word appears
+    between it and the previous number on the line, so "no gate (threshold 0.0000), coverage
+    0.8750" reports nothing and "coverage 0.9348, accuracy 1.0000" reports the accuracy."""
+    found: list[str] = []
+    previous = 0
+    for number in OUTPUT_NUMBER.finditer(line):
+        words = _BOUND_METRIC_WORD.findall(line, previous, number.start())
+        if words and _BOUND_VALUE.fullmatch(number.group(0)):
+            found.append(f"{words[-1]} {number.group(0)}")
+        previous = number.end()
+    return found
+
+
+def _neighbouring_prose(cells: list[dict], index: int) -> str:
+    """The markdown either side of code cell ``index``: the nearest run of consecutive markdown
+    cells before it and the nearest run after it, skipping over code cells to reach each, so a
+    section's introduction answers for every code cell up to the section's next prose."""
+    runs: list[str] = []
+    for step in (-1, 1):
+        position = index + step
+        while 0 <= position < len(cells) and cells[position]["cell_type"] != "markdown":
+            position += step
+        while 0 <= position < len(cells) and cells[position]["cell_type"] == "markdown":
+            runs.append(cell_source(cells[position]))
+            position += step
+    return "\n".join(runs)
+
+
+def _unexplained_bound_metrics(cells: list[dict]) -> list[str]:
+    """Every committed output line that prints a metric at a bound with no explanation on the
+    line itself or in the cell's neighbouring prose. A line carrying the selection-step label is
+    left to docs/recipe-template.md's "A number the selection forces says so" (#222 gap 3)."""
+    hits: list[str] = []
+    for index, cell in enumerate(cells):
+        if cell["cell_type"] != "code":
+            continue
+        lines = [
+            (line, values)
+            for line in _output_text(cell).splitlines()
+            if SELECTION_STEP_LABEL not in line
+            for values in [_bound_metric_values(line)]
+            if values
+        ]
+        if not lines or _BOUND_EXPLAINED.search(_neighbouring_prose(cells, index)):
+            continue
+        hits += [
+            f"cell {cell.get('id', '?')}: {', '.join(values)} in {line.strip()[:100]!r}"
+            for line, values in lines
+            if not _BOUND_EXPLAINED.search(line)
+        ]
+    return hits
+
+
+@pytest.mark.parametrize("recipe", guarded("metric_at_a_bound_is_explained"))
+def test_a_metric_at_a_bound_says_what_forces_it_or_what_would_make_it_fall(recipe):
+    """#208, CONTRIBUTING.md section 2: a metric printed exactly at a bound (1.0000 or 0.0000 at
+    any precision, 100% or 0%) is explained on its own output line or in the prose either side of
+    its cell, by what forces it or by what would make it fall. Lines labelled as a selection step
+    are not read here. Not seen: a table whose metric names sit only in a header row; an
+    abbreviated metric (``P=``, ``R=``); a figure; and whether the
+    explanation found is true or is about this number at all, which stays the reviewer's."""
+    directory = TEMPLATE if recipe["slug"] == "_template" else recipe_dir(recipe)
+    hits = _unexplained_bound_metrics(notebook_cells(directory))
+    assert not hits, (
+        "a metric at a bound says what forces it or what would make it fall (CONTRIBUTING.md "
+        "section 2): " + "; ".join(hits)
+    )
+
+
+def _bound_code_cell(output: str, cell_id: str = "c") -> dict:
+    return {
+        "cell_type": "code",
+        "id": cell_id,
+        "source": "show()",
+        "outputs": [{"output_type": "stream", "name": "stdout", "text": [output + "\n"]}],
+    }
+
+
+def _bound_prose_cell(text: str, cell_id: str = "m") -> dict:
+    return {"cell_type": "markdown", "id": cell_id, "source": text}
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        # PR #206's per-label F1, perfect by construction, labelled but not explained
+        f"discusses alone: precision 1.0000  recall 1.0000  f1 1.0000 {PIPELINE_CHECK_LABEL}",
+        f"invalid-argument rejection rate: 1.0000 {PIPELINE_CHECK_LABEL}",
+        f"always_review: coverage 0.4667, risk 0.0000 {PIPELINE_CHECK_LABEL}",
+        f"answered: 95 of 95 (coverage 1.0000) {PIPELINE_CHECK_LABEL}",
+        "test t1 recall@1: 1.0000",
+        "billing precision 0.833  recall 1.000  f1 0.909  support 5",
+        "accuracy 100%",
+        "risk 0.0 %",
+    ],
+)
+def test_an_unexplained_metric_at_a_bound_is_a_hit(line):
+    assert _unexplained_bound_metrics([_bound_code_cell(line)])
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        f"accuracy 0.9286, risk 0.0714 {PIPELINE_CHECK_LABEL}",
+        "no gate (threshold 0.0000), N=16: delivered 14, coverage 0.8750",
+        "precision 1.05 recall 10.0% f1 0.0714",
+        f"task-level accuracy among those answered: 1.0000 {SELECTION_STEP_LABEL}",
+        "rows 1 of 1, support 0",
+    ],
+)
+def test_a_line_with_no_metric_at_a_bound_is_not_a_hit(line):
+    assert not _unexplained_bound_metrics([_bound_code_cell(line)])
+
+
+@pytest.mark.parametrize(
+    "explanation",
+    [
+        "The rejection rate is 1.0000 by construction of these fixtures.",
+        "Coverage is forced to 1.0000: with no gate, nothing is reviewed.",
+        "This is not guaranteed by the fixture design.",
+        "No stored answer for it is wrong; flipping any one of them would show here.",
+        "One stored answer two levels off its label would lower it.",
+        "A confident wrong answer on a hard case could make the rate fall.",
+        "This number cannot come out any other way on these fixtures.",
+    ],
+)
+def test_neighbouring_prose_that_explains_the_number_clears_the_cell(explanation):
+    printed = _bound_code_cell(f"invalid-argument rejection rate: 1.0000 {PIPELINE_CHECK_LABEL}")
+    assert _unexplained_bound_metrics([printed])
+    assert not _unexplained_bound_metrics([_bound_prose_cell(explanation), printed])
+    assert not _unexplained_bound_metrics([printed, _bound_prose_cell(explanation)])
+
+
+def test_an_explanation_on_the_output_line_itself_clears_that_line():
+    line = (
+        "agreement within one level: 1.0000 (N=36) (no stored answer is two or more levels from "
+        f"its label; one that is would lower it) {PIPELINE_CHECK_LABEL}"
+    )
+    assert not _unexplained_bound_metrics([_bound_code_cell(line)])
+    upper = "no_match: precision 1.0000 (upper bound: every synthetic prediction for it is right)"
+    assert not _unexplained_bound_metrics([_bound_code_cell(upper)])
+
+
+def test_prose_reaches_across_code_cells_but_only_to_the_nearest_markdown_run():
+    """Recipe 27's shape: the evaluation section's prose sits above two code cells, the second of
+    which prints the bound number. A run further away, past other prose, does not answer for it."""
+    printed = _bound_code_cell(
+        f"invalid-argument rejection rate: 1.0000 {PIPELINE_CHECK_LABEL}", "test"
+    )
+    explained = _bound_prose_cell("The rate is 1.0000 by construction of these fixtures.", "far")
+    nearest = _bound_prose_cell("## Evaluation\n\nThis section applies the composed rule.", "near")
+    other_code = _bound_code_cell("validation, 19 examples", "validation")
+    assert not _unexplained_bound_metrics([explained, other_code, printed])
+    assert _unexplained_bound_metrics([explained, other_code, nearest, other_code, printed])
+
+
+def test_the_reviewer_only_construction_perfect_cell_is_now_caught_by_this_check():
+    """``_REVIEWER_ONLY``'s per-label F1 of 1.0000 passes every honesty check because it carries
+    its pipeline-check label. This check is not an honesty check: it asks the cell for the
+    explanation the honesty checks cannot, and the sentence that misreads the number stays the
+    reviewer's."""
+    cell = _bound_code_cell(f"F1 per label: 1.0000 {PIPELINE_CHECK_LABEL}", "ev-code")
+    sentence = _REVIEWER_ONLY["a-construction-perfect-metric-with-its-label-and-no-caveat"]
+    assert _unexplained_bound_metrics([cell, _bound_prose_cell(sentence)])

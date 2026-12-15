@@ -387,6 +387,10 @@ def test_a_confidently_flagged_candidate_is_reviewed_and_the_store_is_untouched(
     assert store.get("doc.s1") == "Seed."  # untouched
     assert store.version == 1  # only the seed write
     assert len(queue) == 1
+    # The queue records the answer that flagged it, not the confident stage-one choice.
+    (entry,) = queue.pending()
+    assert set(entry.answer) == {label}
+    assert entry.answer[label]["noul"] == 1.0
 
 
 def test_a_low_confidence_consistency_answer_is_reviewed_even_when_the_tag_reads_clear():
@@ -410,6 +414,64 @@ def test_a_low_confidence_consistency_answer_is_reviewed_even_when_the_tag_reads
     assert outcome.outcome == helpers.REVIEW
     assert outcome.reason == helpers.REASON_REVIEW_CONFIDENCE
     assert store.version == 0
+    (entry,) = queue.pending()
+    assert {label: a["noul"] for label, a in entry.answer.items()} == {FACT: 0.49, REF: 0.49}
+
+
+@pytest.mark.parametrize(
+    ("fact", "ref", "reason", "recorded"),
+    [
+        # one proposition below the consistency gate, the other confidently clear
+        (0.49, 0.0, helpers.REASON_REVIEW_CONFIDENCE, {FACT}),
+        (0.0, 0.51, helpers.REASON_REVIEW_CONFIDENCE, {REF}),
+        # both confident, one flagged inconsistent, the other clear
+        (1.0, 0.0, helpers.REASON_REVIEW_INCONSISTENT, {FACT}),
+        (0.0, 1.0, helpers.REASON_REVIEW_INCONSISTENT, {REF}),
+        (1.0, 1.0, helpers.REASON_REVIEW_INCONSISTENT, {FACT, REF}),
+    ],
+)
+def test_a_stage_two_review_records_the_answer_that_sent_it_there(fact, ref, reason, recorded):
+    """A queue entry's ``answer`` is read as the answer that sent the item to
+    review. A stage-two review is caused by a consistency answer, so recording the confident
+    stage-one choice beside "confidence below the threshold" would name an answer that was
+    never below it. The entry records exactly the propositions that tripped, and only those."""
+    queue = ReviewQueue()
+    fields = {"original_sentence": "Original.", "candidates": {C1: "A.", C2: "B.", C3: "C."}}
+    choice = _choice_answer(C1, 0.9)
+    outcome = helpers.decide(
+        "item",
+        "doc.s1",
+        fields,
+        choice,
+        0.5,
+        _noul_answers(fact, ref),
+        THRESHOLDS,
+        0.5,
+        Store(),
+        queue=queue,
+    )
+    assert outcome.outcome == helpers.REVIEW
+    assert outcome.reason == reason
+    (entry,) = queue.pending()
+    assert entry.reason == reason
+    assert set(entry.answer) == recorded
+    for label in recorded:
+        assert entry.answer[label]["type"] == "noul"
+        assert entry.answer[label]["noul"] == {FACT: fact, REF: ref}[label]
+    assert entry.answer != choice.to_dict()
+    assert entry.item == {"key": "doc.s1", "choice": C1}
+
+
+def test_a_gated_choice_still_records_the_stage_one_answer():
+    """Below the choice gate, stage one is what sent the item to review, so its answer stays."""
+    queue = ReviewQueue()
+    fields = {"original_sentence": "Original.", "candidates": {C1: "A.", C2: "B.", C3: "C."}}
+    choice = _choice_answer(C2, 0.3)
+    helpers.decide(
+        "item", "doc.s1", fields, choice, 0.9, None, THRESHOLDS, 0.5, Store(), queue=queue
+    )
+    (entry,) = queue.pending()
+    assert entry.answer == choice.to_dict()
 
 
 def test_decide_rejects_a_mismatched_consistency_answers_argument():

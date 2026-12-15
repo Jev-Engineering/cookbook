@@ -50,14 +50,14 @@ Live calls are opt-in and change nothing but the backend. Install the SDK
 `JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
 of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
-and always runs offline. The live backend's default request budget is 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)); every attempt counts
-against that budget, including each retry. In live mode this notebook makes exactly one call for
-each of the 43 examples in `fixtures/`, and no other (each sentence is decided once and the stored
-answer is reused wherever it is shown again). That is more than the live backend's default request
-budget of 25, so set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=43` or higher before running this notebook
-live, or it stops partway through with `BudgetExceeded`. Never put a key in a notebook, a fixture,
-or any other committed file.
+and always runs offline. Never put a key in a notebook, a fixture, or any other committed file.
+
+The notebook decides each sentence in `fixtures/` once and reuses the stored answer wherever it is
+shown again.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **43** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=43` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 
@@ -69,11 +69,11 @@ or any other committed file.
 
 The committed run replays 43 invented sentences about four target words with hand-written
 (synthetic) answers, some wrong on purpose. Two `validation` sentences are wrong: one at a
-moderate confidence (the threshold search on `validation` has to exclude it) and one a confident
-`keep_original` named at a low confidence (correctly caught by the gate). On `test`, two
-sentences are wrong at a confidence the frozen threshold does not catch, so the reported risk is
-non-zero: one names the wrong candidate, and one confidently answers `keep_original` when a real
-candidate fit — the fallback's own false-positive direction, which the `keep_original`
+moderate confidence (the threshold search on `validation` has to exclude it) and one answers
+`keep_original` at a low confidence when a real candidate fit (correctly caught by the gate). On
+`test`, two sentences are wrong at a confidence the frozen threshold does not catch, so the
+reported risk is non-zero: one names the wrong candidate, and one confidently answers
+`keep_original` when a real candidate fit — the fallback's own false-positive direction, which the `keep_original`
 [precision](../../docs/glossary.md#precision)/[recall](../../docs/glossary.md#recall) figures also report on. The share of selections inside each sentence's
 acceptable set, the precision and recall of `keep_original`, and the coverage, accuracy and risk
 of the frozen rule all check that the pipeline works; they say nothing about how Jev performs, how

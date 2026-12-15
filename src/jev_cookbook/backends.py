@@ -26,6 +26,7 @@ from ._canonical import (
     check_question_depth,
     plain_json,
 )
+from ._canonical import string_values as _string_values
 from .answers import (
     SYNTHETIC_MODEL,
     SYNTHETIC_SOURCE,
@@ -98,23 +99,6 @@ def _check_request(
             raise TypeError(f"question {name!r} must be Noul, Choice, Score or Box, got {type(q)}")
         checked[name] = q
     return plain_json(state, "state", max_depth=MAX_DEPTH), checked
-
-
-def _string_values(value: Any, *, include_keys: bool = False):
-    """Yield strings in traversal order, optionally including object keys before their values.
-
-    Only values can carry image references, so keys stay excluded by default.
-    """
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, Mapping):
-        for key, part in value.items():
-            if include_keys:
-                yield from _string_values(key, include_keys=True)
-            yield from _string_values(part, include_keys=include_keys)
-    elif isinstance(value, (list, tuple)):
-        for part in value:
-            yield from _string_values(part, include_keys=include_keys)
 
 
 def _check_assets(

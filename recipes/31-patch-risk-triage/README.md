@@ -6,7 +6,7 @@ Assess a small patch for separate authentication, input-validation, and data-los
 
 ## What it teaches
 
-Jev supplies three narrow judgments over one patch, sent together in one request: a typed `Noul` for "this patch weakens or bypasses an authentication check," a second for "this patch leaves external input unvalidated," and a third for "this patch risks permanent data loss." The fixtures cover every one of the eight combinations the three propositions can take, so every pair of them is exercised in all four of its own combinations — each alone, both at once, and neither — and include three lookalikes, one per concern: a patch that genuinely has that one concern, described next to a reassuring, specific-sounding comment (a ticket number, a claim that a gateway or the platform already handles it) that the diff itself does not actually show. Python owns everything else: a [business threshold](../../docs/glossary.md#business-threshold) chosen per concern (by [F1](../../docs/glossary.md#f1), on `validation`), one [confidence gate](../../docs/glossary.md#confidence-gate) shared by all three (chosen on their pooled decisions by a minimum-coverage objective, never a 1.0 [accuracy](../../docs/glossary.md#accuracy) target), and a single tested function, `helpers.review_priority`, that composes the three label decisions into one of three code-review priorities — `urgent`, `elevated` or `routine` — or an explicit [`review`](../../docs/glossary.md#review) outcome that lands in a simulated `ReviewQueue`, sorted least-confident first. The evaluation reports [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall) for each concern on its own, and, at the level of the whole patch, how often the composed code-review priority matches the patch's gold combination of concerns. `tests/test_helpers.py` proves all three concerns independently consequential directly, by flipping one stored decision at a time on real fixtures and checking the composed priority changes.
+Jev supplies three narrow judgments over one patch, sent together in one request: a typed `Noul` for "this patch weakens or bypasses an authentication check," a second for "this patch leaves external input unvalidated," and a third for "this patch risks permanent data loss." The fixtures cover every one of the eight combinations the three propositions can take, so every pair of them is exercised in all four of its own combinations — each alone, both at once, and neither — and include six lookalikes, two per concern: a patch that genuinely has that one concern, described next to a reassuring, specific-sounding comment (a ticket number, a claim that a gateway or the platform already handles it) that the diff itself does not actually show. Python owns everything else: a [business threshold](../../docs/glossary.md#business-threshold) chosen per concern (by [F1](../../docs/glossary.md#f1), on `validation`), one [confidence gate](../../docs/glossary.md#confidence-gate) shared by all three (chosen on their pooled decisions by a minimum-coverage objective, never a 1.0 [accuracy](../../docs/glossary.md#accuracy) target), and a single tested function, `helpers.review_priority`, that composes the three label decisions into one of three code-review priorities — `urgent`, `elevated` or `routine` — or an explicit [`review`](../../docs/glossary.md#review) outcome that lands in a simulated `ReviewQueue`, sorted least-confident first. The evaluation reports [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall) for each concern on its own, and, at the level of the whole patch, how often the composed code-review priority matches the patch's gold combination of concerns. `tests/test_helpers.py` proves all three concerns independently consequential directly, by flipping one stored decision at a time on real fixtures and checking the composed priority changes.
 
 **This recipe prioritises which patches a human reviewer looks at first. It is not a security scanner**: it finds nothing Python and Jev were not each explicitly asked to check, and a `routine` priority is not a statement that a patch is safe.
 
@@ -36,14 +36,14 @@ Live calls are opt-in and change nothing but the backend. Install the SDK
 `JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
 of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
-and always runs offline. The live backend's default request budget is 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)); every attempt counts
-against that budget, including each retry. In live mode this notebook makes exactly one call
-for each of the 40 examples in `fixtures/`, and no other (each patch is decided once, all three
-concerns together, and the stored answer is reused wherever it is shown again). That is more
-than the default budget, so set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=40` or higher before running this
-notebook live, or it stops partway through with `BudgetExceeded`. Never put a key in a notebook
-or a fixture.
+and always runs offline. Never put a key in a notebook or a fixture.
+
+Each patch in `fixtures/` is decided once, all three concerns together, and the stored answer is
+reused wherever it is shown again.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **40** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=40` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 
