@@ -130,23 +130,20 @@ def draw_frame(openness, nuisance, frame_index, variant):
 
 def scene_note(nuisance, frame_index):
     """This one frame's visible scene condition; never a change that a single frame cannot show."""
-    if nuisance == "light":
-        return ("normal brightness", "brightened to 115%", "brightened to 130%")[frame_index] + "; "
-    if nuisance == "dim":
-        return ("normal brightness", "darkened to 62%", "darkened to 40%")[frame_index] + "; "
-    if nuisance in ("shift", "large_shift"):
-        pan = frame_index * (5 if nuisance == "shift" else 18)
-        return (
-            f"scene drawn {pan} px further left than in the first frame (camera pan); "
-            if pan
-            else ""
-        )
+    if nuisance == "light" and frame_index:
+        return ("the whole scene is pale; ", "the whole scene is pale and washed out; ")[
+            frame_index - 1
+        ]
+    if nuisance == "dim" and frame_index:
+        return ("the whole scene is dim; ", "the whole scene is very dark; ")[frame_index - 1]
+    if nuisance == "large_shift" and frame_index == 2:
+        return "the picture at the left edge is partly cut off; "
     if nuisance == "outside":
         return (
             f"a dark-blue upright bar on the wall {25 + frame_index * 20} px from the left edge; "
         )
     if nuisance == "shadow" and frame_index > 0:
-        return "a shadow falls across the right part of the door; "
+        return "the right part of the door is much darker, with the panel outline still visible; "
     return ""
 
 
@@ -155,7 +152,7 @@ def door_state(openness):
         return "shut"
     if openness >= 0.7:
         return "open, a wide gap visible"
-    return "partly open, a narrow gap visible"
+    return "partly open, a gap visible"
 
 
 def describe(openness, nuisance, frame_index):
@@ -169,11 +166,11 @@ def describe(openness, nuisance, frame_index):
         )
     if nuisance == "partial":
         return (
-            "Invented scene mostly hidden by a green cabinet; only a hinge-side strip of a door "
-            f"shows, so no door state is visible; frame {frame_index}."
+            "Invented scene where a green cabinet hides most of the doorway; only a hinge-side "
+            f"strip of a door shows, so no door state is visible; frame {frame_index}."
         )
     return (
-        f"Invented door, {door_state(openness)} (panel openness {openness}); "
+        f"Invented door, {door_state(openness)}; "
         f"{scene_note(nuisance, frame_index)}frame {frame_index}."
     )
 

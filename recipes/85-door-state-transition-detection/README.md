@@ -38,7 +38,7 @@ the committed outputs exactly, use Python 3.14 and add `-c .github/constraints-n
 to the install.
 
 Image paths read from the fixtures must stay inside this recipe folder for requests, display
-and the pixel baseline; absolute paths, `..` escapes and symlinks are rejected.
+and the pixel baseline; absolute paths, and `..` segments or symlinks that resolve outside the folder, are rejected.
 
 The generator draws every PNG with Pillow; `assets-manifest.json` names its exact drawing
 parameters, byte hash, CC0 licence and attestations, and describes what each frame shows. There
@@ -76,6 +76,8 @@ Live calls are opt-in and change nothing but the backend. Install the SDK
 `notebook.ipynb` from this folder in Jupyter (not a dependency of this repository), or record
 answers with the recorder described in [docs/live.md](../../docs/live.md).
 `tools/execute_notebook.py` removes those variables on purpose and always runs offline.
+The setup cell pins `model="jev-1.14.0"`, so `JEV_COOKBOOK_LIVE_MODEL` is not used; edit that
+argument to try another versioned model.
 
 The request count and the image-copy totals are declared once in `request_budget.json`, and the
 notebook's final audit line prints them; the budget paragraph above is rendered by
