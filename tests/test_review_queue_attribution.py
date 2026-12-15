@@ -122,6 +122,7 @@ COVERED = {
     "78-signature-and-stamp-localization",
     "79-engineering-diagram-component-locator",
     "81-defect-localization",
+    "82-reference-guided-object-search",
 }
 
 
