@@ -1,0 +1,963 @@
+{
+  "0d2da6ae78769536257754c7bd85522b2c92f416d1efc111d9cd26cda4d8fbee": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 1.12,
+        "probabilities": {
+          "0": 0.03,
+          "1": 0.86,
+          "2": 0.07,
+          "3": 0.04
+        },
+        "confidence": 0.8200000000000001,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "11bac2dcf6c4f1501a305813b4ca527feb1b98861af7d04cf7c3ecafaabe13bf": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.73,
+        "probabilities": {
+          "0": 0.01,
+          "1": 0.02,
+          "2": 0.2,
+          "3": 0.77
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "185455621d934b43b746d99c44b5287762dd7d850bae88d0288adf38f90dd2c4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "232c0f5179391be387141c9b509102aa185008dc5395da4c8c269d158f88f94d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 0.18,
+        "probabilities": {
+          "0": 0.88,
+          "1": 0.08,
+          "2": 0.02,
+          "3": 0.02
+        },
+        "confidence": 0.8200000000000001,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2a43160273597c3c0e4a63a0d47cbda3e36449ce51c93a28a91803d08a481e06": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.8400000000000003,
+        "probabilities": {
+          "0": 0.01,
+          "1": 0.02,
+          "2": 0.09,
+          "3": 0.88
+        },
+        "confidence": 0.84,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "34236bdcc6cf3118e3230c143df99ea66aaf5323603aaa58d6cce3604b5cda5e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 1.1800000000000002,
+        "probabilities": {
+          "0": 0.04,
+          "1": 0.8,
+          "2": 0.1,
+          "3": 0.06
+        },
+        "confidence": 0.74,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "367fc7906895f94caaa9d8ab8a930344fe56c1830460c7b74f8df734d9f8960e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.75,
+        "probabilities": {
+          "0": 0.01,
+          "1": 0.08,
+          "2": 0.06,
+          "3": 0.85
+        },
+        "confidence": 0.75,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "42e293a6357241e1186b37333c97505d3edfae004c75b1790b90755551544520": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 1.26,
+        "probabilities": {
+          "0": 0.04,
+          "1": 0.74,
+          "2": 0.14,
+          "3": 0.08
+        },
+        "confidence": 0.6599999999999999,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "48d25ef68deaf3d2f1b55ea8b9f9f39200170ce3dd998a15f1b6a24823fb4bfd": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.44,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.05,
+          "2": 0.4,
+          "3": 0.53
+        },
+        "confidence": 0.43999999999999995,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "492fb73caf24870325705893a37480d3a64325d4ca8f55f5eb4068f81c30294e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 1.25,
+        "probabilities": {
+          "0": 0.1,
+          "1": 0.6,
+          "2": 0.25,
+          "3": 0.05
+        },
+        "confidence": 0.55,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "565089bb4219ab6e87f3cd1b18f1ea59279afdb9a85581858a882f118b4abc32": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 1.4,
+        "probabilities": {
+          "0": 0.08,
+          "1": 0.58,
+          "2": 0.2,
+          "3": 0.14
+        },
+        "confidence": 0.43999999999999995,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "59c6cb7d53d99a057932906de1d2730979b6f1b4964a6ec7ad4199f43f2f7499": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 0.42000000000000004,
+        "probabilities": {
+          "0": 0.66,
+          "1": 0.28,
+          "2": 0.04,
+          "3": 0.02
+        },
+        "confidence": 0.58,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5d377757db22c29a532feb01448cf46028f5ade826cd684c50a8c55b356a2bd5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 0.3,
+        "probabilities": {
+          "0": 0.78,
+          "1": 0.16,
+          "2": 0.04,
+          "3": 0.02
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "604578d6c54b3b944ffcf746c4e3e9d62f06a687bba3671145ffa837eaef62c2": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 1.6800000000000002,
+        "probabilities": {
+          "0": 0.06,
+          "1": 0.4,
+          "2": 0.34,
+          "3": 0.2
+        },
+        "confidence": 0.19999999999999996,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6afc56c73357973f9a25a2347c19f4ee1b5707cffd0edd910d41f51b0471e04d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.38,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.04,
+          "2": 0.48,
+          "3": 0.46
+        },
+        "confidence": 0.45999999999999996,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6b4dff261cc47e19feb04f3a80ecc7c3065cc0aafe73baa9368dae456dcfb6ca": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 0.24,
+        "probabilities": {
+          "0": 0.84,
+          "1": 0.1,
+          "2": 0.04,
+          "3": 0.02
+        },
+        "confidence": 0.76,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "785692e62bf6ebcc78a77287f26bea68cb2b5dd7e0b4f10c303068ad438127e4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.81,
+        "probabilities": {
+          "0": 0.01,
+          "1": 0.03,
+          "2": 0.1,
+          "3": 0.86
+        },
+        "confidence": 0.81,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "78db37013438f2f026db6b294d4578cb95ec4fe11be2dfa3f4deabb846c2d2da": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 1.08,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.85,
+          "2": 0.07,
+          "3": 0.03
+        },
+        "confidence": 0.8200000000000001,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "78e9421ed07505223cfa8a67a36e0e6adce20eaa720fb558f3b8abee423dc063": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.9099999999999997,
+        "probabilities": {
+          "0": 0.01,
+          "1": 0.01,
+          "2": 0.04,
+          "3": 0.94
+        },
+        "confidence": 0.91,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "895f46acfb0be81869c0a03a08d868c340e232f3050eb803a2f8cef60636f163": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 1.1199999999999999,
+        "probabilities": {
+          "0": 0.12,
+          "1": 0.7,
+          "2": 0.12,
+          "3": 0.06
+        },
+        "confidence": 0.64,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "90395c53ef543a96941fb5e82d4af3092169ee5fdd6d43c90b10b7b124b630ee": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 0.44,
+        "probabilities": {
+          "0": 0.7,
+          "1": 0.2,
+          "2": 0.06,
+          "3": 0.04
+        },
+        "confidence": 0.56,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a008e1bdfde1e829ac0575d57a3a045196844592007f558bf82f6856db80524c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.74,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.02,
+          "2": 0.16,
+          "3": 0.8
+        },
+        "confidence": 0.74,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a068988a2209ded3018826d4dec22103d42dc96960dd8681f4c4ec161027f195": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.34,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.04,
+          "2": 0.52,
+          "3": 0.42
+        },
+        "confidence": 0.5,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ad022d4e0c59063360e461b90435e562c7c42c88532bfb1f0f38fb0abda27c63": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 1.76,
+        "probabilities": {
+          "0": 0.04,
+          "1": 0.46,
+          "2": 0.2,
+          "3": 0.3
+        },
+        "confidence": 0.16000000000000003,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b11d031d262ba02f453e115a02a2db48435937dbd821d35d4d183f6f0a53de3b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 1.97,
+        "probabilities": {
+          "0": 0.03,
+          "1": 0.06,
+          "2": 0.82,
+          "3": 0.09
+        },
+        "confidence": 0.79,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b61c1b649aad9c4ea6994eac2f49514c69c813f4f2bde97b476c042e32f1eca1": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.02,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.06,
+          "2": 0.8,
+          "3": 0.12
+        },
+        "confidence": 0.78,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d99deef0788d7d01be9c450ed79cd5395dd4ec3b3f700fab8baf8ab4c4015802": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.42,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.04,
+          "2": 0.44,
+          "3": 0.5
+        },
+        "confidence": 0.42000000000000004,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ec91fd333e9aeb816e7b5c99af824f882c74127e0685fb0504885982973224ee": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.05,
+        "probabilities": {
+          "0": 0.03,
+          "1": 0.08,
+          "2": 0.7,
+          "3": 0.19
+        },
+        "confidence": 0.6699999999999999,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "eedad515448b76c3ed5e155ef109f31461bff95690476e31081873f8e865819d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.89,
+        "probabilities": {
+          "0": 0.01,
+          "1": 0.01,
+          "2": 0.06,
+          "3": 0.92
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f9aef96c8c6017e7b663f41038bdc547435fe1b84d47244e1ccc2790d22ab175": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 1.24,
+        "probabilities": {
+          "0": 0.06,
+          "1": 0.72,
+          "2": 0.14,
+          "3": 0.08
+        },
+        "confidence": 0.64,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "fe4510c170de45bef3299b1d483bb030c827677f19aee76253cd45a52feb7adb": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "conformity": {
+        "type": "score",
+        "score": 2.02,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.08,
+          "2": 0.76,
+          "3": 0.14
+        },
+        "confidence": 0.74,
+        "legend": {
+          "0": "The assembly is built wrong at its core: the amber bracket is missing from its rail, or it is fitted the wrong way round, so the arrow on it points left instead of right. Other parts may also be missing or out of place. Reference image of an assembly at this level: image:sha256:fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e.",
+          "1": "The amber bracket is on its rail with its arrow pointing right, but the assembly is incomplete or has something on it that does not belong: at least one of the four corner bolts or the green cable clip is missing (a bare bolt hole or an empty spot shows), or a loose object lies on the plate. Reference image of an assembly at this level: image:sha256:c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6.",
+          "2": "Every part is present and fitted the right way round and nothing loose lies on the plate, but the amber bracket sits off centre on its rail: one of its ends reaches past one of the two dark alignment marks beside it. Reference image of an assembly at this level: image:sha256:4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b.",
+          "3": "The assembly matches the golden sample: all four corner bolts and the green cable clip are present, nothing loose lies on the plate, and the amber bracket points right with both of its ends between the two dark alignment marks on its rail. Reference image of an assembly at this level: image:sha256:0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}
