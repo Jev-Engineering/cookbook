@@ -7,6 +7,7 @@ No fixture or fitted model is imported from that recipe.
 import hashlib
 import json
 import math
+import random
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -18,7 +19,6 @@ from jev_cookbook.evaluation import (
     select_confidence_threshold,
     select_threshold,
 )
-from jev_cookbook.fixtures import stable_shuffle
 
 SEED = 53
 ALPHA = 1.0
@@ -264,7 +264,21 @@ def candidate_schedule(seed):
     subsets = [universe, FEATURE35]
     subsets.extend(tuple(name for name in universe if name != dropped) for dropped in FEATURE35)
     subsets.append((SCORE_FEATURE,))
-    return stable_shuffle(f"53:feature-subsets:{seed}", subsets)
+    return _trial_order(f"53:feature-subsets:{seed}", subsets)
+
+
+def _trial_order(key, items):
+    """Seeded trial order for the search schedule (not a per-item option order).
+
+    A Durstenfeld shuffle driven only by ``random.Random(seed).random()``, seeded from the
+    first 64 bits of the SHA-256 of ``key``, so the order is the same on every supported Python.
+    """
+    order = list(items)
+    rng = random.Random(int(hashlib.sha256(key.encode()).hexdigest()[:16], 16))
+    for i in range(len(order) - 1, 0, -1):
+        j = min(int(rng.random() * (i + 1)), i)
+        order[i], order[j] = order[j], order[i]
+    return tuple(order)
 
 
 @dataclass(frozen=True)
