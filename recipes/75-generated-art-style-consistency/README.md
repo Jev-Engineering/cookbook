@@ -14,7 +14,7 @@ on their own. Each criterion's moodboard tile goes into that question's instruct
 questions share one request about the illustration in the state. Python keeps every criterion's
 score, gates each one with a confidence threshold frozen on `validation` with
 `select_confidence_threshold`, and composes a verdict: `on_brief`, `revise` (naming the criteria
-below the brief) or a simulated [review](../../docs/glossary.md#review) when a criterion it needs
+below the art direction) or a simulated [review](../../docs/glossary.md#review) when a criterion it needs
 is withheld. Every image is a drawing made by code and a stand-in for a generated illustration.
 
 ## Run it offline

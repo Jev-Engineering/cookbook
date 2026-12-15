@@ -96,7 +96,7 @@ P1 = ("slate", "sand", "clay", "sage", "slate")
 P2 = ("sage", "clay", "sand", "slate", "sage")
 # fmt: off
 ROWS = [
-    # every criterion on the brief, in two layouts
+    # every criterion on the art direction, in two layouts
     ("v01", "validation", "A", 11, "rrrrr", P0, ".....", ((3, 88, 2, 6), (3, 86, 2, 8), (3, 90, 2, 4))),
     ("v02", "validation", "B", 12, "rrrrr", P1, ".....", ((3, 84, 2, 8), (3, 88, 2, 6), (3, 86, 2, 6))),
     # palette: a small off-palette accent, a larger part under half, just under half, all off
@@ -294,7 +294,7 @@ def gold_levels(row):
     share = helpers.off_palette_share(draw(row, flat=True).image)
     return {
         helpers.PALETTE: helpers.palette_level(share),
-        helpers.SURFACE: helpers.surface_level(sum(m != "." for m in marks), len(marks)),
+        helpers.SURFACE: helpers.surface_level(len(marks) - marks.count("."), len(marks)),
         helpers.SHAPES: helpers.shapes_level(kinds.count("a"), len(kinds)),
     }
 
@@ -302,8 +302,8 @@ def gold_levels(row):
 def describe(row):
     """What an illustration shows, for the manifest."""
     _ident, _split, layout, seed, kinds, paints, marks, _answers = row
-    off = sum(p in helpers.OFF_PAINTS for p in paints)
-    marked = sum(m != "." for m in marks)
+    off = len([p for p in paints if p in helpers.OFF_PAINTS])
+    marked = len(marks) - marks.count(".")
     return (
         f"An invented poster illustration in layout {layout} (seed {seed}): five shapes on a "
         f"cream ground, {kinds.count('r')} rounded and {kinds.count('a')} angular, {off} of them "
@@ -417,7 +417,9 @@ def answers_for(row, provenance: Provenance):
             )
         weights = [1] * len(levels)
         weights[top], weights[second] = top_weight, second_weight
-        total = sum(weights)  # integers, so any order gives the same total
+        total = 0
+        for weight in weights:  # integers, accumulated left to right
+            total += weight
         probabilities = [weight / total for weight in weights]
         answers[criterion] = ScoreAnswer.from_probabilities(
             probabilities, list(helpers.RUBRICS[criterion]), provenance

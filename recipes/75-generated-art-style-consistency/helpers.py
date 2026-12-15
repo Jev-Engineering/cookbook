@@ -47,7 +47,7 @@ CRITERIA = (PALETTE, SURFACE, SHAPES)
 ON_BRIEF, REVISE, REVIEW = "on_brief", "revise", "review"
 VERDICTS = (ON_BRIEF, REVISE, REVIEW)
 
-# A criterion meets the brief at this level or above. The rubrics' levels 2 and 3 both describe
+# A criterion meets the art direction at this level or above. The rubrics' levels 2 and 3 both describe
 # an illustration that follows the moodboard (3 exactly, 2 with one small departure).
 PASS_LEVEL = 2
 
@@ -373,11 +373,11 @@ def decide(
     revise = tuple(s.criterion for s in scores if s.delivered and s.level < PASS_LEVEL)
     withheld = tuple(s.criterion for s in scores if not s.delivered)
     if revise:
-        kind, reason = REVISE, "a confident level below the brief"
+        kind, reason = REVISE, "a confident level below the art direction"
     elif withheld:
         kind, reason = REVIEW, "confidence below the threshold"
     else:
-        kind, reason = ON_BRIEF, "every criterion confidently on the brief"
+        kind, reason = ON_BRIEF, "every criterion confidently on the art direction"
     return Verdict(illustration, kind, reason, scores, revise, withheld, result)
 
 

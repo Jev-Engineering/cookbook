@@ -2,13 +2,17 @@
 and the review queue, each checked on hand-made answers rather than the fixtures."""
 
 import dataclasses
+import inspect
+import json
 import math
 from pathlib import Path
 
 import pytest
 from PIL import Image
 
-from jev_cookbook import Provenance, Score, ScoreAnswer, load_helpers
+from jev_cookbook import Provenance, Score, ScoreAnswer, get_backend, load_helpers
+from jev_cookbook.evaluation import score_level
+from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
 from jev_cookbook.simulation import ReviewQueue
 from jev_cookbook.vision import image_request_profile
 
@@ -214,3 +218,56 @@ def test_queue_reviews_queues_only_reviews_with_every_level_kept():
         }
     ]
     assert pending[0].reason == "confidence below the threshold"
+
+
+# --- the stored answers and the frozen gates ----------------------------------------------------
+
+
+def stored_results():
+    backend = get_backend(fixtures=responses_path(RECIPE), images=True)
+    questions = helpers.build_questions()
+    found = {}
+    for example in load_inputs(RECIPE):
+        state, assets = helpers.build_request(example.fields)
+        found[example.id] = backend.decide(state, questions, assets=assets)
+    return found
+
+
+def test_stored_answers_are_not_all_right_above_the_frozen_gate():
+    # A wrong answer anywhere is a weak guard: it would still pass if every gate caught every
+    # mistake. Re-derive the gates the notebook freezes on validation and require a wrong test
+    # level at or above its criterion's gate: a mistake the frozen rule delivers.
+    results = stored_results()
+    labels = load_labels(RECIPE)
+    examples = load_inputs(RECIPE)
+    validation = [e for e in examples if e.split == "validation"]
+    gates = helpers.choose_gates(
+        [results[e.id] for e in validation],
+        [labels[e.id] for e in validation],
+        target_accuracy=1.0,
+    )
+    assert gates[helpers.PALETTE] is not None
+    test = [e for e in examples if e.split == "test"]
+    wrong_and_confident = [
+        e.id
+        for e in test
+        if int(score_level(results[e.id][helpers.PALETTE])) != labels[e.id][helpers.PALETTE]
+        and results[e.id][helpers.PALETTE].confidence >= gates[helpers.PALETTE]
+    ]
+    assert wrong_and_confident == ["t12"]
+    # and the verdict that mistake produces is a delivered on_brief for a gold revise
+    verdict = helpers.decide("IL-T12", results["t12"], gates)
+    assert verdict.kind == helpers.ON_BRIEF
+    assert helpers.gold_verdict(labels["t12"]) == helpers.REVISE
+
+
+def test_the_notebook_selects_the_gates_by_target_accuracy_not_min_coverage():
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    cell = next(c for c in notebook["cells"] if c.get("id") == "python-rule")
+    source = "".join(cell["source"])
+    assert source.count("helpers.choose_gates(") == 1
+    assert source.count("target_accuracy=1.0") == 1
+    calibration = inspect.getsource(helpers.choose_gates)
+    assert calibration.count("select_confidence_threshold(") == 1
+    assert "target_accuracy=target_accuracy" in calibration
+    assert "min_coverage" not in source + calibration
