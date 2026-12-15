@@ -47,12 +47,14 @@ both modes. Install the SDK (`pip install -e ".[live]"`) and set `TYPESAFE_API_K
 `JEV_COOKBOOK_LIVE=1` and `JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in
 Jupyter (not a dependency of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
-and always runs offline. In live mode this notebook makes exactly one call for each of the 40
-examples in `fixtures/`, and no other (each example is decided once and the stored answer is reused
-wherever it is shown again). That is more than the live backend's default request budget of 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)), so set
-`JEV_COOKBOOK_LIVE_MAX_REQUESTS=40` or higher before running this notebook live, or it stops partway
-through with `BudgetExceeded`. Never put a key in a notebook, a fixture, or any other committed file.
+and always runs offline. Never put a key in a notebook, a fixture, or any other committed file.
+
+The notebook decides each example in `fixtures/` once and reuses the stored answer wherever it is
+shown again.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **40** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=40` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 
@@ -62,14 +64,15 @@ through with `BudgetExceeded`. Never put a key in a notebook, a fixture, or any 
 - **N:** 19 `validation` and 19 `test` examples are scored (40 in the fixtures; the 2 `demo`
   examples are shown in the notebook but never scored).
 
-The committed run replays 40 invented tickets with hand-written (synthetic) answers, two wrong on
-purpose: one wrong and confident (a ticket about a broken export button that also asks for a new
-export format, read as a feature request instead of the technical issue it is), and one wrong but
-not confident (a ticket mixing an invoice complaint, a search bug and a feature request, read as
-billing instead of the `unclear_request` it is). Its accuracy, confusion matrix, per-category
-metrics and the coverage and risk of the frozen confidence threshold check that the pipeline works;
-they say nothing about how Jev performs, how fast it is, or what it costs. This recipe has no
-recorded fixtures.
+The committed run replays 40 invented tickets with hand-written (synthetic) answers, three wrong
+on purpose: one wrong and confident (a ticket about a broken export button that also asks for a new
+export format, read as a feature request instead of the technical issue it is), and two wrong but
+not confident (a ticket about unreadable dark mode that also asks for a dark theme, read as a
+feature request instead of the technical issue it is, and a ticket mixing an invoice complaint, a
+search bug and a feature request, read as billing instead of the `unclear_request` it is). Its
+accuracy, confusion matrix, per-category metrics and the coverage and risk of the frozen
+confidence threshold check that the pipeline works; they say nothing about how Jev performs, how
+fast it is, or what it costs. This recipe has no recorded fixtures.
 
 ## Pull request rules
 
