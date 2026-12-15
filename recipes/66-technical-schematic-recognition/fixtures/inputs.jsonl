@@ -6,8 +6,8 @@
 {"id": "v06", "split": "validation", "fields": {"sheet": "S-1006", "image": "assets/crop-v06.png", "condition": "clean"}, "replay_keys": ["ca91b627319bf2cb21bc7663a74dd1e30be80dbf67c0a4d60770e133de7782dc"]}
 {"id": "v07", "split": "validation", "fields": {"sheet": "S-1007", "image": "assets/crop-v07.png", "condition": "clean"}, "replay_keys": ["4951f682a1482f43971f98c740e90fa68a1500e72d01c061a36f39c90eb3a411"]}
 {"id": "v08", "split": "validation", "fields": {"sheet": "S-1008", "image": "assets/crop-v08.png", "condition": "grid"}, "replay_keys": ["9e1a6e2b086e3638143f039ac49e61a5b8076f08c17683a9a544ba8feb5a90a4"]}
-{"id": "v09", "split": "validation", "fields": {"sheet": "S-1009", "image": "assets/crop-v09.png", "condition": "grid"}, "replay_keys": ["783245e78d6988f9e580b1e0694a8f8c914b8e0cbfc474079e342359793246ab"]}
-{"id": "v10", "split": "validation", "fields": {"sheet": "S-1010", "image": "assets/crop-v10.png", "condition": "clean"}, "replay_keys": ["cc1d88b5617fc692522a5cacfc9d4be52fcee62db29bc62172fe8d3b1debef9e"]}
+{"id": "v09", "split": "validation", "fields": {"sheet": "S-1009", "image": "assets/crop-v09.png", "condition": "grid"}, "replay_keys": ["783cb94fe8be26b798686df58f7fa46b7d8f3fe0c5f910ecae4f6242c3160e3f"]}
+{"id": "v10", "split": "validation", "fields": {"sheet": "S-1010", "image": "assets/crop-v10.png", "condition": "clean"}, "replay_keys": ["20c1de970e02507a8b4cffeb1ed9e67fd3efd00781100e63933cd943a61abea5"]}
 {"id": "v11", "split": "validation", "fields": {"sheet": "S-1011", "image": "assets/crop-v11.png", "condition": "scan"}, "replay_keys": ["b15ae1d252be4cc04d74dca8c83c0f6ad584e65cd0c3726c2d67a549721b3378"]}
 {"id": "v12", "split": "validation", "fields": {"sheet": "S-1012", "image": "assets/crop-v12.png", "condition": "clean"}, "replay_keys": ["3ca4f17a2ad8dda8bbfabcaa1af3e09beb30a9503dc2a3ab00eaff501139d884"]}
 {"id": "v13", "split": "validation", "fields": {"sheet": "S-1013", "image": "assets/crop-v13.png", "condition": "bold"}, "replay_keys": ["10959cf70a8f72f9e319d4defc53be9f82f130f415224fa8bd5ffcbbece315bb"]}
@@ -22,8 +22,8 @@
 {"id": "t08", "split": "test", "fields": {"sheet": "S-2008", "image": "assets/crop-t08.png", "condition": "grid"}, "replay_keys": ["cce87e916d8488d4a38b6145edec506a2921c94b0e78f6b985f2c20d65173dca"]}
 {"id": "t09", "split": "test", "fields": {"sheet": "S-2009", "image": "assets/crop-t09.png", "condition": "clean"}, "replay_keys": ["ca64450c9229c9a87d509cb158014a275386b1a3041a79a48f054f39f93bf7c1"]}
 {"id": "t10", "split": "test", "fields": {"sheet": "S-2010", "image": "assets/crop-t10.png", "condition": "grid"}, "replay_keys": ["233546f679527bc063d6a6cc4ce6949f937611e55216dbab87cb7087d1e41a72"]}
-{"id": "t11", "split": "test", "fields": {"sheet": "S-2011", "image": "assets/crop-t11.png", "condition": "clean"}, "replay_keys": ["400228e59657522be63eed29890541f0b9109590a64075dae0b3a256729d30c1"]}
-{"id": "t12", "split": "test", "fields": {"sheet": "S-2012", "image": "assets/crop-t12.png", "condition": "grid"}, "replay_keys": ["bb120b0e2005c09a573750d48862f4ff458d6b9ac5cac282bd625045995cd53e"]}
+{"id": "t11", "split": "test", "fields": {"sheet": "S-2011", "image": "assets/crop-t11.png", "condition": "clean"}, "replay_keys": ["3c0d8d63c26f2fb168267973b509052b36fe3eadcd569f36a271e0890ed961b0"]}
+{"id": "t12", "split": "test", "fields": {"sheet": "S-2012", "image": "assets/crop-t12.png", "condition": "grid"}, "replay_keys": ["0ff0e75849dc554d6c1378d4a0b24d203bce1a165c5db716b2e5ecfb0e352164"]}
 {"id": "t13", "split": "test", "fields": {"sheet": "S-2013", "image": "assets/crop-t13.png", "condition": "scan"}, "replay_keys": ["88f8f252c19c86d483b00aa5c07984c39ebce33f0418f9e4cd9fd156c2934ebd"]}
 {"id": "t14", "split": "test", "fields": {"sheet": "S-2014", "image": "assets/crop-t14.png", "condition": "clean"}, "replay_keys": ["f5f9971a3d08fff54e51ac9bae11c5d97d29bbe77d154007d5315a5a5cfd5cb1"]}
 {"id": "t15", "split": "test", "fields": {"sheet": "S-2015", "image": "assets/crop-t15.png", "condition": "bold"}, "replay_keys": ["1cae8a1c3f1697fdb9896da6ba8cb059f7d8703b2af49baf3c37b95e3558fe3a"]}

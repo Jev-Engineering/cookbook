@@ -360,7 +360,7 @@ def test_the_hard_cases_are_present_with_the_gold_labels_the_notebook_names():
     unlisted = ("v07", "t08", "v08", "t09", "v14", "t10")
     assert [rows[i][3] for i in unlisted] == ["battery"] * 2 + ["inductor"] * 2 + ["diode"] * 2
     assert [labels[i] for i in unlisted] == ["unknown"] * 6
-    # a crop whose edge runs through the body, and one that cuts only a lead
+    # a crop that cuts the body off (ground: through its bars), and one that cuts only a lead
     assert [labels[i] for i in ("v09", "v10", "t11", "t12")] == ["unknown"] * 4
     assert [labels[i] for i in ("v11", "t14")] == ["ground", "ground"]
     assert [labels[i] for i in ("v12", "t13")] == ["capacitor", "resistor"]

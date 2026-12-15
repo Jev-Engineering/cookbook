@@ -62,8 +62,9 @@ SHAPES = {symbol.name: (symbol.layout, symbol.body) for symbol in helpers.LEGEND
 # What was drawn for each example, and the stored answer.
 #   shape      a key of SHAPES
 #   cut        None (the proposed window holds the whole symbol), "lead" (it is shifted so the
-#              crop edge cuts a lead, the body left whole) or "body" (it is shifted so the crop
-#              edge runs through the body)
+#              crop edge cuts a lead, the body left whole) or "body" (it is shifted so far
+#              that the crop shows none of an inline or cross body, or only the top of a
+#              ground symbol's bars)
 #   condition  "clean" (white paper), "grid" (engineering grid paper), "scan" (grey paper, then
 #              noise and a soft blur on the crop) or "bold" (a thick pen)
 #   turn       0 or 90: the symbol drawn as it is, or a quarter turn
@@ -165,10 +166,21 @@ def shape_geometry(shape):
     raise ValueError(f"unknown shape {shape!r}: not in SHAPES")
 
 
+# How far short of an inline or cross body a "body" cut puts the crop edge, in local units: past
+# the drawn pen and a junction's dot, so that no part of the body is left in the crop.
+BODY_GAP = 8
+
+
 def proposed_window(shape, cut):
     """The window an upstream step proposes around the symbol, in local units: the whole symbol,
     or for a cut that box shifted along one axis so that, once ``helpers.CROP_MARGIN`` widens it,
-    the crop edge lands on the body's centre (``body``) or on a lead (``lead``)."""
+    the crop edge lands on a lead (``lead``) or, for ``body``, short of an inline or cross body by
+    ``BODY_GAP`` and through the middle of a ground symbol's bars.
+
+    An inline or cross ``body`` cut leaves none of the body in the crop, not part of it: a crop
+    that kept half of a junction's dot would still show the dot, and its gold label `unknown`
+    would contradict what the crop shows. A ground symbol is the exception because its stem
+    already names it, so part of its bars is left as the visible evidence."""
     layout = SHAPES[shape][0]
     _strokes, _dots, _rings, body, whole = shape_geometry(shape)
     x0, y0, x1, y1 = whole
@@ -179,16 +191,17 @@ def proposed_window(shape, cut):
     margin = helpers.CROP_MARGIN
     if layout == "stem":
         # A ground symbol's leads run along y. "body": the bottom crop edge runs through the
-        # bars; "lead": the top crop edge cuts the stem.
+        # bars, so the crop keeps the stem and the top of the bars, which only a ground symbol
+        # has; "lead": the top crop edge cuts the stem.
         length = y1 - y0
         if cut == "body":
             shift = round((body[1] + body[3]) / 2 - y1 - margin * length)
         else:
             shift = round(-60 - y0 + margin * length)
         return (x0, y0 + shift, x1, y1 + shift)
-    # Inline and cross shapes: the right crop edge runs through the body's centre or the lead.
+    # Inline and cross shapes: the right crop edge lands left of the body, or on the right lead.
     length = x1 - x0
-    edge = (body[0] + body[2]) / 2 if cut == "body" else 85
+    edge = body[0] - BODY_GAP if cut == "body" else 85
     shift = round(edge - x1 - margin * length)
     return (x0 + shift, y0, x1 + shift, y1)
 
@@ -310,6 +323,7 @@ def visible_of(row):
     parameters = parameters_of(row)
     _canvas, transform, body, whole = crop_parts(**parameters)
     seen = helpers.body_is_visible(transform, body, SHEET)
+    body_shown = helpers.visible_fraction(transform, body, SHEET)
     shown = helpers.visible_fraction(transform, whole, SHEET)
     cut = parameters["cut"]
     expected = {None: (True, 1.0), "lead": (True, None), "body": (False, None)}[cut]
@@ -317,6 +331,10 @@ def visible_of(row):
         raise ValueError(
             f"row {row[0]!r}: the crop shows the body {seen} and {shown:.3f} of the symbol, "
             f"which does not fit cut={cut!r}"
+        )
+    if cut == "body" and SHAPES[parameters["shape"]][0] != "stem" and body_shown != 0.0:
+        raise ValueError(
+            f"row {row[0]!r}: cut='body' but the crop still shows {body_shown:.3f} of the body"
         )
     if cut == "lead" and shown == 1.0:
         raise ValueError(f"row {row[0]!r}: cut='lead' but the crop shows the whole symbol")
@@ -337,8 +355,10 @@ def describe(row):
     how = {
         None: "the whole symbol",
         "lead": "the symbol with one lead cut by the crop edge",
-        "body": "the symbol with the crop edge running through its body",
+        "body": "the symbol with the crop edge cutting off its body",
     }[cut]
+    if cut == "body" and SHAPES[shape][0] == "stem":
+        how = "the symbol with the crop edge running through its bars"
     turned = ", turned a quarter turn" if turn else ""
     return (
         f"A crop of an invented schematic sheet showing {how}: {article} {name} symbol{turned}, "

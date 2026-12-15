@@ -55,6 +55,34 @@
       }
     }
   },
+  "0ff0e75849dc554d6c1378d4a0b24d203bce1a165c5db716b2e5ecfb0e352164": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "symbol": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "resistor": 0.011494252873563218,
+          "capacitor": 0.011494252873563218,
+          "open_switch": 0.011494252873563218,
+          "ground": 0.011494252873563218,
+          "junction": 0.4367816091954023,
+          "crossing": 0.011494252873563218,
+          "unknown": 0.5057471264367817
+        },
+        "confidence": 0.42337164750957856,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
   "10959cf70a8f72f9e319d4defc53be9f82f130f415224fa8bd5ffcbbece315bb": {
     "model": "synthetic",
     "usage": {
@@ -167,6 +195,34 @@
       }
     }
   },
+  "20c1de970e02507a8b4cffeb1ed9e67fd3efd00781100e63933cd943a61abea5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "symbol": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "resistor": 0.011764705882352941,
+          "capacitor": 0.011764705882352941,
+          "open_switch": 0.011764705882352941,
+          "ground": 0.011764705882352941,
+          "junction": 0.29411764705882354,
+          "crossing": 0.011764705882352941,
+          "unknown": 0.6470588235294118
+        },
+        "confidence": 0.588235294117647,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
   "233546f679527bc063d6a6cc4ce6949f937611e55216dbab87cb7087d1e41a72": {
     "model": "synthetic",
     "usage": {
@@ -223,6 +279,34 @@
       }
     }
   },
+  "3c0d8d63c26f2fb168267973b509052b36fe3eadcd569f36a271e0890ed961b0": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "symbol": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "resistor": 0.011764705882352941,
+          "capacitor": 0.25882352941176473,
+          "open_switch": 0.011764705882352941,
+          "ground": 0.011764705882352941,
+          "junction": 0.011764705882352941,
+          "crossing": 0.011764705882352941,
+          "unknown": 0.6823529411764706
+        },
+        "confidence": 0.6294117647058824,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
   "3ca4f17a2ad8dda8bbfabcaa1af3e09beb30a9503dc2a3ab00eaff501139d884": {
     "model": "synthetic",
     "usage": {
@@ -243,34 +327,6 @@
           "unknown": 0.11235955056179775
         },
         "confidence": 0.803370786516854,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "400228e59657522be63eed29890541f0b9109590a64075dae0b3a256729d30c1": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "symbol": {
-        "type": "choice",
-        "choice": "unknown",
-        "probabilities": {
-          "resistor": 0.011764705882352941,
-          "capacitor": 0.25882352941176473,
-          "open_switch": 0.011764705882352941,
-          "ground": 0.011764705882352941,
-          "junction": 0.011764705882352941,
-          "crossing": 0.011764705882352941,
-          "unknown": 0.6823529411764706
-        },
-        "confidence": 0.6294117647058824,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -447,7 +503,7 @@
       }
     }
   },
-  "783245e78d6988f9e580b1e0694a8f8c914b8e0cbfc474079e342359793246ab": {
+  "783cb94fe8be26b798686df58f7fa46b7d8f3fe0c5f910ecae4f6242c3160e3f": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -643,34 +699,6 @@
       }
     }
   },
-  "bb120b0e2005c09a573750d48862f4ff458d6b9ac5cac282bd625045995cd53e": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "symbol": {
-        "type": "choice",
-        "choice": "unknown",
-        "probabilities": {
-          "resistor": 0.011494252873563218,
-          "capacitor": 0.011494252873563218,
-          "open_switch": 0.011494252873563218,
-          "ground": 0.011494252873563218,
-          "junction": 0.4367816091954023,
-          "crossing": 0.011494252873563218,
-          "unknown": 0.5057471264367817
-        },
-        "confidence": 0.42337164750957856,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
   "bd769660d259f9696ae685cb8ab1c9a435376ee5762f42d2bf92a202d9d49b63": {
     "model": "synthetic",
     "usage": {
@@ -775,34 +803,6 @@
           "unknown": 0.012345679012345678
         },
         "confidence": 0.40946502057613166,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "cc1d88b5617fc692522a5cacfc9d4be52fcee62db29bc62172fe8d3b1debef9e": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "symbol": {
-        "type": "choice",
-        "choice": "unknown",
-        "probabilities": {
-          "resistor": 0.011764705882352941,
-          "capacitor": 0.011764705882352941,
-          "open_switch": 0.011764705882352941,
-          "ground": 0.011764705882352941,
-          "junction": 0.29411764705882354,
-          "crossing": 0.011764705882352941,
-          "unknown": 0.6470588235294118
-        },
-        "confidence": 0.588235294117647,
         "provenance": {
           "source": "synthetic",
           "model": null,

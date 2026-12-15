@@ -11,6 +11,7 @@ import pytest
 
 from jev_cookbook import Provenance, dump_responses
 from jev_cookbook.fixtures import load_inputs, load_responses
+from jev_cookbook.synthetic_images import bytes_are_canonical, pixels_sha256
 
 RECIPE = Path(__file__).resolve().parent.parent
 SCRIPT = RECIPE / "build_fixtures.py"
@@ -104,7 +105,13 @@ def test_every_crop_redraws_from_its_manifest_parameters():
         assert entry["generator"] == "build_fixtures.py:draw_crop"
         parameters = entry["parameters"]
         canvas = module.draw_crop(**parameters)
-        assert canvas.png() == (RECIPE / entry["path"]).read_bytes(), entry["path"]
+        committed = (RECIPE / entry["path"]).read_bytes()
+        if bytes_are_canonical():
+            assert canvas.png() == committed, entry["path"]
+        else:
+            # Outside the pinned encoder the PNG bytes may differ; the decoded pixels decide
+            # (docs/synthetic-images.md).
+            assert pixels_sha256(canvas.png()) == pixels_sha256(committed), entry["path"]
 
 
 def test_build_responses_uses_the_keys_it_is_given():
@@ -353,3 +360,19 @@ def test_text_output_symlinks_are_refused(tmp_path, monkeypatch, flags, output):
     assert target.read_bytes() == b"synthetic sentinel outside the recipe"
     assert path.is_symlink()
     assert not (recipe / "assets").exists()
+
+
+def test_a_body_cut_leaves_none_of_an_inline_or_cross_body_in_the_crop():
+    """A crop that kept part of a body (half a junction's dot) could still show what tells two
+    symbols apart, so an inline or cross body cut removes the whole body; a ground symbol keeps
+    the top of its bars, because its stem already names it."""
+    module = load_module_at(SCRIPT, "recipe66_build_fixtures_for_test_body_cut")
+    for row in module.ROWS:
+        if row[4] != "body":
+            continue
+        _canvas, transform, body, _whole = module.crop_parts(**module.parameters_of(row))
+        shown = module.helpers.visible_fraction(transform, body, module.SHEET)
+        if module.SHAPES[row[3]][0] == "stem":
+            assert 0.0 < shown < 1.0, row[0]
+        else:
+            assert shown == 0.0, row[0]

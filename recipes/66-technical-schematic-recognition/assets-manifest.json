@@ -311,9 +311,9 @@
     },
     {
       "path": "assets/crop-t11.png",
-      "sha256": "2f552d140a1e1593136fd728578664493bbb1229ff62862f526e73f8e64f5c51",
+      "sha256": "f10bc90d47ffd2fa2c69bc92d2ad1c5763c18545eb31f86feebebb61388bd8b2",
       "format": "PNG",
-      "width": 738,
+      "width": 740,
       "height": 280,
       "origin": "generated",
       "generator": "build_fixtures.py:draw_crop",
@@ -328,7 +328,7 @@
         "seed": 41
       },
       "licence": "CC0-1.0",
-      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge running through its body: a capacitor symbol, drawn under 'clean' conditions (seed 41).",
+      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge cutting off its body: a capacitor symbol, drawn under 'clean' conditions (seed 41).",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -339,7 +339,7 @@
     },
     {
       "path": "assets/crop-t12.png",
-      "sha256": "73bb078f4b1a8d5ae1d9f8a7c381dd4067101dbafa4f48ed088a333beb46e91d",
+      "sha256": "88ab2a4ad65f97648eabbab49ed32e094d985ffe0b7fb1bdf31a67c5580e2fe5",
       "format": "PNG",
       "width": 360,
       "height": 360,
@@ -356,7 +356,7 @@
         "seed": 42
       },
       "licence": "CC0-1.0",
-      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge running through its body: a crossing symbol, turned a quarter turn, drawn under 'grid' conditions (seed 42).",
+      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge cutting off its body: a crossing symbol, turned a quarter turn, drawn under 'grid' conditions (seed 42).",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -412,7 +412,7 @@
         "seed": 44
       },
       "licence": "CC0-1.0",
-      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge running through its body: a ground symbol, turned a quarter turn, drawn under 'clean' conditions (seed 44).",
+      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge running through its bars: a ground symbol, turned a quarter turn, drawn under 'clean' conditions (seed 44).",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -703,9 +703,9 @@
     },
     {
       "path": "assets/crop-v09.png",
-      "sha256": "961dc381b659bf4e015dc99782fedbe43ec278994b8267e71b4b5f44ba64326c",
+      "sha256": "fc420094054a426aed98735e8d169a304c0e6f1122d7f42016199d5e90b66fe3",
       "format": "PNG",
-      "width": 738,
+      "width": 740,
       "height": 280,
       "origin": "generated",
       "generator": "build_fixtures.py:draw_crop",
@@ -720,7 +720,7 @@
         "seed": 19
       },
       "licence": "CC0-1.0",
-      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge running through its body: a resistor symbol, drawn under 'grid' conditions (seed 19).",
+      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge cutting off its body: a resistor symbol, drawn under 'grid' conditions (seed 19).",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -731,7 +731,7 @@
     },
     {
       "path": "assets/crop-v10.png",
-      "sha256": "f56f95131083ebde56bd1bdc0d8fe9c304c1e50c622ff7895d91d81fff21d211",
+      "sha256": "4e866e6cc63dec1bc093e568d50e6a905153cb2cb09a96962ba0797a5cdfe57b",
       "format": "PNG",
       "width": 396,
       "height": 397,
@@ -748,7 +748,7 @@
         "seed": 20
       },
       "licence": "CC0-1.0",
-      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge running through its body: a junction symbol, drawn under 'clean' conditions (seed 20).",
+      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge cutting off its body: a junction symbol, drawn under 'clean' conditions (seed 20).",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
@@ -776,7 +776,7 @@
         "seed": 21
       },
       "licence": "CC0-1.0",
-      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge running through its body: a ground symbol, drawn under 'scan' conditions (seed 21).",
+      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge running through its bars: a ground symbol, drawn under 'scan' conditions (seed 21).",
       "attestations": {
         "synthetic": true,
         "real_photo": false,
