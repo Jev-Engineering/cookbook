@@ -171,11 +171,23 @@ Colours are `PALETTE` names (`"ink"`, `"blue"`, ...) or `(r, g, b)`.
 canvas, and is clipped), and its width at most 1568, so a stray number cannot make the rasteriser
 walk billions of pixels. `ellipse` and `triangle` have the same kind of bound: the top-left corner
 `x`, `y` must be within 8192 pixels of the origin, and `w`, `h` from 1 to 1568 (the largest canvas
-side). Anything else raises `ValueError` before anything is drawn. The composite drawers (`schematic_symbol`'s valve, `error_banner`'s icon) apply the same bound to the shapes they draw and refuse before drawing anything. This holds for the bound, type, colour and direction refusals. Every drawer also checks for duplicate names before drawing, including the names of any recorded parts. `error_banner` also checks, before drawing, that its body, icon and message each lie at least partly on the canvas, that the icon's mark fits the visible part of the icon and that the message has a visible character, so every `error_banner` refusal draws nothing. A shape inside the bound may run
-off the canvas and is clipped, but one wholly outside it still raises `ValueError` ("lies entirely
-outside"). The rasterisers take one step per row, and a `left` or `right` triangle one per pixel of
-its box, so a shape takes at most 1568 row steps (twice that for an ellipse with an outline),
-and a `left` or `right` triangle at most 1568 x 1568 pixel steps.
+side). Anything else raises `ValueError` before anything is drawn. The composite drawers
+(`schematic_symbol`'s valve, `error_banner`'s icon, `wordmark`'s disc, ring and triangle emblems,
+`stamp` and `labelled_object`) apply the same bound to the shapes they draw and refuse before
+drawing anything. This holds for the bound, type, colour and direction refusals. A bound refusal
+there names the drawer and the caller's own argument, with the caller's whole box and the inner
+shape's value that broke the limit: a valve with `h=2200` reports `h is 2200`, which makes its
+triangles 1650 tall. Every drawer also checks for duplicate names before drawing, including the
+names of any recorded parts. `error_banner` also checks, before drawing, that its body, icon and
+message each lie at least partly on the canvas, that the icon's mark fits the visible part of the
+icon and that the message has a visible character, so every `error_banner` refusal draws nothing.
+The valve likewise checks, before drawing, that its two leads and two triangles each lie at least
+partly on the canvas. A shape inside the bound may run off the canvas and is clipped, but one wholly
+outside it still raises `ValueError` ("lies entirely outside"). Every ellipse and triangle, whatever
+its direction, is drawn as at most one horizontal run of pixels per row, and only the rows that lie
+on the canvas are visited, so a shape takes at most as many steps as the canvas has rows (twice that
+for an ellipse with an outline), however large its box. Clipping never changes a shape's geometry:
+each visible row covers the same pixels as when the whole shape is on the canvas.
 
 **Text** uses a 5 by 7 bitmap font drawn for this module (MIT, like the repository), at an integer
 `scale`. It draws upper case Latin `A-Z`, digits `0-9`, space, the punctuation
