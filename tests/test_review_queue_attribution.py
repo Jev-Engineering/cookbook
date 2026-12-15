@@ -23,9 +23,11 @@ other literal, such as ``row["answer"]`` or an id string, is not flagged, and a 
 recipe is out of scope because it has no other proposition to confuse. The vocabulary is the
 module-level ``LABELS``, ``DOMAINS``, ``RULES``, ``CONSTRAINTS``, ``FEATURES``, ``FIELDS``,
 ``CONSISTENCY_LABELS``, ``ATTRIBUTES`` or ``NOUL_NAMES`` (first one present), or a declared one, read as a
-tuple, a list or the keys of a dict. The set of recipes this covers is pinned exactly in
-``COVERED``. In a notebook cell only, a whole line that starts with ``%`` or ``!``, is a lone
-``name?`` help line, or assigns from ``= !`` / ``= %`` is replaced by ``pass`` at the same
+tuple, a list or the keys of a dict. The set of published recipes this covers is pinned exactly
+in ``COVERED``, which may also list a catalog recipe whose notebook is not published yet; that
+recipe is required once its notebook is published. In a notebook cell only, a whole line that
+starts with ``%`` or ``!``, is a lone ``name?`` help line, or assigns from ``= !`` / ``= %`` is
+replaced by ``pass`` at the same
 indentation before parsing, so a cell with magics is still read, except that a line magic
 followed by a statement that parses (``%time queue.submit(...)``) is read as that statement; ``helpers.py`` is never
 touched. A source that still does not parse fails the test (``SyntaxError``).
@@ -102,6 +104,8 @@ OUT_OF_SCOPE = {
 # The recipes whose vocabulary is detected today, pinned exactly. A new multi-label recipe whose
 # vocabulary name is not detected is missing from both sides of the coverage test, so that test
 # does NOT catch it: add the name to VOCABULARY_NAMES and the recipe here when one is published.
+# A catalog recipe whose notebook is not published yet may be listed ahead of it, so this set can
+# land before the recipe's own pull request; the coverage test requires it once it is published.
 COVERED = {
     "06-multiple-topic-labels",
     "23-pairwise-answer-evaluation",
@@ -288,9 +292,20 @@ def test_no_queue_records_an_answer_fixed_to_one_label(slug):
 
 def test_the_sweep_covers_the_multi_label_recipes():
     covered = {slug for slug in PUBLISHED if any(_recipe_vocabulary(slug))}
-    assert covered == COVERED, (
-        f"newly covered {sorted(covered - COVERED)}, no longer covered {sorted(COVERED - covered)}"
+    expected = COVERED & set(PUBLISHED)
+    assert covered == expected, (
+        f"newly covered {sorted(covered - expected)}, no longer covered {sorted(expected - covered)}"
         "; add a new multi-label recipe's vocabulary name to VOCABULARY_NAMES and this set"
+    )
+
+
+def test_a_covered_recipe_not_yet_published_is_a_catalog_recipe():
+    # a slug listed ahead of its notebook must still name a recipe of the catalog, so a typo or
+    # a removed recipe does not sit in COVERED unchecked
+    catalog_slugs = {recipe["slug"] for recipe in CATALOG["recipes"]}
+    pending = COVERED - set(PUBLISHED)
+    assert pending <= catalog_slugs, (
+        f"not in catalog/recipes.json: {sorted(pending - catalog_slugs)}"
     )
 
 
