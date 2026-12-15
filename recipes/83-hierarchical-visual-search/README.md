@@ -62,8 +62,9 @@ Every picture's search stops as soon as a rule decides, after its first, second 
 so a live answer that differs from the committed one can lengthen or shorten the run. The first
 step sends the four tiles, four image copies of four distinct images; each later step sends one
 image, the chosen tile or the close-up. With the committed answers the whole notebook uploads 99
-image copies, every one a distinct image. The notebook prints each step's copies and bytes beside
-it and checks them with `preflight_image_request` before sending.
+image copies, every one a distinct image. The notebook prints the image copies and bytes of every
+step: beside each step of the walk-through, and on each picture's line for validation and test.
+Every step is checked with `preflight_image_request` before it is sent.
 
 <!-- request-budget:begin -->
 In live mode this notebook makes exactly **42** requests, each decided once when every live answer matches the committed one, and up to **57** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=57` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.

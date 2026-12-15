@@ -349,6 +349,52 @@ def test_reviews_go_to_the_queue_with_their_reason():
     assert reasons["t06"] == "the tile answer is uncertain"
 
 
+def test_a_gate_validation_could_not_choose_sends_every_answer_to_review():
+    for option in helpers.OPTIONS:
+        found = helpers.tile_step(choice(option, 0.99), helpers.NO_GATE)
+        assert found.kind == "review"
+    assert helpers.tile_step(choice("tile_2", 0.99), helpers.NO_GATE).reason == (
+        "no tile threshold could be chosen on validation"
+    )
+    closeup = helpers.cut_closeup(tiles()[0], tile_box(100, 100, 140, 130))
+    rectangle = {"left": 0.4, "top": 0.4, "right": 0.6, "bottom": 0.6}
+    found = helpers.closeup_step(closeup, box_answer(rectangle, 1.0), helpers.NO_GATE)
+    assert (found.kind, found.reason) == (
+        "review",
+        "no box threshold could be chosen on validation",
+    )
+    assert helpers.gate_text(None) == "none (every answer goes to review)"
+    assert helpers.gate_text(0.64) == "0.6400"
+
+
+def test_every_request_reports_its_image_copies_and_bytes():
+    tile_gate, box_gate = frozen_gates()
+    backend = replay()
+    for example in load_inputs(RECIPE):
+        gates = (tile_gate, box_gate) if example.split == "test" else (0.0, 0.0)
+        found = helpers.search(backend, example.fields["image"], *gates)
+        assert [profile.copies for profile in found.profiles] == [4, 1, 1][: found.requests]
+        assert found.image_copies == 4 + (found.requests - 1)
+        assert len(found.request_bytes) == found.requests
+        assert all(size > 0 for size in found.request_bytes)
+
+
+def test_a_review_is_queued_with_the_answer_its_reason_is_about():
+    tile_gate, box_gate = frozen_gates()
+    backend = replay()
+    examples = {e.id: e for e in load_inputs(RECIPE)}
+    ids = ["t02", "t05", "t06"]  # edge after the coarse Box, low final Box, uncertain tile
+    searches = [
+        helpers.search(backend, examples[i].fields["image"], tile_gate, box_gate) for i in ids
+    ]
+    queue = ReviewQueue()
+    helpers.queue_reviews(queue, ids, searches)
+    queued = {entry.item["picture"]: entry.answer for entry in queue.pending()}
+    assert queued["t02"]["type"] == "box" and queued["t02"] == searches[0].region_answer.to_dict()
+    assert queued["t05"] == searches[1].closeup_answer.to_dict()
+    assert queued["t06"]["type"] == "choice" and queued["t06"]["choice"] == "uncertain"
+
+
 def test_stored_answers_are_not_all_right():
     # A wrong answer anywhere is a weak guard: it would still pass even if a confidence gate
     # caught every mistake. Mirror the notebook's own threshold selection here (the lowest

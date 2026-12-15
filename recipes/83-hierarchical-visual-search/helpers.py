@@ -261,23 +261,36 @@ class Localized:
         return (self.kind, self.box)
 
 
-def _check_gate(name: str, value: float) -> None:
+NO_GATE = None  # no threshold reached the target on validation: every such answer is reviewed
+
+
+def gate_text(gate: float | None) -> str:
+    """A frozen gate as the notebook prints it."""
+    return "none (every answer goes to review)" if gate is None else f"{gate:.4f}"
+
+
+def _check_gate(name: str, value: float | None) -> None:
+    if value is None:
+        return
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0.0 <= value <= 1.0:
         raise ValueError(f"{name} must be between 0 and 1, got {value!r}")
 
 
-def tile_step(answer: Any, tile_gate: float) -> Localized | str:
+def tile_step(answer: Any, tile_gate: float | None) -> Localized | str:
     """The tile answer's verdict: the chosen tile's name, or a final absence or review.
 
     ``uncertain`` is a deferral, so it always goes to review, whatever its confidence. Any
     other answer below ``tile_gate`` goes to review too, ``no_match`` included: a confident
-    ``no_match`` is an absence, an unconfident one is not evidence either way.
+    ``no_match`` is an absence, an unconfident one is not evidence either way. A ``tile_gate``
+    of ``None`` means validation could not choose one, so every answer goes to review.
     """
     _check_gate("tile_gate", tile_gate)
     if answer.choice not in OPTIONS:
         return Localized(REVIEW, None, "the tile answer is not one of the options")
     if answer.choice == UNCERTAIN:
         return Localized(REVIEW, None, "the tile answer is uncertain")
+    if tile_gate is None:
+        return Localized(REVIEW, None, "no tile threshold could be chosen on validation")
     if answer.confidence < tile_gate:
         return Localized(REVIEW, None, "confidence below the threshold")
     if answer.choice == NO_MATCH:
@@ -285,7 +298,7 @@ def tile_step(answer: Any, tile_gate: float) -> Localized | str:
     return answer.choice
 
 
-def tile_acted(answer: Any, tile_gate: float) -> bool:
+def tile_acted(answer: Any, tile_gate: float | None) -> bool:
     """Did the tile rule act on ``answer`` (an absence or a tile), rather than send it to review?"""
     verdict = tile_step(answer, tile_gate)
     return not (isinstance(verdict, Localized) and verdict.kind == REVIEW)
@@ -330,12 +343,14 @@ def region_step(tile: Tile, answer: Any) -> Localized | None:
     return None
 
 
-def closeup_step(closeup: Closeup, answer: Any, box_gate: float) -> Localized:
+def closeup_step(closeup: Closeup, answer: Any, box_gate: float | None) -> Localized:
     """The final verdict from the close-up's rectangle, mapped back to the full picture."""
     _check_gate("box_gate", box_gate)
     confidence = box_confidence(answer)
     if confidence is None:
         return Localized(REVIEW, None, "the rectangle has no confidence")
+    if box_gate is None:
+        return Localized(REVIEW, None, "no box threshold could be chosen on validation")
     if confidence < box_gate:
         return Localized(REVIEW, None, "confidence below the threshold")
     try:
@@ -361,40 +376,63 @@ class Search:
     closeup: Closeup | None
     closeup_answer: Any
     result: Localized
-    requests: int
-    image_copies: int
+    profiles: tuple[Any, ...]  # the image_request_profile of every request sent, in order
+
+    @property
+    def requests(self) -> int:
+        return len(self.profiles)
+
+    @property
+    def image_copies(self) -> int:
+        return sum(profile.copies for profile in self.profiles)
+
+    @property
+    def request_bytes(self) -> tuple[int, ...]:
+        """The image bytes each request uploaded, in order."""
+        return tuple(profile.distinct_bytes for profile in self.profiles)
+
+    @property
+    def latest_answer(self) -> Any:
+        """The last answer received: the one the final verdict was decided on."""
+        for answer in (self.closeup_answer, self.region_answer, self.tile_answer):
+            if answer is not None:
+                return answer
+        raise ValueError("a search always has a tile answer")
 
 
-def search(backend, path: str, tile_gate: float, box_gate: float) -> Search:
+def search(backend, path: str, tile_gate: float | None, box_gate: float | None) -> Search:
     """Search one picture with up to three requests, stopping as soon as a rule decides.
 
     Each request is sent once. Stage 2 is sent only for a tile answer that names a tile and
     clears ``tile_gate``; stage 3 only for a coarse rectangle that keeps clear of the inner tile
     edges. The gates are frozen numbers: pass ``0.0`` for both to collect every answer the
-    other rules allow, as the notebook does on validation before choosing them."""
+    other rules allow, as the notebook does on validation before choosing them. ``None`` for a
+    gate sends every answer it would judge to review."""
     _check_gate("tile_gate", tile_gate)
     _check_gate("box_gate", box_gate)
     questions = build_questions()
+    profiles = []
+
+    def send(stage, state, assets):
+        profile = image_request_profile(state, questions[stage], assets)
+        preflight_image_request(profile)
+        profiles.append(profile)
+        return backend.decide(state, questions[stage], assets=assets).answers
+
     tiles = cut_tiles(load_picture(path))
-    state, assets = tile_request(tiles)
-    tile_answer = image_decide(backend, state, questions["tiles"], assets).answers["tile"]
-    requests, copies = 1, len(tiles)
+    tile_answer = send("tiles", *tile_request(tiles))["tile"]
     verdict = tile_step(tile_answer, tile_gate)
     if isinstance(verdict, Localized):
-        return Search(tiles, tile_answer, None, None, None, None, verdict, requests, copies)
+        return Search(tiles, tile_answer, None, None, None, None, verdict, tuple(profiles))
     chosen = tiles[TILES.index(verdict)]
-    state, assets = single_image_request("tile", chosen.image)
-    region_answer = image_decide(backend, state, questions["region"], assets).answers["region"]
-    requests, copies = requests + 1, copies + 1
+    region_answer = send("region", *single_image_request("tile", chosen.image))["region"]
     stopped = region_step(chosen, region_answer)
     if stopped is not None:
         return Search(
-            tiles, tile_answer, chosen, region_answer, None, None, stopped, requests, copies
+            tiles, tile_answer, chosen, region_answer, None, None, stopped, tuple(profiles)
         )
     closeup = cut_closeup(chosen, region_answer.box)
-    state, assets = single_image_request("closeup", closeup.image)
-    closeup_answer = image_decide(backend, state, questions["closeup"], assets).answers["location"]
-    requests, copies = requests + 1, copies + 1
+    closeup_answer = send("closeup", *single_image_request("closeup", closeup.image))["location"]
     result = closeup_step(closeup, closeup_answer, box_gate)
     return Search(
         tiles,
@@ -404,8 +442,7 @@ def search(backend, path: str, tile_gate: float, box_gate: float) -> Search:
         closeup,
         closeup_answer,
         result,
-        requests,
-        copies,
+        tuple(profiles),
     )
 
 
@@ -471,7 +508,8 @@ def box_pool(searches: list[Search], labels: list[Any]) -> tuple[list[bool], lis
 
 
 def queue_reviews(queue: ReviewQueue, ids: list[str], searches: list[Search]):
-    """Submit every picture the rules sent to review, with its reason. A simulated write only:
+    """Submit every picture the rules sent to review, with its reason and the last answer, the
+    one that reason is about. A simulated write only:
     nothing leaves the notebook."""
     pairs = list(zip(ids, searches, strict=True))
     return fill_review_queue(
@@ -480,6 +518,6 @@ def queue_reviews(queue: ReviewQueue, ids: list[str], searches: list[Search]):
         needs_review=lambda pair: pair[1].result.kind == REVIEW,
         item=lambda pair: {"picture": pair[0], "requests": pair[1].requests},
         reason=lambda pair: pair[1].result.reason,
-        answer=lambda pair: pair[1].tile_answer.to_dict(),
+        answer=lambda pair: pair[1].latest_answer.to_dict(),
         key=lambda pair: pair[0],
     )
