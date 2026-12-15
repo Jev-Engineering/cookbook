@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "backends": {
+    "jev-1-14": {
+      "requests": 25,
+      "fixtures": "fixtures/responses.json",
+      "profile": {
+        "images": 25,
+        "distinct_images": 25
+      }
+    },
+    "jev-1-13-saved": {
+      "requests": 25,
+      "fixtures": "fixtures/responses-jev-1.13.0.json",
+      "replay_only": true,
+      "profile": {
+        "images": 25,
+        "distinct_images": 25
+      }
+    }
+  }
+}
