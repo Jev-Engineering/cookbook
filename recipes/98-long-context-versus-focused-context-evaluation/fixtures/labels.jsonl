@@ -1,0 +1,16 @@
+{"id": "v01", "label": {"cause": "electrical", "isolated": true, "severity": 2, "panel_shows": true, "component": {"present": true, "box": {"top": 0.5729166666666666, "bottom": 0.9166666666666666, "left": 0.6875, "right": 0.96875}}}}
+{"id": "v02", "label": {"cause": "mechanical", "isolated": false, "severity": 1, "panel_shows": true, "component": {"present": true, "box": {"top": 0.16666666666666666, "bottom": 0.5104166666666666, "left": 0.046875, "right": 0.328125}}}}
+{"id": "v03", "label": {"cause": "process", "isolated": true, "severity": 3, "panel_shows": false, "component": {"present": false}}}
+{"id": "v04", "label": {"cause": "not_stated", "isolated": false, "severity": 2, "panel_shows": true, "component": {"present": true, "box": {"top": 0.16666666666666666, "bottom": 0.5104166666666666, "left": 0.6875, "right": 0.96875}}}}
+{"id": "v05", "label": {"cause": "mechanical", "isolated": true, "severity": 0, "panel_shows": false, "component": {"present": false}}}
+{"id": "v06", "label": {"cause": "electrical", "isolated": false, "severity": 1, "panel_shows": false, "component": {"present": false}}}
+{"id": "v07", "label": {"cause": "process", "isolated": true, "severity": 2, "panel_shows": true, "component": {"present": true, "box": {"top": 0.5729166666666666, "bottom": 0.9166666666666666, "left": 0.6875, "right": 0.96875}}}}
+{"id": "v08", "label": {"cause": "electrical", "isolated": false, "severity": 3, "panel_shows": true, "component": {"present": true, "box": {"top": 0.16666666666666666, "bottom": 0.5104166666666666, "left": 0.046875, "right": 0.328125}}}}
+{"id": "t01", "label": {"cause": "mechanical", "isolated": true, "severity": 2, "panel_shows": true, "component": {"present": true, "box": {"top": 0.5729166666666666, "bottom": 0.9166666666666666, "left": 0.046875, "right": 0.328125}}}}
+{"id": "t02", "label": {"cause": "electrical", "isolated": false, "severity": 0, "panel_shows": false, "component": {"present": false}}}
+{"id": "t03", "label": {"cause": "mechanical", "isolated": true, "severity": 3, "panel_shows": true, "component": {"present": true, "box": {"top": 0.5729166666666666, "bottom": 0.9166666666666666, "left": 0.6875, "right": 0.96875}}}}
+{"id": "t04", "label": {"cause": "process", "isolated": true, "severity": 2, "panel_shows": true, "component": {"present": true, "box": {"top": 0.16666666666666666, "bottom": 0.5104166666666666, "left": 0.046875, "right": 0.328125}}}}
+{"id": "t05", "label": {"cause": "not_stated", "isolated": false, "severity": 1, "panel_shows": true, "component": {"present": true, "box": {"top": 0.16666666666666666, "bottom": 0.5104166666666666, "left": 0.3671875, "right": 0.6484375}}}}
+{"id": "t06", "label": {"cause": "electrical", "isolated": true, "severity": 1, "panel_shows": false, "component": {"present": false}}}
+{"id": "t07", "label": {"cause": "process", "isolated": false, "severity": 3, "panel_shows": true, "component": {"present": true, "box": {"top": 0.5729166666666666, "bottom": 0.9166666666666666, "left": 0.046875, "right": 0.328125}}}}
+{"id": "t08", "label": {"cause": "mechanical", "isolated": true, "severity": 0, "panel_shows": false, "component": {"present": false}}}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "backends": {
+    "main": {
+      "requests": 64,
+      "at_most": 68,
+      "fixtures": "fixtures/responses.json",
+      "profile": {
+        "images": 64,
+        "distinct_images": 64
+      }
+    }
+  }
+}
