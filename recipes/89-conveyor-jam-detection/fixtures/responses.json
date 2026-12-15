@@ -1,0 +1,1276 @@
+{
+  "06bbc28a152c71a9c1706c4d0348a3bd9ec8a3540a37da110467f80e0cdeb2f9": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.6,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "0912b49e386978aa2cd2a0af24b09ad6df76a4c696dca60fcd5c10913cdf930c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.45,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "12dec99868a9ec868c855d694c02eefb841e5b847c9ca5cbe6b4c890f5c54d80": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.7,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.14,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.07,
+        "probabilities": {
+          "0": 0.03,
+          "1": 0.12,
+          "2": 0.6,
+          "3": 0.25
+        },
+        "confidence": 0.5700000000000001,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "29955d088d36e315f1bb0aa13b73c98b6bc180feb9a78d8e46e0f49dae0c564f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.3,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.3,
+          "2": 0.45,
+          "3": 0.2
+        },
+        "confidence": 0.4,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2ba4e435b4df96e64e475da0b2171fce75acf44cb000e1acc01916627db2ce2d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.45,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "360b5d5f01f01ea82451c967c6bba99c8944655229d099cb7f3e8e044d2d7a8b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.22,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.07,
+        "probabilities": {
+          "0": 0.03,
+          "1": 0.12,
+          "2": 0.6,
+          "3": 0.25
+        },
+        "confidence": 0.5700000000000001,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "38b032faafac8227320e54d9e8dcb9a834cce7395feff5061cd7226fa540a550": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.08,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "424afd6d67e1cd13ce82da17abeae5402c0040c2ce5e0f6756ce2f067ab8416d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.3,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 0.43000000000000005,
+        "probabilities": {
+          "0": 0.7,
+          "1": 0.2,
+          "2": 0.07,
+          "3": 0.03
+        },
+        "confidence": 0.57,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "579f23e6b218033b45015df8a124f437865d8a024e052d6a2d9be9ff36484811": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.91,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "58c2dd9cc0a77893b72e40aeb1774af887eed56c69946b911be6409f22e69995": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "65b8bd5b51d8c9614a9a2d152cf0f92a4653b871a39062f0bd5162769e9102d7": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.84,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.07,
+        "probabilities": {
+          "0": 0.03,
+          "1": 0.12,
+          "2": 0.6,
+          "3": 0.25
+        },
+        "confidence": 0.5700000000000001,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "696201cc4b2a9aca1a5b287e44c1bc25a152cc49b30d431170071261b540e555": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.78,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "69659faf64b3aca2bb5b47b2d357dc358c5a282093d7ea2f128b67e521d3e19c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6ae329170c05ccb288e56159245a7c72238ea48e2b752126987272c52d945a34": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.2,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.35,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 0.43000000000000005,
+        "probabilities": {
+          "0": 0.7,
+          "1": 0.2,
+          "2": 0.07,
+          "3": 0.03
+        },
+        "confidence": 0.57,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7383f0c70cf1a0d13a281cc2937a2ad1d46cfba40f292982f28ccb76e0fa94c3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.89,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "77b81c016b04fe942ae4da9fc91b2ea546fcb050c32e4c25cec227e9e5e8aa85": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.3,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.4,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.15,
+        "probabilities": {
+          "0": 0.15,
+          "1": 0.6,
+          "2": 0.2,
+          "3": 0.05
+        },
+        "confidence": 0.55,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8a45be0304a352b276b1bb51da76baee102faa36ea75feca64dcb622e876f621": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.07,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8ef809cba3837226d2ea0aa39ea68112452311ff6fcc09ceaf2401baec259dac": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.48,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "992559c2003669fe28848e31adc9b1be3247d8677b8144884cd4106ba7a95b1d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.72,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b291c548388ec28433ac17ad33b5dd39a3bf9db67c3ab10efa0c1a2229f73f89": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.03,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b3e41c521766ab79c7934a4adf353d398405e5b0095ff502ba9dbfd4a04f7953": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.07,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b6c0eada1216fe5f870854e84806672b3ca8a5765185087dea7049843fce3104": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.07,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.52,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b7d88ceb8229464d6fccfedd19662f2c604ca23f0cf1bfe4190ad45fd9a94902": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.08,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.75,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d1cbaebc809624fd717cdd5f5e249de4364fbd308ca6959824279d2f58cd6905": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.64,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ec49214d5dc435ea1f71c368bd6636d65d528ff7bfec6cf1c6f5b4431fff8210": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "fffe1a31f9987c34187c72c2b4cab31805e801aeaf3eb06e737e1691d5bc6812": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "blocked": {
+        "type": "noul",
+        "noul": 0.07,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "halted": {
+        "type": "noul",
+        "noul": 0.91,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 2.7300000000000004,
+        "probabilities": {
+          "0": 0.02,
+          "1": 0.03,
+          "2": 0.15,
+          "3": 0.8
+        },
+        "confidence": 0.73,
+        "legend": {
+          "0": "The belt lane cannot be made out in at least one sampled frame: it is covered, out of view or too dark to see.",
+          "1": "Part of the belt lane or its exit is hidden in at least one sampled frame, so a parcel or an object in the lane could be missed.",
+          "2": "The whole belt lane and its exit are visible in every sampled frame, but low light or glare makes parcels and objects harder to make out.",
+          "3": "The whole belt lane and its exit are clearly visible in every sampled frame."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}
