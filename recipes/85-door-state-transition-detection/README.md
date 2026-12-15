@@ -7,9 +7,11 @@ A door monitor built from chronological still frames. Jev supplies one bounded j
 the full timestamp order, samples with `jev_cookbook.frames`, chooses a validation [confidence gate](../../docs/glossary.md#confidence-gate), and writes simulated observations
 or sends an observation to [review](../../docs/glossary.md#review). No hardware is involved.
 
+## What it teaches
+
 The sampling demo shows why identical sampled endpoints cannot prove that no opening occurred
-between captures. An additional labeled, unscored demo opens only at the last sampled frame,
-and held-out test example t09 scores the same last-frame change.
+between captures, and held-out test example t09 scores the opposite case, a door that opens
+only at the last sampled frame.
 Fixture-derived image paths are contained to the recipe root for requests, display and
 the pixel baseline; absolute paths and escaping traversal/symlinks are rejected. A pixel baseline
 measures dark-gap area and motion in a fixed region; lighting, shadows,
@@ -33,9 +35,9 @@ offline run, and `tools/check_notebook_fresh.py` compares them with a fresh one.
 
 The generator draws every PNG with Pillow; `assets-manifest.json` names its exact drawing
 parameters, byte hash, CC0 licence and attestations. There are no photographs, real people,
-brands, external artwork or model-generated images. Validation/test frames and gold judgments include deliberately wrong synthetic responses
-so the confidence-gated rule can accept an error. The extra last-frame demo is excluded from selection
-and held-out figures. Splits have distinct decoded pixels but share drawing families/layouts.
+brands, external artwork or model-generated images. Some stored synthetic responses for the
+validation and test frames are deliberately wrong, so the confidence-gated rule can accept an
+error. Splits have distinct decoded pixels but share drawing families/layouts.
 
 For response/image validation before any generated writes, use the recommended
 `--preserve-all-on-refusal` option above. It rejects recorded, malformed or unknown responses
@@ -55,10 +57,11 @@ details.
 ## Switch to live
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **26** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=26` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **25** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=25` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
 <!-- request-budget:end -->
 
-The count and image-copy totals are declared once in `request_budget.json`; the budget
+The request count and, beside it, the image-copy totals (all copies and distinct images) are
+declared once in `request_budget.json`, and the notebook's final audit line prints both; the budget
 paragraph above is rendered by `jev_cookbook.accounting.render_recipe_note`. A single
 `AuditedBackend` wraps the notebook's single `get_backend(...)`, and the final code cell prints
 its audit. Each selected frame appears once in state, so identical image bytes repeated at
@@ -78,9 +81,9 @@ reportable held-out result. See [the live contract](../../docs/live.md).
 
 - **Mode:** synthetic. Not measured live.
 
-Intended figures are synthetic pipeline checks: 12 validation sequences
+Figures are synthetic pipeline checks: 12 validation sequences
 select and freeze the gate and baseline; 12 test sequences evaluate the frozen rules once;
-two demos and one labeled training illustration remain unscored. Raw classification includes `indeterminate` gold. [Coverage](../../docs/glossary.md#coverage) and [risk](../../docs/glossary.md#risk) use
+two demos remain unscored. Raw classification includes `indeterminate` gold. [Coverage](../../docs/glossary.md#coverage) and [risk](../../docs/glossary.md#risk) use
 actual Python outcomes: every uncertain answer or answer below the inclusive confidence gate
 goes to review. Reviews retain source paths/timestamps, selected evidence, the typed answer
 and actual reason. Accepted observations exist only in an in-memory `ActionLog`, with

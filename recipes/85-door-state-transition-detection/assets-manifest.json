@@ -194,78 +194,6 @@
       }
     },
     {
-      "path": "assets/d03-0.png",
-      "sha256": "a03a5fab018ca12a71cc0c9d792e6934aaec5da3e5d0951569f224ea4ded3b3b",
-      "format": "PNG",
-      "width": 400,
-      "height": 320,
-      "origin": "generated",
-      "generator": "build_fixtures.py:draw_frame",
-      "parameters": {
-        "openness": 0,
-        "nuisance": "clear",
-        "frame_index": 0,
-        "variant": 26
-      },
-      "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
-      "attestations": {
-        "synthetic": true,
-        "real_photo": false,
-        "real_brand": false,
-        "real_person": false,
-        "third_party_content": false
-      }
-    },
-    {
-      "path": "assets/d03-1.png",
-      "sha256": "a03a5fab018ca12a71cc0c9d792e6934aaec5da3e5d0951569f224ea4ded3b3b",
-      "format": "PNG",
-      "width": 400,
-      "height": 320,
-      "origin": "generated",
-      "generator": "build_fixtures.py:draw_frame",
-      "parameters": {
-        "openness": 0,
-        "nuisance": "clear",
-        "frame_index": 1,
-        "variant": 26
-      },
-      "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 0; nuisance clear; frame 1.",
-      "attestations": {
-        "synthetic": true,
-        "real_photo": false,
-        "real_brand": false,
-        "real_person": false,
-        "third_party_content": false
-      }
-    },
-    {
-      "path": "assets/d03-2.png",
-      "sha256": "82475b0df294169d9e5008b889b625e129d75f58542f4f9231a0c6ecf8df1466",
-      "format": "PNG",
-      "width": 400,
-      "height": 320,
-      "origin": "generated",
-      "generator": "build_fixtures.py:draw_frame",
-      "parameters": {
-        "openness": 1,
-        "nuisance": "clear",
-        "frame_index": 2,
-        "variant": 26
-      },
-      "licence": "CC0-1.0",
-      "description": "Invented door with panel openness 1; nuisance clear; frame 2.",
-      "attestations": {
-        "synthetic": true,
-        "real_photo": false,
-        "real_brand": false,
-        "real_person": false,
-        "third_party_content": false
-      }
-    },
-    {
       "path": "assets/t01-0.png",
       "sha256": "efee5d63c484c4410653376e8f1a4129501666d06d7e5138d4e732f9a366e5f7",
       "format": "PNG",
@@ -507,7 +435,7 @@
     },
     {
       "path": "assets/t04-1.png",
-      "sha256": "6101ca42d65834fd2e836b44b20d65a5234cbe960aba02f69f7eb801753f9286",
+      "sha256": "e61edcc457de59e6eb418bdc07c5b11f1ccfecfc98c76a6074c52b098316a9dc",
       "format": "PNG",
       "width": 400,
       "height": 320,
@@ -531,7 +459,7 @@
     },
     {
       "path": "assets/t04-2.png",
-      "sha256": "10a9c2a7ae8d38baa6411ae6b1fee747b3f23a307f17e609f08dd60e56f3d2ad",
+      "sha256": "19aef52b701095c49d1cf201e0397b3fd13b2087153ef4035666f82aa5af6487",
       "format": "PNG",
       "width": 400,
       "height": 320,
@@ -579,7 +507,7 @@
     },
     {
       "path": "assets/t05-1.png",
-      "sha256": "26e47d5e81531000a094a7f6322844439c0d0101d48bca019ab63d54c4239f40",
+      "sha256": "6f62a7104e4262c7f18e0826ceccf195bea924c5ed343423a63773fb1983e51d",
       "format": "PNG",
       "width": 400,
       "height": 320,
@@ -603,7 +531,7 @@
     },
     {
       "path": "assets/t05-2.png",
-      "sha256": "d7016fdaab3bbfd19ac5f2906dd098054e108923613f134fcab7af3fe0d8e199",
+      "sha256": "33b783d45541bdec11a11b624b39582b38f0480d5222e614b12d428484076573",
       "format": "PNG",
       "width": 400,
       "height": 320,
@@ -1371,7 +1299,7 @@
     },
     {
       "path": "assets/v04-1.png",
-      "sha256": "aa7a5b145d54c6aabb1d6978273dd74e7584218922b0d04cf9d85bb4870f0bf2",
+      "sha256": "b2a56aeb56310374b756cec0238bf969d4cc065060215d77187bdafde596483a",
       "format": "PNG",
       "width": 400,
       "height": 320,
@@ -1395,7 +1323,7 @@
     },
     {
       "path": "assets/v04-2.png",
-      "sha256": "61573a05d9b23b2a36b621163e40ea4325215576b2da3e2cdfdc0c071103b936",
+      "sha256": "78e898bead3f6811324392eb0e1e16efee15dfbea5b502ee2d47ce9c2d2bb77b",
       "format": "PNG",
       "width": 400,
       "height": 320,
@@ -1947,7 +1875,7 @@
     },
     {
       "path": "assets/v12-1.png",
-      "sha256": "9f696912601592087b2cf97a79c07803a2c28e57ebd2400bdce40dda81b05ac4",
+      "sha256": "a8d784a410ef999a33ced50aee4c152e6258663203d79c34ed9932dbdb6347ce",
       "format": "PNG",
       "width": 400,
       "height": 320,
@@ -1971,7 +1899,7 @@
     },
     {
       "path": "assets/v12-2.png",
-      "sha256": "24b70609fa1c45c870d84e629d178ab765f23cf5398ab0c5ebc76b60625423e0",
+      "sha256": "d9feebea4ac425862d8762265453e78955f4fcb0ecaddab7f7742a3fb2fc8aac",
       "format": "PNG",
       "width": 400,
       "height": 320,

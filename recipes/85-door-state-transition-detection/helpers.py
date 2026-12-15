@@ -26,7 +26,8 @@ from jev_cookbook.vision import (
     resolve_asset_path,
 )
 
-OPTIONS = ("opened", "closed", "unchanged", "uncertain")
+DETERMINATE = ("opened", "closed", "unchanged")
+OPTIONS = (*DETERMINATE, "uncertain")
 # Gold names are resolved transitions (docs/fixtures.md, "Transition labels"): the shared format
 # refuses the review label `uncertain` as gold. A sequence whose door state cannot be told from
 # the frames has the resolved gold `indeterminate`, and the correct Choice answer for it is the
@@ -41,6 +42,7 @@ GOLD_TO_CHOICE = {
 REVIEW = "review"
 MAX_FRAMES = 3
 MAX_GAP_SECONDS = 2.0
+# Where a fixed camera sees the doorway: a one-time calibration for the pixel baseline.
 DOOR_REGION = (132, 48, 278, 290)
 BASELINE_CANDIDATES = ((0.12, 12.0), (0.12, 25.0), (0.24, 12.0), (0.24, 25.0))
 
@@ -61,7 +63,7 @@ def sample_frames(fields):
 def preflight_reason(fields):
     try:
         sample_frames(fields)
-    except (ValueError, KeyError, TypeError) as exc:
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
         return str(exc)
     return None
 
@@ -129,7 +131,7 @@ def route(fields, answer, threshold):
     problem = preflight_reason(fields)
     if problem is not None:
         return Outcome(REVIEW, False, problem, None)
-    if answer is None or getattr(answer, "choice", None) not in OPTIONS[:-1]:
+    if answer is None or getattr(answer, "choice", None) not in DETERMINATE:
         return Outcome(REVIEW, False, "no determinate transition", None)
     confidence = getattr(answer, "confidence", None)
     if (
@@ -149,12 +151,15 @@ def route(fields, answer, threshold):
 
 def log_outcome(ident, outcome, answer, actions, reviews, *, fields):
     """Write a simulated observation or review, keeping the original evidence and reason."""
+    sampled = [] if preflight_reason(fields) else deepcopy(sample_frames(fields))
     payload = {
         "example": ident,
         "observation": outcome.prediction,
         "interval": outcome.interval,
         "source_frames": deepcopy(fields["frames"]),
-        "sampled_frames": [] if preflight_reason(fields) else deepcopy(sample_frames(fields)),
+        "sampled_frames": sampled,
+        # Frames that were never sent or compared: an observation says nothing about them.
+        "unsampled_source_frames": len(fields["frames"]) - len(sampled) if sampled else None,
     }
     if outcome.accepted:
         actions.record("record_observation", payload, answer=answer, rule=outcome.reason)

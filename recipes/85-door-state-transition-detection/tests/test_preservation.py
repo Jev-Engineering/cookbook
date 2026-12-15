@@ -115,7 +115,7 @@ def test_the_generator_reproduces_the_committed_fixtures_assets_and_manifest(tmp
 def test_every_manifest_entry_redraws_the_original_pixels():
     module = load_module_at(SCRIPT, "door_generator_manifest")
     manifest = json.loads((RECIPE / "assets-manifest.json").read_text("utf-8"))
-    assert len(manifest["assets"]) == 83
+    assert len(manifest["assets"]) == 80
     assert {e["path"] for e in manifest["assets"]} == {
         str(p.relative_to(RECIPE)) for p in (RECIPE / "assets").iterdir()
     }
@@ -261,7 +261,7 @@ def test_default_overwrite_assets_cannot_orphan_unknown_response_evidence(tmp_pa
     folder = copy_generator(tmp_path)
     assert run_generator(folder).returncode == 0
     (folder / "fixtures" / "responses.json").write_bytes(b"unknown response evidence")
-    picture = folder / "assets" / "d03-2.png"
+    picture = folder / "assets" / "t09-2.png"
     Image.new("RGB", (400, 320), "white").save(picture)
     before = snapshot(folder)
     refused = subprocess.run(

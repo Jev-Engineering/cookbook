@@ -323,7 +323,7 @@ def test_load_frames_itself_rejects_reversed_and_duplicate_times(times):
         load_frames(list(zip(times, paths, strict=True)), root=RECIPE)
 
 
-def test_last_frame_only_demo_is_labeled_but_excluded_from_scored_splits():
+def test_a_change_only_at_the_last_sampled_frame_is_a_scored_test_example():
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
@@ -331,22 +331,46 @@ def test_last_frame_only_demo_is_labeled_but_excluded_from_scored_splits():
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    row = next(row for row in module.ROWS if row[0] == "d03")
-    assert row[:5] == ("d03", "train", (0, 0, 1), "clear", "opened")
-    demo = next(e for e in examples() if e.id == "d03")
-    assert demo.split == "train"
-    assert load_labels(RECIPE)["d03"] == {"transition": "opened"}
-    assert [f["timestamp_seconds"] for f in helpers.sample_frames(demo.fields)] == [8.0, 8.7, 9.4]
-    assert helpers.baseline(demo.fields, (0.12, 25), RECIPE) == "opened"
-    result = helpers.Session(get_backend(fixtures=responses_path(RECIPE)), RECIPE).decide(demo)
-    assert result["transition"].choice == "opened"
-    assert helpers.route(demo.fields, result["transition"], 0.7).accepted
+    row = next(row for row in module.ROWS if row[0] == "t09")
+    assert row[:5] == ("t09", "test", (0, 0, 1), "clear", "opened")
+    example = next(e for e in examples() if e.id == "t09")
+    assert example.split == "test"
+    assert load_labels(RECIPE)["t09"] == {"transition": "opened"}
+    assert [f["timestamp_seconds"] for f in helpers.sample_frames(example.fields)] == [
+        8.0,
+        8.7,
+        9.4,
+    ]
+    assert helpers.baseline(example.fields, (0.12, 25), RECIPE) == "opened"
+    result = helpers.Session(get_backend(fixtures=responses_path(RECIPE)), RECIPE).decide(example)
+    assert result["transition"].choice == "unchanged"  # the stored answer misses the last frame
+    assert not helpers.route(example.fields, result["transition"], 0.7333).accepted
+
+
+def test_demo_examples_carry_no_labels_and_every_labelled_example_is_scored():
+    labels = load_labels(RECIPE)
+    for example in examples():
+        if example.split == "demo":
+            assert example.id not in labels
+        else:
+            assert example.split in ("validation", "test")
+            assert example.id in labels
+
+
+def test_fields_that_are_not_a_mapping_go_to_review_instead_of_crashing():
+    answer = ChoiceAnswer.from_probabilities(
+        {"opened": 0.97, "closed": 0.01, "unchanged": 0.01, "uncertain": 0.01},
+        Provenance.synthetic(),
+    )
+    outcome = helpers.route(["not", "a", "mapping"], answer, 0.5)
+    assert not outcome.accepted
+    assert outcome.prediction == helpers.REVIEW
 
 
 def test_every_gold_label_uses_the_current_classification_transition_schema():
     labels = load_labels(RECIPE)
     for example in examples():
-        if example.split != "demo" or example.id == "d03":
+        if example.split != "demo":
             decoded = helpers.decode_gold(labels[example.id])
             assert decoded[0] in helpers.GOLD_TO_CHOICE
             assert decoded[0] != "uncertain"  # the shared format refuses the review label as gold

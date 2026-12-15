@@ -27,7 +27,8 @@ HERE = Path(__file__).resolve().parent
 helpers = load_helpers(HERE)
 
 # id, split, panel openness per frame, visual nuisance, gold, synthetic winner, top probability.
-# These drawing parameters never enter inference state or baseline inputs.
+# These drawing parameters never enter inference state or baseline inputs. The baseline's fixed
+# door region (helpers.DOOR_REGION) is a calibration of where a fixed camera sees the door.
 ROWS = [
     ("v01", "validation", (0, .5, 1), "clear", "opened", "opened", .94),
     ("v02", "validation", (1, .5, 0), "clear", "closed", "closed", .92),
@@ -55,24 +56,28 @@ ROWS = [
     ("t12", "test", (0, 0, 0), "outside", "unchanged", "unchanged", .68),
     ("d01", "demo", (0, 1, 0, 1, 0), "clear", None, "unchanged", .93),
     ("d02", "demo", (0, .5, 1), "reversed", None, "opened", .99),
-    ("d03", "train", (0, 0, 1), "clear", "opened", "opened", .93),
 ]  # fmt: skip
+
+
+MAX_PAN = 40
 
 
 def draw_frame(openness, nuisance, frame_index, variant):
     """Draw a hinged panel and dark doorway; every sequence has its own scene geometry."""
     wall = (215 + variant % 12, 219 - variant % 13, 224 - variant % 17)
-    image = Image.new("RGB", (400, 320), wall)
+    # The scene is drawn wider than the frame; a camera pan crops it further right each frame,
+    # so the wall, the picture, the box and the door all move together.
+    image = Image.new("RGB", (400 + MAX_PAN, 320), wall)
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 290, 399, 319), fill=(155, 155, 160))
-    draw.line((0, 289, 399, 289), fill=(80, 80, 85), width=3)
+    draw.rectangle((0, 290, 399 + MAX_PAN, 319), fill=(155, 155, 160))
+    draw.line((0, 289, 399 + MAX_PAN, 289), fill=(80, 80, 85), width=3)
     draw.rectangle((25, 45, 85, 110), fill=(248, 246, 230), outline=(85, 88, 94), width=3)
     draw.line((36, 66 + variant % 7, 74, 66 + variant % 7), fill=(80, 90, 100), width=3)
     draw.rectangle((306, 218, 351, 287), fill=(97, 116, 133))
-    shift = 0
+    pan = 0
     if nuisance in ("shift", "large_shift"):
-        shift = frame_index * (5 if nuisance == "shift" else 18)
-    left, top, right, bottom = 132 + shift, 48, 278 + shift, 290
+        pan = frame_index * (5 if nuisance == "shift" else 18)
+    left, top, right, bottom = 132, 48, 278, 290
     if nuisance != "absent":
         draw.rectangle((left - 8, top - 8, right + 8, bottom), fill=(75, 76, 81))
         draw.rectangle((left, top, right, bottom), fill=(27, 32, 39))
@@ -114,6 +119,7 @@ def draw_frame(openness, nuisance, frame_index, variant):
         shadow_bounds = (194, 48, 278, 290)
         shaded = ImageEnhance.Brightness(image.crop(shadow_bounds)).enhance(0.43)
         image.paste(shaded, shadow_bounds)
+    image = image.crop((pan, 0, pan + 400, 320))
     if nuisance in ("light", "dim"):
         factor = (
             (1.0, 1.15, 1.3)[frame_index] if nuisance == "light" else (1.0, 0.62, 0.40)[frame_index]
