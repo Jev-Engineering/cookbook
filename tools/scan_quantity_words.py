@@ -63,7 +63,7 @@ REFERENCE_DEFINITION = re.compile(r"^[ \t]*\[[^\]]+\]:[ \t]+\S+.*$", re.MULTILIN
 class Hit:
     recipe: str
     source: str  # "README.md" or "notebook.ipynb"
-    cell: int | None  # markdown cell index in the notebook, None for the README
+    cell: int | None  # index among all notebook cells (markdown only are read), None for README
     line: int  # 1-based line within the cell or README
     word: str
     context: str
