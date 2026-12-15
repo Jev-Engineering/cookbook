@@ -634,11 +634,14 @@ def _json_parameters(parameters: Mapping[str, Any]) -> dict[str, Any]:
 
 # --- integer rasterisers ------------------------------------------------------------------------
 # Each yields (row, first_column, last_column) spans (columns included) in the shape's own
-# coordinates. A pixel is inside when its centre is, tested with integers only.
+# coordinates. A pixel is inside when its centre is, tested with integers only. ``rows`` limits
+# the rows walked (``Canvas._rows`` passes the rows that lie on the canvas); it never changes which
+# columns a row covers, so a clipped shape keeps its geometry. Every shape yields at most one span
+# per row, so the work is bounded by the rows on the canvas, not by the caller's box.
 
 
-def _ellipse_spans(w: int, h: int) -> Iterable[tuple[int, int, int]]:
-    for y in range(h):
+def _ellipse_spans(w: int, h: int, rows: range | None = None) -> Iterable[tuple[int, int, int]]:
+    for y in range(h) if rows is None else rows:
         t = 2 * y + 1 - h
         m = math.isqrt((w * w * (h * h - t * t)) // (h * h))
         first = max(-((-(w - 1 - m)) // 2), 0)
@@ -647,8 +650,10 @@ def _ellipse_spans(w: int, h: int) -> Iterable[tuple[int, int, int]]:
             yield y, first, last
 
 
-def _triangle_up_columns(w: int, h: int) -> Iterable[tuple[int, int, int]]:
-    for r in range(h):
+def _triangle_up_columns(
+    w: int, h: int, rows: range | None = None
+) -> Iterable[tuple[int, int, int]]:
+    for r in range(h) if rows is None else rows:
         m = (w * (2 * r + 1)) // (2 * h)
         first = max(-((-(w - 1 - m)) // 2), 0)
         last = min((w - 1 + m) // 2, w - 1)
@@ -664,20 +669,27 @@ def _check_direction(direction: Any) -> None:
         raise ValueError("direction must be 'up', 'down', 'left' or 'right'")
 
 
-def _triangle_spans(w: int, h: int, direction: str) -> Iterable[tuple[int, int, int]]:
-    # ``direction`` is already checked: ``triangle`` calls ``_check_direction`` before drawing.
+def _triangle_spans(
+    w: int, h: int, direction: str, rows: range | None = None
+) -> Iterable[tuple[int, int, int]]:
+    _check_direction(direction)  # ``triangle`` checks first too; this guards a direct caller
+    rows = range(h) if rows is None else rows
     if direction == "up":
-        yield from _triangle_up_columns(w, h)
+        yield from _triangle_up_columns(w, h, rows)
     elif direction == "down":
-        for r, first, last in _triangle_up_columns(w, h):
+        # Row y of the down triangle is row h - 1 - y of the up one.
+        for r, first, last in _triangle_up_columns(w, h, range(h - rows.stop, h - rows.start)):
             yield h - 1 - r, first, last
     else:
-        # Rotate an up-pointing triangle of width h and height w: its row r becomes column r.
-        # The result is spans of one row each.
-        for r, first, last in _triangle_up_columns(h, w):
-            x = r if direction == "left" else w - 1 - r
-            for y in range(first, last + 1):
-                yield y, x, x
+        # A left triangle is an up triangle of width h and height w turned on its side: its
+        # column x is that triangle's row x, which covers row y exactly when
+        # 2 * w * |2y + 1 - h| <= h * (2x + 1). Each row is then one run of columns, from the
+        # smallest such x to the far side (``right`` mirrors it), the same pixels as walking
+        # every column, one span per row instead of one per pixel.
+        for y in rows:
+            first = (2 * w * abs(2 * y + 1 - h) + h - 1) // (2 * h)
+            if first < w:
+                yield (y, first, w - 1) if direction == "left" else (y, 0, w - 1 - first)
 
 
 _EMBLEMS = ("disc", "ring", "triangle", "bars", "stack")
@@ -688,29 +700,110 @@ _SHAPES = ("rect", "ellipse", "triangle", "triangle-down", "triangle-left", "tri
 _MAX_COORDINATE = 8192
 
 
+class _BoundError(ValueError):
+    """A coordinate or side refused by :func:`_coordinate` or :func:`_side`, with its parts.
+
+    ``field``, ``value`` and ``limit`` say what was refused; a composite drawer re-raises it with
+    :meth:`relabel`, which names the caller's own argument instead of the derived value of an
+    inner shape, so no message text is parsed. It is a ``ValueError`` like every other refusal.
+    """
+
+    def __init__(
+        self, field: str, value: int, limit: int, rule: str, message: str | None = None
+    ) -> None:
+        super().__init__(f"{field} is {value}; {rule}" if message is None else message)
+        self.field, self.value, self.limit, self.rule = field, value, limit, rule
+        self.drawer: str | None = None
+        self.arguments: dict[str, int] | None = None
+        self.derived_field: str | None = None
+        self.derived_value: int | None = None
+
+    def relabel(
+        self, drawer: str, arguments: tuple[int, int, int, int], *, square: bool = False
+    ) -> _BoundError:
+        """The same refusal named by ``drawer``'s own ``(x, y, w, h)``.
+
+        An inner shape's corner comes from the caller's ``x`` or ``y`` (and sometimes its size)
+        and its sides from the caller's ``w`` and ``h``; a ``square`` inner shape takes both sides
+        from the caller's ``h``. The caller's whole box is in the message, beside the derived
+        value, because a derived corner can depend on more than one argument.
+        """
+        caller = dict(zip(("x", "y", "w", "h"), arguments, strict=True))
+        field = "h" if square and self.field == "w" else self.field
+        box = ", ".join(f"{key}={item}" for key, item in caller.items())
+        what = "corner" if self.field in ("x", "y") else "side"
+        derived = (
+            ""
+            if (field, caller[field]) == (self.field, self.value)
+            else f", which makes its shape's {what} {self.field} {self.value}"
+        )
+        error = _BoundError(
+            field,
+            caller[field],
+            self.limit,
+            self.rule,
+            f"{drawer}: {field} is {caller[field]} (box {box}){derived}; {self.rule}",
+        )
+        error.drawer, error.arguments = drawer, caller
+        error.derived_field, error.derived_value = self.field, self.value
+        return error
+
+
+def _coordinate(value: Any, field: str, role: str) -> int:
+    """``value`` as an integer within ``_MAX_COORDINATE`` of the origin; ``role`` names it."""
+    value = _int(value, field)
+    if abs(value) > _MAX_COORDINATE:
+        raise _BoundError(
+            field,
+            value,
+            _MAX_COORDINATE,
+            f"a {role} must be from -{_MAX_COORDINATE} to {_MAX_COORDINATE} pixels",
+        )
+    return value
+
+
+def _side(value: Any, field: str, *, line: bool = False) -> int:
+    """``value`` as an integer from 1 to the largest canvas side: a shape side, or a line width
+    (whose older message names only the limit)."""
+    value = _int(value, field, minimum=1)
+    limit = IMAGE_LIMITS["max_side"]
+    if value > limit:
+        if line:
+            rule = f"{field} must be at most {limit} pixels"
+            raise _BoundError(field, value, limit, rule, rule)
+        raise _BoundError(field, value, limit, f"a shape side must be from 1 to {limit} pixels")
+    return value
+
+
 def _shape_box(x: Any, y: Any, w: Any, h: Any) -> None:
     """Refuse an ``ellipse`` or ``triangle`` box the rasterisers could take unbounded time on.
 
-    They take one step per row (a ``left`` or ``right`` triangle, one per pixel of its box), so
-    the corner is held to ``_MAX_COORDINATE``, like a line endpoint, and each side to the largest
-    canvas side.
+    Every type is checked before any range. The corner is held to ``_MAX_COORDINATE``, like a
+    line endpoint, and each side to the largest canvas side; the rasterisers then take at most one
+    step per row of the shape that lies on the canvas.
     """
     for value, label in ((x, "x"), (y, "y")):
         _int(value, label)
     for value, label in ((w, "w"), (h, "h")):
         _int(value, label, minimum=1)
     for value, label in ((x, "x"), (y, "y")):
-        if abs(value) > _MAX_COORDINATE:
-            raise ValueError(
-                f"{label} is {value}; a shape corner must be from -{_MAX_COORDINATE} "
-                f"to {_MAX_COORDINATE} pixels"
-            )
+        _coordinate(value, label, "shape corner")
     for value, label in ((w, "w"), (h, "h")):
-        if value > IMAGE_LIMITS["max_side"]:
-            raise ValueError(
-                f"{label} is {value}; a shape side must be from 1 to "
-                f"{IMAGE_LIMITS['max_side']} pixels"
-            )
+        _side(value, label)
+
+
+def _composite_box(
+    drawer: str,
+    box: tuple[int, int, int, int],
+    arguments: tuple[int, int, int, int],
+    *,
+    square: bool = False,
+) -> None:
+    """:func:`_shape_box` for a shape a composite draws, refused in terms of ``arguments``."""
+    try:
+        _shape_box(*box)
+    except _BoundError as error:
+        raise error.relabel(drawer, arguments, square=square) from error
 
 
 class Canvas:
@@ -851,12 +944,30 @@ class Canvas:
             self._fill(x + ow, y + ow, x + w - ow, y + h - ow, _colour(fill))
         return self._record(name, kind, self._clip(x, y, x + w, y + h), **attrs)
 
+    def _rows(self, y: int, h: int) -> range:
+        """The rows of a shape ``h`` tall at ``y`` that lie on the canvas, in its own coordinates."""
+        return range(max(0, -y), max(0, min(h, self.height - y)))
+
     def _spans(
         self, x: int, y: int, spans: Iterable[tuple[int, int, int]], colour: Colour
     ) -> Pixels | None:
         bounds = None
         for row, first, last in spans:
             rect = self._fill(x + first, y + row, x + last + 1, y + row + 1, colour)
+            if rect:
+                bounds = rect if bounds is None else _merge(bounds, rect)
+        return bounds
+
+    def _triangle_bounds(self, box: tuple[int, int, int, int], direction: str) -> Pixels | None:
+        """The box :meth:`triangle` would paint for ``box``, without painting."""
+        x, y, w, h = box
+        return self._span_bounds(x, y, _triangle_spans(w, h, direction, self._rows(y, h)))
+
+    def _span_bounds(self, x: int, y: int, spans: Iterable[tuple[int, int, int]]) -> Pixels | None:
+        """The box :meth:`_spans` would paint, without painting: a composite's preflight."""
+        bounds = None
+        for row, first, last in spans:
+            rect = self._clip(x + first, y + row, x + last + 1, y + row + 1)
             if rect:
                 bounds = rect if bounds is None else _merge(bounds, rect)
         return bounds
@@ -892,10 +1003,10 @@ class Canvas:
         interior = inner[2] >= 1 and inner[3] >= 1
         paint = _colour(fill) if interior else None  # no interior: the fill is not resolved
         if ring is not None:
-            bounds = self._spans(x, y, _ellipse_spans(w, h), ring)
+            bounds = self._spans(x, y, _ellipse_spans(w, h, self._rows(y, h)), ring)
         if paint is not None:
             ix, iy, iw, ih = inner
-            got = self._spans(ix, iy, _ellipse_spans(iw, ih), paint)
+            got = self._spans(ix, iy, _ellipse_spans(iw, ih, self._rows(iy, ih)), paint)
             if got:
                 bounds = got if bounds is None else _merge(bounds, got)
         return self._record(name, kind, bounds, **attrs)
@@ -919,7 +1030,7 @@ class Canvas:
         _check_direction(direction)
         self._refuse_used_name(name)
         paint = _colour(fill)
-        spans = _triangle_spans(w, h, direction)  # streamed, not listed
+        spans = _triangle_spans(w, h, direction, self._rows(y, h))  # streamed, not listed
         return self._record(
             name, kind, self._spans(x, y, spans, paint), direction=direction, **attrs
         )
@@ -940,14 +1051,8 @@ class Canvas:
         """A Bresenham line drawn with a ``width`` x ``width`` square brush (centred, rounding up)."""
         self._refuse_used_name(name)
         for value, label in ((x0, "x0"), (y0, "y0"), (x1, "x1"), (y1, "y1")):
-            if abs(_int(value, label)) > _MAX_COORDINATE:
-                raise ValueError(
-                    f"{label} is {value}; a line coordinate must be from -{_MAX_COORDINATE} "
-                    f"to {_MAX_COORDINATE} pixels"
-                )
-        _int(width, "width", minimum=1)
-        if width > IMAGE_LIMITS["max_side"]:
-            raise ValueError(f"width must be at most {IMAGE_LIMITS['max_side']} pixels")
+            _coordinate(value, label, "line coordinate")
+        _side(width, "width", line=True)
         paint = _colour(colour)
         offset = (width - 1) // 2
         dx, dy = abs(x1 - x0), -abs(y1 - y0)
@@ -1079,6 +1184,8 @@ class Canvas:
         self._refuse_used_name(name)
         if shape not in _SHAPES:
             raise ValueError(f"shape must be one of {_SHAPES}")
+        if shape != "rect":
+            _composite_box("labelled_object", (x, y, w, h), (x, y, w, h))
         if shape == "rect":
             body = self.rect(x, y, w, h, fill, outline=outline)
         elif shape == "ellipse":
@@ -1114,6 +1221,7 @@ class Canvas:
     ) -> Drawn:
         """A round approval-style stamp: a ring in ``colour`` around centred text."""
         self._refuse_used_name(name)
+        _composite_box("stamp", (x, y, w, h), (x, y, w, h))
         ring = self.ellipse(x, y, w, h, paper, outline=colour, outline_width=3)
         label = self.centered_text((x + 6, y + 6, x + w - 6, y + h - 6), text, colour, scale)
         return self._record(name, "stamp", ring.pixels, (ring, label), text=label.attrs["text"])
@@ -1185,13 +1293,28 @@ class Canvas:
             top = cy - tall // 2
             right_box = (cx - half, top, half, tall)
             left_box = (cx, top, half, tall)
+            leads = ((x, cx - half), (cx + half, x + w - 1))
+            # Preflight every part in drawing order (bounds, then visibility), so a refusal
+            # draws nothing: a visible lead does not make the triangles visible.
             for box in (right_box, left_box):
-                _shape_box(*box)
+                _composite_box("valve", box, (x, y, w, h))
+            for lead in leads:
+                for value, label in zip((*lead, cy), ("x0", "x1", "y0"), strict=True):
+                    _coordinate(value, label, "line coordinate")
+            for kind, bounds in (
+                ("line", self._clip(min(leads[0]), cy, max(leads[0]) + 2, cy + 2)),
+                *(
+                    ("triangle", self._triangle_bounds(box, direction))
+                    for box, direction in ((right_box, "right"), (left_box, "left"))
+                ),
+                ("line", self._clip(min(leads[1]), cy, max(leads[1]) + 2, cy + 2)),
+            ):
+                self._record(None, kind, bounds)
             parts = [
-                self.line(x, cy, cx - half, cy, pen, 2),
+                self.line(leads[0][0], cy, leads[0][1], cy, pen, 2),
                 self.triangle(*right_box, pen, direction="right"),
                 self.triangle(*left_box, pen, direction="left"),
-                self.line(cx + half, cy, x + w - 1, cy, pen, 2),
+                self.line(leads[1][0], cy, leads[1][1], cy, pen, 2),
             ]
         elif symbol == "ground":
             parts = [self.line(cx, y, cx, y + h // 2, pen, 2)]
@@ -1457,31 +1580,25 @@ class Canvas:
         fill, accent, glyph = levels[level]
         for value, label in ((x, "x"), (y, "y"), (w, "w"), (h, "h")):
             _int(value, label)
+        scale = _scale(scale)
+        # One layout serves the preflight and the drawing.
         icon_size = h - 12
+        icon_box = (x + 10, y + 6, icon_size, icon_size)
+        text_x, text_y = x + 20 + icon_size, y + (h - GLYPH_HEIGHT * scale) // 2
         if icon_size < GLYPH_HEIGHT * scale + 4 or text_width(message, scale) > w - icon_size - 36:
             raise ValueError(f"the banner message {message!r} does not fit a {w}x{h} banner")
-        icon_box = (x + 10, y + 6, icon_size, icon_size)
-        _shape_box(*icon_box)
+        _composite_box("error_banner", icon_box, (x, y, w, h), square=True)
         self._refuse_used_name(name)
         # Preflight the clipped parts in drawing order: a visible body does not guarantee
         # a visible icon, room for its mark, or a visible message. Refuse before painting.
         self._record(None, "rect", self._clip(x, y, x + w, y + h))
-        icon_bounds = None
-        for row, first, last in _ellipse_spans(icon_size, icon_size):
-            visible = self._clip(
-                icon_box[0] + first,
-                icon_box[1] + row,
-                icon_box[0] + last + 1,
-                icon_box[1] + row + 1,
-            )
-            if visible:
-                icon_bounds = visible if icon_bounds is None else _merge(icon_bounds, visible)
-        preview = self._record(None, "ellipse", icon_bounds)
+        icon_rows = self._rows(icon_box[1], icon_size)
+        icon_spans = _ellipse_spans(icon_size, icon_size, icon_rows)
+        preview = self._record(None, "ellipse", self._span_bounds(*icon_box[:2], icon_spans))
         if text_width(glyph, scale) > preview.width or GLYPH_HEIGHT * scale > preview.height:
             raise ValueError(f"{glyph!r} at scale {scale} does not fit in its box")
         if not any(_GLYPHS[char] for char in _fold(message)):
             raise ValueError("the text has no visible character (only spaces)")
-        text_x, text_y = x + 20 + icon_size, y + (h - GLYPH_HEIGHT * scale) // 2
         self._record(
             None,
             "text",
@@ -1495,9 +1612,7 @@ class Canvas:
         body = self.rect(x, y, w, h, fill, outline=accent, outline_width=2)
         icon = self.ellipse(*icon_box, accent)
         mark = self.centered_text(icon, glyph, "white", scale)
-        text = self.text(
-            x + 20 + icon_size, y + (h - GLYPH_HEIGHT * scale) // 2, message, "ink", scale
-        )
+        text = self.text(text_x, text_y, message, "ink", scale)
         return self._record(
             name,
             "banner",
@@ -1600,6 +1715,8 @@ class Canvas:
         side, gap = h, max(6, h // 4)
         if w < side + gap + text_width(text, 1):
             raise ValueError(f"{text!r} does not fit a {w}x{h} wordmark")
+        if emblem in ("disc", "ring", "triangle"):
+            _composite_box("wordmark", (x, y, side, side), (x, y, w, h), square=True)
         if emblem == "disc":
             mark = self.ellipse(x, y, side, side, colour)
         elif emblem == "ring":
