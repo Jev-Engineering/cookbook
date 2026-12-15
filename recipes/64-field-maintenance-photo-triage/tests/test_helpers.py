@@ -13,6 +13,7 @@ import pytest
 
 from jev_cookbook import ChoiceAnswer, NoulAnswer, Provenance, get_backend, load_helpers, replay_key
 from jev_cookbook import synthetic_images as si
+from jev_cookbook.evaluation import select_confidence_threshold
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
 from jev_cookbook.simulation import ReviewQueue
 
@@ -395,10 +396,44 @@ def test_stored_answers_are_not_all_right_on_test():
     assert wrong == ["t04", "t08", "t10"]
 
 
+def test_stored_answers_are_not_all_right_above_the_frozen_settings():
+    # Re-derive the settings on validation with the gate's selection written out, then require
+    # test answers on the wrong side of them: a condition answered wrongly at a confidence at or
+    # above the gate, and a concern raised at or above its threshold that the drawing does not
+    # have. These are mistakes the frozen settings let through, which test exists to catch.
+    _examples, val_results, val_golds = all_results("validation")
+    thresholds = helpers.choose_flag_thresholds(val_results, val_golds)
+    right, confidence = [], []
+    for result, gold in zip(val_results, val_golds, strict=True):
+        answer = result["condition"]
+        if answer.choice != "unknown":
+            right.append(answer.choice == gold["condition"])
+            confidence.append(answer.confidence)
+    gate = select_confidence_threshold(right, confidence, target_accuracy=1.0)
+    assert gate == pytest.approx(frozen_policy().gate)
+
+    examples, test_results, test_golds = all_results("test")
+    wrong_and_confident = [
+        e.id
+        for e, result, gold in zip(examples, test_results, test_golds, strict=True)
+        if result["condition"].choice not in ("unknown", gold["condition"])
+        and result["condition"].confidence >= gate
+    ]
+    assert wrong_and_confident == ["t08"]
+    raised_wrongly = [
+        (e.id, flag)
+        for e, result, gold in zip(examples, test_results, test_golds, strict=True)
+        for flag in FLAGS
+        if result[flag].noul >= thresholds[flag] and not gold[flag]
+    ]
+    assert raised_wrongly == [("t10", "leak")]
+
+
 def test_the_selections_use_the_f1_objective_and_the_target_accuracy():
     # The value a test re-derives pins an objective only if no other objective reaches the same
     # value on this pool, so the committed sources are what pin it.
-    assert 'objective="f1"' in inspect.getsource(helpers.choose_flag_thresholds)
+    flag_source = inspect.getsource(helpers.choose_flag_thresholds)
+    assert 'objective="f1"' in flag_source
     gate_source = inspect.getsource(helpers.choose_condition_gate)
     assert "target_accuracy=target_accuracy" in gate_source
     assert "min_coverage" not in gate_source

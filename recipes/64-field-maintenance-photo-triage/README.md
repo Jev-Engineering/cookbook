@@ -2,7 +2,7 @@
 
 **Recipe 64** · Level 3 (Intermediate) · Decision type: `Choice` + `Noul`
 
-Classify predefined equipment conditions in maintenance photographs and independently flag visible corrosion, leaks, or disconnected cabling for a simulated review queue.
+Classify predefined equipment conditions in maintenance photographs and independently flag visible corrosion, leaks, or disconnected cabling for a simulated [review](../../docs/glossary.md#review) queue.
 
 ## What it teaches
 
