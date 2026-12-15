@@ -1,6 +1,7 @@
 """Tests for recipe 83's helpers. They load the helpers by file path."""
 
 import ast
+import dataclasses
 import json
 from fractions import Fraction
 from pathlib import Path
@@ -394,6 +395,24 @@ def test_a_gate_validation_could_not_choose_sends_every_answer_to_review():
     )
     assert helpers.gate_text(None) == "none (every answer goes to review)"
     assert helpers.gate_text(0.64) == "0.6400"
+
+
+def test_a_rectangle_another_rule_stopped_does_not_inform_the_box_gate():
+    backend = replay()
+    validation = [e for e in load_inputs(RECIPE) if e.split == "validation"]
+    labels = load_labels(RECIPE)
+    searches = [helpers.search(backend, e.fields["image"], 0.0, 0.0) for e in validation]
+    gold_labels = [labels[e.id] for e in validation]
+    correct, confidence = helpers.box_pool(searches, gold_labels)
+    assert len(confidence) == sum(s.result.kind == "located" for s in searches) > 0
+    # the same rectangles, one now stopped by the close-up edge rule: it leaves the pool
+    first = next(i for i, s in enumerate(searches) if s.result.kind == "located")
+    stopped = helpers.Localized(
+        "review", None, "the final rectangle touches a close-up edge inside the picture"
+    )
+    searches[first] = dataclasses.replace(searches[first], result=stopped)
+    fewer_correct, fewer = helpers.box_pool(searches, gold_labels)
+    assert len(fewer) == len(confidence) - 1 and len(fewer_correct) == len(correct) - 1
 
 
 def test_every_request_reports_its_image_copies_and_bytes():

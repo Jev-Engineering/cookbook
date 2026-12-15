@@ -63,7 +63,8 @@ Every picture's search stops as soon as a rule decides, after its first, second 
 so a live answer that differs from the committed one can lengthen or shorten the run. The first
 step sends the four tiles, four image copies of four distinct images; each later step sends one
 image, the chosen tile or the close-up. With the committed answers the whole notebook uploads 99
-image copies, every one a distinct image. The notebook prints the image copies and bytes of every
+image copies, every image distinct within its own step; across steps the chosen tile is sent
+twice, once among the four tiles and once on its own. The notebook prints the image copies and bytes of every
 step: beside each step of the walk-through, and on each picture's line for validation and test.
 Every step is checked with `preflight_image_request` before it is sent.
 

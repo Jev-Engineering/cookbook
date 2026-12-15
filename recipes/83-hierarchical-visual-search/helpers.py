@@ -515,11 +515,14 @@ def tile_pool(searches: list[Search], labels: list[Any]) -> tuple[list[bool], li
 
 
 def box_pool(searches: list[Search], labels: list[Any]) -> tuple[list[bool], list[float]]:
-    """``(correct, confidence)`` of every close-up rectangle that carries a confidence, for
-    choosing the box gate. Collect with both gates at 0, so every such rectangle was mapped."""
+    """``(correct, confidence)`` of every close-up rectangle that carries a confidence and that
+    the other close-up rules let through, for choosing the box gate. Collect with both gates at
+    0, so the result is ``LOCATED`` exactly when no other rule stopped the rectangle; one that is
+    invalid, only in padding or against an inner close-up edge goes to review at any gate, so
+    it cannot inform one."""
     correct, confidence = [], []
     for found, label in zip(searches, labels, strict=True):
-        if found.closeup_answer is None:
+        if found.closeup_answer is None or found.result.kind != LOCATED:
             continue
         value = box_confidence(found.closeup_answer)
         if value is not None:
