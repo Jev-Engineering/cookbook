@@ -81,9 +81,10 @@ def test_questions_are_built_by_python_with_the_bays_planogram_inside():
         assert text.startswith(f"The approved planogram for this shelf bay is {reference}.")
         assert text.endswith(helpers.STATEMENTS[name])
         assert "prices printed on the tags are not differences that count here" in text
-    assert helpers.build_questions("b")["misplaced_group"].instructions != questions[
-        "misplaced_group"
-    ].instructions
+    assert (
+        helpers.build_questions("b")["misplaced_group"].instructions
+        != questions["misplaced_group"].instructions
+    )
     with pytest.raises(ValueError, match="is not one of"):
         helpers.build_questions("z")
 
