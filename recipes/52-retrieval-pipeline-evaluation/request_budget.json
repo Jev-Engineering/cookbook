@@ -2,9 +2,8 @@
   "schema": 1,
   "backends": {
     "main": {
-      "requests": 215,
-      "at_most": 218,
-      "distinct": 202,
+      "requests": 135,
+      "at_most": 162,
       "fixtures": "fixtures/responses.json"
     }
   }
