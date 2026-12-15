@@ -1,0 +1,1997 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/d01-0.png",
+      "sha256": "b79fa195559ed8174350707246a3a42c93c6c3259d4442b86444ebfda1c1dd12",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-1.png",
+      "sha256": "86844f14fdfa29f0366e479e66d3853dff01a16d75242b245f989128c06881fc",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance clear; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-2.png",
+      "sha256": "b79fa195559ed8174350707246a3a42c93c6c3259d4442b86444ebfda1c1dd12",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-3.png",
+      "sha256": "86844f14fdfa29f0366e479e66d3853dff01a16d75242b245f989128c06881fc",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance clear; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-4.png",
+      "sha256": "b79fa195559ed8174350707246a3a42c93c6c3259d4442b86444ebfda1c1dd12",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 4,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d02-0.png",
+      "sha256": "00ff4503e65227342533f993bf045051afca58a075720cd7c2a9ab7ece901bed",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "reversed",
+        "frame_index": 0,
+        "variant": 25
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance reversed; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d02-1.png",
+      "sha256": "486c211d7da0c897a0858e1db01512d4c3d5babed9cc86f4dfe7d7e0e99221ae",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.5,
+        "nuisance": "reversed",
+        "frame_index": 1,
+        "variant": 25
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.5; nuisance reversed; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d02-2.png",
+      "sha256": "29755b7032499197e343ff85c9d91695c70d311f32a6d2ced151d5591216b200",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "reversed",
+        "frame_index": 2,
+        "variant": 25
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance reversed; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d03-0.png",
+      "sha256": "a03a5fab018ca12a71cc0c9d792e6934aaec5da3e5d0951569f224ea4ded3b3b",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 26
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d03-1.png",
+      "sha256": "a03a5fab018ca12a71cc0c9d792e6934aaec5da3e5d0951569f224ea4ded3b3b",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 26
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d03-2.png",
+      "sha256": "82475b0df294169d9e5008b889b625e129d75f58542f4f9231a0c6ecf8df1466",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 26
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance clear; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-0.png",
+      "sha256": "efee5d63c484c4410653376e8f1a4129501666d06d7e5138d4e732f9a366e5f7",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-1.png",
+      "sha256": "dcf6d77783fe460c912ff9365014e66d12f7108414aeeb7cec655b92b8de0089",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.5,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.5; nuisance clear; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-2.png",
+      "sha256": "1cf5993a97ec97231532b6ec54420b5d8c42694d45b64baf2892163aab745afb",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance clear; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-0.png",
+      "sha256": "ed8b2743117bbf41d13ab9db008d5e1b128979b1b629d3de16d67a56441680d0",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance clear; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-1.png",
+      "sha256": "eff711cfcfd6b6d74c744ac8966a1618d427b3798b3eba894c51d6897d0ca2ee",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.5,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.5; nuisance clear; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-2.png",
+      "sha256": "94d07236a11ebef5d2d3a7020fec440c9c66c68fe04382074c85595022e431c9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-0.png",
+      "sha256": "263997be63ff2868d154cb1c01027202b34313d13cda0328b7f6f38ab41527dc",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "dim",
+        "frame_index": 0,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance dim; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-1.png",
+      "sha256": "99698c57bddd02229511acea3a419ebcc8389aca1f3f2a06a7f92cec645daff1",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "dim",
+        "frame_index": 1,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance dim; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-2.png",
+      "sha256": "b695e12326531b370ca73bab46bf35137869afc49b01eeadba29b77c68ec9df9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "dim",
+        "frame_index": 2,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance dim; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-0.png",
+      "sha256": "dbc42550fdfaf1151b4fd563c35083cf5d22ea10cff7f44c63fdb62dd249e7da",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "shift",
+        "frame_index": 0,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance shift; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-1.png",
+      "sha256": "6101ca42d65834fd2e836b44b20d65a5234cbe960aba02f69f7eb801753f9286",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "shift",
+        "frame_index": 1,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance shift; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-2.png",
+      "sha256": "10a9c2a7ae8d38baa6411ae6b1fee747b3f23a307f17e609f08dd60e56f3d2ad",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "shift",
+        "frame_index": 2,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance shift; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-0.png",
+      "sha256": "14fd87d554574bcb179a969f4aaaaa40c1421072375149e2497f91d6719f43f8",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "large_shift",
+        "frame_index": 0,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance large_shift; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-1.png",
+      "sha256": "26e47d5e81531000a094a7f6322844439c0d0101d48bca019ab63d54c4239f40",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "large_shift",
+        "frame_index": 1,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance large_shift; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-2.png",
+      "sha256": "d7016fdaab3bbfd19ac5f2906dd098054e108923613f134fcab7af3fe0d8e199",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "large_shift",
+        "frame_index": 2,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance large_shift; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-0.png",
+      "sha256": "50f561a3c7b3277e4c0618dc9e84d346b654a873b0800eaf77a6c54f3b52bb5c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "occluded",
+        "frame_index": 0,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance occluded; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-1.png",
+      "sha256": "50f561a3c7b3277e4c0618dc9e84d346b654a873b0800eaf77a6c54f3b52bb5c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.5,
+        "nuisance": "occluded",
+        "frame_index": 1,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.5; nuisance occluded; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-2.png",
+      "sha256": "50f561a3c7b3277e4c0618dc9e84d346b654a873b0800eaf77a6c54f3b52bb5c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "occluded",
+        "frame_index": 2,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance occluded; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-0.png",
+      "sha256": "1f3d7edc339e3ca20b130828f50bfad0693955685d9658aef3509c53ae2c32b3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "absent",
+        "frame_index": 0,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance absent; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-1.png",
+      "sha256": "1f3d7edc339e3ca20b130828f50bfad0693955685d9658aef3509c53ae2c32b3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "absent",
+        "frame_index": 1,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance absent; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-2.png",
+      "sha256": "1f3d7edc339e3ca20b130828f50bfad0693955685d9658aef3509c53ae2c32b3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "absent",
+        "frame_index": 2,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance absent; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-0.png",
+      "sha256": "87243365c2af70c099ef625a1e0f062bf1ec957e6da5d029cf3ac0b6e1a693f2",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "partial",
+        "frame_index": 0,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance partial; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-1.png",
+      "sha256": "e022b84868a82e666f0e049323e93ffc777170d451a3ab57f5af56d185fa60f1",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.5,
+        "nuisance": "partial",
+        "frame_index": 1,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.5; nuisance partial; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-2.png",
+      "sha256": "a82c8936a2844e088a5e0387e52c5dd268df140189a64464c4934684060a74f4",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "partial",
+        "frame_index": 2,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance partial; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-0.png",
+      "sha256": "c364ae60d2d18da5ed3c7fbbce7a6a1c9175d8cdadb298f267f00deffec2280e",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-1.png",
+      "sha256": "4973c0f8ed0796bf9ca377657b09956f8f65a365cbb7e5d872433f220ceaf965",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance clear; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-2.png",
+      "sha256": "c364ae60d2d18da5ed3c7fbbce7a6a1c9175d8cdadb298f267f00deffec2280e",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-0.png",
+      "sha256": "9295c476f6878c631a3e117a16274751005c5010c60f008e7ec6dc5120b8e1f4",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "shadow",
+        "frame_index": 0,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance shadow; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-1.png",
+      "sha256": "025dbbf3a9e5160d1b2c9d3d171adfffd68216c7b3bf42ac896e93695ff9cf53",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "shadow",
+        "frame_index": 1,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance shadow; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-2.png",
+      "sha256": "025dbbf3a9e5160d1b2c9d3d171adfffd68216c7b3bf42ac896e93695ff9cf53",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "shadow",
+        "frame_index": 2,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance shadow; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-0.png",
+      "sha256": "4c690e4803705a67773a25687890a2919118a2e39eaa3a8b47d744af98b523b7",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-1.png",
+      "sha256": "bb1e78b1a45fafe65bc74f59a51b23729ef57cd0fec878dbc317eb7d03a5b448",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.3,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.3; nuisance clear; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-2.png",
+      "sha256": "ef09693041d296c9c5bef44a7de42a05aef702a3a3e40e5f216543847129e9dd",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.7,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.7; nuisance clear; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-0.png",
+      "sha256": "9fad29ebaf8c3c87732216dcad44df0433d475dce94d724c7409ae12581be2b9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "outside",
+        "frame_index": 0,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance outside; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-1.png",
+      "sha256": "a9acf44e29accde1e1dd7b62102be5e8df671fad2056b3bdacb163c062446ffc",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "outside",
+        "frame_index": 1,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance outside; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-2.png",
+      "sha256": "fb29e8bf98e5081af4456bcca1b3248750cca7ff04916cc936e048ac9683a438",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "outside",
+        "frame_index": 2,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance outside; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-0.png",
+      "sha256": "96acdfc72f3b6a80f00358563a4f4e6a1f61088f36f853909f2a47d480739cca",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-1.png",
+      "sha256": "cbdc4505906ede6395d7d701094b47e7876ecd3a1ecb786014119ffe0b2c7cde",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.5,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.5; nuisance clear; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-2.png",
+      "sha256": "38d564671910ffcea66cb68e65a682e198b55a9f5f1c33a404ccc5542f32aef3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance clear; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-0.png",
+      "sha256": "6dc7967187e9225c793ddb1ab3c688bf13e84bace52301e2e31ce709cc2f1faa",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance clear; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-1.png",
+      "sha256": "3c65f2d0e7f61262aa7e826a16360a9c6731c5af46a7842c4ea4f1a3d47ed69a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.5,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.5; nuisance clear; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-2.png",
+      "sha256": "70d34b97882d4578562f2cda3d05bb2284a5586205301e054de04d1a3d93993f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-0.png",
+      "sha256": "ea1bdd3fc967a17d6cf0d0c4526acf7c9bab3bc29dfe2501f6076c6fd9c70d5a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "light",
+        "frame_index": 0,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance light; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-1.png",
+      "sha256": "3362d2eb77c5046c8acd6a4f2ccf04e2bfe1c2f76f3cf821698869f13d32c9d8",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "light",
+        "frame_index": 1,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance light; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-2.png",
+      "sha256": "4de84cd014171fb9d0c273b7c889b81d5b7ca1207ca3438cc7247bdc98d808a5",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "light",
+        "frame_index": 2,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance light; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-0.png",
+      "sha256": "cfd6503007b76f2fec84c13d166e8ef429423d129cc953ea7de19ff18c43195f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "shift",
+        "frame_index": 0,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance shift; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-1.png",
+      "sha256": "aa7a5b145d54c6aabb1d6978273dd74e7584218922b0d04cf9d85bb4870f0bf2",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "shift",
+        "frame_index": 1,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance shift; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-2.png",
+      "sha256": "61573a05d9b23b2a36b621163e40ea4325215576b2da3e2cdfdc0c071103b936",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "shift",
+        "frame_index": 2,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance shift; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-0.png",
+      "sha256": "227f7b9b592537bc8ff26ec2d1a17b2da6884261352f7441b5f9e2e370bd4126",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-1.png",
+      "sha256": "227f7b9b592537bc8ff26ec2d1a17b2da6884261352f7441b5f9e2e370bd4126",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-2.png",
+      "sha256": "227f7b9b592537bc8ff26ec2d1a17b2da6884261352f7441b5f9e2e370bd4126",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance clear; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-0.png",
+      "sha256": "59a0f51325e4a70432b7784b11b0ad97fb73048c28dd403ab054240062859c3f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "dim",
+        "frame_index": 0,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance dim; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-1.png",
+      "sha256": "eba2afb71aef1eb15cd06747e8b1cfcc674bbe5cbce5786c498e86dae20532f3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.5,
+        "nuisance": "dim",
+        "frame_index": 1,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.5; nuisance dim; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-2.png",
+      "sha256": "dfca8b98db9af97f79916df1e47169e8df13bf853ea21791e3308f091f7fdffe",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "dim",
+        "frame_index": 2,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance dim; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-0.png",
+      "sha256": "620fd03d95b01be4ea06d2647d7ac851f5321204995a34724b4763970ea9430b",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "occluded",
+        "frame_index": 0,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance occluded; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-1.png",
+      "sha256": "620fd03d95b01be4ea06d2647d7ac851f5321204995a34724b4763970ea9430b",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.5,
+        "nuisance": "occluded",
+        "frame_index": 1,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.5; nuisance occluded; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-2.png",
+      "sha256": "620fd03d95b01be4ea06d2647d7ac851f5321204995a34724b4763970ea9430b",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "occluded",
+        "frame_index": 2,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance occluded; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-0.png",
+      "sha256": "f85f446782d8a9f50ffd8330c57d0a66e275beea0eedfac74b16126881072c1c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "absent",
+        "frame_index": 0,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance absent; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-1.png",
+      "sha256": "f85f446782d8a9f50ffd8330c57d0a66e275beea0eedfac74b16126881072c1c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "absent",
+        "frame_index": 1,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance absent; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-2.png",
+      "sha256": "f85f446782d8a9f50ffd8330c57d0a66e275beea0eedfac74b16126881072c1c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "absent",
+        "frame_index": 2,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance absent; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-0.png",
+      "sha256": "8d9de0aa7dd8b474d8d4ee5596f744fd74a95bea57cac34fabe82a2bdd1df044",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "partial",
+        "frame_index": 0,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance partial; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-1.png",
+      "sha256": "4d6f3a013adcfd5a907a9dda93b24b75884d56ff199545e788df4f867b019acc",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.5,
+        "nuisance": "partial",
+        "frame_index": 1,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.5; nuisance partial; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-2.png",
+      "sha256": "819cd0622ac1ff881353422b38c3f20fba4313716ec853f4ebee127015e1ce84",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "partial",
+        "frame_index": 2,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance partial; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-0.png",
+      "sha256": "1fe81a55b92ed66ffe97b54b35d55ea10de5f0b261ed22add678c94d4ac1a87d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "outside",
+        "frame_index": 0,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance outside; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-1.png",
+      "sha256": "ae5cab20ab4de5f17362327bb8acb0f9733fc99015d8b61111af315054b84e3f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "outside",
+        "frame_index": 1,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance outside; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-2.png",
+      "sha256": "b8058ed6e37893c6d238ac7e5ed00b5b8797252fcbe2b112b01b1768d1b00c05",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "outside",
+        "frame_index": 2,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance outside; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-0.png",
+      "sha256": "97bb79fd34f74707f1600833d92310d0da7e2ce838f6b27065c5f1dcec35f6e3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "covered_last",
+        "frame_index": 0,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance covered_last; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-1.png",
+      "sha256": "b05f90da5b2a9061d00e281ed7e8c0addcfc7ae44b5c72c7593bc41fd02ead97",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.5,
+        "nuisance": "covered_last",
+        "frame_index": 1,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.5; nuisance covered_last; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-2.png",
+      "sha256": "db6d58f219eedfd707b636c207a00f54927fd7d602de400eb974a9017ad1b5fe",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "covered_last",
+        "frame_index": 2,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance covered_last; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-0.png",
+      "sha256": "312a0356127531c107d9415726b4ca1553b5527b6a208b181d33ed61a0281fd4",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 1,
+        "nuisance": "shift",
+        "frame_index": 0,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 1; nuisance shift; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-1.png",
+      "sha256": "9f696912601592087b2cf97a79c07803a2c28e57ebd2400bdce40dda81b05ac4",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0.5,
+        "nuisance": "shift",
+        "frame_index": 1,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0.5; nuisance shift; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-2.png",
+      "sha256": "24b70609fa1c45c870d84e629d178ab765f23cf5398ab0c5ebc76b60625423e0",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "openness": 0,
+        "nuisance": "shift",
+        "frame_index": 2,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented door with panel openness 0; nuisance shift; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
