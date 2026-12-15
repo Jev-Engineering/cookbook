@@ -737,7 +737,7 @@
       },
       "photo_contradicts": {
         "type": "noul",
-        "noul": 0.91,
+        "noul": 0.09,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -872,7 +872,7 @@
     "answers": {
       "photo_shows": {
         "type": "noul",
-        "noul": 0.9,
+        "noul": 0.1,
         "provenance": {
           "source": "synthetic",
           "model": null,

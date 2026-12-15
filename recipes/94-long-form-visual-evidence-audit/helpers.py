@@ -11,6 +11,7 @@ The inspection drawing that stands in for a photograph is a file under ``assets/
 metadata (which asset, which day) stays with Python, which checks it before any answer counts.
 """
 
+import copy
 import hashlib
 import math
 from dataclasses import dataclass
@@ -391,6 +392,9 @@ def evidence_links(fields: dict[str, Any], reference: str) -> dict[str, Any]:
         "photo_contradicts": dict(photo),
         "record_supports": {
             "report_pointer": "/report",
+            # The report is generated, so these two rebuild it and prove it is the same text.
+            "report_parameters": copy.deepcopy(fields["report"]),
+            "report_sha256": hashlib.sha256(report.text.encode("utf-8")).hexdigest(),
             "report_entries": len(report.entries),
             "report_characters": len(report.text),
             "report_utf8_bytes": len(report.text.encode("utf-8")),

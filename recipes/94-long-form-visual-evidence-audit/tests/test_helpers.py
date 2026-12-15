@@ -2,6 +2,7 @@
 
 import ast
 import copy
+import hashlib
 import inspect
 import itertools
 import json
@@ -287,6 +288,9 @@ def test_dispatch_writes_literal_findings_and_reviews_and_never_executes():
     assert links["statement_entry"] == "E-0382"
     assert links["entries_naming_asset_and_part"] == ["E-0213"]
     assert links["report_characters"] == 40105 and links["report_utf8_bytes"] == 40105
+    assert links["report_parameters"] == REPORT
+    rebuilt = helpers.build_report(links["report_parameters"]).text
+    assert hashlib.sha256(rebuilt.encode("utf-8")).hexdigest() == links["report_sha256"]
     item = queue.to_dicts()[0]
     assert item["reason"] == "photograph is of another asset"
     assert item["item"]["evidence_links"]["photo_shows"]["photo"].startswith("image:sha256:")
@@ -307,6 +311,17 @@ def test_a_statement_with_missing_capture_metadata_still_reaches_the_review_queu
     item = queue.to_dicts()[0]
     assert item["reason"] == "incomplete photograph metadata"
     assert item["item"]["evidence_links"]["photo_shows"][f"photo_{missing}"] is None
+
+
+def test_a_photograph_of_another_asset_is_gold_false_for_both_photograph_tags():
+    labels = load_labels(RECIPE)
+    for example in load_inputs(RECIPE):
+        if example.split == "demo":
+            continue
+        fields = example.fields
+        if fields["photo"]["asset"] != fields["report"]["asset"]:
+            claims = labels[example.id]["claims"]
+            assert not claims["photo_shows"] and not claims["photo_contradicts"], example.id
 
 
 def test_stored_answers_are_not_all_right():
