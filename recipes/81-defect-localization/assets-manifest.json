@@ -1,0 +1,789 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/part-d01.png",
+      "sha256": "85bf57e2f39fa3ab3222f6071bbb397fcbe38497ae939e6eee896ea5d68341ec",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "e",
+        "unit": "5301",
+        "marks": [
+          "connector_scratch",
+          "plate_dent"
+        ],
+        "seed": 41
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate e, with connector scratch, plate dent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-d02.png",
+      "sha256": "526b90b809e01cef0486adeff11526982fc671ce09fb94b1874908eef1668b61",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "e",
+        "unit": "5302",
+        "marks": [
+          "paint_dot"
+        ],
+        "seed": 42
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate e, with paint dot.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t01.png",
+      "sha256": "66833d4ace8591e0a8e7d0ccc3e602833373aadc629a43de2cd31b2ae0d8bbbd",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "c",
+        "unit": "5201",
+        "marks": [
+          "connector_scratch"
+        ],
+        "seed": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate c, with connector scratch.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t02.png",
+      "sha256": "feaf2dea4163a3ad016051b21726a9d4c3435b43f163c7bdbbeb3a0d5276c376",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "d",
+        "unit": "5202",
+        "marks": [
+          "plate_dent"
+        ],
+        "seed": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate d, with plate dent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t03.png",
+      "sha256": "89389283b8564dde1f672b51a264d8e3abe6a3620c673bc4ea70833d55a41793",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "c",
+        "unit": "5203",
+        "marks": [
+          "broken_pin"
+        ],
+        "seed": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate c, with broken pin.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t04.png",
+      "sha256": "e3c203ae7ca174d04f008a9c155f486cff3d94f4532099a888efee1889b4768a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "d",
+        "unit": "5204",
+        "marks": [],
+        "seed": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate d, with no marks.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t05.png",
+      "sha256": "f5a4af26bdfaa0b99026cfaea6a4b83f6c227d3104963fedc8143a9e79c9ee77",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "c",
+        "unit": "5205",
+        "marks": [
+          "seam"
+        ],
+        "seed": 25
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate c, with seam.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t06.png",
+      "sha256": "9906ecc13a2d4831ca025ff0fddd1c3fb751565ddf14d2df7a69d8404dfb5ed1",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "d",
+        "unit": "5206",
+        "marks": [
+          "paint_dot"
+        ],
+        "seed": 26
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate d, with paint dot.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t07.png",
+      "sha256": "11db984b62ee3d796c40faa0d624675dcdac011954bb4c448470901e23146a5d",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "c",
+        "unit": "5207",
+        "marks": [
+          "pin_shadow"
+        ],
+        "seed": 27
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate c, with pin shadow.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t08.png",
+      "sha256": "efb12be69c3b8b7a35f89599e95de58d03cb336d101ffabc05560c40929abc20",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "d",
+        "unit": "5208",
+        "marks": [
+          "connector_scratch",
+          "plate_scratch"
+        ],
+        "seed": 28
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate d, with connector scratch, plate scratch.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t09.png",
+      "sha256": "dccfc16b25f8be6f35eeb8cba9f9b8d5bc56099371d2a4cd36d62463a402818b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "c",
+        "unit": "5209",
+        "marks": [
+          "plate_dent",
+          "broken_pin"
+        ],
+        "seed": 29
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate c, with plate dent, broken pin.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t10.png",
+      "sha256": "3f338a601f8fa1ba491fa015f433ecf7c42e0ec0e2bc203607c5eec09373977a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "d",
+        "unit": "5210",
+        "marks": [
+          "connector_scratch",
+          "connector_scratch_2"
+        ],
+        "seed": 30
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate d, with connector scratch, connector scratch 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t11.png",
+      "sha256": "61df23255f98e246722057610dec9ff6e6eb8fe3dd8d28b728421e9c0e7891f4",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "c",
+        "unit": "5211",
+        "marks": [
+          "missing_screw"
+        ],
+        "seed": 31
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate c, with missing screw.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t12.png",
+      "sha256": "93f5b89c43fd172eb7419df825db3a2fed22e93063eae845795af8e8c59d3cfb",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "d",
+        "unit": "5212",
+        "marks": [
+          "plate_dent"
+        ],
+        "seed": 32
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate d, with plate dent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t13.png",
+      "sha256": "852a0be6f7185fa3498484bed94d40d28546503f69c76a81eac2313a3107e966",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "c",
+        "unit": "5213",
+        "marks": [
+          "broken_pin"
+        ],
+        "seed": 33
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate c, with broken pin.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-t14.png",
+      "sha256": "c075900f032d57d4fc2324198574d344ffebe3ab7b898eb5d1ac3cd0bc1cf525",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "d",
+        "unit": "5214",
+        "marks": [
+          "plate_dent"
+        ],
+        "seed": 34
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate d, with plate dent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v01.png",
+      "sha256": "2702f48ceaf7d72fbe3c7e368ab6ec5294ac92d7f85e072b29e15d188350d180",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "a",
+        "unit": "5101",
+        "marks": [
+          "connector_scratch"
+        ],
+        "seed": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate a, with connector scratch.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v02.png",
+      "sha256": "03d5c171fb92f594c942c7d4ea2c6717cfd4e8c04f709349d215b25a644e4332",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "b",
+        "unit": "5102",
+        "marks": [
+          "plate_dent"
+        ],
+        "seed": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate b, with plate dent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v03.png",
+      "sha256": "9bc1c57e81721f78e9dec3be3158c464c29f1c2e6349cf5c4aeaff7aeb9ade02",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "a",
+        "unit": "5103",
+        "marks": [
+          "broken_pin"
+        ],
+        "seed": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate a, with broken pin.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v04.png",
+      "sha256": "4c8613ce8e6b0aa28a7b50bbf7cbdd2254de6df87a76a07a7e3fe2064eb15307",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "b",
+        "unit": "5104",
+        "marks": [],
+        "seed": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate b, with no marks.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v05.png",
+      "sha256": "477fcf7ab72b11ba94ab50b19d1e53bbadec3213dca11dcf56c03cc87e1c9b20",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "a",
+        "unit": "5105",
+        "marks": [
+          "paint_dot"
+        ],
+        "seed": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate a, with paint dot.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v06.png",
+      "sha256": "d91f29eedcd1102370a2ad66ef1bcfebfa86408842399ed47f3a384557f88e6a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "b",
+        "unit": "5106",
+        "marks": [
+          "seam"
+        ],
+        "seed": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate b, with seam.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v07.png",
+      "sha256": "b0bf3ace9941f6a31bef96f0abb2b0284c6d88331b46c0bc990b39efe5e34283",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "a",
+        "unit": "5107",
+        "marks": [
+          "connector_scratch",
+          "plate_dent"
+        ],
+        "seed": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate a, with connector scratch, plate dent.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v08.png",
+      "sha256": "aa9dcfb7ca9f73545fd3e4a49d334d87def8c2753086ab487bae4c54ccf23ba7",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "b",
+        "unit": "5108",
+        "marks": [
+          "plate_dent",
+          "connector_scratch"
+        ],
+        "seed": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate b, with plate dent, connector scratch.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v09.png",
+      "sha256": "7b4d3f348852f9977a80522a5e910f05f878ff6629ab95175e00e49ab24cc26d",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "a",
+        "unit": "5109",
+        "marks": [
+          "missing_screw"
+        ],
+        "seed": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate a, with missing screw.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v10.png",
+      "sha256": "4cb2a4b9e470bdfc688a9980ab2241ce9dad518326f165895cc5f1e8e1601e17",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "b",
+        "unit": "5110",
+        "marks": [
+          "pin_shadow"
+        ],
+        "seed": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate b, with pin shadow.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v11.png",
+      "sha256": "1845cdb0081af1ddee05147a18685f5cef61211c26a8d0f4fb475023b9fbd930",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "a",
+        "unit": "5111",
+        "marks": [
+          "plate_dent",
+          "plate_dent_2"
+        ],
+        "seed": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate a, with plate dent, plate dent 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v12.png",
+      "sha256": "8613164fc5cf015baf3c7e71d2277b94b2341f777bcd4a34212f91db6969feb5",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "b",
+        "unit": "5112",
+        "marks": [
+          "connector_scratch"
+        ],
+        "seed": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate b, with connector scratch.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v13.png",
+      "sha256": "b5eb9453849eba1cade65d3572bb0b800e05e12353e9ce79aa86dec2ed9ab2e7",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "a",
+        "unit": "5113",
+        "marks": [
+          "broken_pin",
+          "plate_scratch"
+        ],
+        "seed": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate a, with broken pin, plate scratch.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/part-v14.png",
+      "sha256": "c9740dc9676e73a74b0431bd2450be414843d285c9d4a41520df4d729dd632f6",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:inspection_photo",
+      "parameters": {
+        "base": "b",
+        "unit": "5114",
+        "marks": [
+          "plate_scratch"
+        ],
+        "seed": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "A drawn inspection photograph of an invented part, plate b, with plate scratch.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
