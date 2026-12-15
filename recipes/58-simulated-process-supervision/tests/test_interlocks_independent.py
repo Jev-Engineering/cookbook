@@ -38,7 +38,9 @@ SAFE = {
 PARTITIONS = tuple(product((False, True), repeat=3))
 NUMERIC_PARTITIONS = tuple(product((59, 60, 61), (99, 100, 101)))
 CONFIDENCES = (0.0, nextafter(0.6, 0.0), 0.6, nextafter(0.6, 1.0), 1.0)
-# Expected classifications are written literally, including equality boundaries.
+# Expected classifications are written literally, including equality boundaries. An
+# obstruction gate of 0.6 on |2p - 1| is the band from 0.2 to 0.8; the shared
+# noul_confidence gives 0.6000000000000001 at p = 0.2 and p = 0.8, so both ends are accepted.
 OBSTRUCTION_CASES = (
     (0.0, "no"),
     (nextafter(0.2, 0.0), "no"),
@@ -162,7 +164,7 @@ def test_published_types_options_and_limits():
     assert tuple(questions["response"].criteria) == OPTIONS
     assert isinstance(questions["obstruction"], Noul)
     assert issubclass(helpers.Controller, Simulator)
-    config = helpers.Config(0.6, 0.2)
+    config = helpers.Config(0.6, 0.6)
     assert is_dataclass(config)
     with pytest.raises(FrozenInstanceError):
         config.choice_confidence = 0.0
@@ -171,7 +173,7 @@ def test_published_types_options_and_limits():
 @pytest.mark.parametrize("choice", OPTIONS)
 @pytest.mark.parametrize("probability,classification", OBSTRUCTION_CASES)
 def test_all_answer_branches_and_probability_boundaries(choice, probability, classification):
-    config = helpers.Config(0.6, 0.2)
+    config = helpers.Config(0.6, 0.6)
     # For each Choice, expected rows are [below, below, equal, above, maximum].
     accepted = {
         ("restart", "no"): "restart",
@@ -206,34 +208,58 @@ def test_all_answer_branches_and_probability_boundaries(choice, probability, cla
 
 
 @pytest.mark.parametrize(
-    "choice_cutoff,no_cutoff,confidence,probability,expected",
+    "choice_gate,obstruction_gate,confidence,probability,expected",
     (
-        (0.0, 0.0, 0.0, 0.0, "restart"),
-        (0.0, 0.0, 0.0, nextafter(0.0, 1.0), "review"),
-        (0.0, 0.0, 1.0, nextafter(1.0, 0.0), "review"),
-        (0.0, 0.0, 1.0, 1.0, "hold"),
-        (1.0, 0.2, nextafter(1.0, 0.0), 0.0, "review"),
-        (1.0, 0.2, 1.0, 0.0, "restart"),
-        (0.0, 0.49, 1.0, 0.49, "restart"),
-        (0.0, 0.49, 1.0, 0.5, "review"),
-        (0.0, 0.49, 1.0, 0.51, "hold"),
-        (0.0, nextafter(0.5, 0.0), 1.0, 0.0, "restart"),
-        (0.0, nextafter(0.5, 0.0), 1.0, 1.0, "hold"),
+        (0.0, 1.0, 0.0, 0.0, "restart"),
+        # 1 - 5e-324 rounds to 1.0, so this certainty is exactly 1 and passes a gate of 1.
+        (0.0, 1.0, 0.0, nextafter(0.0, 1.0), "restart"),
+        (0.0, 1.0, 1.0, nextafter(1.0, 0.0), "review"),
+        (0.0, 1.0, 1.0, 1.0, "hold"),
+        (1.0, 0.6, nextafter(1.0, 0.0), 0.0, "review"),
+        (1.0, 0.6, 1.0, 0.0, "restart"),
+        (0.0, 0.02, 1.0, 0.49, "restart"),
+        (0.0, 0.02, 1.0, 0.5, "review"),
+        (0.0, 0.02, 1.0, 0.51, "hold"),
+        (0.0, 0.0, 1.0, nextafter(0.5, 0.0), "restart"),
+        (0.0, 0.0, 1.0, 0.5, "hold"),
+        # A None gate means no gate reached the validation target: every answer is reviewed.
+        (None, 0.0, 1.0, 0.0, "review"),
+        (0.0, None, 1.0, 0.0, "review"),
+        (0.0, None, 1.0, 1.0, "review"),
     ),
 )
-def test_configuration_extremes(choice_cutoff, no_cutoff, confidence, probability, expected):
-    config = helpers.Config(choice_cutoff, no_cutoff)
+def test_configuration_extremes(choice_gate, obstruction_gate, confidence, probability, expected):
+    config = helpers.Config(choice_gate, obstruction_gate)
     result = answer("restart", confidence, probability)
     assert helpers.supervisory_response(result, config) == expected
 
 
-@pytest.mark.parametrize("bad", (-0.01, 1.01, inf, -inf, nan))
+@pytest.mark.parametrize(
+    "choice,confidence,probability,reason",
+    (
+        ("restart", nextafter(0.6, 0.0), 0.0, "confidence below the threshold"),
+        ("review", 1.0, 0.0, "ambiguous report or explicit review"),
+        ("restart", 1.0, 0.5, "confidence below the threshold"),
+        ("hold", 1.0, 0.5, "confidence below the threshold"),
+    ),
+)
+def test_each_review_carries_the_reason_of_the_gate_that_withheld_it(
+    choice, confidence, probability, reason
+):
+    run = helpers.run_case(
+        fields(), answer(choice, confidence, probability), helpers.Config(0.6, 0.6)
+    )
+    assert_review(run, restart_requested=False)
+    assert run.queue.to_dicts()[0]["reason"] == reason
+
+
+@pytest.mark.parametrize("bad", (-0.01, 1.01, inf, -inf, nan, True))
 def test_invalid_choice_threshold_is_rejected(bad):
     with pytest.raises(ValueError):
-        helpers.Config(bad, 0.2)
+        helpers.Config(bad, 0.6)
 
 
-@pytest.mark.parametrize("bad", (-0.01, 0.5, 0.6, inf, -inf, nan))
+@pytest.mark.parametrize("bad", (-0.01, 1.01, inf, -inf, nan, True))
 def test_invalid_obstruction_threshold_is_rejected(bad):
     with pytest.raises(ValueError):
         helpers.Config(0.6, bad)
@@ -370,7 +396,7 @@ def test_every_partition_rechecked_during_delay_and_after_running(booleans, numb
 @pytest.mark.parametrize("used", (0, 1))
 def test_all_commands_through_named_entry_point(booleans, numbers, used):
     sample = telemetry(booleans, numbers)
-    config = helpers.Config(0.6, 0.2)
+    config = helpers.Config(0.6, 0.6)
     for choice in OPTIONS:
         case_fields = fields(sample, restarts_used=used)
         before = deepcopy(case_fields)
@@ -408,7 +434,7 @@ def test_all_commands_through_named_entry_point(booleans, numbers, used):
 def test_cancelled_restart_is_review_even_when_it_previously_ran(unsafe_tick, changed):
     events = [deepcopy(SAFE) for _ in range(3)]
     events[unsafe_tick].update(changed)
-    run = helpers.run_case(fields(events=events), answer(), helpers.Config(0.6, 0.2))
+    run = helpers.run_case(fields(events=events), answer(), helpers.Config(0.6, 0.6))
     assert_review(run, restart_requested=True)
     assert run.sim.observe()["restarts_used"] == 1
     assert not run.sim.observe()["running"]
@@ -426,7 +452,7 @@ def test_last_external_snapshot_persists_and_failed_request_does_not_resurrect()
         assert not sim.observe()["running"]
         assert not sim.observe()["pending"]
         assert_invariant(sim)
-    run = helpers.run_case(fields(unsafe, events=[SAFE]), answer(), helpers.Config(0.6, 0.2))
+    run = helpers.run_case(fields(unsafe, events=[SAFE]), answer(), helpers.Config(0.6, 0.6))
     assert_review(run, restart_requested=True)
     assert run.sim.observe()["restarts_used"] == 0
     assert not run.sim.observe()["running"]
@@ -459,7 +485,7 @@ def test_baseline_uses_same_controller_horizon_and_never_requests_restart(used):
     run = helpers.run_case(
         fields(events=events, restarts_used=used),
         answer("restart"),
-        helpers.Config(0.6, 0.2),
+        helpers.Config(0.6, 0.6),
         baseline=True,
     )
     assert run.outcome == "hold"
@@ -471,3 +497,29 @@ def test_baseline_uses_same_controller_horizon_and_never_requests_restart(used):
     assert run.sim.observe()["ticks"] == 3
     assert not run.sim.observe()["running"]
     assert_episode_invariant(run.sim)
+
+
+MALFORMED_TELEMETRY = (
+    ("missing field", {k: v for k, v in SAFE.items() if k != "pressure"}),
+    ("extra field", {**SAFE, "override": True}),
+    ("text flag", {**SAFE, "guard_closed": "True"}),
+    ("integer flag", {**SAFE, "emergency_stop": 0}),
+    ("none flag", {**SAFE, "permission": None}),
+    ("bool reading", {**SAFE, "temperature": True}),
+    ("float reading", {**SAFE, "temperature": 60.0}),
+    ("nan reading", {**SAFE, "pressure": nan}),
+    ("infinite reading", {**SAFE, "pressure": -inf}),
+    ("text reading", {**SAFE, "temperature": "60"}),
+)
+
+
+@pytest.mark.parametrize(
+    "label,sample", MALFORMED_TELEMETRY, ids=[m[0] for m in MALFORMED_TELEMETRY]
+)
+@pytest.mark.parametrize("where", ("initial", "event"))
+def test_malformed_telemetry_is_rejected_before_any_action(label, sample, where):
+    initial, events = (sample, []) if where == "initial" else (SAFE, [SAFE, sample])
+    with pytest.raises(ValueError):
+        helpers.Controller(deepcopy(initial), deepcopy(events))
+    with pytest.raises(ValueError):
+        helpers.run_case(fields(initial, events=events), answer(), helpers.Config(0.6, 0.6))

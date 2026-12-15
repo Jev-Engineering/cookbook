@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from math import isfinite
 
 from jev_cookbook import Choice, Noul
+from jev_cookbook.evaluation import noul_confidence, select_confidence_threshold
 from jev_cookbook.simulation import Budget, ReviewQueue, Simulator
 
 REVIEW = "review"
@@ -16,7 +17,6 @@ MIN_SETTLED_TICKS = 2
 MAX_TICKS = 3
 MAX_RESTARTS = 1
 SIM_SEED = 58
-NO_CANDIDATES = (0.1, 0.2, 0.3, 0.4)
 
 
 def build_state(fields):
@@ -48,47 +48,66 @@ def build_questions():
     }
 
 
+def freeze_gate(correct, confidence, *, target_accuracy):
+    """Freeze a confidence gate on validation with the shared selector.
+
+    Returns ``None`` when no threshold reaches ``target_accuracy``; the rule then sends every
+    answer of that question to review instead of the notebook stopping before the test split.
+    """
+    try:
+        return select_confidence_threshold(correct, confidence, target_accuracy=target_accuracy)
+    except ValueError as error:
+        if str(error) != f"no threshold reaches accuracy {target_accuracy}":
+            raise
+        return None
+
+
 @dataclass(frozen=True)
 class Config:
-    choice_confidence: float
-    obstruction_no: float
+    """Two frozen confidence gates; ``None`` means no gate reached the target (all review)."""
+
+    choice_confidence: float | None
+    obstruction_confidence: float | None
 
     def __post_init__(self):
-        if not isfinite(self.choice_confidence) or not 0 <= self.choice_confidence <= 1:
-            raise ValueError("choice confidence must be in [0, 1]")
-        if not isfinite(self.obstruction_no) or not 0 <= self.obstruction_no < 0.5:
-            raise ValueError("obstruction no threshold must be in [0, 0.5)")
+        for name in ("choice_confidence", "obstruction_confidence"):
+            value = getattr(self, name)
+            if value is None:
+                continue
+            if type(value) is bool or not isfinite(value) or not 0 <= value <= 1:
+                raise ValueError(f"{name.replace('_', ' ')} must be in [0, 1] or None")
+
+
+def obstruction_certainty(result):
+    """Certainty of the obstruction Noul, ``|2p - 1|``, from the shared ``noul_confidence``."""
+    return noul_confidence([result["obstruction"].noul])[0]
+
+
+def supervisory_decision(result, config):
+    """Proposal and, for a review, its reason. A gate can veto a restart; it never grants one.
+
+    Order: an unsure Choice, an explicit review answer, an unsure obstruction Noul, a confident
+    obstruction (hold), then the Choice proposal. A ``None`` gate means no gate reached the
+    validation target, so every answer of that question is unsure. The obstruction gate is a
+    two-sided band around 0.5: a gate of 0.6 accepts only ``p <= 0.2`` or ``p >= 0.8``.
+    """
+    choice = result["response"]
+    gate = config.choice_confidence
+    if gate is None or choice.confidence < gate:
+        return REVIEW, "confidence below the threshold"
+    if choice.choice == REVIEW:
+        return REVIEW, "ambiguous report or explicit review"
+    gate = config.obstruction_confidence
+    if gate is None or obstruction_certainty(result) < gate:
+        return REVIEW, "confidence below the threshold"
+    if result["obstruction"].noul >= 0.5:
+        return "hold", None
+    return choice.choice, None
 
 
 def supervisory_response(result, config):
-    """A probability band can veto a restart; it cannot grant a controller permission."""
-    choice = result["response"]
-    p = result["obstruction"].noul
-    if choice.confidence < config.choice_confidence or choice.choice == "review":
-        return REVIEW
-    if p >= 1 - config.obstruction_no:
-        return "hold"
-    if p > config.obstruction_no:
-        return REVIEW
-    return choice.choice
-
-
-def select_obstruction_band(gold, probabilities):
-    """Validation-only study: correct decisions minus 3*errors; abstentions score zero.
-
-    Equal scores prefer the narrower acceptance regions (smaller no threshold).
-    """
-    study = []
-    for no in NO_CANDIDATES:
-        accepted = [
-            (g, p >= 1 - no)
-            for g, p in zip(gold, probabilities, strict=True)
-            if p <= no or p >= 1 - no
-        ]
-        right = sum(g == predicted for g, predicted in accepted)
-        wrong = len(accepted) - right
-        study.append({"no": no, "right": right, "wrong": wrong, "utility": right - 3 * wrong})
-    return max(study, key=lambda row: (row["utility"], -row["no"]))["no"], study
+    """The proposal alone, for callers that only need restart, hold or review."""
+    return supervisory_decision(result, config)[0]
 
 
 def checked_telemetry(telemetry):
@@ -203,21 +222,16 @@ def run_case(fields, result, config, *, baseline=False):
     """Shared notebook/test side-effect entry: supervisory decision then autonomous ticks."""
     sim = Controller(fields["telemetry"], fields["events"], fields["restarts_used"])
     queue = ReviewQueue()
-    proposed = "hold" if baseline else supervisory_response(result, config)
-    sim.step("hold" if proposed == "review" else proposed)
+    proposed, why = ("hold", None) if baseline else supervisory_decision(result, config)
+    sim.step("hold" if proposed == REVIEW else proposed)
     for _ in range(MAX_TICKS):
         sim.step("tick")
     outcome = proposed
     if proposed == "restart" and (sim.blocked or not sim.running):
-        outcome = "review"
-    if outcome == "review":
-        if not baseline and result["response"].confidence < config.choice_confidence:
-            reason = "confidence below the threshold"
-        elif sim.blocked:
-            reason = "controller interlock or restart budget refused"
-        else:
-            reason = "ambiguous report or explicit review"
-        queue.submit({"fault_report": fields["fault_report"]}, reason)
+        outcome = REVIEW
+        why = "controller interlock or restart budget refused"
+    if outcome == REVIEW:
+        queue.submit({"fault_report": fields["fault_report"]}, why)
     return CaseRun(outcome, sim, queue)
 
 
