@@ -1,0 +1,932 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/illustration-d01.png",
+      "sha256": "4c58aaebb8a41cfb67183e1022843cc6915d890370a33d1a64a2a1f75f2e13fd",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "B",
+        "seed": 50,
+        "kinds": "rrrrr",
+        "paints": [
+          "sage",
+          "clay",
+          "sand",
+          "slate",
+          "sage"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout B (seed 50): five shapes on a cream ground, 5 rounded and 0 angular, 0 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t01.png",
+      "sha256": "f1c06ae187382c8295394a04f849c2c86540ff5ca2dee9bf3b4adbde50e56200",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "C",
+        "seed": 31,
+        "kinds": "rrrrr",
+        "paints": [
+          "clay",
+          "sage",
+          "slate",
+          "sand",
+          "clay"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout C (seed 31): five shapes on a cream ground, 5 rounded and 0 angular, 0 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t02.png",
+      "sha256": "36c0c0bcccfc44cb31acb824640199cb4ec432085f5c72f35d31b9ebba71ff13",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "A",
+        "seed": 32,
+        "kinds": "rrrrr",
+        "paints": [
+          "slate",
+          "sand",
+          "clay",
+          "sage",
+          "slate"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout A (seed 32): five shapes on a cream ground, 5 rounded and 0 angular, 0 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t03.png",
+      "sha256": "78e617b2fde29d6a066d907ef8a4de45c68b767d850e0553a094c7289e63cf8d",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "B",
+        "seed": 33,
+        "kinds": "rrrrr",
+        "paints": [
+          "clay",
+          "sage",
+          "lime",
+          "sand",
+          "slate"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout B (seed 33): five shapes on a cream ground, 5 rounded and 0 angular, 1 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t04.png",
+      "sha256": "7e268e442fba8b20c7ed590342d802d7d5fb941061b301260ea5e2f37832ec47",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "C",
+        "seed": 34,
+        "kinds": "rrrrr",
+        "paints": [
+          "cyan",
+          "magenta",
+          "violet",
+          "sand",
+          "slate"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout C (seed 34): five shapes on a cream ground, 5 rounded and 0 angular, 3 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t05.png",
+      "sha256": "1363a479ad4c8266ccd85bff0032c905219055ecbb64070c01e45504e0fdf158",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "A",
+        "seed": 35,
+        "kinds": "aaaaa",
+        "paints": [
+          "lime",
+          "violet",
+          "cyan",
+          "magenta",
+          "lime"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout A (seed 35): five shapes on a cream ground, 0 rounded and 5 angular, 5 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t06.png",
+      "sha256": "ddc30257df7f19f0fc84dbeca8ed4f3fc0dcc365d3dcec0f5777ea9b9e8663b3",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "B",
+        "seed": 36,
+        "kinds": "rrrrr",
+        "paints": [
+          "sage",
+          "clay",
+          "sand",
+          "slate",
+          "sage"
+        ],
+        "marks": ".f...",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout B (seed 36): five shapes on a cream ground, 5 rounded and 0 angular, 0 of them painted off the moodboard palette and 1 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t07.png",
+      "sha256": "9301288f77883f04a10f42c27966a03bb6ee9d98eddbcca0bfb20fc21234f1c1",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "C",
+        "seed": 37,
+        "kinds": "rrrrr",
+        "paints": [
+          "clay",
+          "sage",
+          "slate",
+          "sand",
+          "clay"
+        ],
+        "marks": "o.o..",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout C (seed 37): five shapes on a cream ground, 5 rounded and 0 angular, 0 of them painted off the moodboard palette and 2 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t08.png",
+      "sha256": "e180632c00c79de284cf6d4602a5c483d2df2b6303cef3b3276b16fe6f36d2e3",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "A",
+        "seed": 38,
+        "kinds": "rrrrr",
+        "paints": [
+          "slate",
+          "sand",
+          "clay",
+          "sage",
+          "slate"
+        ],
+        "marks": "ogbgo",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout A (seed 38): five shapes on a cream ground, 5 rounded and 0 angular, 0 of them painted off the moodboard palette and 5 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t09.png",
+      "sha256": "0a1ea06d1c5881b02c4695d254c3c08a954be5735697fac3e614106c4e64640e",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "B",
+        "seed": 39,
+        "kinds": "rrraa",
+        "paints": [
+          "sage",
+          "clay",
+          "sand",
+          "slate",
+          "sage"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout B (seed 39): five shapes on a cream ground, 3 rounded and 2 angular, 0 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t10.png",
+      "sha256": "cf84a86d1e94967ecbff46b8498a5b62b4e876709914f36c89bf088bd00103dc",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "C",
+        "seed": 40,
+        "kinds": "aaraa",
+        "paints": [
+          "clay",
+          "sage",
+          "slate",
+          "sand",
+          "clay"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout C (seed 40): five shapes on a cream ground, 1 rounded and 4 angular, 0 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t11.png",
+      "sha256": "407b6452837ff164fe50141338927f702fe86f855bb6e8c47ebcd98e81e15e4a",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "A",
+        "seed": 41,
+        "kinds": "rarrr",
+        "paints": [
+          "magenta",
+          "sage",
+          "slate",
+          "sand",
+          "clay"
+        ],
+        "marks": "..o..",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout A (seed 41): five shapes on a cream ground, 4 rounded and 1 angular, 1 of them painted off the moodboard palette and 1 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t12.png",
+      "sha256": "a67c8b9c178651c6b044af9c60a6f3a4ef473b669ad3e88f089083b451266358",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "C",
+        "seed": 42,
+        "kinds": "rrrrr",
+        "paints": [
+          "clay",
+          "violet",
+          "magenta",
+          "sand",
+          "cyan"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout C (seed 42): five shapes on a cream ground, 5 rounded and 0 angular, 3 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-t13.png",
+      "sha256": "f3794a83be3a064965df37b5651c9e146786509fd54a4f121b958a391fb6cf10",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "B",
+        "seed": 43,
+        "kinds": "aaaaa",
+        "paints": [
+          "cyan",
+          "lime",
+          "magenta",
+          "violet",
+          "cyan"
+        ],
+        "marks": "bbbbb",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout B (seed 43): five shapes on a cream ground, 0 rounded and 5 angular, 5 of them painted off the moodboard palette and 5 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v01.png",
+      "sha256": "3e56441509bbe6d016f008e39be2d07b098f29b26ecf899e788d992777b29d98",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "A",
+        "seed": 11,
+        "kinds": "rrrrr",
+        "paints": [
+          "clay",
+          "sage",
+          "slate",
+          "sand",
+          "clay"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout A (seed 11): five shapes on a cream ground, 5 rounded and 0 angular, 0 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v02.png",
+      "sha256": "c6bf4d629ee5d95f6b7bd909f6ce384f9397bad449c0627b1e0d0f8f25bb00da",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "B",
+        "seed": 12,
+        "kinds": "rrrrr",
+        "paints": [
+          "slate",
+          "sand",
+          "clay",
+          "sage",
+          "slate"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout B (seed 12): five shapes on a cream ground, 5 rounded and 0 angular, 0 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v03.png",
+      "sha256": "44064854d0883833ea5ea382e7717dcd7049f198a59027e391173b0cc5f0a97e",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "C",
+        "seed": 13,
+        "kinds": "rrrrr",
+        "paints": [
+          "clay",
+          "sage",
+          "slate",
+          "sand",
+          "magenta"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout C (seed 13): five shapes on a cream ground, 5 rounded and 0 angular, 1 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v04.png",
+      "sha256": "004c254465026bdf88ad3bc4cf7245eceb00e13ca45a055b23ea08e30fb792c9",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "A",
+        "seed": 14,
+        "kinds": "rrrrr",
+        "paints": [
+          "cyan",
+          "sage",
+          "slate",
+          "sand",
+          "lime"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout A (seed 14): five shapes on a cream ground, 5 rounded and 0 angular, 2 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v05.png",
+      "sha256": "940ec8575b6bfd2d208227faf37c696c1e95d3af6db58437298c7873d2cf210e",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "B",
+        "seed": 15,
+        "kinds": "rrrrr",
+        "paints": [
+          "violet",
+          "clay",
+          "sand",
+          "magenta",
+          "slate"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout B (seed 15): five shapes on a cream ground, 5 rounded and 0 angular, 2 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v06.png",
+      "sha256": "8987fb96dcb64f4f3e89326659412bd613d8100e1eb97eb411170b61431df065",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "C",
+        "seed": 16,
+        "kinds": "rrrrr",
+        "paints": [
+          "magenta",
+          "cyan",
+          "lime",
+          "violet",
+          "cyan"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout C (seed 16): five shapes on a cream ground, 5 rounded and 0 angular, 5 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v07.png",
+      "sha256": "4850c8d0eceb4b9c1638e69857cff22c6b6b9a9ca61b6a814605a3030ca2bd55",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "A",
+        "seed": 17,
+        "kinds": "rrrrr",
+        "paints": [
+          "sage",
+          "clay",
+          "sand",
+          "slate",
+          "sage"
+        ],
+        "marks": "o....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout A (seed 17): five shapes on a cream ground, 5 rounded and 0 angular, 0 of them painted off the moodboard palette and 1 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v08.png",
+      "sha256": "bd95cd108d6ae767e7f7b99b318059d0078cd40864ef6ef4b39394064fd306b1",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "B",
+        "seed": 18,
+        "kinds": "rrrrr",
+        "paints": [
+          "clay",
+          "sage",
+          "slate",
+          "sand",
+          "clay"
+        ],
+        "marks": "og.o.",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout B (seed 18): five shapes on a cream ground, 5 rounded and 0 angular, 0 of them painted off the moodboard palette and 3 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v09.png",
+      "sha256": "5617896e9d82883bdabea388f80182f3a9408573dec3bf2e9fa2df1dac2a9792",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "C",
+        "seed": 19,
+        "kinds": "rrrrr",
+        "paints": [
+          "slate",
+          "sand",
+          "clay",
+          "sage",
+          "slate"
+        ],
+        "marks": "bbbbb",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout C (seed 19): five shapes on a cream ground, 5 rounded and 0 angular, 0 of them painted off the moodboard palette and 5 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v10.png",
+      "sha256": "988af3871024d3f52a0cdd38dbeedfa72f0a797bd5c50715fa82e37d626889de",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "A",
+        "seed": 20,
+        "kinds": "rrrrr",
+        "paints": [
+          "sage",
+          "clay",
+          "sand",
+          "slate",
+          "sage"
+        ],
+        "marks": "..f..",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout A (seed 20): five shapes on a cream ground, 5 rounded and 0 angular, 0 of them painted off the moodboard palette and 1 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v11.png",
+      "sha256": "e3b8f8033a8e7b7759e763d17f27103ebc41bb34a58578aa7304f99972c991d2",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "B",
+        "seed": 21,
+        "kinds": "rrrra",
+        "paints": [
+          "clay",
+          "sage",
+          "slate",
+          "sand",
+          "clay"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout B (seed 21): five shapes on a cream ground, 4 rounded and 1 angular, 0 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v12.png",
+      "sha256": "8851022613fbe5567d7153c7d3243e13dd8c9e5651972127d037e0cbcfbdc585",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "C",
+        "seed": 22,
+        "kinds": "aarar",
+        "paints": [
+          "slate",
+          "sand",
+          "clay",
+          "sage",
+          "slate"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout C (seed 22): five shapes on a cream ground, 2 rounded and 3 angular, 0 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/illustration-v13.png",
+      "sha256": "2cd5dc780b717aa311a2c48b5f1e3f11643d20412f4fbf6002c7da082998214f",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_illustration",
+      "parameters": {
+        "layout": "A",
+        "seed": 23,
+        "kinds": "aaaaa",
+        "paints": [
+          "sage",
+          "clay",
+          "sand",
+          "slate",
+          "sage"
+        ],
+        "marks": ".....",
+        "flat": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented poster illustration in layout A (seed 23): five shapes on a cream ground, 0 rounded and 5 angular, 0 of them painted off the moodboard palette and 0 with an outline stroke or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/moodboard-palette.png",
+      "sha256": "1c8bbd880965579c391b224e281cde93354941fc343bbf21f6be2d600074c933",
+      "format": "PNG",
+      "width": 300,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "criterion": "palette"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented moodboard tile: the art direction's four paints (clay, sage, slate and sand) as bands on a cream ground.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/moodboard-shapes.png",
+      "sha256": "e6930ce0c47a87891d4eef5c7184715025c2571ae4f70cbc2ea2555f073580f2",
+      "format": "PNG",
+      "width": 300,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "criterion": "shapes"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented moodboard tile: the art direction's rounded forms (circles and a pill) in one slate paint on a cream ground.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/moodboard-surface.png",
+      "sha256": "488f1c9d0f39e4a0be1a718763f6b680d5007e979a13a60ff1f70c73a86c82dc",
+      "format": "PNG",
+      "width": 300,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "criterion": "surface"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented moodboard tile: rounded shapes in clay, sage and sand as clean flat fills on a cream ground, with no outline or grain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}

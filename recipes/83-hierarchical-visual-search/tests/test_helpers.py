@@ -1,6 +1,7 @@
 """Tests for recipe 83's helpers. They load the helpers by file path."""
 
 import ast
+import dataclasses
 import json
 from fractions import Fraction
 from pathlib import Path
@@ -91,13 +92,16 @@ def frozen_gates():
     validation = [e for e in load_inputs(RECIPE) if e.split == "validation"]
     searches = [helpers.search(backend, e.fields["image"], 0.0, 0.0) for e in validation]
     gold_labels = [labels[e.id] for e in validation]
-    tile_gate = select_confidence_threshold(
-        *helpers.tile_pool(searches, gold_labels), target_accuracy=1.0
+
+    def frozen(pool):
+        try:
+            return select_confidence_threshold(*pool, target_accuracy=1.0)
+        except ValueError:  # an empty pool, or no confidence with only right answers above it
+            return helpers.NO_GATE
+
+    return frozen(helpers.tile_pool(searches, gold_labels)), frozen(
+        helpers.box_pool(searches, gold_labels)
     )
-    box_gate = select_confidence_threshold(
-        *helpers.box_pool(searches, gold_labels), target_accuracy=1.0
-    )
-    return tile_gate, box_gate
 
 
 # -- questions -------------------------------------------------------------------------------
@@ -304,6 +308,32 @@ def test_the_closeup_rule():
     assert found.box == pytest.approx(closeup.transform.to_original(rectangle))
 
 
+def test_only_an_inner_closeup_edge_sends_the_final_rectangle_to_review():
+    # On tile_1 a coarse rectangle at its top-left corner gives a close-up whose left and top
+    # edges are the picture's own; its right and bottom edges cut the picture.
+    closeup = helpers.cut_closeup(tiles()[0], tile_box(10, 10, 40, 40))
+    assert closeup.crop[:2] == (0, 0)
+    corner = {"left": 0.0, "top": 0.0, "right": 0.5, "bottom": 0.5}
+    kept = helpers.closeup_step(closeup, box_answer(corner, 0.9), 0.5)
+    assert kept.kind == "located"
+    for cut in (
+        {"left": 0.5, "top": 0.2, "right": 1.0, "bottom": 0.6},
+        {"left": 0.2, "top": 0.5, "right": 0.6, "bottom": 1.0},
+    ):
+        stopped = helpers.closeup_step(closeup, box_answer(cut, 0.9), 0.5)
+        assert (stopped.kind, stopped.reason) == (
+            "review",
+            "the final rectangle touches a close-up edge inside the picture",
+        )
+    # in the middle of a tile every close-up edge cuts the picture
+    middle = helpers.cut_closeup(tiles()[0], tile_box(300, 200, 340, 240))
+    for cut in (
+        {"left": 0.0, "top": 0.3, "right": 0.4, "bottom": 0.6},
+        {"left": 0.3, "top": 0.0, "right": 0.6, "bottom": 0.4},
+    ):
+        assert helpers.closeup_step(middle, box_answer(cut, 0.9), 0.5).kind == "review"
+
+
 def test_a_rectangle_only_counts_on_a_present_target():
     target = full_box(100, 100, 140, 130)
     located = helpers.Localized(
@@ -347,6 +377,70 @@ def test_reviews_go_to_the_queue_with_their_reason():
     reasons = {e.id: s.result.reason for e, s in zip(test, searches, strict=True)}
     assert reasons["t05"] == reasons["t10"] == "confidence below the threshold"
     assert reasons["t06"] == "the tile answer is uncertain"
+
+
+def test_a_gate_validation_could_not_choose_sends_every_answer_to_review():
+    for option in helpers.OPTIONS:
+        found = helpers.tile_step(choice(option, 0.99), helpers.NO_GATE)
+        assert found.kind == "review"
+    assert helpers.tile_step(choice("tile_2", 0.99), helpers.NO_GATE).reason == (
+        "no tile threshold could be chosen on validation"
+    )
+    closeup = helpers.cut_closeup(tiles()[0], tile_box(100, 100, 140, 130))
+    rectangle = {"left": 0.4, "top": 0.4, "right": 0.6, "bottom": 0.6}
+    found = helpers.closeup_step(closeup, box_answer(rectangle, 1.0), helpers.NO_GATE)
+    assert (found.kind, found.reason) == (
+        "review",
+        "no box threshold could be chosen on validation",
+    )
+    assert helpers.gate_text(None) == "none (every answer goes to review)"
+    assert helpers.gate_text(0.64) == "0.6400"
+
+
+def test_a_rectangle_another_rule_stopped_does_not_inform_the_box_gate():
+    backend = replay()
+    validation = [e for e in load_inputs(RECIPE) if e.split == "validation"]
+    labels = load_labels(RECIPE)
+    searches = [helpers.search(backend, e.fields["image"], 0.0, 0.0) for e in validation]
+    gold_labels = [labels[e.id] for e in validation]
+    correct, confidence = helpers.box_pool(searches, gold_labels)
+    assert len(confidence) == sum(s.result.kind == "located" for s in searches) > 0
+    # the same rectangles, one now stopped by the close-up edge rule: it leaves the pool
+    first = next(i for i, s in enumerate(searches) if s.result.kind == "located")
+    stopped = helpers.Localized(
+        "review", None, "the final rectangle touches a close-up edge inside the picture"
+    )
+    searches[first] = dataclasses.replace(searches[first], result=stopped)
+    fewer_correct, fewer = helpers.box_pool(searches, gold_labels)
+    assert len(fewer) == len(confidence) - 1 and len(fewer_correct) == len(correct) - 1
+
+
+def test_every_request_reports_its_image_copies_and_bytes():
+    tile_gate, box_gate = frozen_gates()
+    backend = replay()
+    for example in load_inputs(RECIPE):
+        gates = (tile_gate, box_gate) if example.split == "test" else (0.0, 0.0)
+        found = helpers.search(backend, example.fields["image"], *gates)
+        assert [profile.copies for profile in found.profiles] == [4, 1, 1][: found.requests]
+        assert found.image_copies == 4 + (found.requests - 1)
+        assert len(found.request_bytes) == found.requests
+        assert all(size > 0 for size in found.request_bytes)
+
+
+def test_a_review_is_queued_with_the_answer_its_reason_is_about():
+    tile_gate, box_gate = frozen_gates()
+    backend = replay()
+    examples = {e.id: e for e in load_inputs(RECIPE)}
+    ids = ["t02", "t05", "t06"]  # edge after the coarse Box, low final Box, uncertain tile
+    searches = [
+        helpers.search(backend, examples[i].fields["image"], tile_gate, box_gate) for i in ids
+    ]
+    queue = ReviewQueue()
+    helpers.queue_reviews(queue, ids, searches)
+    queued = {entry.item["picture"]: entry.answer for entry in queue.pending()}
+    assert queued["t02"]["type"] == "box" and queued["t02"] == searches[0].region_answer.to_dict()
+    assert queued["t05"] == searches[1].closeup_answer.to_dict()
+    assert queued["t06"]["type"] == "choice" and queued["t06"]["choice"] == "uncertain"
 
 
 def test_stored_answers_are_not_all_right():
