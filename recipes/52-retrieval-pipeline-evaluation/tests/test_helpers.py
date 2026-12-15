@@ -1,5 +1,6 @@
 """Tests for recipe 52's helpers. They load the helpers by file path."""
 
+import importlib.util
 import json
 import random
 import re
@@ -24,12 +25,33 @@ RECIPE = Path(__file__).resolve().parent.parent
 helpers = load_helpers(RECIPE)
 
 
+def _builder():
+    spec = importlib.util.spec_from_file_location(
+        "recipe52_helpers_builder", RECIPE / "build_fixtures.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+BUILDER = _builder()
+SPECS = {row[0]: row[4] for row in BUILDER.ROWS}
+
+
+def spec_backend(example):
+    """A backend that answers any request about ``example`` from the fixture author's spec, the
+    same answers the stored fixtures hold. The notebook shares stage one between the
+    configurations, so a request a configuration sends only when it runs alone (the filter
+    question without the rerank question, say) has no stored answer to replay."""
+    return BUILDER.SpecBackend(example.fields, SPECS[example.id])
+
+
 def run_all(example, configs=None):
-    """Run each configuration on one fixture example through its own audited replay backend,
+    """Run each configuration alone on one fixture example through its own audited backend,
     returning ``{config: (PipelineRun, audit entry)}``."""
     out = {}
     for config in configs or helpers.CONFIGS:
-        backend = AuditedBackend(get_backend(fixtures=responses_path(RECIPE)))
+        backend = AuditedBackend(spec_backend(example))
         run = helpers.run_pipeline(backend, example.id, example.fields, config)
         out[config] = (run, backend.audit())
     return out
@@ -88,7 +110,9 @@ def test_unattainable_calibration_reviews_a_verdict_at_confidence_one(
     certain_wrong = _run_with(["a-p1"], _verdict([1.0, 0.0, 0.0]))
     assert certain_wrong.verdict.confidence == 1.0
     validation_run = _run_with([], None) if empty_validation else certain_wrong
-    monkeypatch.setattr(helpers, "run_pipeline", lambda *args: validation_run)
+    monkeypatch.setattr(
+        helpers, "run_configurations", lambda *args: dict.fromkeys(args[3], validation_run)
+    )
     notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
     gate = next(cell for cell in notebook["cells"] if cell["id"] == "gate")
     scope = {
@@ -102,6 +126,7 @@ def test_unattainable_calibration_reviews_a_verdict_at_confidence_one(
         "check": "",
     }
     exec("".join(gate["source"]), scope)
+    assert scope["thresholds"] == dict.fromkeys(helpers.CONFIGS)
     assert scope["threshold"] is None
     assert "accepted validation verdicts" not in capsys.readouterr().out
     outcome = helpers.finalize(certain_wrong, scope["threshold"])
@@ -154,17 +179,17 @@ def test_the_state_carries_no_python_owned_value():
 
 
 def test_every_replay_key_in_the_fixtures_matches_what_the_pipeline_asks():
-    # Each example lists, in order, the distinct keys of every request the notebook makes for
-    # it: every configuration its split runs, stage one then the verdict.
+    # Each example lists, in order, the keys of every request the notebook makes for it: the
+    # shared stage one, then each distinct verdict request of the configurations its split runs.
     stored = load_responses(RECIPE)
     for example in load_inputs(RECIPE):
-        keys = []
-        for config in helpers.RUN_CONFIGS[example.split]:
-            backend = AuditedBackend(get_backend(fixtures=responses_path(RECIPE)))
-            helpers.run_pipeline(backend, example.id, example.fields, config)
-            for call in backend.audit()["calls"]:
-                if call["replay_key"] not in keys:
-                    keys.append(call["replay_key"])
+        backend = AuditedBackend(get_backend(fixtures=responses_path(RECIPE)))
+        helpers.run_configurations(
+            backend, example.id, example.fields, helpers.RUN_CONFIGS[example.split]
+        )
+        audit = backend.audit()
+        keys = [call["replay_key"] for call in audit["calls"]]
+        assert audit["decide_calls"] == audit["distinct_requests"], example.id
         assert list(example.replay_keys) == keys, example.id
         assert all(key in stored for key in keys)
         assert all(len(key) == 64 for key in keys)
@@ -186,7 +211,7 @@ def test_the_fixture_sizes():
     assert (
         verdicts["test"] == ["contradicted"] * 2 + ["not_enough_evidence"] * 2 + ["supported"] * 6
     )
-    assert len(load_responses(RECIPE)) == 202
+    assert len(load_responses(RECIPE)) == 135
     assert {entry["model"] for entry in load_responses(RECIPE).values()} == {"synthetic"}
 
 
@@ -575,3 +600,139 @@ def test_word_overlap_of_two_passages_with_no_words_is_zero():
     assert helpers.word_overlap("...", "!!") == 0.0
     assert helpers.word_overlap("a b", "") == 0.0
     assert helpers.word_overlap("a b", "b c") == pytest.approx(1 / 3)
+
+
+# --------------------------------------------------------------------------------------------
+# The shared run, the evidence-backed rate and each configuration's own gate
+# --------------------------------------------------------------------------------------------
+
+
+def test_the_shared_run_selects_and_verifies_what_each_configuration_alone_would():
+    # Every configuration read off the shared run gets the evidence and the verdict it gets when
+    # it runs alone, and standalone_requests counts the requests that lone run sends.
+    for example in load_inputs(RECIPE):
+        configs = helpers.RUN_CONFIGS[example.split]
+        shared = helpers.run_configurations(
+            spec_backend(example), example.id, example.fields, configs
+        )
+        alone = run_all(example, configs)
+        for config in configs:
+            run, audit = alone[config]
+            assert shared[config].evidence == run.evidence, (example.id, config)
+            assert (shared[config].verdict is None) == (run.verdict is None)
+            if run.verdict is not None:
+                assert shared[config].verdict.probabilities == run.verdict.probabilities
+            assert helpers.standalone_requests(shared[config]) == audit["decide_calls"]
+        backend = AuditedBackend(spec_backend(example))
+        prepared = helpers.prepare_pipeline(backend, example.id, example.fields, "full")
+        assert (
+            helpers.standalone_requests(prepared, verify=False) == backend.audit()["decide_calls"]
+        )
+
+
+def test_the_shared_run_asks_stage_one_once_and_each_verdict_once():
+    # t01 has 4 candidate passages. Alone, the four configurations send 1 + 5 + 5 + 5 = 16
+    # requests; together they send the 4 stage-one requests once and 3 distinct verdicts
+    # (filter and full select the same evidence, so they share one).
+    example = next(e for e in load_inputs(RECIPE) if e.id == "t01")
+    backend = AuditedBackend(get_backend(fixtures=responses_path(RECIPE)))
+    runs = helpers.run_configurations(backend, example.id, example.fields, helpers.CONFIGS)
+    audit = backend.audit()
+    assert audit["decide_calls"] == audit["distinct_requests"] == 7
+    assert runs["filter"].evidence == runs["full"].evidence
+    assert sum(helpers.standalone_requests(run) for run in runs.values()) == 16
+    # Each configuration reads only the answers to its own stage-one questions.
+    assert (runs["none"].keep, runs["none"].relevance) == ({}, {})
+    assert runs["filter"].relevance == {} and len(runs["filter"].keep) == 4
+    assert runs["rerank"].keep == {} and len(runs["rerank"].relevance) == 4
+
+
+def test_the_whole_notebook_sends_no_request_twice_and_the_bound_counts_every_path():
+    budget = json.loads((RECIPE / "request_budget.json").read_text("utf-8"))["backends"]["main"]
+    backend = AuditedBackend(get_backend(fixtures=responses_path(RECIPE)))
+    for example in load_inputs(RECIPE):
+        helpers.run_configurations(
+            backend, example.id, example.fields, helpers.RUN_CONFIGS[example.split]
+        )
+    audit = backend.audit()
+    assert audit["decide_calls"] == audit["distinct_requests"] == budget["requests"] == 135
+    assert "distinct" not in budget
+    # Stage one depends on no answer: one request per candidate passage. At most one verdict per
+    # configuration per example, whatever the answers select.
+    bound = sum(
+        len(helpers.candidates(e.fields)) + len(helpers.RUN_CONFIGS[e.split])
+        for e in load_inputs(RECIPE)
+    )
+    assert budget["at_most"] == bound == 162
+
+
+def test_evidence_backed_needs_a_supported_answer_and_every_gold_passage():
+    answered = helpers.Outcome(
+        "x", helpers.ANSWERED, "supported", ("a",), helpers.REASON_CONFIDENT, "supported"
+    )
+    both = helpers.Outcome(
+        "x", helpers.ANSWERED, "supported", ("a", "b"), helpers.REASON_CONFIDENT, "supported"
+    )
+    review = helpers.Outcome(
+        "x", helpers.REVIEW, None, ("a", "b"), helpers.REASON_CONFIDENCE, "supported"
+    )
+    assert helpers.answer_supported(answered, "supported")
+    assert not helpers.evidence_backed(answered, "supported", ["a", "b"])
+    assert helpers.evidence_backed(both, "supported", ["a", "b"])
+    assert not helpers.evidence_backed(review, "supported", ["a", "b"])
+    assert not helpers.evidence_backed(both, "contradicted", ["a", "b"])
+    nee = helpers.Outcome(
+        "x",
+        helpers.ANSWERED,
+        "not_enough_evidence",
+        ("a",),
+        helpers.REASON_CONFIDENT,
+        "not_enough_evidence",
+    )
+    assert helpers.evidence_backed(nee, "not_enough_evidence", [])
+
+
+def _validation_thresholds():
+    backend = get_backend(fixtures=responses_path(RECIPE))
+    labels = load_labels(RECIPE)
+    validation = [e for e in load_inputs(RECIPE) if e.split == "validation"]
+    runs = {
+        e.id: helpers.run_configurations(backend, e.id, e.fields, helpers.CONFIGS)
+        for e in validation
+    }
+    thresholds = {}
+    for config in helpers.CONFIGS:
+        asked = [e for e in validation if runs[e.id][config].verdict is not None]
+        correct = [runs[e.id][config].verdict.choice == labels[e.id]["verdict"] for e in asked]
+        confidence = [runs[e.id][config].verdict.confidence for e in asked]
+        thresholds[config] = select_confidence_threshold(correct, confidence, target_accuracy=1.0)
+    return thresholds
+
+
+def test_each_configuration_fits_its_own_threshold_and_only_none_differs():
+    thresholds = _validation_thresholds()
+    assert thresholds == pytest.approx({"none": 0.73, "filter": 0.55, "rerank": 0.55, "full": 0.55})
+
+
+def test_t02_is_right_without_its_second_fact_so_only_answer_support_counts_it():
+    example = next(e for e in load_inputs(RECIPE) if e.id == "t02")
+    gold = load_labels(RECIPE)["t02"]
+    assert gold == {"verdict": "supported", "evidence": ["t02-p2", "t02-p4"]}
+    thresholds = _validation_thresholds()
+    backend = get_backend(fixtures=responses_path(RECIPE))
+    runs = helpers.run_configurations(backend, example.id, example.fields, helpers.CONFIGS)
+    flags = {}
+    for config, run in runs.items():
+        outcome = helpers.finalize(run, thresholds[config])
+        flags[config] = (
+            [c.passage_id for c in run.evidence],
+            helpers.answer_supported(outcome, gold["verdict"]),
+            helpers.evidence_backed(outcome, gold["verdict"], gold["evidence"]),
+        )
+    assert flags == {
+        "none": (["t02-p1", "t02-p2"], False, False),
+        "filter": (["t02-p2"], True, False),
+        "rerank": (["t02-p2", "t02-p4"], True, True),
+        "full": (["t02-p2"], True, False),
+    }
+    assert runs["full"].verdict.confidence == pytest.approx(0.7)

@@ -55,7 +55,7 @@ def test_the_verdict_question_has_three_options():
 def test_there_are_three_demo_examples():
     demo = [e for e in load_inputs(RECIPE) if e.split == "demo"]
     assert len(demo) == 3
-    assert "Applying the frozen threshold to the three demo examples" in _markdown()
+    assert "each configuration's own, to the three demo examples" in _markdown()
 
 
 def test_the_questions_split_into_two_requests():

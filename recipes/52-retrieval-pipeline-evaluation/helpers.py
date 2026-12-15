@@ -84,11 +84,11 @@ CONFIG_STAGES = {
     "rerank": ("rerank",),
     "full": ("filter", "rerank"),
 }
-# Which configurations the notebook runs on each split. Validation only chooses the confidence
-# gate, which the full pipeline needs; the ablation is reported on test.
+# Which configurations the notebook runs on each split. Validation fits each configuration's own
+# confidence gate, so it runs all four; the ablation is reported on test.
 RUN_CONFIGS = {
     "demo": ("none", "full"),
-    "validation": ("full",),
+    "validation": CONFIGS,
     "test": CONFIGS,
 }
 
@@ -338,6 +338,75 @@ def run_pipeline(backend: Any, example_id: str, fields: dict[str, Any], config: 
     )
 
 
+# ------------------------------------------------------------ Several configurations, one execution
+
+
+def prepare_configurations(
+    backend: Any, example_id: str, fields: dict[str, Any], configs: tuple[str, ...]
+) -> dict[str, PipelineRun]:
+    """Request A once for every configuration in ``configs``, then each one's own cut.
+
+    One request per candidate passage carries every stage-one question any of the configurations
+    asks (both, when ``filter`` and ``rerank`` are run together). Each configuration then reads
+    only the answers to its own questions: ``filter`` never sees the rerank answer, ``rerank``
+    never sees the filter's, and ``none`` sees neither. A configuration that ran alone would ask
+    its own question about the same passages in a request of its own; live, that answer could
+    differ from the one the shared request got, and offline both come from the same stored
+    answer. :func:`standalone_requests` counts what running alone would cost."""
+    names = tuple(
+        name for name in ("keep", "relevance") if any(name in stage_names(c) for c in configs)
+    )
+    asking = next(c for c in CONFIGS if stage_names(c) == names)
+    cands, keep, relevance = ask_stage_one(backend, fields, asking)
+    runs = {}
+    for config in configs:
+        own = stage_names(config)
+        own_keep = keep if "keep" in own else {}
+        own_relevance = relevance if "relevance" in own else {}
+        evidence = select_evidence(cands, config, own_keep, own_relevance)
+        runs[config] = PipelineRun(
+            example_id, config, tuple(cands), evidence, own_keep, own_relevance, None
+        )
+    return runs
+
+
+def verify_configurations(
+    backend: Any, claim: str, prepared: dict[str, PipelineRun]
+) -> dict[str, PipelineRun]:
+    """Request B for every prepared configuration, asked once per distinct evidence list.
+
+    Two configurations that selected the same passages in the same order would send the verifier
+    the same request, so it is sent once and both read its answer. A configuration whose cut left
+    no evidence makes no request, as in :func:`ask_verdict`."""
+    asked: dict[tuple[str, ...], Any] = {}
+    runs = {}
+    for config, run in prepared.items():
+        ids = tuple(c.passage_id for c in run.evidence)
+        if ids not in asked:
+            asked[ids] = ask_verdict(backend, claim, run.evidence)
+        runs[config] = replace(run, verdict=asked[ids])
+    return runs
+
+
+def run_configurations(
+    backend: Any, example_id: str, fields: dict[str, Any], configs: tuple[str, ...]
+) -> dict[str, PipelineRun]:
+    """Run every configuration in ``configs`` on one example, sharing request A and every
+    repeated request B: what the notebook and the fixture builder both call."""
+    prepared = prepare_configurations(backend, example_id, fields, configs)
+    return verify_configurations(backend, fields["claim"], prepared)
+
+
+def standalone_requests(run: PipelineRun, verify: bool = True) -> int:
+    """How many requests ``run``'s configuration makes when it runs alone on its example, as
+    :func:`run_pipeline` would send them: one stage-one request per candidate passage if the
+    configuration asks any stage-one question, plus the verdict request when ``verify`` and the
+    cut left evidence. Computed from the run, so it holds whether or not the requests were
+    shared with another configuration."""
+    stage_one = len(run.candidates) if stage_names(run.config) else 0
+    return stage_one + (1 if verify and run.evidence else 0)
+
+
 # ---------------------------------------------------------------------------------- The gate rule
 
 
@@ -414,3 +483,12 @@ def answer_supported(outcome: Outcome, gold_verdict: str) -> bool:
     and its verdict equals the gold verdict. It does not look at the evidence: a correct verdict
     counts even when the verifier read none of the gold passages."""
     return outcome.outcome == ANSWERED and outcome.verdict == gold_verdict
+
+
+def evidence_backed(outcome: Outcome, gold_verdict: str, gold_ids: list[str]) -> bool:
+    """The stricter check: :func:`answer_supported`, and every gold evidence passage is among the
+    passages the answered verdict cites, which are exactly the ones the verifier read. A claim
+    whose gold verdict is ``not_enough_evidence`` has no gold evidence, so for it this is the
+    same as :func:`answer_supported`."""
+    complete = evidence_complete(outcome.evidence_ids, gold_ids)
+    return answer_supported(outcome, gold_verdict) and complete is not False
