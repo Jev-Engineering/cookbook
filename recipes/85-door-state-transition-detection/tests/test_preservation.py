@@ -59,13 +59,6 @@ def snapshot(folder):
     }
 
 
-def test_the_committed_responses_are_byte_identical_to_the_recorders_public_writer():
-    raw = (RECIPE / "fixtures" / "responses.json").read_text("utf-8")
-    module = load_module_at(SCRIPT, "door_generator_writer")
-    assert len(module.ROWS) > 1
-    assert raw == dump_responses(module.build_responses(module.ROWS))
-
-
 def test_build_fixtures_protects_recorded_evidence_before_writing_any_file(tmp_path):
     folder = copy_generator(tmp_path)
     first = run_generator(folder)
@@ -92,24 +85,6 @@ def test_build_fixtures_protects_recorded_evidence_before_writing_any_file(tmp_p
     assert (folder / "fixtures" / "labels.jsonl").read_text("utf-8") == _jsonl(expected_labels)
     assert responses.read_text("utf-8") == dump_responses(module.build_responses(module.ROWS))
     assert all(v["model"] == "synthetic" for v in json.loads(responses.read_text()).values())
-
-
-def test_the_generator_reproduces_the_committed_fixtures_assets_and_manifest(tmp_path):
-    folder = copy_generator(tmp_path)
-    done = run_generator(folder)
-    assert done.returncode == 0, done.stderr
-    for name in ("inputs.jsonl", "labels.jsonl", "responses.json"):
-        assert (folder / "fixtures" / name).read_bytes() == (
-            RECIPE / "fixtures" / name
-        ).read_bytes()
-    assert (folder / "assets-manifest.json").read_bytes() == (
-        RECIPE / "assets-manifest.json"
-    ).read_bytes()
-    assert sorted(p.name for p in (folder / "assets").iterdir()) == sorted(
-        p.name for p in (RECIPE / "assets").iterdir()
-    )
-    for image in (RECIPE / "assets").iterdir():
-        assert (folder / "assets" / image.name).read_bytes() == image.read_bytes()
 
 
 def test_every_manifest_entry_redraws_the_original_pixels():

@@ -128,34 +128,54 @@ def draw_frame(openness, nuisance, frame_index, variant):
     return image
 
 
-SCENE_NOTES = {
-    "light": "the scene grows brighter frame by frame; ",
-    "dim": "the scene grows darker frame by frame; ",
-    "shift": "the whole camera view pans slightly; ",
-    "large_shift": "the whole camera view pans noticeably; ",
-    "outside": "a figure moves along the wall left of the door; ",
-}
+def scene_note(nuisance, frame_index):
+    """This one frame's visible scene condition; never a change that a single frame cannot show."""
+    if nuisance == "light":
+        return ("normal brightness", "brightened to 115%", "brightened to 130%")[frame_index] + "; "
+    if nuisance == "dim":
+        return ("normal brightness", "darkened to 62%", "darkened to 40%")[frame_index] + "; "
+    if nuisance in ("shift", "large_shift"):
+        pan = frame_index * (5 if nuisance == "shift" else 18)
+        return (
+            f"scene drawn {pan} px further left than in the first frame (camera pan); "
+            if pan
+            else ""
+        )
+    if nuisance == "outside":
+        return (
+            f"a dark-blue upright bar on the wall {25 + frame_index * 20} px from the left edge; "
+        )
+    if nuisance == "shadow" and frame_index > 0:
+        return "a shadow falls across the right part of the door; "
+    return ""
+
+
+def door_state(openness):
+    if openness == 0:
+        return "shut"
+    if openness >= 0.7:
+        return "open, a wide gap visible"
+    return "partly open, a narrow gap visible"
 
 
 def describe(openness, nuisance, frame_index):
-    """What a reader who cannot see the image would need: only what the pixels show."""
+    """What this one frame shows, for a reader who cannot see the image."""
     if nuisance == "absent":
         return f"Invented wall, floor, picture and box with no door in view; frame {frame_index}."
     if nuisance == "occluded" or (nuisance == "covered_last" and frame_index == 2):
         return (
-            "Invented doorway hidden behind a grey-blue panel, so the door's state cannot be "
-            f"seen; frame {frame_index}."
+            "Invented scene where a grey-blue panel covers the area a door would occupy; no door "
+            f"state is visible; frame {frame_index}."
         )
     if nuisance == "partial":
         return (
-            "Invented doorway mostly hidden by a green cabinet; only a hinge-side strip of the "
-            f"door shows, so its state cannot be seen; frame {frame_index}."
+            "Invented scene mostly hidden by a green cabinet; only a hinge-side strip of a door "
+            f"shows, so no door state is visible; frame {frame_index}."
         )
-    state = {0: "shut", 1: "open"}.get(openness, "partly open")
-    note = SCENE_NOTES.get(nuisance, "")
-    if nuisance == "shadow" and frame_index > 0:
-        note = "a shadow falls across the right part of the door; "
-    return f"Invented door, {state} (panel openness {openness}); {note}frame {frame_index}."
+    return (
+        f"Invented door, {door_state(openness)} (panel openness {openness}); "
+        f"{scene_note(nuisance, frame_index)}frame {frame_index}."
+    )
 
 
 def fields_for(row):

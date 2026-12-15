@@ -1,8 +1,5 @@
-"""Contract-derived recipe tests; author has not inspected recipe implementation.
-
-These tests use only literal synthetic rows and public jev_cookbook types.
-The test author did not execute or import the candidate while writing them.
-"""
+"""Contract tests written from the recipe's requirements, using literal synthetic rows and
+public jev_cookbook types rather than this recipe's fixtures."""
 
 from copy import deepcopy
 from pathlib import Path

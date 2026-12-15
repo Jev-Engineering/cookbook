@@ -73,7 +73,7 @@ def test_invalid_times_are_rejected_before_any_backend_call(times):
     assert session.requests == 0
 
 
-def test_sampling_uses_actual_times_and_preserves_endpoints():
+def test_sampling_preserves_original_times_and_endpoints():
     demo = next(e for e in examples() if e.id == "d01")
     sampled = helpers.sample_frames(demo.fields)
     assert [f["timestamp_seconds"] for f in sampled] == [8.0, 9.4, 10.8]
@@ -371,9 +371,20 @@ def test_a_change_only_at_the_last_sampled_frame_is_a_scored_test_example():
         9.4,
     ]
     assert helpers.baseline(example.fields, (0.12, 25), RECIPE) == "opened"
-    result = helpers.Session(get_backend(fixtures=responses_path(RECIPE)), RECIPE).decide(example)
+    session = helpers.Session(get_backend(fixtures=responses_path(RECIPE)), RECIPE)
+    result = session.decide(example)
     assert result["transition"].choice == "unchanged"  # the stored answer misses the last frame
-    assert not helpers.route(example.fields, result["transition"], 0.7333).accepted
+    labels = load_labels(RECIPE)
+    validation = [e for e in examples() if e.split == "validation"]
+    val_answers = {e.id: session.decide(e)["transition"] for e in validation}
+    named = [e for e in validation if val_answers[e.id].choice != "uncertain"]
+    threshold = select_confidence_threshold(
+        [val_answers[e.id].choice == helpers.expected_choice(labels[e.id]) for e in named],
+        [val_answers[e.id].confidence for e in named],
+        target_accuracy=1.0,
+    )
+    assert result["transition"].confidence < threshold
+    assert not helpers.route(example.fields, result["transition"], threshold).accepted
 
 
 def test_demo_examples_carry_no_labels_and_every_labelled_example_is_scored():

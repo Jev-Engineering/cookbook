@@ -9,19 +9,21 @@ or sends an observation to [review](../../docs/glossary.md#review). No hardware 
 
 ## What it teaches
 
+The pattern: Python owns everything about time. It decodes the frames, checks that their
+timestamps run forward, samples a few of them and states the window. Jev answers one `Choice`
+over those sampled frames, with `uncertain` as an explicit way to defer, and both `uncertain`
+and low-confidence answers go to review instead of becoming observations.
+
 The sampling demo shows why identical sampled endpoints cannot prove that no opening occurred
 between captures, and held-out test example t09 scores the opposite case, a door that opens
-only at the last sampled frame.
-Fixture-derived image paths are contained to the recipe root for requests, display and
-the pixel baseline; absolute paths and escaping traversal/symlinks are rejected. A pixel baseline
-measures dark-gap area and motion in a fixed region; lighting, shadows,
-camera shifts, absent doors, partial visibility and occlusion challenge it.
+only at the last sampled frame. A pixel baseline measures dark-gap area and motion in a fixed
+region; lighting, shadows, camera shifts, absent doors, partial visibility and occlusion
+challenge it.
 
 ## Run it offline
 
-From the repository root, use Python 3.14 and install the pinned notebook dependencies with
-`pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (or `pip install -e ".[dev]"` to
-run only the checks and tests). Then check the committed fixtures, run the tests and execute the
+From the repository root, install the development and notebook dependencies with
+`pip install -e ".[dev,ml]"`. Then check the committed fixtures, run the tests and execute the
 notebook:
 
 ```bash
@@ -31,7 +33,12 @@ python tools/execute_notebook.py recipes/85-door-state-transition-detection
 ```
 
 The executor runs offline, with no key and no network. The committed outputs come from that
-offline run, and `tools/check_notebook_fresh.py` compares them with a fresh one.
+offline run, and `tools/check_notebook_fresh.py` compares them with a fresh one. To reproduce
+the committed outputs exactly, use Python 3.14 and add `-c .github/constraints-notebooks.txt`
+to the install.
+
+Image paths read from the fixtures must stay inside this recipe folder for requests, display
+and the pixel baseline; absolute paths, `..` escapes and symlinks are rejected.
 
 The generator draws every PNG with Pillow; `assets-manifest.json` names its exact drawing
 parameters, byte hash, CC0 licence and attestations, and describes what each frame shows. There
@@ -64,22 +71,23 @@ image change cannot silently orphan it.
 In live mode this notebook makes exactly **25** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=25` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
 <!-- request-budget:end -->
 
-The request count and, beside it, the image-copy totals (all copies and distinct images) are
-declared once in `request_budget.json`, and the notebook's final audit line prints both; the budget
-paragraph above is rendered by `jev_cookbook.accounting.render_recipe_note`. A single
-`AuditedBackend` wraps the notebook's single `get_backend(...)`, and the final code cell prints
-its audit. Each selected frame appears once in state, so identical image bytes repeated at
-several timestamps still count as several image copies; distinct assets count once per request.
-`image_request_profile` reports both copies and encoded bytes, and `preflight_image_request`
+Live calls are opt-in and change nothing but the backend. Install the SDK
+(`pip install -e ".[live]"`) and set `TYPESAFE_API_KEY` and `JEV_COOKBOOK_LIVE=1`; then open
+`notebook.ipynb` from this folder in Jupyter (not a dependency of this repository), or record
+answers with the recorder described in [docs/live.md](../../docs/live.md).
+`tools/execute_notebook.py` removes those variables on purpose and always runs offline.
+
+The request count and the image-copy totals are declared once in `request_budget.json`, and the
+notebook's final audit line prints them; the budget paragraph above is rendered by
+`jev_cookbook.accounting.render_recipe_note`. A single `AuditedBackend` wraps the notebook's
+single `get_backend(...)`, and the final code cell prints its audit. `image_request_profile` reports both copies and encoded bytes, and `preflight_image_request`
 checks aggregate image caps before delegation. Passing that check does not model text,
 JSON/base64 body size or processed-image size.
 
-Live mode requires explicit `JEV_COOKBOOK_LIVE=1` and `TYPESAFE_API_KEY`; install `.[live]`.
 The notebook uses the same question with `images=True` and versioned `jev-1.14.0` (experimental
-images). Reversed or duplicate timestamps stop before inference; cached inspection never decides an
-example twice. Logical calls and HTTP retry attempts have different limits. This work
-authorizes no live call, credential use or recording. Unrecorded exploration yields no
-reportable held-out result. See [the live contract](../../docs/live.md).
+images). Reversed or duplicate timestamps stop before inference, and each example is decided
+once (cached). Logical calls and HTTP retry attempts have different limits. No live answers were
+recorded for this recipe, and unrecorded exploration yields no reportable held-out result. See [the live contract](../../docs/live.md).
 
 ## Image copies per request
 
@@ -114,13 +122,10 @@ retain those examples; the shared transition metric counts `uncertain` as a revi
 it reports the subset without them and prints the excluded `indeterminate` denominator. Both the Choice rule and pixel baseline remain beside
 held-out metrics. Sampling, chronological order, uncertain policy and denominators accompany
 the figures. The validation accepted [accuracy](../../docs/glossary.md#accuracy) at its perfect target is forced by that selection
-objective; the preserved confidently wrong shadow answer tests that held-out risk can be nonzero.
+objective; the stored, confidently wrong shadow answer (t10) shows that held-out risk can be nonzero.
 
 No exact transition instant, unobserved cycle, real-camera reliability, latency, cost or model
 quality is measured.
-
-Continue with [tool outcome verification](../29-tool-outcome-verification/) and
-[sentiment classification](../01-sentiment-classification/).
 
 ## Pull request rules
 
@@ -143,3 +148,8 @@ pipeline check. The full contract is [CONTRIBUTING.md](../../CONTRIBUTING.md).
 - S09: [TypeSafe AI: Images](https://docs.typesafe.ai/images)
 - S11: [TypeSafe AI: Models and long context](https://docs.typesafe.ai/models)
 - S12: [TypeSafe AI: Jev 1.14 release](https://typesafe.ai/blog/jev-1-14)
+
+## Next steps
+
+Continue with [tool outcome verification](../29-tool-outcome-verification/) and
+[sentiment classification](../01-sentiment-classification/).

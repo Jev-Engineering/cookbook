@@ -140,7 +140,7 @@ def test_notebook_display_calls_the_tested_preparation_helper():
     assert all(ast.unparse(node.func) != "Image.open" for node in calls)
 
 
-def test_display_preparation_handles_full_and_sampled_source_without_open_handles(scene):
+def test_display_preparation_returns_detached_copies_of_full_and_sampled_frames(scene):
     root, _outside = scene
     item = {"frames": [{"timestamp_seconds": i / 2, "path": "assets/plain.png"} for i in range(5)]}
     full = helpers.prepare_display_frames(item, root, sampled=False)
