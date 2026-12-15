@@ -16,7 +16,9 @@ See docs/fixtures.md and docs/vision.md.
 
 The approved reference is part of every question, so the one reference image is shared by every
 request; every displayed asset carries its own asset identifier, so no two displayed assets have
-the same bytes and none is shared between the scored splits.
+the same bytes. A different identifier alone would still leave one scene in both scored splits, so
+``layout_for`` also gives test rows another background, and no test asset repeats the position,
+background and changes of a validation asset.
 
 Images are saved under the byte policy of docs/synthetic-images.md. Their bytes are part of the
 replay key of each request that carries them, so if a regenerated picture differs from the file that is already there this script
@@ -187,9 +189,14 @@ def displayed_asset(*, asset, position, background, changes=()):
 
 
 def layout_for(row):
-    """``(position, background)`` of a row's asset, from its place in ``ROWS``."""
+    """``(position, background)`` of a row's asset, from its place in ``ROWS`` and its split.
+
+    A test row's background is one step further round than a validation row's at the same place
+    in the cycle, so no test asset is the same scene as a validation asset with only its printed
+    identifier changed (a test in ``tests/test_helpers.py`` checks this)."""
     index = ROWS.index(row) if row in ROWS else 0
-    return index % 4, BACKGROUNDS[(index // 2) % len(BACKGROUNDS)]
+    shift = 1 if row[1] == "test" else 0
+    return index % 4, BACKGROUNDS[(index // 2 + shift) % len(BACKGROUNDS)]
 
 
 def asset_path(ident):

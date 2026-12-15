@@ -439,3 +439,19 @@ def test_the_next_steps_exercise_lets_the_filled_emblem_through():
     ]
     assert wrong == ["t04", "t09"]
     assert test["t09"][0].kind == "conforms"
+
+
+def test_no_scene_is_shared_between_the_scored_splits():
+    # The printed asset identifier changes an image's bytes, so the manifest hashes alone cannot
+    # catch one scene reused across splits. Compare what was drawn, with the identifier left out.
+    manifest = json.loads((RECIPE / "assets-manifest.json").read_text(encoding="utf-8"))
+    drawn = {a["path"]: a["parameters"] for a in manifest["assets"]}
+    scenes = {}
+    for example in load_inputs(RECIPE):
+        if example.split not in ("validation", "test"):
+            continue
+        parameters = drawn[example.fields["displayed"]]
+        scene = json.dumps({k: v for k, v in parameters.items() if k != "asset"}, sort_keys=True)
+        scenes.setdefault(scene, set()).add(example.split)
+    shared = [scene for scene, splits in scenes.items() if len(splits) > 1]
+    assert shared == []
