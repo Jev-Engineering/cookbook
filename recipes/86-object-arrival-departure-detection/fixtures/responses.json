@@ -1,0 +1,627 @@
+{
+  "091f29e3448b2f8e2470d3a59d54fe819312a33591cc71584981b7301ddf5720": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "disappeared",
+        "probabilities": {
+          "appeared": 0.11333333333333333,
+          "disappeared": 0.66,
+          "remained": 0.11333333333333333,
+          "uncertain": 0.11333333333333333
+        },
+        "confidence": 0.5466666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "132298e760f365834f8a688bfae757defd5ccaace9c33019489ae7e0f8e2e1e3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "appeared": 0.020000000000000018,
+          "disappeared": 0.020000000000000018,
+          "remained": 0.020000000000000018,
+          "uncertain": 0.94
+        },
+        "confidence": 0.9199999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "15281fcbaeff89ce068dacb712f0054c76527fc14283107dafef218f26f7835c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "appeared": 0.026666666666666655,
+          "disappeared": 0.026666666666666655,
+          "remained": 0.026666666666666655,
+          "uncertain": 0.92
+        },
+        "confidence": 0.8933333333333334,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2075d53cb576d94d4a05c142e95678ef2885dc0c1ed29c6421817d88acd18cdb": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "appeared",
+        "probabilities": {
+          "appeared": 0.72,
+          "disappeared": 0.09333333333333334,
+          "remained": 0.09333333333333334,
+          "uncertain": 0.09333333333333334
+        },
+        "confidence": 0.6266666666666666,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3fc0b615f30751d13e14029aa4d5a3c9f1a69f98f6ee3bb1f26a894cee1cac18": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "appeared",
+        "probabilities": {
+          "appeared": 0.84,
+          "disappeared": 0.053333333333333344,
+          "remained": 0.053333333333333344,
+          "uncertain": 0.053333333333333344
+        },
+        "confidence": 0.7866666666666666,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "4b1f6869f42bc97f8714cb449c48877702726ed5ac6da7072608d5b63859ac08": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "appeared",
+        "probabilities": {
+          "appeared": 0.95,
+          "disappeared": 0.01666666666666668,
+          "remained": 0.01666666666666668,
+          "uncertain": 0.01666666666666668
+        },
+        "confidence": 0.9333333333333332,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "628ecf0b53bf34b396bba8534e8fabc4cb8b43c839c5021ec0d8b6be7d05d564": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "remained",
+        "probabilities": {
+          "appeared": 0.03666666666666666,
+          "disappeared": 0.03666666666666666,
+          "remained": 0.89,
+          "uncertain": 0.03666666666666666
+        },
+        "confidence": 0.8533333333333334,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6cdf3902de060e18306cfb814a2688f1e712130c8f95b1ceac429c83b02b1386": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "appeared",
+        "probabilities": {
+          "appeared": 0.86,
+          "disappeared": 0.04666666666666667,
+          "remained": 0.04666666666666667,
+          "uncertain": 0.04666666666666667
+        },
+        "confidence": 0.8133333333333334,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7d6d067ed3938b844ffa596a562582f8fccdbeb821393ab30f1a7cc8ee9b96a4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "appeared",
+        "probabilities": {
+          "appeared": 0.62,
+          "disappeared": 0.12666666666666668,
+          "remained": 0.12666666666666668,
+          "uncertain": 0.12666666666666668
+        },
+        "confidence": 0.49333333333333335,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7e48841c3745c7b80f63d5fc20aae54fe25243dc24c9de4a2793e71fe5e984b4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "appeared",
+        "probabilities": {
+          "appeared": 0.92,
+          "disappeared": 0.026666666666666655,
+          "remained": 0.026666666666666655,
+          "uncertain": 0.026666666666666655
+        },
+        "confidence": 0.8933333333333334,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "82238fbb89a3c2e9f8501470d0e81cbb10eb1888645cc1b420c634915ffb0c68": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "appeared": 0.013333333333333345,
+          "disappeared": 0.013333333333333345,
+          "remained": 0.013333333333333345,
+          "uncertain": 0.96
+        },
+        "confidence": 0.9466666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "837a1f949fbd7284aeb2dbd9b49eb7bbe75e7fb740dd4da05be9e62ae74b62ba": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "appeared",
+        "probabilities": {
+          "appeared": 0.58,
+          "disappeared": 0.14,
+          "remained": 0.14,
+          "uncertain": 0.14
+        },
+        "confidence": 0.43999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "88216a59e353328137086bfc7f04f7335ff82f15f9512d8f218a4ed817120222": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "disappeared",
+        "probabilities": {
+          "appeared": 0.023333333333333317,
+          "disappeared": 0.93,
+          "remained": 0.023333333333333317,
+          "uncertain": 0.023333333333333317
+        },
+        "confidence": 0.9066666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "93adc805bbe98239f2fa4931ae8b90a2fad713b16604c59f407c52cae8dd6000": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "disappeared",
+        "probabilities": {
+          "appeared": 0.04,
+          "disappeared": 0.88,
+          "remained": 0.04,
+          "uncertain": 0.04
+        },
+        "confidence": 0.84,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "975d6ba99cf0b3f853d15e172d060279b5d66166b19aaf815298c0ecbd2f019c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "disappeared",
+        "probabilities": {
+          "appeared": 0.06666666666666665,
+          "disappeared": 0.8,
+          "remained": 0.06666666666666665,
+          "uncertain": 0.06666666666666665
+        },
+        "confidence": 0.7333333333333334,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "aa0452bbcb921dd7bee13f539bc678c0073c81522f28fda6ad07f83edcaac05f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "appeared",
+        "probabilities": {
+          "appeared": 0.94,
+          "disappeared": 0.020000000000000018,
+          "remained": 0.020000000000000018,
+          "uncertain": 0.020000000000000018
+        },
+        "confidence": 0.9199999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b91ec90891b9846321bff9a4810bcc16555e052c70c98c1e732430a79761b5af": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "remained",
+        "probabilities": {
+          "appeared": 0.023333333333333317,
+          "disappeared": 0.023333333333333317,
+          "remained": 0.93,
+          "uncertain": 0.023333333333333317
+        },
+        "confidence": 0.9066666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "bd4f048f338032b736e5aa890ddd6cbcb9a4b877da9f02930d8e0ca030ac9f76": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "remained",
+        "probabilities": {
+          "appeared": 0.13333333333333333,
+          "disappeared": 0.13333333333333333,
+          "remained": 0.6,
+          "uncertain": 0.13333333333333333
+        },
+        "confidence": 0.4666666666666666,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c09ee9129557d08b622af45898e20a1daa6087c19bdab00f384ec3fe4e9c0f60": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "appeared": 0.10000000000000002,
+          "disappeared": 0.10000000000000002,
+          "remained": 0.10000000000000002,
+          "uncertain": 0.7
+        },
+        "confidence": 0.6,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ca92fe62ab45e1fc8519faee7abc3bcd6885b17bb5fca51b0d5377cc8cd75b63": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "remained",
+        "probabilities": {
+          "appeared": 0.033333333333333326,
+          "disappeared": 0.033333333333333326,
+          "remained": 0.9,
+          "uncertain": 0.033333333333333326
+        },
+        "confidence": 0.8666666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cfd754c1c3eb3fba06e460a654164f9d96e8668b56088d0faea7b1c355217796": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "remained",
+        "probabilities": {
+          "appeared": 0.03666666666666666,
+          "disappeared": 0.03666666666666666,
+          "remained": 0.89,
+          "uncertain": 0.03666666666666666
+        },
+        "confidence": 0.8533333333333334,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d4a3cc57487a1c9bbc664b0ae546af60a8ac0880801b6a6ca84dd4d4608c6a7e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "remained",
+        "probabilities": {
+          "appeared": 0.06000000000000002,
+          "disappeared": 0.06000000000000002,
+          "remained": 0.82,
+          "uncertain": 0.06000000000000002
+        },
+        "confidence": 0.7599999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d9754926a4ecbd0ad77cda04aa532ecd7292dfe20b2b35f40f6ab2cb5c594808": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "appeared": 0.02999999999999999,
+          "disappeared": 0.02999999999999999,
+          "remained": 0.02999999999999999,
+          "uncertain": 0.91
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ea68bc81c1ddb6bc7b89a9066db57fa5be49b2cd092efca89b9311ace3aa95ec": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "remained",
+        "probabilities": {
+          "appeared": 0.033333333333333326,
+          "disappeared": 0.033333333333333326,
+          "remained": 0.9,
+          "uncertain": 0.033333333333333326
+        },
+        "confidence": 0.8666666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f8ab8952be2bdcf89a4b0e9c987980eb1eef8f52f22b868edc93a7cdf3344ca0": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "presence": {
+        "type": "choice",
+        "choice": "disappeared",
+        "probabilities": {
+          "appeared": 0.02999999999999999,
+          "disappeared": 0.91,
+          "remained": 0.02999999999999999,
+          "uncertain": 0.02999999999999999
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}
