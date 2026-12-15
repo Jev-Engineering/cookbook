@@ -34,20 +34,19 @@ Live calls are opt-in and change nothing but the backend. Install the SDK
 `JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
 of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
-and always runs offline. The live backend's default request budget is 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)); every attempt counts
-against that budget, including each retry. The notebook caches each document's cascade and
-reuses it in the demos, comparisons, and evaluation. On the supplied inputs, a live run makes
-at most **52** logical requests. The candidate extractor finds at least one candidate in 26
-documents. Each gets one stage-1 request bundling its `Choice` questions and at most one stage-2
-request bundling its `Noul` questions. Stage 2 is skipped when every stage-1 answer for a
-document is `not_found`. Documents with no candidates skip both stages. The offline replay
-makes exactly **52** requests because every document queried at stage 1 reaches stage 2.
+and always runs offline. Never put a key in a notebook or a fixture.
 
-Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=52` or higher to cover the longest path without retries.
-With the live backend's default allowance of two retries per logical request, a run can consume
-up to **156** attempts. A run that reaches the configured cap stops with `BudgetExceeded` if
-it needs another attempt. Never put a key in a notebook or a fixture.
+The notebook caches each document's cascade and reuses it in the demos, comparisons, and
+evaluation. Each document in which the candidate extractor finds at least one candidate gets one
+first-stage request bundling its `Choice` questions and at most one second-stage request bundling
+its `Noul` questions; documents with no candidates skip both stages. The offline replay takes the
+longest path, because every document queried at the first stage reaches the second, so the count
+below is also the most a live run makes. A live run can make fewer requests: the second stage is
+skipped for a document when every first-stage answer for it is `not_found`.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **52** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=52` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 

@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from jev_cookbook import Choice, ScriptedBackend, get_backend, load_helpers, replay_key
+from jev_cookbook.accounting import load_budget
 from jev_cookbook.evaluation import (
     evaluate_outcomes,
     noul_confidence,
@@ -15,7 +16,6 @@ from jev_cookbook.evaluation import (
     select_threshold,
 )
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path, select_split
-from jev_cookbook.live import DEFAULT_MAX_RETRIES
 
 RECIPE = Path(__file__).resolve().parent.parent
 helpers = load_helpers(RECIPE)
@@ -216,10 +216,13 @@ def test_live_request_bounds_for_both_stage_one_answer_paths(select_candidate):
     eligible = sum(bool(helpers.stage1_fields(example.fields)) for example in examples)
     assert stages == ([1, 2] if select_candidate else [1]) * eligible
     upper_bound = 2 * eligible
-    readme = (RECIPE / "README.md").read_text("utf-8")
-    assert f"at most **{upper_bound}** logical requests" in readme
-    assert f"JEV_COOKBOOK_LIVE_MAX_REQUESTS={upper_bound}" in readme
-    assert f"up to **{upper_bound * (1 + DEFAULT_MAX_RETRIES)}** attempts" in readme
+    # request_budget.json is the one source for the README's count and cap (the rendered
+    # paragraph is checked by the recipe guard). The committed replay takes the longest path, so
+    # the declared count must equal this bound and the cap must cover it.
+    budget = load_budget(RECIPE)
+    (main,) = budget.backends
+    assert main.requests == main.at_most == upper_bound
+    assert budget.cap == upper_bound
 
 
 def test_decide_document_cached_decides_each_document_at_most_once():

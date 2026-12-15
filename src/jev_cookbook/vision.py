@@ -32,9 +32,10 @@ from ._canonical import (
     recorded_answer_dates,
 )
 from ._canonical import finite_number as _number
+from ._canonical import string_values as _string_values
 from ._paths import AssetPathError, resolve_asset_path
 from .answers import DecisionResult
-from .backends import _check_request, _string_values
+from .backends import _check_request
 from .evaluation import sum_usage
 from .style import INK, PAPER, PINK
 

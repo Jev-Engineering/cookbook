@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -146,3 +147,76 @@ def test_the_constants_read_from_the_tool_are_the_ones_it_runs_with():
         executor_budget.SLOW_START,
         executor_budget.QUICK_START,
     }
+
+
+def test_every_hang_guard_fits_in_the_windows_soak_job():
+    """#117: the manual Windows soak runs the same suite, guards included, so each guard and the
+    Windows reserve must fit its job too, or a hang there kills the job before the guard names it.
+    Read from .github/workflows/windows-soak.yml, not copied."""
+    job = executor_budget.windows_soak_job_seconds()
+    for user, guard in executor_budget.every_guard(execute_notebook).items():
+        assert executor_budget.fits_in_the_windows_soak_job(guard, job), (
+            executor_budget.windows_soak_fit_problem(user, guard, job)
+        )
+    # both sides of the boundary
+    room = job - executor_budget.WINDOWS_SUITE_SECONDS
+    assert executor_budget.fits_in_the_windows_soak_job(room, job)
+    assert not executor_budget.fits_in_the_windows_soak_job(room + 1, job)
+
+
+def test_the_windows_soak_check_fails_at_the_timeout_this_replaced():
+    """Not vacuous: at the soak job's previous 30 minutes, the largest guard does not fit."""
+    largest = max(executor_budget.every_guard(execute_notebook).values())
+    assert not executor_budget.fits_in_the_windows_soak_job(largest, 30 * 60)
+
+
+def test_the_windows_fit_message_names_the_windows_reserve_and_workflow():
+    message = executor_budget.windows_soak_fit_problem("tests/x.py", 900, job_seconds=1200)
+    assert "tests/x.py" in message
+    assert f"WINDOWS_SUITE_SECONDS {executor_budget.WINDOWS_SUITE_SECONDS} s" in message
+    assert "update WINDOWS_MEASURED_JOB_SECONDS and WINDOWS_SUITE_SECONDS together" in message
+    assert f"{900 + executor_budget.WINDOWS_SUITE_SECONDS} s exceeds" in message
+    assert "Windows soak 'soak' job's" in message and "(1200 s)" in message
+    assert ".github/workflows/windows-soak.yml" in message
+    assert ".github/workflows/ci.yml" not in message
+
+
+def test_the_windows_reserve_covers_its_measurement_and_the_docstring_figures_match():
+    doc = " ".join(executor_budget.__doc__.split())
+    measured = executor_budget.WINDOWS_MEASURED_JOB_SECONDS
+    reserve = executor_budget.WINDOWS_SUITE_SECONDS
+    job = executor_budget.windows_soak_job_seconds()
+    largest = max(executor_budget.every_guard(execute_notebook).values())
+    margin = round((reserve / measured - 1) * 100)
+    assert reserve >= measured
+    assert f"took {measured} s (``WINDOWS_MEASURED_JOB_SECONDS``)" in doc
+    assert f"that plus about {margin}%, {reserve} s" in doc
+    assert f"``timeout-minutes`` ({job // 60}, {job} s). Its reserve" in doc
+    assert f"what is left there, {job - reserve} s" in doc
+    assert f"largest ({largest}) leaves {job - reserve - largest} s. One run" in doc
+
+
+def test_every_job_that_runs_the_suite_has_a_reserve():
+    """A workflow job that runs pytest without a reserve here would have no check that its
+    timeout leaves room for the hang guards (the gap #117 found in windows-soak.yml)."""
+    workflows = executor_budget.CI_WORKFLOW.parent
+    runs_pytest = {}
+    for workflow in sorted(workflows.glob("*.yml")):
+        text = workflow.read_text(encoding="utf-8")
+        jobs = text.split("\njobs:\n", 1)[1] if "\njobs:\n" in text else ""
+        for match in re.finditer(
+            r"^  ([\w-]+):\n(.*?)(?=^  \S|\Z)", jobs, re.DOTALL | re.MULTILINE
+        ):
+            steps = [
+                line for line in match.group(2).splitlines() if not line.lstrip().startswith("#")
+            ]
+            if re.search(r"(^|[\s|;&(])(python -m )?pytest(\s|$)", "\n".join(steps), re.MULTILINE):
+                runs_pytest[workflow.name] = match.group(1)
+    assert runs_pytest == executor_budget.SUITE_JOBS
+    assert (
+        executor_budget.SUITE_JOBS[executor_budget.CI_WORKFLOW.name] == executor_budget.CI_TEST_JOB
+    )
+    assert (
+        executor_budget.SUITE_JOBS[executor_budget.WINDOWS_SOAK_WORKFLOW.name]
+        == executor_budget.WINDOWS_SOAK_JOB
+    )

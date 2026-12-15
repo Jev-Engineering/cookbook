@@ -16,8 +16,10 @@ from __future__ import annotations
 import bisect
 import math
 from collections.abc import Iterable, Mapping, Sequence
-from numbers import Integral, Real
+from numbers import Integral
 from typing import Any
+
+from ._canonical import seconds as _seconds
 
 __all__ = [
     "TIME_EPSILON",
@@ -34,20 +36,6 @@ __all__ = [
 ]
 
 TIME_EPSILON = 1e-9
-
-
-def _seconds(value: Any, name: str, *, positive: bool = False) -> float:
-    if isinstance(value, bool) or not isinstance(value, Real):
-        raise ValueError(f"{name} must be a finite number of seconds")
-    try:
-        number = float(value)
-    except OverflowError as exc:
-        raise ValueError(f"{name} must be a finite number of seconds") from exc
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be a finite number of seconds")
-    if number < 0 or (positive and number == 0):
-        raise ValueError(f"{name} must be {'positive' if positive else 'non-negative'}")
-    return number
 
 
 def _ordered(times: Iterable[Any]) -> list[float]:

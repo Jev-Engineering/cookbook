@@ -346,9 +346,10 @@ def task_correct(resolution: Resolution, gold_function: str, arguments: dict[str
     function it executed, must both match ``gold_outcome``. A request where Jev named the wrong
     function but that wrong function's own schema happens to accept the arguments still executes
     -- the wrong action, confidently -- and this reports that as incorrect even though
-    ``resolution.outcome == EXECUTED``: selection accuracy alone could not tell this case apart
-    from a right one, which is exactly why this recipe evaluates at task level and not only on
-    the raw choice.
+    ``resolution.outcome == EXECUTED``. Selection accuracy already counts the wrong function name;
+    task-level accounting adds whether the composed rule executed that wrong function or sent the
+    request to review, which is why this recipe evaluates at task level as well as on the raw
+    choice.
     """
     expected_outcome, expected_choice = gold_outcome(gold_function, arguments)
     if resolution.outcome != expected_outcome:

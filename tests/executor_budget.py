@@ -22,17 +22,30 @@ The arithmetic, for a run that has nothing wrong with its notebook (seconds):
 The job running the suite (``.github/workflows/ci.yml``, ``test``) is killed at its
 ``timeout-minutes`` (35, 2100 s). ``SUITE_SECONDS`` is the room reserved for everything else in
 that job, set from a measurement: on 40 green ``Tests`` jobs (both Python versions, the 20 latest
-completed ``ci.yml`` runs of ``main``, 2026-11-23 to 2026-11-24: 45331038848, 45325473338,
-45312755626, 45297265734, 45292659298, 45286323114, 45278896910, 45273047052, 45269922191,
-45264123735, 45260332723, 45247056990, 45243951827, 45227786640, 45224571272, 45208293006,
-45194692135, 45184488922, 45180364231, 45175463327), the whole job, set-up and install included,
-took 598 to 1053 s (``MEASURED_JOB_SECONDS``). The reserve is that maximum plus about 22%, 1280 s,
-so no guard here may exceed what is left, 820 s; the largest (525) leaves 295 s. When the suite grows past the reserve,
+completed ``ci.yml`` runs of ``main``, 2026-11-23 to 2026-11-24: 45362482014, 45353978518,
+45339006617, 45331038848, 45325473338, 45312755626, 45297265734, 45292659298, 45286323114,
+45278896910, 45273047052, 45269922191, 45264123735, 45260332723, 45247056990, 45243951827,
+45227786640, 45224571272, 45208293006, 45194692135), the whole job, set-up and install included,
+took 609 to 1104 s (``MEASURED_JOB_SECONDS``). The reserve is that maximum plus about 22%, 1350 s,
+so no guard here may exceed what is left, 750 s; the largest (525) leaves 225 s. When the suite grows past the reserve,
 raise ``MEASURED_JOB_SECONDS`` and ``SUITE_SECONDS`` from a new measurement and, if a guard then no
 longer fits, the job's ``timeout-minutes``: never shorten a guard below what the tool may
 legitimately take.
 ``test_every_hang_guard_fits_in_the_ci_test_job`` in tests/test_new_recipe.py checks this against
 the file, not a copy of the number, and its failure message (``fit_problem``) names both numbers.
+
+The same suite, guards included, also runs in the manual Windows soak
+(``.github/workflows/windows-soak.yml``, ``soak``), killed at its ``timeout-minutes`` (40, 2400 s).
+Its reserve, ``WINDOWS_SUITE_SECONDS``, comes from the one soak job that has run the whole suite:
+run 46682278680 on ``main`` c85c35b (2026-12-01), ``Soak run 1``, job 142766718639, which
+took 1391 s (``WINDOWS_MEASURED_JOB_SECONDS``) with pytest itself at 1305 s; it ended with one
+failed test, so it ran everything, and the other nine jobs of that run were cancelled. The
+reserve is that plus about 22%, 1700 s, so no guard may exceed what is left there, 700 s; the
+largest (525) leaves 175 s. One run is a thin measurement: re-measure from a complete soak and
+update both numbers together. ``test_every_hang_guard_fits_in_the_windows_soak_job`` in
+tests/test_executor_budget.py checks it (``windows_soak_fit_problem``), and
+``test_every_job_that_runs_the_suite_has_a_reserve`` fails for a workflow job that runs pytest
+without one (``SUITE_JOBS``).
 This models one guard firing in a job, with the rest of the suite covered by the reserve. It
 does not guarantee that the job survives multiple guarded subprocesses hanging in the same run;
 the three users share the kernel start path. The constant checks below do not measure current
@@ -57,8 +70,16 @@ QUICK_START = "Kernel died before replying"
 WARM_UP_SECONDS = 30
 QUICK_START_SECONDS = 15
 SLACK_SECONDS = 30
-MEASURED_JOB_SECONDS = 1053  # longest of the 40 Tests jobs measured above (45331038848, py3.10)
-SUITE_SECONDS = 1280  # MEASURED_JOB_SECONDS 1053 s, plus about 22%
+MEASURED_JOB_SECONDS = 1104  # longest of the 40 Tests jobs measured above (45353978518, py3.14)
+SUITE_SECONDS = 1350  # MEASURED_JOB_SECONDS 1104 s, plus about 22%
+
+WINDOWS_SOAK_WORKFLOW = REPO / ".github" / "workflows" / "windows-soak.yml"
+WINDOWS_SOAK_JOB = "soak"
+WINDOWS_MEASURED_JOB_SECONDS = 1391  # the one complete soak job above (142766718639)
+WINDOWS_SUITE_SECONDS = 1700  # WINDOWS_MEASURED_JOB_SECONDS 1391 s, plus about 22%
+
+# Every workflow job that runs the suite, by workflow file name, with the reserve that covers it.
+SUITE_JOBS = {"ci.yml": CI_TEST_JOB, "windows-soak.yml": WINDOWS_SOAK_JOB}
 
 # What the notebooks the three users run need for their cells, on top of the start-up.
 NO_CELLS = 0  # tests/test_new_recipe.py: a dead kernel, a cell that loops for 3 seconds
@@ -74,16 +95,30 @@ def hang_guard(executor, cell_seconds: int = NO_CELLS) -> int:
     return WARM_UP_SECONDS + silent + quick + cell_seconds + SLACK_SECONDS
 
 
-def ci_test_job_seconds(workflow: Path = CI_WORKFLOW) -> int:
-    """``timeout-minutes`` of the job that runs the suite, in seconds, read from ci.yml."""
+def job_timeout_seconds(workflow: Path, job_name: str) -> int:
+    """``timeout-minutes`` of the job ``job_name`` in ``workflow``, in seconds."""
     text = workflow.read_text(encoding="utf-8")
-    job = re.search(rf"^  {CI_TEST_JOB}:\n(.*?)(?=^  \S|\Z)", text, re.DOTALL | re.MULTILINE)
+    job = re.search(
+        rf"^  {re.escape(job_name)}:\n(.*?)(?=^  \S|\Z)", text, re.DOTALL | re.MULTILINE
+    )
     if job is None:
-        raise ValueError(f"no job {CI_TEST_JOB!r} in {workflow}")
+        raise ValueError(f"no job {job_name!r} in {workflow}")
     minutes = re.search(r"^    timeout-minutes:\s*(\d+)\s*$", job.group(1), re.MULTILINE)
     if minutes is None:
-        raise ValueError(f"job {CI_TEST_JOB!r} in {workflow} has no timeout-minutes")
+        raise ValueError(f"job {job_name!r} in {workflow} has no timeout-minutes")
     return int(minutes.group(1)) * 60
+
+
+def ci_test_job_seconds(workflow: Path | None = None) -> int:
+    """``timeout-minutes`` of the job that runs the suite, in seconds, read from ci.yml."""
+    return job_timeout_seconds(CI_WORKFLOW if workflow is None else workflow, CI_TEST_JOB)
+
+
+def windows_soak_job_seconds(workflow: Path | None = None) -> int:
+    """``timeout-minutes`` of the Windows soak job, in seconds, read from windows-soak.yml."""
+    return job_timeout_seconds(
+        WINDOWS_SOAK_WORKFLOW if workflow is None else workflow, WINDOWS_SOAK_JOB
+    )
 
 
 def fits_in_the_ci_test_job(guard: int, job_seconds: int | None = None) -> bool:
@@ -95,17 +130,63 @@ def fits_in_the_ci_test_job(guard: int, job_seconds: int | None = None) -> bool:
 def fit_problem(user: str, guard: int, job_seconds: int | None = None) -> str | None:
     """None if the guard fits; otherwise the failure message, naming the numbers to update."""
     job = ci_test_job_seconds() if job_seconds is None else job_seconds
-    total = guard + SUITE_SECONDS
+    return _fit_problem(
+        user,
+        guard,
+        job,
+        reserve=SUITE_SECONDS,
+        where=f"the CI {CI_TEST_JOB!r} job's",
+        measured="the Tests job duration",
+        names="MEASURED_JOB_SECONDS and SUITE_SECONDS",
+        workflow=CI_WORKFLOW,
+    )
+
+
+def fits_in_the_windows_soak_job(guard: int, job_seconds: int | None = None) -> bool:
+    """Whether a hang guard of ``guard`` seconds can fire before the Windows soak job is killed,
+    given that the rest of the suite (``WINDOWS_SUITE_SECONDS``) has run in the same job."""
+    return windows_soak_fit_problem("", guard, job_seconds) is None
+
+
+def windows_soak_fit_problem(user: str, guard: int, job_seconds: int | None = None) -> str | None:
+    """None if the guard fits the Windows soak job; otherwise the failure message."""
+    job = windows_soak_job_seconds() if job_seconds is None else job_seconds
+    return _fit_problem(
+        user,
+        guard,
+        job,
+        reserve=WINDOWS_SUITE_SECONDS,
+        reserve_name="WINDOWS_SUITE_SECONDS",
+        where=f"the Windows soak {WINDOWS_SOAK_JOB!r} job's",
+        measured="a complete Windows soak job",
+        names="WINDOWS_MEASURED_JOB_SECONDS and WINDOWS_SUITE_SECONDS",
+        workflow=WINDOWS_SOAK_WORKFLOW,
+    )
+
+
+def _fit_problem(
+    user: str,
+    guard: int,
+    job: int,
+    *,
+    reserve: int,
+    where: str,
+    measured: str,
+    names: str,
+    workflow: Path,
+    reserve_name: str = "SUITE_SECONDS",
+) -> str | None:
+    total = guard + reserve
     if total <= job:
         return None
     budget_path = Path(__file__).resolve().relative_to(REPO).as_posix()
-    workflow_path = CI_WORKFLOW.relative_to(REPO).as_posix()
+    workflow_path = workflow.relative_to(REPO).as_posix()
     executor_path = EXECUTOR_TOOL.relative_to(REPO).as_posix()
     return (
-        f"{user}: hang guard {guard} s + SUITE_SECONDS {SUITE_SECONDS} s = "
-        f"{total} s exceeds the CI {CI_TEST_JOB!r} job's timeout-minutes "
-        f"({job} s). Re-measure the Tests job duration and update MEASURED_JOB_SECONDS and "
-        f"SUITE_SECONDS together (and the measurement in the module docstring) in "
+        f"{user}: hang guard {guard} s + {reserve_name} {reserve} s = "
+        f"{total} s exceeds {where} timeout-minutes "
+        f"({job} s). Re-measure {measured} and update {names} together "
+        f"(and the measurement in the module docstring) in "
         f"{budget_path}, or raise timeout-minutes in {workflow_path}; do not "
         f"shorten the guard below what {executor_path} may legitimately take."
     )

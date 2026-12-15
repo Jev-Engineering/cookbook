@@ -34,10 +34,22 @@ Live calls are opt-in and change nothing but the backend. Install the SDK
 `JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
 of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
-and always runs offline. The live backend's default request budget is 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)); every attempt counts
-against that budget, including each retry.
-This notebook makes exactly **290** calls in live mode: a per-turn `Choice` is a live request every time `helpers.decide_turn` runs, and this recipe's task-level section plays whole games under two different model-driven policies (confidence-gated and, for comparison, ungated), each of which decides its own turns as the game unfolds rather than replaying a fixed trajectory. Most of those decisions are repeats, not new states: of the 192 task-level calls, 158 (82%) ask a request already asked in the per-question section, because `build_state` drops the game seed and the same (prize, hand, score) state recurs across different seeded games — the per-question section's own 96 scored rows already collide from 96 down to 52 distinct Jev-visible states. Keying every call by its full state and option set, the 290 calls this notebook makes resolve to only 72 distinct requests (98 calls score the per-question evaluation on `validation` and `test` plus the two demo turns; 192 more come from playing 10 validation and 14 test games under both model-driven policies, 4 decided turns each). 290 is far above the default budget of 25, so raise `JEV_COOKBOOK_LIVE_MAX_REQUESTS` to at least 290 before running this notebook live, or shrink `VALIDATION_SEEDS`/`TEST_SEEDS` in the notebook first; either way it stops partway through with `BudgetExceeded` rather than silently truncate. Never put a key in a notebook or a fixture.
+and always runs offline. Never put a key in a notebook or a fixture.
+
+A per-turn `Choice` is a live request every time `helpers.decide_turn` runs. Besides the
+per-question evaluation on `validation` and `test` and the two demo turns, this recipe's
+task-level section plays whole games under two different model-driven policies (confidence-gated
+and, for comparison, ungated), each of which decides its own turns as the game unfolds rather
+than replaying a fixed trajectory. Most of those requests repeat on purpose rather than ask about
+new states: `build_state` drops the game seed, so the same (prize, hand, score) state recurs
+across different seeded games, and even the per-question section's own scored rows collide on far
+fewer distinct Jev-visible states than rows. Keying every request by its full state and option
+set is what separates the distinct requests from the repeats. To run fewer games live, shrink
+`VALIDATION_SEEDS`/`TEST_SEEDS` in the notebook first.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **290** requests, of which 72 are distinct (the other 218 repeat a request on purpose). Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=290` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 
