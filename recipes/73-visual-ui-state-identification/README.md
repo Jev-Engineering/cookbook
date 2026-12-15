@@ -16,7 +16,8 @@ also owns the crop size: a cropped button is far below the API's 280-pixel minim
 with the option, a probability for each and a confidence. Python decides what the answer is worth:
 `unknown` always goes to a simulated [review](../../docs/glossary.md#review) queue, and a listed state
 is delivered only when its confidence clears a threshold frozen on `validation` with
-`select_confidence_threshold`. That includes all answers when validation yields no feasible cutoff.
+`select_confidence_threshold`. When validation yields no feasible cutoff, no state is delivered
+and every answer goes to review.
 The fixtures hold three hard cases: states the legend does not list (`default`,
 `loading`, `focused`, all gold `unknown`), `hovered` against `active`, which differ only in fill and
 border, and `tight` crops that keep no context around the button. Every image is a drawing made by
