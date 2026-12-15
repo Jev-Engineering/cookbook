@@ -67,7 +67,7 @@ count every notebook cell from zero, and lines count within the cell or README.
 | Recipe | Hits | Data | World or definition | Rhetorical | Printed | Already pinned | Pinned | Corrected and pinned | Listed |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `01-sentiment-classification` | 24 | 19 | 2 | 3 | 2 | 0 | 16 | 1 | 0 |
-| `02-refund-intent-detection` | 25 | 15 | 6 | 4 | 3 | 0 | 8 | 0 | 4 |
+| `02-refund-intent-detection` | 25 | 15 | 6 | 4 | 3 | 0 | 11 | 1 | 0 |
 | `03-response-clarity-scoring` | 15 | 6 | 3 | 6 | 1 | 0 | 5 | 0 | 0 |
 | `04-support-ticket-routing` | 30 | 25 | 2 | 3 | 7 | 0 | 16 | 2 | 0 |
 | `05-document-classification` | 37 | 27 | 2 | 8 | 5 | 0 | 22 | 0 | 0 |
@@ -124,7 +124,7 @@ count every notebook cell from zero, and lines count within the cell or README.
 | `62-visual-regression-detection` | 51 | 43 | 5 | 3 | 12 | 14 | 17 | 0 | 0 |
 | `69-visual-sku-recognition` | 29 | 26 | 1 | 2 | 13 | 6 | 7 | 0 | 0 |
 | `77-visual-browser-element-locator` | 13 | 12 | 1 | 0 | 2 | 10 | 0 | 0 | 0 |
-| **Total** | **1993** | **1529** | **167** | **297** | **215** | **57** | **1222** | **15** | **20** |
+| **Total** | **1993** | **1529** | **167** | **297** | **215** | **57** | **1225** | **16** | **16** |
 
 ## Claims that were wrong
 
@@ -132,6 +132,8 @@ The sweep found these sentences stating a number the committed data does not sup
 corrected in the sweep's pull requests and pinned at its true value:
 
 - `01-sentiment-classification`: the short demo review was called two words; it has three.
+- `02-refund-intent-detection`: eight messages were said to sit within 0.09 of an even split;
+  nine do, the eight borderline ones and `t18-conditional` at 0.50.
 - `04-support-ticket-routing` (notebook and README): two stored answers were said to be wrong on
   purpose; three are, two of them not confident.
 - `13-candidate-rewrite-selection`: each candidate description was said to be three sentences;
@@ -155,8 +157,6 @@ Data claims with no print or pin, and why:
 
 - **Wrong, in a notebook another open pull request is editing.** These are left for that pull
   request or a follow-up, and are not pinned, so the wrong numbers are not locked in:
-  - `02-refund-intent-detection`, the paragraph about the ambiguous message: within 0.09 of an
-    even split there are nine stored answers (four on `validation`, five on `test`), not eight.
   - `46-semantic-context-paging`: the cell below "the four chunks shown below" shows three, and
     "the three tasks above" matches no count above it.
   - `48-document-revision-consistency`, "Next steps": the history would hold four writes for the
