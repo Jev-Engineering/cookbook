@@ -44,7 +44,7 @@ python tools/check_merge_readiness.py --pr 95 --expected-head <full 40-character
 | `--expected-head SHA` | The full lowercase head SHA that was reviewed and that you intend to merge (required). |
 | `--repo OWNER/NAME` | Defaults to `Jev-Engineering/cookbook`. |
 | `--require-check NAME` | An additional required check, exact name, repeatable. Required on current `main` AND the PR head. |
-| `--require-head-check NAME` | An additional required check, exact name, repeatable. Required on the PR head ONLY; never judged on current `main`. For a check that runs on `pull_request_target` (for example `Scope (recipe pull requests)`), which therefore never appears on a commit of `main`. |
+| `--require-head-check NAME` | An additional required check, exact name, repeatable. Required on the PR head ONLY; never judged on current `main`. For a check that runs on pull requests only (for example `Scope (recipe pull requests)`, on `pull_request`), which therefore never appears on a commit of `main`. |
 
 Exit status: `0` ready, `1` not ready, `2` usage error, `3` GitHub could not be read or
 returned data that cannot be trusted, including any unexpected internal failure. Once the
@@ -121,7 +121,7 @@ and the receipt's evidence for that check carries `"state": "success"`, `"result
 count), and `"runs"` — a list of every merged run's `id` and `state` (and `app`), capped at 10
 entries with a `"runs_omitted"` count added when there were more, so the receipt stays bounded and
 auditable. This exists because `scope.yml` runs `Scope (recipe pull requests)` on
-`pull_request_target` for `opened`, `synchronize`, `reopened` and `edited`, so a description edit
+`pull_request` for `opened`, `synchronize`, `reopened` and `edited`, so a description edit
 after the last push leaves two successful `Scope` CheckRuns, both from `github-actions`, on the
 same head; without the collapse the helper would fail closed forever on an otherwise fully green
 head. "Readable" means GitHub returned a CheckRun whose `app` is an object with a string `slug`;
@@ -184,7 +184,7 @@ same head's description. Re-running the *original* `Scope` workflow run instead 
 even though "[Where it fits in the serial merge](#where-it-fits-in-the-serial-merge)" below might
 suggest otherwise for a push-triggered check ("filter=latest shows what currently counts" and its
 post-merge remedy "rerun the workflow on that exact commit"). The real reason is narrower:
-`scope.yml` runs on `pull_request_target`, so re-running an *existing* run replays that run's
+`scope.yml` runs on a pull-request event, so re-running an *existing* run replays that run's
 *original* event payload, not a fresh one. `github.event.pull_request.body` in that stale payload
 is the pre-edit body — exactly the staleness a *new* `edited` event (unlike a rerun of an old one)
 exists to catch — so a rerun's verdict is untrustworthy, not merely unhelpful. This is why the
@@ -209,7 +209,7 @@ python tools/check_merge_readiness.py --pr 123 --expected-head <sha> \
 ```
 
 **A check that only runs on a pull request is a different case, and is never required with
-`--require-check`.** `Scope (recipe pull requests)` runs on `pull_request_target` and therefore
+`--require-check`.** `Scope (recipe pull requests)` runs on `pull_request` only and therefore
 never appears on a commit of `main` (see [notebook-ci.md](notebook-ci.md)); the same is true of a
 per-recipe notebook job such as `Notebook (01-sentiment-classification)` before that recipe has
 landed on `main`. Pass names like these with `--require-head-check`, which judges them on the PR
@@ -290,7 +290,7 @@ added a job silently under-checks, which is why the list is explicit and the rec
    exactly once, `completed` with conclusion `success` (or state `success` for a status), and the
    printed counts must match the rows listed. Missing, pending, cancelled or duplicate rows mean
    the merge is not verified. `Scope (recipe pull requests)` is permanently PR-only (it runs on
-   `pull_request_target`, never on a push), so it is never part of this post-merge list and is
+   `pull_request`, never on a push), so it is never part of this post-merge list and is
    never expected on the merge commit: it was verified on the merged pull request's head, before
    the merge, and nothing checks it again here. **A per-recipe `Notebook (<recipe>)` job used with
    `--require-head-check` before that recipe landed is different**: once the merge lands, the push

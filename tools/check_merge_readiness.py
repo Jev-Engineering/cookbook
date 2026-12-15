@@ -34,7 +34,7 @@ DEFAULT_REPO = "Jev-Engineering/cookbook"
 # The baseline gate: the job names in .github/workflows/ci.yml and hygiene.yml. Checks added
 # by later workflows are the caller's responsibility, passed with --require-check (required on
 # current main and on the head) or --require-head-check (required on the head only, for a check
-# such as "Scope (recipe pull requests)" that runs on pull_request_target and therefore never
+# such as "Scope (recipe pull requests)" that runs on pull_request only and therefore never
 # appears on a commit of main).
 # The app that publishes the baseline jobs. A baseline name is only satisfied by a CheckRun from
 # it, so a commit status posted under the same name cannot stand in for a missing Actions job.
@@ -272,7 +272,7 @@ def judge_checks(
     A ``--require-check`` or ``--require-head-check`` name (never one of the five
     BASELINE_CHECKS, which stay the stricter layer #118 accepted) can legitimately get more than
     one completed result on the same commit -- for example "Scope (recipe pull requests)", which
-    runs on ``pull_request_target`` and so reruns on a description `edited` after an earlier
+    runs on ``pull_request`` and so reruns on a description `edited` after an earlier
     `synchronize` already succeeded. Several such results collapse into one ``success`` result
     if and only if every one of them is a CheckRun from the SAME app, that app's slug is actually
     readable (an unreadable slug -- absent, non-dict ``app``, or a non-string ``slug`` -- never
@@ -405,7 +405,7 @@ def assess(
     extra_head: list[str] = (),
 ) -> dict:
     """``extra`` names are required on current main AND the head; ``extra_head`` names (for
-    example "Scope (recipe pull requests)", which runs on ``pull_request_target`` and so never
+    example "Scope (recipe pull requests)", which runs on ``pull_request`` only and so never
     appears on a commit of main) are required on the head only and are never judged on main. A
     name that is a baseline check, or that also appears in ``extra``, keeps its main requirement
     regardless of being repeated here: the head-and-main requirement always wins.
@@ -495,7 +495,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         metavar="NAME",
         help="an additional required check name (repeatable), required on the PR head ONLY and "
         "never judged on main; for a check such as 'Scope (recipe pull requests)' that runs on "
-        "pull_request_target and so never appears on a commit of main. A name that is also a "
+        "pull_request only and so never appears on a commit of main. A name that is also a "
         "baseline check or a --require-check name keeps its main requirement",
     )
     args = p.parse_args(argv)

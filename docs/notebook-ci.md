@@ -14,14 +14,14 @@ contract is [CONTRIBUTING.md](../CONTRIBUTING.md).
 | `Notebook (<recipe>)` | no | One job per recipe folder (the names change with the recipes, so they cannot be required one by one). Executes the notebook offline, compares it with the committed one, scans the fresh copy. |
 | `Notebooks (discover)` | no | Chooses the recipes to run and passes them on as a matrix. |
 | `Fixtures (validate)` | yes | Every folder under `recipes/` must have a `fixtures/` folder and must pass the fixture validator. |
-| `Scope (recipe pull requests)` | yes | The allowlist for recipe pull requests, in its own workflow (`scope.yml`). It runs on `pull_request_target` (opened, synchronize, reopened, edited), so the workflow file and the script both come from the base branch, and **re-runs when the description or the base branch is edited**, because it classifies a pull request by its closing references: a result that survived a later `Closes #N` would be stale. The `Notebooks` workflow does not re-run on edits. See "The scope check". |
+| `Scope (recipe pull requests)` | yes | The allowlist for recipe pull requests, in its own workflow (`scope.yml`). It runs on `pull_request` (opened, synchronize, reopened, edited); the job runs the base commit's script, though since 2026-12-02 the workflow file itself is the pull request's own copy (see "The scope check"), and it **re-runs when the description or the base branch is edited**, because it classifies a pull request by its closing references: a result that survived a later `Closes #N` would be stale. The `Notebooks` workflow does not re-run on edits. See "The scope check". |
 
 Require all three named ones in branch protection, but they are not equivalent for a tool that also
 judges current `main`: `Notebooks (execute)` and `Fixtures (validate)` have `push: branches:
 [main]`, so they do appear, and must be `success`, on both a pull request head and on current
-`main`. `Scope (recipe pull requests)` runs on `pull_request_target` only (see "The scope check")
+`main`. `Scope (recipe pull requests)` runs on `pull_request` only (see "The scope check")
 and by design never appears on a commit of `main` — a commit lands on `main` only by merging a
-pull request, and `pull_request_target` does not fire for a push. Treat it as required on the pull
+pull request, and `scope.yml` has no `push` trigger. Treat it as required on the pull
 request head only: pass `Notebooks (execute)` and `Fixtures (validate)` to
 `tools/check_merge_readiness.py --require-check` (see [merge-readiness.md](merge-readiness.md)),
 and pass `Scope (recipe pull requests)` to `--require-head-check "Scope (recipe pull requests)"`
@@ -34,12 +34,15 @@ notebook outputs)`) are unchanged.
 
 ### Verifying a change to `scope.yml`
 
-An un-dispatched `pull_request_target` workflow is silent, not red: GitHub simply never creates a
-run, so a broken trigger shows as a missing check rather than a failing one. `scope.yml` runs on
-`pull_request_target` *from `main`* (see "The scope check" below), so any pull request that changes
-it is judged by the base's old copy and cannot exercise its own change: a change to `scope.yml` is
-only ever exercised once it is merged. That makes the check below standing, not one-time — it is
-owed after every later change to this file, not only the first one.
+A workflow GitHub refuses to start is not an ordinary red check: from 2026-12-03 every `Scope` run
+ended in `startup_failure` with no job, because GitHub began blocking `pull_request_target` by
+default in public repositories on 2026-12-02 unless an Actions event policy allows it. `scope.yml`
+has run on `pull_request` since then (see "The scope check" below), so a pull request that changes
+it runs its own changed copy: the change is exercised on that pull request, and must be observed
+again on the next recipe pull request once it is merged. The check below is standing, not
+one-time — it is owed after every later change to this file, not only the first one. (Before the
+switch, `scope.yml` ran from `main` and a change to it was only ever exercised once merged; the
+history below is from that era.)
 
 The one-time bootstrap that this check replaces ran for #69. Points 1, 2 and 4 were observed on
 **#123**, not #108: #108's own head (`7858419061573e451b421db2aa8aa2f03c16e5ab`) carries nine checks
@@ -58,7 +61,8 @@ workflow's own scratch demo step (run `37581785708`, branch `scratch/ci-69-scope
 `Scope` check on a pull request. Point 3 is therefore still to be observed on a real recipe pull
 request.
 
-1. a `Scope` run exists with `event: pull_request_target` (`gh run list --workflow Scope`);
+1. a `Scope` run exists with `event: pull_request` (`gh run list --workflow Scope`; runs before
+   2026-12-03 are `pull_request_target`);
 2. that run's check appears on the pull request's **head commit**, under exactly the name `Scope
    (recipe pull requests)`, in `statusCheckRollup`;
 3. a path outside the allowlist on that pull request is rejected (`REJECT:` with the path);
@@ -66,11 +70,11 @@ request.
 
 After any later change to `scope.yml` merges, the next recipe pull request's own `statusCheckRollup`
 and its `Scope` run's log must be read directly — not the summary of the pull request that changed
-`scope.yml`, and not that pull request's own `Scope` run, which (judged by the base's old copy) never
-exercised the change at all:
+`scope.yml`. That pull request's own `Scope` run used its changed workflow file, but a recipe pull
+request opened after the merge is what shows the change on `main` is live:
 
 1. a `Scope (recipe pull requests)` run exists on that recipe pull request's own head commit,
-   `event: pull_request_target`, conclusion `SUCCESS`;
+   `event: pull_request`, conclusion `SUCCESS`;
 2. the `Fetch the pull request head (objects only)` step's log shows the fetch line as `scope.yml`
    reads it after the change — today that is
    `git --config-env=http.https://github.com/.extraheader=AUTH_HEADER` — and not the line it read
@@ -563,21 +567,25 @@ malformed or drifted responses files fail as the validator defines ([fixtures.md
 ## The scope check
 
 `tools/check_recipe_scope.py` is the allowlist from [CONTRIBUTING.md](../CONTRIBUTING.md),
-enforced. It runs on `pull_request_target`, so GitHub runs the workflow file of the **base branch**
-and the job checks out the base commit for the script: a pull request, even one that edits
-`.github/workflows/scope.yml` or `tools/check_recipe_scope.py`, is judged by the base's copy. (Under
-plain `pull_request` the workflow file comes from the pull request itself, so a recipe pull request
-could replace the step with `exit 0` and get a green check under the required name; that is why this
-is not `pull_request`.) The job is built so that the base context is safe: `permissions: contents:
-read` and no secret; the pull request head is fetched as git objects (`refs/pull/N/head`), never
+enforced. It runs on `pull_request`, and the job checks out the base commit for the script: a pull
+request that edits `tools/check_recipe_scope.py` is still judged by the base's copy of the script.
+Until 2026-12-02 it ran on `pull_request_target`, so the workflow file also came from the base
+branch. GitHub now blocks `pull_request_target` by default in public repositories unless an Actions
+event policy allows it, so the trigger is `pull_request`, and **the workflow file is the pull
+request's own copy**: a pull request that edits `.github/workflows/scope.yml` could replace the step
+with `exit 0` and get a green check under the required name. To restore the stronger design, an
+admin adds an Actions event policy that allows `pull_request_target` for this workflow file
+(Settings > Actions > Policies) and the trigger goes back. The job keeps the posture it had under
+`pull_request_target`: `permissions: contents: read` and no secret; the pull request head is fetched as git objects (`refs/pull/N/head`), never
 checked out, and the script reads only git objects of `--base` and `--head`; `persist-credentials:
 false`, and the token reaches one `git fetch` only. **No step may run, install, import or source a
-file of the pull request.** Because the workflow file is read from the base branch, a change to
-`scope.yml` takes effect only once it is merged.
+file of the pull request.** Because the workflow file is the pull request's own, a pull request's
+`Scope` result proves nothing about a change to `scope.yml` in that same pull request.
 
 **Reviewers still reject any `.github/` change in a recipe pull request by hand.** The scope check
-rejects it too (it is outside `recipes/<slug>/`), but the check is one safeguard, not the only one,
-and a change to a workflow or the tooling must be a foundation pull request.
+rejects it too (it is outside `recipes/<slug>/`) unless the pull request also edited `scope.yml` to
+skip the check, so review is the safeguard that cannot be edited away, and a change to a workflow or
+the tooling must be a foundation pull request.
 
 ```bash
 python tools/check_recipe_scope.py --base origin/main --head HEAD \
