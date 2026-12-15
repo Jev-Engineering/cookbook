@@ -27,6 +27,7 @@ from jev_cookbook import (
     load_helpers,
     replay_key,
 )
+from jev_cookbook.synthetic_images import bytes_are_canonical, png_pixels_equal
 
 HERE = Path(__file__).resolve().parent
 helpers = load_helpers(HERE)
@@ -217,6 +218,23 @@ def gold_for(row):
     return helpers.read_stages(stages)
 
 
+def select_bytes(target, data, overwrite):
+    """The bytes to keep for one picture, following docs/synthetic-images.md.
+
+    Equal bytes are kept. Different bytes with equal decoded pixels keep the committed file where
+    this environment's encoder is not the canonical one; anywhere else a difference is refused
+    unless ``overwrite`` replaces the picture deliberately.
+    """
+    if not target.exists() or overwrite:
+        return data
+    existing = target.read_bytes()
+    if existing == data:
+        return existing
+    if not bytes_are_canonical() and png_pixels_equal(existing, data):
+        return existing
+    raise ValueError(f"refusing changed image {target.name}; use --overwrite-assets")
+
+
 def build_assets(rows, *, overwrite=False):
     """Precompute all bytes and reject image drift before writing any of them."""
     pending, entries = [], []
@@ -230,8 +248,7 @@ def build_assets(rows, *, overwrite=False):
             image.save(buffer, format="PNG")
             data = buffer.getvalue()
             target = HERE / path
-            if target.exists() and target.read_bytes() != data and not overwrite:
-                raise ValueError(f"refusing changed image {path}; use --overwrite-assets")
+            data = select_bytes(target, data, overwrite)
             pending.append((target, data))
             entries.append(
                 {

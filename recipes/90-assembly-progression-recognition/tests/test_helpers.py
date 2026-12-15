@@ -531,3 +531,43 @@ def test_transition_metrics_resolved_subset_keeps_all_sequence_review_denominato
         ("t11", "a sampled frame shows no stage clearly"),
         ("t12", "confidence below the threshold"),
     ]
+
+
+def _png(colour):
+    import io
+
+    buffer = io.BytesIO()
+    Image.new("RGB", (4, 4), colour).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def test_pixel_identical_bytes_from_a_noncanonical_encoder_keep_the_committed_file(
+    tmp_path, monkeypatch
+):
+    module = builder()
+    target = tmp_path / "frame.png"
+    committed = _png((10, 20, 30))
+    target.write_bytes(committed)
+    with Image.open(target) as image:
+        image.load()
+        buffer = __import__("io").BytesIO()
+        image.save(buffer, format="PNG", compress_level=1)
+    same_pixels = buffer.getvalue()
+    assert same_pixels != committed
+    monkeypatch.setattr(module, "bytes_are_canonical", lambda: False)
+    assert module.select_bytes(target, same_pixels, False) == committed
+    with pytest.raises(ValueError, match="overwrite-assets"):
+        module.select_bytes(target, _png((11, 20, 30)), False)
+    monkeypatch.setattr(module, "bytes_are_canonical", lambda: True)
+    with pytest.raises(ValueError, match="overwrite-assets"):
+        module.select_bytes(target, same_pixels, False)
+    assert module.select_bytes(target, same_pixels, True) == same_pixels
+
+
+def test_live_capture_dates_read_answers_through_the_result_mapping():
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    source = "\n".join("".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code")
+    tree = ast.parse(source)
+    calls = [ast.unparse(n.func) for n in ast.walk(tree) if isinstance(n, ast.Call)]
+    assert "result.answers.values" in calls
+    assert "result.values" not in calls  # DecisionResult deliberately has no values()
