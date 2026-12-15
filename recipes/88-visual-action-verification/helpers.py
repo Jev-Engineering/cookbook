@@ -295,7 +295,8 @@ def verify(fields, result, threshold, *, exempt=(), recipe_dir=None):
         return Outcome(REVIEW, False, "the changed area is hidden", None)
     if any(result[name].noul == 0.5 for name in QUESTION_NAMES):
         return Outcome(REVIEW, False, "a statement is exactly undecided", None)
-    if certainty(result, exempt) < threshold:
+    confidence = certainty(result, exempt)
+    if confidence < threshold:
         return Outcome(REVIEW, False, LOW_CONFIDENCE, None)
     sampled = sample_frames(fields)
     window = window_timestamps(sampled, 0, len(sampled) - 1)

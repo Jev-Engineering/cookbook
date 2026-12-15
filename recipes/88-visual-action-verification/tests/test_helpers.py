@@ -821,15 +821,25 @@ def test_baseline_reviews_what_preflight_refuses_and_selects_on_validation_only(
 def test_stored_answers_are_not_all_right():
     session = fixture_session()
     labels = load_labels(RECIPE)
-    threshold = frozen_threshold(session)
+    validation = [e for e in examples() if e.split == "validation"]
+    results = {e.id: session.decide(e) for e in validation}
+    named = [e for e in validation if helpers.compose(results[e.id]) != helpers.UNCERTAIN]
+    threshold = select_confidence_threshold(
+        [helpers.compose(results[e.id]) == helpers.expected_outcome(labels[e.id]) for e in named],
+        [helpers.certainty(results[e.id]) for e in named],
+        target_accuracy=1.0,
+    )
+    assert threshold == frozen_threshold(session)
     test = [e for e in examples() if e.split == "test"]
-    wrong_and_accepted = []
-    for item in test:
-        answer = session.decide(item)
-        if helpers.compose(answer) != helpers.expected_outcome(labels[item.id]):
-            if helpers.verify(item.fields, answer, threshold).accepted:
-                wrong_and_accepted.append(item.id)
-    assert wrong_and_accepted == ["t07"]
+    test_results = {e.id: session.decide(e) for e in test}
+    wrong_and_confident = [
+        e.id
+        for e in test
+        if helpers.compose(test_results[e.id]) != helpers.expected_outcome(labels[e.id])
+        and helpers.certainty(test_results[e.id]) >= threshold
+        and helpers.verify(e.fields, test_results[e.id], threshold).accepted
+    ]
+    assert wrong_and_confident == ["t07"]
     t07 = session.decide(example("t07"))
     assert helpers.compose(t07) == "intended_change"  # a Saving... screen read as saved
     assert helpers.certainty(t07) >= threshold
@@ -906,6 +916,7 @@ def test_notebook_objective_is_target_accuracy():
     source = notebook_cell("python-rule")
     (call,) = _calls(source, "select_confidence_threshold")
     assert {k.arg: ast.unparse(k.value) for k in call.keywords} == {"target_accuracy": "1.0"}
+    assert "target_accuracy=1.0" in source
     assert "min_coverage" not in source
 
 

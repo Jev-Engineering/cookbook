@@ -126,7 +126,7 @@ end of the notebook.
 
 Figures are synthetic pipeline checks: 12 validation sequences select and freeze the gate and
 baseline; 12 test sequences evaluate the frozen rules once; one sampling demo remains unscored.
-Raw outcome accuracy includes `indeterminate` gold.
+Raw outcome [accuracy](../../docs/glossary.md#accuracy) includes `indeterminate` gold.
 [Coverage](../../docs/glossary.md#coverage) and [risk](../../docs/glossary.md#risk) use actual
 Python outcomes: every `uncertain` outcome or sequence whose weakest certainty is below the
 inclusive confidence gate goes to review. Reviews retain the action record, source
@@ -145,7 +145,7 @@ transition metric counts `uncertain` as a review outcome, so it reports the subs
 and prints the excluded `indeterminate` denominator. Both the `Noul` composition and the pixel
 baseline remain beside held-out metrics. Sampling, chronological order, uncertain policy and
 denominators accompany the figures. The validation accepted
-[accuracy](../../docs/glossary.md#accuracy) at its perfect target is forced by that selection
+accuracy at its perfect target is forced by that selection
 objective; the stored, confidently wrong loading-message answer (t07) shows that held-out risk
 can be nonzero.
 
