@@ -236,15 +236,28 @@ def matches(canvas, parameters, kind, name):
     return sorted(found, key=lambda drawn: (drawn.top, drawn.left))
 
 
+def visible_box(canvas, parameters, drawn):
+    """The normalized box of the part of ``drawn`` that can be seen. The Box question asks for
+    the visible outer rectangle, so a card the tooltip covers from the right is cut at the
+    tooltip's left edge; every other object is fully visible."""
+    box = dict(drawn.box)
+    cover = parameters["cover"]
+    if cover is not None and canvas.objects[cover] is drawn:
+        width, _height = canvas.size
+        box["right"] = canvas.objects["tooltip"].left / width
+    return box
+
+
 def gold_label(canvas, row):
-    """The gold label of one row, derived from what was drawn."""
+    """The gold label of one row, derived from what was drawn: the visible part of each fit."""
     found = matches(canvas, row[5], row[3], row[4])
     if not found:
         return {"presence": "absent", "target": si.absent_label(), "boxes": []}
+    boxes = [visible_box(canvas, row[5], drawn) for drawn in found]
     return {
         "presence": "present" if len(found) == 1 else "ambiguous",
-        "target": found[0].label(),
-        "boxes": [drawn.box for drawn in found],
+        "target": {"present": True, "box": boxes[0]},
+        "boxes": boxes,
     }
 
 

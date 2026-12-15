@@ -398,3 +398,20 @@ def test_success_needs_the_outcome_each_gold_presence_calls_for():
     assert helpers.success(review, ambiguous) and not helpers.success(located(), ambiguous)
     far = {"top": 0.6, "bottom": 0.9, "left": 0.6, "right": 0.9}
     assert not helpers.success(located(far), present)
+
+
+def test_a_partly_covered_card_is_scored_against_the_part_that_can_be_seen():
+    # The Box question asks for the visible outer rectangle, so the gold box of a card the
+    # tooltip covers from the right ends where the tooltip starts: 60 of the card's 100 pixels.
+    manifest = json.loads((RECIPE / "assets-manifest.json").read_text("utf-8"))
+    covered = {
+        Path(entry["path"]).stem.removeprefix("hud-")
+        for entry in manifest["assets"]
+        if entry["parameters"]["cover"] is not None
+    }
+    labels = load_labels(RECIPE)
+    assert covered == {"v09", "t09"}
+    for ident in sorted(covered):
+        box = labels[ident]["target"]["box"]
+        assert box["right"] - box["left"] == pytest.approx(60 / 800)
+        assert labels[ident]["boxes"] == [box]
