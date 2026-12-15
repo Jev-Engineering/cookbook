@@ -38,8 +38,7 @@ python tools/execute_notebook.py recipes/_template   # run the template notebook
 ```
 
 The template in `recipes/_template/` is a small, complete recipe, and every recipe works the same
-way; recipe 01 is the start of the curriculum once its row below links to a notebook. These pages
-take it from here:
+way; recipe 01 is the start of the curriculum. These pages take it from here:
 
 - [Getting started](docs/getting-started.md): install, open a notebook, run it offline, run a recipe's tests, switch to live.
 - [Offline and live](docs/offline-and-live.md): what each mode is, what provenance says, why synthetic metrics are pipeline checks, and what "not measured live" means.

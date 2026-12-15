@@ -44,15 +44,15 @@ Live calls are opt-in and change nothing but the backend. Install the SDK
 `JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
 of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
-and always runs offline. The live backend's default request budget is 25
-(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`, [docs/live.md](../../docs/live.md)); every attempt counts
-against that budget, including each retry.
+and always runs offline. Never put a key in a notebook or a fixture.
+
 This notebook decides every evidence passage once, never twice (a passage shown individually and
-later scored is answered from a cache), so it makes exactly **30 requests** in live mode: 28
-scored passages (14 `validation` + 14 `test`) plus 2 demo passages. That is above the default
-budget of 25, so **raise `JEV_COOKBOOK_LIVE_MAX_REQUESTS` to at least 30** before running this
-notebook live, or it stops partway through with `BudgetExceeded`. Never put a key in a notebook
-or a fixture.
+later scored is answered from a cache): one request for each scored `validation` and `test`
+passage, plus one for each demo passage.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **30** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=30` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
 
 ## What was and was not measured
 
