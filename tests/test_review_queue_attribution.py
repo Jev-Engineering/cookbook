@@ -50,6 +50,10 @@ Documented limits, forms this does NOT catch:
 * a ``submit`` reached through an alias (``submit = queue.submit``) or a ``**{"answer": ...}``
   keyword expansion;
 * a fixed label inside a helper function that a ``submit`` call's ``answer=`` merely calls.
+* an answer from a different question than the one that gated: a two-stage recipe that records
+  its confident first-stage answer when a second-stage proposition sent the item to review.
+  Recipe 48 did this until #222's fix; its own ``tests/test_helpers.py`` pins the recorded
+  answers, because which question gated is decided at run time, not in the source.
 
 Two theoretical false positives (neither occurs in a published recipe): an explicit all-labels
 record written with label keys (``answer={REDIRECT: a[REDIRECT], DISCUSSES: a[DISCUSSES]}``),

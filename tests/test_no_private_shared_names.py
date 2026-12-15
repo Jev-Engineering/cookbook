@@ -14,84 +14,37 @@ notebook's code cells with ``ast`` and flags (a) any import whose dotted path ha
 (``jev_cookbook._canonical``, ``jev_cookbook.fixtures._scan``), (b) an imported underscore name
 (``from jev_cookbook.live import _dump``), and (c) a private attribute reached through a local name
 bound to the package or one of its modules or subpackages (``live._dump``). Dunders such as
-``__version__`` are public. It does not follow ``getattr`` or ``importlib`` strings. The scaffold
+``__version__`` are public. It follows a literal ``getattr(live, "_dump")``, not ``importlib``
+strings or a computed name (``tests/private_names.py`` lists every limit). The scaffold
 half scaffolds a real recipe and scans the result, so the scaffolder is checked on what it emits,
 not on what its source text looks like.
+
+#532 runs the same scanner over every module of the package itself, under the package policy:
+underscore modules (``_canonical``) are shared private homes and may be imported, but a private
+*member* of another module may not, except for the exact edges in ``PACKAGE_EXCEPTIONS``, each with
+its reason. The scanner lives in ``tests/private_names.py``, a plain helper, so no test module loads
+another test module by path.
 """
 
 from __future__ import annotations
 
-import ast
 import importlib.util
-import json
 import shutil
 from pathlib import Path
 
 import pytest
 
+from .module_loader import load_module_at
+
 REPO = Path(__file__).resolve().parent.parent
 RECIPES = REPO / "recipes"
 
-
-PACKAGE = REPO / "src" / "jev_cookbook"
-# Every module or subpackage a recipe could bind a local name to: ``*.py`` stems and package
-# directories (``fixtures``).
-SUBMODULES = {path.stem for path in PACKAGE.glob("*.py")} | {
-    path.parent.name for path in PACKAGE.glob("*/__init__.py")
-}
-
-
-def is_private(name: str) -> bool:
-    """A leading underscore that is not a dunder: ``_dump`` and ``_canonical`` are private,
-    ``__version__`` is public."""
-    return name.startswith("_") and not (name.startswith("__") and name.endswith("__"))
-
-
-def private_shared_uses(source: str) -> list[str]:
-    """Every use of a private name or module of ``jev_cookbook`` in ``source``: an import whose
-    dotted path has a private segment, an imported private name, or a private attribute reached
-    through a local name bound to the package or one of its modules."""
-    tree = ast.parse(source)
-    roots = {"jev_cookbook"}  # local names that stand for jev_cookbook or one of its modules
-    found = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for a in node.names:
-                if a.name.split(".")[0] != "jev_cookbook":
-                    continue
-                if any(is_private(seg) for seg in a.name.split(".")):
-                    found.append(f"import {a.name}")
-                if a.asname:
-                    roots.add(a.asname)
-        elif (
-            isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "jev_cookbook"
-        ):
-            if any(is_private(seg) for seg in node.module.split(".")):
-                found.append(f"from {node.module} import ...")
-            for a in node.names:
-                if is_private(a.name):
-                    found.append(f"from {node.module} import {a.name}")
-                if a.name in SUBMODULES:
-                    roots.add(a.asname or a.name)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Attribute) and is_private(node.attr):
-            parts = []
-            cur = node.value
-            while isinstance(cur, ast.Attribute):
-                parts.append(cur.attr)
-                cur = cur.value
-            if isinstance(cur, ast.Name) and cur.id in roots:
-                found.append(".".join([cur.id, *reversed(parts), node.attr]))
-    return found
-
-
-def python_sources(folder: Path):
-    for path in sorted(folder.rglob("*.py")):
-        yield path, path.read_text("utf-8")
-    for path in sorted(folder.rglob("*.ipynb")):
-        for cell in json.loads(path.read_text("utf-8"))["cells"]:
-            if cell["cell_type"] == "code":
-                yield path, "".join(cell["source"])
+detector = load_module_at(Path(__file__).with_name("private_names.py"), "private_names_for_guard")
+PACKAGE = detector.PACKAGE
+SUBMODULES = detector.SUBMODULES
+is_private = detector.is_private
+private_shared_uses = detector.private_shared_uses
+python_sources = detector.python_sources
 
 
 @pytest.mark.parametrize(
@@ -165,3 +118,168 @@ def test_the_scaffolder_emits_no_private_shared_name(tmp_path, mode):
     assert any(p.name == "test_build_fixtures.py" for p, _ in emitted) == (mode == "replay")
     for path, source in emitted:
         assert private_shared_uses(source) == [], path
+
+
+# ------------------------------------------------------------------ #532: every package module
+
+# The cross-module private edges that remain, each with its reason. The test below fails on an edge
+# missing from this list (a new private import), on an entry no module uses any more (stale), and
+# on an entry without a reason, so the list is always exactly the current set.
+PACKAGE_EXCEPTIONS = {
+    ("jev_cookbook.live", "jev_cookbook.backends", "_check_request"): (
+        "The live backend validates a request with exactly the replay backend's check, so the two "
+        "backends refuse the same states and questions with the same errors."
+    ),
+    ("jev_cookbook.live", "jev_cookbook.backends", "_request_key"): (
+        "A live call records its fixture under the replay key, so a recorded run replays; the key "
+        "must be computed by the one function that replay looks it up with."
+    ),
+    ("jev_cookbook.live", "jev_cookbook.backends", "_check_result"): (
+        "A live result is checked against its questions by the same rule a stored fixture is, so "
+        "a recording cannot hold an answer replay would refuse."
+    ),
+    ("jev_cookbook.vision", "jev_cookbook.backends", "_check_request"): (
+        "Vision's request summaries take the request exactly as a backend would check it, so a "
+        "count or a text it reports matches what the backend sends."
+    ),
+}
+
+
+def package_edges() -> set[tuple[str, str, str]]:
+    return {
+        (module, hit.target, hit.member)
+        for module, source in detector.package_sources()
+        for hit in detector.private_hits(source, package=detector.package_of(module))
+    }
+
+
+def exception_errors(edges, exceptions) -> dict[str, set]:
+    errors = {
+        "new private edge, fix it or list it with a reason": edges - exceptions.keys(),
+        "stale exception, delete it": exceptions.keys() - edges,
+        "exception without a reason": {
+            edge for edge, why in exceptions.items() if not (isinstance(why, str) and why.strip())
+        },
+    }
+    return {kind: found for kind, found in errors.items() if found}
+
+
+def test_every_package_module_is_scanned():
+    modules = {module for module, _ in detector.package_sources()}
+    assert {
+        "jev_cookbook",
+        "jev_cookbook._canonical",
+        "jev_cookbook.evaluation",
+        "jev_cookbook.frames",
+        "jev_cookbook.live",
+        "jev_cookbook.vision",
+        "jev_cookbook.fixtures",
+        "jev_cookbook.fixtures._scan",
+        "jev_cookbook.fixtures.__main__",
+    } <= modules
+    assert len(modules) == len(list(PACKAGE.rglob("*.py")))
+
+
+def test_no_package_module_reaches_a_private_name_of_another_except_the_listed_ones():
+    errors = exception_errors(package_edges(), PACKAGE_EXCEPTIONS)
+    assert not errors, errors
+
+
+def test_the_package_guard_reports_a_planted_edge_and_a_stale_exception():
+    # mutation proof for the test above: the comparison cannot pass vacuously
+    edges = package_edges()
+    planted = edges | {("jev_cookbook.evaluation", "jev_cookbook.frames", "_ordered")}
+    assert set(exception_errors(planted, PACKAGE_EXCEPTIONS)) == {
+        "new private edge, fix it or list it with a reason"
+    }
+    stale = dict(PACKAGE_EXCEPTIONS)
+    stale[("jev_cookbook.vision", "jev_cookbook.backends", "_string_values")] = "moved"
+    assert set(exception_errors(edges, stale)) == {"stale exception, delete it"}
+    unreasoned = dict.fromkeys(PACKAGE_EXCEPTIONS, " ")
+    assert set(exception_errors(edges, unreasoned)) == {"exception without a reason"}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from .frames import _ordered",
+        "from .frames import _ordered as ordered",
+        "from jev_cookbook.frames import _ordered",
+        "from . import frames\nframes._ordered([1])",
+        "from . import frames as F\nF._ordered([1])",
+        "from jev_cookbook import frames as F\nF._ordered([1])",
+        "import jev_cookbook.frames as F\nF._ordered([1])",
+        "import jev_cookbook.frames\njev_cookbook.frames._ordered([1])",
+        "import jev_cookbook as J\nJ.frames._ordered([1])",
+        'from . import frames\ngetattr(frames, "_ordered")',
+    ],
+)
+def test_every_spelling_of_one_package_edge_reports_the_same_target(source):
+    hits = detector.private_hits(source, package="jev_cookbook")
+    assert {(hit.target, hit.member) for hit in hits} == {("jev_cookbook.frames", "_ordered")}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from ._canonical import plain_json",
+        "from . import _canonical\n_canonical.plain_json(1)",
+        "from .fixtures import _scan",
+        "import jev_cookbook._canonical",
+        "from .frames import TIME_EPSILON",
+        "from . import frames\nframes.frame_at",
+        "import jev_cookbook\njev_cookbook.__version__",
+        "from pathlib import _x",
+        "import os\nos._exit",
+    ],
+)
+def test_the_package_policy_allows_underscore_modules_and_public_names(source):
+    assert detector.private_hits(source, package="jev_cookbook") == []
+
+
+@pytest.mark.parametrize(
+    ("source", "package", "expected"),
+    [
+        # a private member of an underscore module is still private
+        ("from ._canonical import _plain", "jev_cookbook", ("jev_cookbook._canonical", "_plain")),
+        (
+            "from . import _canonical\n_canonical._plain(1)",
+            "jev_cookbook",
+            ("jev_cookbook._canonical", "_plain"),
+        ),
+        # a private attribute after a public, non-module part
+        (
+            "from . import frames\nframes.frame_at._x",
+            "jev_cookbook",
+            ("jev_cookbook.frames", "frame_at._x"),
+        ),
+        # a reused alias keeps every module it was bound to
+        (
+            "from . import frames as m\nfrom . import vision as m\nm._ordered",
+            "jev_cookbook",
+            ("jev_cookbook.frames", "_ordered"),
+        ),
+        # relative imports resolve against the importer's own package
+        (
+            "from .. import frames\nframes._ordered",
+            "jev_cookbook.fixtures",
+            ("jev_cookbook.frames", "_ordered"),
+        ),
+        ("from ._scan import _x", "jev_cookbook.fixtures", ("jev_cookbook.fixtures._scan", "_x")),
+    ],
+)
+def test_the_package_policy_reports_private_members(source, package, expected):
+    hits = detector.private_hits(source, package=package)
+    assert expected in {(hit.target, hit.member) for hit in hits}
+
+
+def test_a_relative_import_above_the_package_root_fails_loudly():
+    with pytest.raises(ValueError, match="beyond the top"):
+        detector.private_hits("from .. import x", package="jev_cookbook")
+
+
+def test_package_of_is_the_package_itself_for_an_init_and_the_parent_otherwise():
+    assert detector.package_of("jev_cookbook") == "jev_cookbook"
+    assert detector.package_of("jev_cookbook.frames") == "jev_cookbook"
+    assert detector.package_of("jev_cookbook.fixtures") == "jev_cookbook.fixtures"
+    assert detector.package_of("jev_cookbook.fixtures._scan") == "jev_cookbook.fixtures"
