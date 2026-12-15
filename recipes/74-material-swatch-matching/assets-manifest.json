@@ -1,0 +1,1041 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/query-d01.png",
+      "sha256": "7627f3a3abf900495e3a81f48031419c0098c3b9323e99dec9857ca897d0bc5c",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "walnut",
+        "pattern": "plank",
+        "texture": "grain",
+        "condition": "warm",
+        "dx": -17,
+        "dy": -9,
+        "seed": 50,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, walnut with a plank pattern and a grain texture, drawn under 'warm' conditions (seed 50).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t01.png",
+      "sha256": "e1c7998cc9389d898bc2312b0b4657b5187487e28c7fbd510a30dc357b6ec97e",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "weave",
+        "condition": "table",
+        "dx": -3,
+        "dy": 10,
+        "seed": 31,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a stripe pattern and a weave texture, drawn under 'table' conditions (seed 31).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t02.png",
+      "sha256": "bd3c431af11b4112d6ef4c0008a0b883aaba1e4e0dff5cd13d8224d1d5d33a4a",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "fleck",
+        "condition": "studio",
+        "dx": -19,
+        "dy": -10,
+        "seed": 32,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a stripe pattern and a fleck texture, drawn under 'studio' conditions (seed 32).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t03.png",
+      "sha256": "fd7fcd60a78b53ee38068904de98b7f382346cbfdec2ddd5ce213f28cdfca3df",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "clay",
+        "pattern": "plain",
+        "texture": "smooth",
+        "condition": "warm",
+        "dx": -20,
+        "dy": 14,
+        "seed": 33,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, clay with a plain pattern and a smooth texture, drawn under 'warm' conditions (seed 33).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t04.png",
+      "sha256": "ad4f8583af23fdd20b676c9b5e61970d17dfef245f636c0fc89db169d38e05e6",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "slate",
+        "pattern": "plain",
+        "texture": "smooth",
+        "condition": "cool",
+        "dx": 9,
+        "dy": -7,
+        "seed": 34,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, slate with a plain pattern and a smooth texture, drawn under 'cool' conditions (seed 34).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t05.png",
+      "sha256": "03fb1cb11714f6c9fdbe8134f916de62af25af5f9be3e9729be34cc159ab7ab0",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "walnut",
+        "pattern": "plank",
+        "texture": "grain",
+        "condition": "dim",
+        "dx": 18,
+        "dy": 14,
+        "seed": 35,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, walnut with a plank pattern and a grain texture, drawn under 'dim' conditions (seed 35).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t06.png",
+      "sha256": "f00c6c39dfe6ae9ec1c8d87504ac00e42bee8305c3a6a94d38887d1f24504dae",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "oat",
+        "pattern": "plank",
+        "texture": "grain",
+        "condition": "cool",
+        "dx": -18,
+        "dy": 10,
+        "seed": 36,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, oat with a plank pattern and a grain texture, drawn under 'cool' conditions (seed 36).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t07.png",
+      "sha256": "925f010b743466b4cfd7e15b830a2c4807f8042668ed3359dc949ea81d33ad51",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "weave",
+        "condition": "warm",
+        "dx": -5,
+        "dy": 9,
+        "seed": 37,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a stripe pattern and a weave texture, drawn under 'warm' conditions (seed 37).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t08.png",
+      "sha256": "40c39a3fc8ff4705646fa55ddcfaea21c4f2cf48b5d035bff577e7cd9c31bf05",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "fleck",
+        "condition": "dim",
+        "dx": -19,
+        "dy": 7,
+        "seed": 38,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a stripe pattern and a fleck texture, drawn under 'dim' conditions (seed 38).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t09.png",
+      "sha256": "7e177282da7caafe48b2ef0ce1eb7b83afb50b3dead95a44451da32da19fe07e",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "walnut",
+        "pattern": "plank",
+        "texture": "grain",
+        "condition": "studio",
+        "dx": -9,
+        "dy": -12,
+        "seed": 39,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, walnut with a plank pattern and a grain texture, drawn under 'studio' conditions (seed 39).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t10.png",
+      "sha256": "985a3109c6c1f94415860933e09bae48a365b13e418b0b378fd7364693bb68e2",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "check",
+        "texture": "weave",
+        "condition": "studio",
+        "dx": 4,
+        "dy": -4,
+        "seed": 40,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a check pattern and a weave texture, drawn under 'studio' conditions (seed 40).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t11.png",
+      "sha256": "75c87820bc1da9c22d69132db1e1238e3362e5a3ea0950989eb395c7037b462f",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "plain",
+        "texture": "smooth",
+        "condition": "table",
+        "dx": 0,
+        "dy": 0,
+        "seed": 41,
+        "sample": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented empty background under 'table' conditions with no material sample in it (seed 41).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t12.png",
+      "sha256": "40e7798e17660cf641487ce232dda69d70d18b39d4298e4113e1ef1c8998ccb6",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "oat",
+        "pattern": "plank",
+        "texture": "smooth",
+        "condition": "warm",
+        "dx": 17,
+        "dy": -11,
+        "seed": 42,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, oat with a plank pattern and a smooth texture, drawn under 'warm' conditions (seed 42).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t13.png",
+      "sha256": "a5ba1f9275ee8ef283531273c1af138353d932f0d2f6a06c8e993526aa9cd1d8",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "weave",
+        "condition": "soft",
+        "dx": 20,
+        "dy": -12,
+        "seed": 43,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a stripe pattern and a weave texture, drawn under 'soft' conditions (seed 43).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t14.png",
+      "sha256": "930d9b024430a3ef3e28784f7287a8e2b0755075ba29e39cc12d5bcd20f0e67e",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "fleck",
+        "condition": "soft",
+        "dx": -4,
+        "dy": 6,
+        "seed": 44,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a stripe pattern and a fleck texture, drawn under 'soft' conditions (seed 44).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t15.png",
+      "sha256": "a872d0a5dda5bc1fa98c964663945ebdf539e2bd2506001d2748a7fdf86c1293",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "slate",
+        "pattern": "plain",
+        "texture": "smooth",
+        "condition": "soft",
+        "dx": -12,
+        "dy": -14,
+        "seed": 45,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, slate with a plain pattern and a smooth texture, drawn under 'soft' conditions (seed 45).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t16.png",
+      "sha256": "382f99eebcb6f5fb5cccf4889c9c8a11b65b50ae02b6e004f17383ff7c14934c",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "oat",
+        "pattern": "plank",
+        "texture": "grain",
+        "condition": "table",
+        "dx": 15,
+        "dy": 3,
+        "seed": 46,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, oat with a plank pattern and a grain texture, drawn under 'table' conditions (seed 46).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v01.png",
+      "sha256": "96226b108b1f5d7abd4fcdf503a088ddeca4d3b0947030ddde3f3a284b82fbcb",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "weave",
+        "condition": "studio",
+        "dx": 1,
+        "dy": -4,
+        "seed": 11,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a stripe pattern and a weave texture, drawn under 'studio' conditions (seed 11).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v02.png",
+      "sha256": "63c83461c20074e4abf1214802bf87f40db0895084511c31bcaf951702f05485",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "fleck",
+        "condition": "warm",
+        "dx": 19,
+        "dy": 4,
+        "seed": 12,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a stripe pattern and a fleck texture, drawn under 'warm' conditions (seed 12).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v03.png",
+      "sha256": "7599f0e916d1b308d43968a681bfe12f01a3811e90b8e657fb49947d394aa2ba",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "clay",
+        "pattern": "plain",
+        "texture": "smooth",
+        "condition": "cool",
+        "dx": -3,
+        "dy": -6,
+        "seed": 13,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, clay with a plain pattern and a smooth texture, drawn under 'cool' conditions (seed 13).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v04.png",
+      "sha256": "d20572b0f5de04708d400f5695689da7bbd350d5260aaf86cfa60410a5f38593",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "slate",
+        "pattern": "plain",
+        "texture": "smooth",
+        "condition": "dim",
+        "dx": -1,
+        "dy": -13,
+        "seed": 14,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, slate with a plain pattern and a smooth texture, drawn under 'dim' conditions (seed 14).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v05.png",
+      "sha256": "28b892aa26c94a262f89e796fc953fed77fafa72ede7611b5dde32db11fa0afc",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "walnut",
+        "pattern": "plank",
+        "texture": "grain",
+        "condition": "table",
+        "dx": -8,
+        "dy": -8,
+        "seed": 15,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, walnut with a plank pattern and a grain texture, drawn under 'table' conditions (seed 15).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v06.png",
+      "sha256": "8f578ac77a848b7b3a1555b3103afda97e47454421eca12cebc411fcea076a62",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "oat",
+        "pattern": "plank",
+        "texture": "grain",
+        "condition": "warm",
+        "dx": -15,
+        "dy": -7,
+        "seed": 16,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, oat with a plank pattern and a grain texture, drawn under 'warm' conditions (seed 16).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v07.png",
+      "sha256": "bbf197bbfb38a69b108bcef0f5ac9a047566ab176f222d0a672f2b6c7787a295",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "weave",
+        "condition": "dim",
+        "dx": 17,
+        "dy": 9,
+        "seed": 17,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a stripe pattern and a weave texture, drawn under 'dim' conditions (seed 17).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v08.png",
+      "sha256": "309e30ebf5f7e11f3f6bceae55773c23cf76c03e4d084f61af3c33fc874c5911",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "fleck",
+        "condition": "table",
+        "dx": 18,
+        "dy": -13,
+        "seed": 18,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a stripe pattern and a fleck texture, drawn under 'table' conditions (seed 18).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v09.png",
+      "sha256": "9faf19ef91a1c65d5af729c85a8712ab71106e86ec48fa1ebe2a8a4132ccb58d",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "clay",
+        "pattern": "plain",
+        "texture": "smooth",
+        "condition": "studio",
+        "dx": -17,
+        "dy": -2,
+        "seed": 19,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, clay with a plain pattern and a smooth texture, drawn under 'studio' conditions (seed 19).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v10.png",
+      "sha256": "09552c764d2e855877c68085ed639eeac14779afc19c7c5a182c7512552aceaf",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "rose",
+        "pattern": "plain",
+        "texture": "smooth",
+        "condition": "studio",
+        "dx": 11,
+        "dy": -9,
+        "seed": 20,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, rose with a plain pattern and a smooth texture, drawn under 'studio' conditions (seed 20).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v11.png",
+      "sha256": "87fe6d81d7dfebfe12575291a5a76a21287955782629c80dc9fd17132e7eb388",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "walnut",
+        "pattern": "plank",
+        "texture": "fleck",
+        "condition": "cool",
+        "dx": 11,
+        "dy": -7,
+        "seed": 21,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, walnut with a plank pattern and a fleck texture, drawn under 'cool' conditions (seed 21).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v12.png",
+      "sha256": "f2d85c4ffa08dbb3fda2593767f6140e1d292659d67b0562e95a341b8b06b5b6",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "weave",
+        "condition": "soft",
+        "dx": 0,
+        "dy": -5,
+        "seed": 22,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a stripe pattern and a weave texture, drawn under 'soft' conditions (seed 22).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v13.png",
+      "sha256": "12bc0f94ca93ed13a6d40030def4e7672d367b624e7fa334675fb2d1382378af",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "fleck",
+        "condition": "soft",
+        "dx": -9,
+        "dy": 6,
+        "seed": 23,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, sage with a stripe pattern and a fleck texture, drawn under 'soft' conditions (seed 23).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v14.png",
+      "sha256": "884c55253d3972e0501b9f600119883f1c46f9611008877c204f797987596ea9",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "clay",
+        "pattern": "plain",
+        "texture": "smooth",
+        "condition": "soft",
+        "dx": 14,
+        "dy": -4,
+        "seed": 24,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented material sample card, clay with a plain pattern and a smooth texture, drawn under 'soft' conditions (seed 24).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-kesax.png",
+      "sha256": "d31e9bd790aaf50ce4f1619d7398ecc945f7176867eb9edbed1693232a11ff20",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "weave",
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference image of the invented textile swatch KESAX: a sage sample card with a stripe pattern and a weave texture, centred, in even white light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-lipix.png",
+      "sha256": "9b6d06dab219bfd3e9014489e4f1658996f999b8068dd80b2ffbb8a6930dbf73",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "clay",
+        "pattern": "plain",
+        "texture": "smooth",
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference image of the invented paint swatch LIPIX: a clay sample card with a plain pattern and a smooth texture, centred, in even white light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-naban.png",
+      "sha256": "705deb02a976527a699b6e32ff9c5147e0bd5a95c11358895b49d11beeb99713",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "sage",
+        "pattern": "stripe",
+        "texture": "fleck",
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference image of the invented textile swatch NABAN: a sage sample card with a stripe pattern and a fleck texture, centred, in even white light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-notun.png",
+      "sha256": "09ecc85b2a453ea30b8ab3e7146c1a7008cb4c7b030874431fcf5a95b9778afc",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "slate",
+        "pattern": "plain",
+        "texture": "smooth",
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference image of the invented paint swatch NOTUN: a slate sample card with a plain pattern and a smooth texture, centred, in even white light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-pranis.png",
+      "sha256": "ec8f95bb100a63ff61a529c6d529c22c8d7fce867e7c03f7c4f196be14b69a61",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "oat",
+        "pattern": "plank",
+        "texture": "grain",
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference image of the invented flooring swatch PRANIS: a oat sample card with a plank pattern and a grain texture, centred, in even white light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-riner.png",
+      "sha256": "7885a0a9bd7359e6b0003892f0bed906bc318109f1cb8069b0d0bdc5ca8b2ca6",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_swatch",
+      "parameters": {
+        "colour": "walnut",
+        "pattern": "plank",
+        "texture": "grain",
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "sample": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference image of the invented flooring swatch RINER: a walnut sample card with a plank pattern and a grain texture, centred, in even white light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
