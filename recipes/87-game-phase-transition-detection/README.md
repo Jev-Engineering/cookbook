@@ -15,8 +15,15 @@ The pattern: Jev makes several small judgments, one per frame, and Python compos
 owns everything about time and order, and every rule that holds whatever the model answers: both
 end frames must show a phase, an unreadable middle frame counts only between two different
 phases, two sampled changes are more than one transition, a transition the phase graph does not
-allow (such as map straight to rewards) is held for a person, and `uncertain` or low-confidence
-answers go to review instead of becoming history.
+allow (such as map straight to rewards) is held for a person, and an `uncertain` transition or a
+low-confidence answer goes to review instead of becoming history.
+
+Counting an unreadable middle frame as the change in progress assumes that frame is the change
+itself, such as a fade, and not a third phase shown blank. A live model that answers `uncertain`
+for a blank screen between combat and rewards would have a hidden menu recorded as
+`combat_to_rewards`. This recipe keeps one transition per example and sends anything more to
+review; [the evaluation guide](../../docs/evaluation.md) describes splitting a sequence with
+several transitions into one example per transition instead.
 
 The sampling demo shows why identical sampled frames cannot prove that the pause menu was never
 opened between captures. The hard cases are a sequence with no phase change despite a bright hit

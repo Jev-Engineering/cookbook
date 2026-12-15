@@ -38,7 +38,7 @@ OPTIONS = (*PHASES, UNCERTAIN)
 UNCHANGED = "unchanged"
 # The routing outcome for anything Python will not record unattended (docs/glossary.md#review).
 REVIEW = "review"
-RECORD = "record_phase_change"
+RECORD = "record_phase_observation"
 MAX_FRAMES = 3
 MAX_GAP_SECONDS = 2.0
 
@@ -168,29 +168,32 @@ def build_request(fields, recipe_dir=None):
 def compose(phases):
     """One transition name, or ``uncertain``, from per-frame phases; holds for any answers.
 
-    Returns ``(name, reason)``. Both ends must be a phase. An unreadable middle frame between two
-    different phases is the change in progress; between the same phase it could hide an excursion,
-    so it is uncertain. Two sampled changes are more than one transition, so they are uncertain too.
+    Returns ``(name, reason)``. Both ends must be a phase. An ``uncertain`` middle frame counts
+    as the change in progress only when the clear phases on either side of it differ; between the
+    same phase it could hide an excursion, so it is uncertain. This assumes an unreadable frame
+    between two different phases is the change itself (such as a fade), not a third phase; the
+    README and notebook state that assumption. Two sampled changes are more than one transition,
+    so they are uncertain too.
     """
     phases = tuple(phases)
     if len(phases) < 2 or any(p not in OPTIONS for p in phases):
         return UNCERTAIN, "missing or foreign phase answer"
-    first, last = phases[0], phases[-1]
-    if UNCERTAIN in (first, last):
+    if UNCERTAIN in (phases[0], phases[-1]):
         return UNCERTAIN, "an end frame shows no single phase"
-    middle = phases[1:-1]
-    if UNCERTAIN in middle:
-        if first == last or any(p not in (first, last, UNCERTAIN) for p in middle):
+    for i, phase in enumerate(phases):
+        if phase != UNCERTAIN:
+            continue
+        before = next(p for p in reversed(phases[:i]) if p != UNCERTAIN)
+        after = next(p for p in phases[i + 1 :] if p != UNCERTAIN)
+        if before == after:
             return UNCERTAIN, "an unreadable middle frame could hide another change"
-        clear = [p for p in phases if p != UNCERTAIN]
-    else:
-        clear = list(phases)
+    clear = [p for p in phases if p != UNCERTAIN]
     collapsed = [p for i, p in enumerate(clear) if i == 0 or p != clear[i - 1]]
     if len(collapsed) == 1:
         return UNCHANGED, "same phase in every sampled frame"
     if len(collapsed) > 2:
         return UNCERTAIN, "more than one sampled transition"
-    return transition_name(first, last), "one sampled transition"
+    return transition_name(collapsed[0], collapsed[1]), "one sampled transition"
 
 
 def answered_phases(answers, count):
@@ -204,22 +207,27 @@ def answered_phases(answers, count):
     return phases
 
 
+def valid_confidence(answer):
+    """An answer's confidence as a float in [0, 1], or None if it is missing or malformed."""
+    confidence = getattr(answer, "confidence", None)
+    if (
+        confidence is None
+        or isinstance(confidence, bool)
+        or not isinstance(confidence, (int, float))
+        or not math.isfinite(confidence)
+        or not 0 <= confidence <= 1
+    ):
+        return None
+    return float(confidence)
+
+
 def lowest_confidence(answers, count):
     """The smallest confidence among the per-frame answers; None if any is missing or invalid."""
     if not isinstance(answers, Mapping):
         return None
-    values = []
-    for name in question_names(count):
-        confidence = getattr(answers.get(name), "confidence", None)
-        if (
-            confidence is None
-            or isinstance(confidence, bool)
-            or not isinstance(confidence, (int, float))
-            or not math.isfinite(confidence)
-            or not 0 <= confidence <= 1
-        ):
-            return None
-        values.append(float(confidence))
+    values = [valid_confidence(answers.get(name)) for name in question_names(count)]
+    if None in values:
+        return None
     return min(values)
 
 
@@ -266,7 +274,9 @@ def route(fields, answers, threshold):
     if prediction == UNCERTAIN:
         return Outcome(prediction, False, reason, None)
     confidence = lowest_confidence(answers, count)
-    if confidence is None or confidence < threshold:
+    if confidence is None:
+        return Outcome(prediction, False, "missing or invalid confidence", None)
+    if confidence < threshold:
         return Outcome(prediction, False, "confidence below the threshold", None)
     if not in_phase_graph(prediction):
         return Outcome(prediction, False, "transition outside the phase graph", None)
@@ -291,7 +301,7 @@ def phase_history(fields, answers):
                     j for j, source in enumerate(fields["frames"]) if source is frame
                 ),
                 "phase": phase,
-                "confidence": getattr(answer, "confidence", None) if phase is not None else None,
+                "confidence": valid_confidence(answer) if phase is not None else None,
             }
         )
     return history

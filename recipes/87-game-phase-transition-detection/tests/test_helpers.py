@@ -2,7 +2,9 @@
 
 import copy
 import hashlib
+import importlib.util
 import json
+import math
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -162,7 +164,7 @@ def test_accepted_change_is_simulated_with_history_and_interval():
     helpers.log_outcome("v01", outcome, reply, actions, reviews, fields=item)
     assert len(reviews) == 0
     (row,) = actions.to_dicts()
-    assert row["kind"] == "record_phase_change"
+    assert row["kind"] == "record_phase_observation"
     assert row["executed"] is False
     payload = row["payload"]
     assert payload["outcome"] == outcome.outcome == helpers.RECORD
@@ -293,7 +295,11 @@ def test_stored_answers_are_not_all_right_above_the_frozen_gate():
     validation = [e for e in examples() if e.split == "validation"]
     val = {e.id: stored_answers(e) for e in validation}
     predicted = {e.id: helpers.predict(e.fields, val[e.id]) for e in validation}
-    named = [e for e in validation if predicted[e.id] != "uncertain"]
+    named = [
+        e
+        for e in validation
+        if predicted[e.id] != "uncertain" and helpers.in_phase_graph(predicted[e.id])
+    ]
     threshold = select_confidence_threshold(
         [predicted[e.id] == helpers.expected_prediction(labels[e.id]) for e in named],
         [helpers.lowest_confidence(val[e.id], 3) for e in named],
@@ -356,3 +362,87 @@ def test_hard_cases_are_in_the_scored_splits():
     assert not helpers.in_phase_graph("combat_to_map")
     assert labels["t07"] == {"transition": "combat_to_rewards"}
     assert labels["t12"] == {"transition": "indeterminate"}
+
+
+def test_gate_reason_is_the_exact_glossary_wording():
+    reply = answers("map", "combat", "combat", probability=0.6)
+    outcome = helpers.route(fields(), reply, 0.9)
+    assert outcome.accepted is False
+    assert outcome.reason == "confidence below the threshold"
+
+
+@pytest.mark.parametrize("bad", [math.nan, True, 1.5, -0.1, "0.9"])
+def test_a_malformed_confidence_is_reviewed_with_its_own_reason(bad):
+    reply = answers("map", "combat", "combat")
+    reply["phase_1"] = SimpleNamespace(choice="combat", confidence=bad)
+    outcome = helpers.route(fields(), reply, 0.0)
+    assert outcome.accepted is False
+    assert outcome.reason == "missing or invalid confidence"
+    history = helpers.phase_history(fields(), reply)
+    assert history[1]["phase"] == "combat"
+    assert history[1]["confidence"] is None
+
+
+def test_the_gate_is_checked_before_the_phase_graph():
+    reply = answers("combat", "combat", "map", probability=0.6)
+    outcome = helpers.route(fields(), reply, 0.9)
+    assert outcome.prediction == "combat_to_map"
+    assert outcome.reason == "confidence below the threshold"
+
+
+def test_phase_history_keeps_source_indices_and_marks_missing_answers():
+    demo = by_id("d01")
+    reply = answers("combat", "combat")
+    history = helpers.phase_history(demo.fields, reply)
+    assert [h["source_index"] for h in history] == [0, 2, 4]
+    assert [h["timestamp_seconds"] for h in history] == [12.0, 13.2, 14.4]
+    assert history[2] == {
+        "timestamp_seconds": 14.4,
+        "source_index": 4,
+        "phase": None,
+        "confidence": None,
+    }
+
+
+@pytest.mark.parametrize(
+    ("phases", "expected"),
+    [
+        (("combat", "uncertain", "combat", "rewards"), "uncertain"),
+        (("combat", "uncertain", "uncertain", "rewards"), "combat_to_rewards"),
+        (("combat", "combat", "uncertain", "rewards"), "combat_to_rewards"),
+        (("combat", "uncertain", "rewards", "uncertain", "rewards"), "uncertain"),
+        (("map", "map", "combat", "combat"), "map_to_combat"),
+        (("map", "combat", "map", "combat"), "uncertain"),
+    ],
+)
+def test_composition_rules_hold_for_longer_sequences(phases, expected):
+    assert helpers.compose(phases)[0] == expected
+
+
+def screen_phase(screen):
+    """The phase a generator screen shows, or None for a frame caught mid-fade."""
+    if screen.startswith("fade:"):
+        return None
+    if screen.startswith("menu:"):
+        return "menu"
+    return screen.removesuffix("+flash")
+
+
+def test_gold_labels_follow_from_the_generated_screens():
+    spec = importlib.util.spec_from_file_location("recipe87_build", RECIPE / "build_fixtures.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    labels = load_labels(RECIPE)
+    scored = [row for row in module.ROWS if row[1] in ("validation", "test")]
+    assert {row[0] for row in scored} == set(labels)
+    for ident, _split, screens, gold, *_ in scored:
+        first, last = screen_phase(screens[0]), screen_phase(screens[-1])
+        assert first is not None
+        if last is None:
+            derived = "indeterminate"
+        elif first == last:
+            derived = "unchanged"
+        else:
+            derived = helpers.transition_name(first, last)
+        assert gold == derived, ident
+        assert labels[ident] == {"transition": derived}
