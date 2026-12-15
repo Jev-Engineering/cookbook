@@ -6,7 +6,7 @@
 
 ## What it teaches
 
-Optimize supplied question wording, option criteria and verbal Score rubrics with a finite Python search. A [Choice](../../docs/glossary.md#choice) supplies a support route from fixed options, a [Noul](../../docs/glossary.md#noul) states whether the message contains a single actionable request, and a [Score](../../docs/glossary.md#score) describes the available evidence. Python combines them, fits a confidence gate on validation, freezes every variant's policy and the selected winner, and compares them once on test. `needs_review`, insufficient evidence and uncertain answers become simulated review notes; no ticket changes.
+Optimize supplied question wording, option criteria and verbal Score rubrics with a finite Python search. A [Choice](../../docs/glossary.md#choice) supplies a support route from fixed options, a [Noul](../../docs/glossary.md#noul) states whether the message contains a single actionable request, and a [Score](../../docs/glossary.md#score) describes the available evidence. Python combines them, fits a [confidence gate](../../docs/glossary.md#confidence-gate) on validation, freezes every variant's policy and the selected winner, and compares them once on test. `needs_review`, insufficient evidence and uncertain answers become simulated [review](../../docs/glossary.md#review) notes; no ticket changes.
 
 The candidates in `variants.json` are external fixture inputs, reproduced by `build_fixtures.py`; neither the model nor the optimizer invents variants. Every input/variant uses one request containing the independent judgments. No question requires another answer, so no dependent follow-up call is needed. The replay key includes the question definitions: changing wording without corresponding recorded responses produces a fixture miss.
 
@@ -27,7 +27,7 @@ python -m pytest -q recipes/54-question-and-policy-optimization/tests
 python tools/execute_notebook.py recipes/54-question-and-policy-optimization
 ```
 
-Committable outputs require Python 3.14 and `.github/constraints-notebooks.txt`, as described in [development](../../docs/development.md). This source delivery leaves execution counts null and outputs empty; genuine notebook execution, committed outputs and freshness verification remain pending. Helper tests do not establish notebook execution.
+Committable outputs require Python 3.14 and `.github/constraints-notebooks.txt`, as described in [development](../../docs/development.md). The committed outputs come from that offline execution; the helper tests check the functions separately and do not stand in for running the notebook.
 
 ## Switch to live
 
@@ -45,7 +45,7 @@ Replay and validate that recorded study, execute the notebook genuinely, and rep
 
 ## What was and was not measured
 
-All stored distributions were written to exercise the harness. Numerical comparisons are pipeline checks of those fabricated answers, not evidence about either wording's model behavior. Review reduces coverage and does not erase confident mistakes. A validation selective accuracy at its upper bound can arise because the target and the sparse fixture confidence ordering isolate correct rows; changing a retained answer to a confident error can reduce it. Held-out results use the composed rule, including Noul and Score review branches, and show explicit denominators.
+All stored distributions were written to exercise the harness. Numerical comparisons are pipeline checks of those fabricated answers, not evidence about either wording's model behavior. Review reduces [coverage](../../docs/glossary.md#coverage) and does not erase confident mistakes. A validation selective [accuracy](../../docs/glossary.md#accuracy) at its upper bound can arise because the target and the sparse fixture confidence ordering isolate correct rows; changing a retained answer to a confident error can reduce it. Held-out results use the composed rule, including Noul and Score review branches, and show explicit denominators.
 
 ## Sources
 
