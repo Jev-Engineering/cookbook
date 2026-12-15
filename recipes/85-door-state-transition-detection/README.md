@@ -72,18 +72,30 @@ JSON/base64 body size or processed-image size.
 
 Live mode requires explicit `JEV_COOKBOOK_LIVE=1` and `TYPESAFE_API_KEY`; install `.[live]`.
 The notebook uses the same question with `images=True` and versioned `jev-1.14.0` (experimental
-images). Invalid timestamp demos stop before inference; cached inspection never decides an
+images). Reversed or duplicate timestamps stop before inference; cached inspection never decides an
 example twice. Logical calls and HTTP retry attempts have different limits. This work
 authorizes no live call, credential use or recording. Unrecorded exploration yields no
 reportable held-out result. See [the live contract](../../docs/live.md).
 
+## Image copies per request
+
+Each request carries three sampled frames, so three image copies. When a door looks the same
+in two sampled frames, those copies share one distinct image. Over all 25 requests (24 scored
+examples and the sampling demo) that is 75 image copies and 57 distinct images summed over the
+requests, the `images` and `distinct_images` totals declared in `request_budget.json` and
+printed by the audit line at the end of the notebook.
+
 ## What was and was not measured
 
 - **Mode:** synthetic. Not measured live.
+- **Model, capture date:** not applicable; no answer came from a model. A recorded run names the
+  model the API returned and the date or dates the answers were captured.
+- **N:** 12 `validation` and 12 `test` sequences are scored (25 in the fixtures; the sampling
+  `demo` is not scored).
 
 Figures are synthetic pipeline checks: 12 validation sequences
 select and freeze the gate and baseline; 12 test sequences evaluate the frozen rules once;
-two demos remain unscored. Raw classification includes `indeterminate` gold. [Coverage](../../docs/glossary.md#coverage) and [risk](../../docs/glossary.md#risk) use
+one sampling demo remains unscored. Raw classification includes `indeterminate` gold. [Coverage](../../docs/glossary.md#coverage) and [risk](../../docs/glossary.md#risk) use
 actual Python outcomes: every uncertain answer or answer below the inclusive confidence gate
 goes to review. Reviews retain source paths/timestamps, selected evidence, the typed answer
 and actual reason. Accepted observations exist only in an in-memory `ActionLog`, with

@@ -279,25 +279,54 @@ def test_notebook_objective_is_target_accuracy():
 
 @pytest.mark.parametrize("choice,probability", [("uncertain", 1.0), ("unchanged", 0.4)])
 def test_routing_demo_helper_handles_a_deferred_live_answer(choice, probability):
-    # Extracted from the old notebook-cell execution test: exercise the same named helper
-    # directly, preserving its literal no-action/two-review contract without executing cells.
-    items = examples()
-    demo = next(e for e in items if e.id == "d01")
-    invalid = next(e for e in items if e.id == "d02")
+    demo = next(e for e in examples() if e.id == "d01")
     actions, reviews = ActionLog(), ReviewQueue()
-    helpers.log_demos(demo, answer(choice, probability), invalid, 0.7, actions, reviews)
+    helpers.log_demos(demo, answer(choice, probability), 0.7, actions, reviews)
     assert len(actions) == 0
-    assert len(reviews) == 2
-    rows = reviews.to_dicts()
-    assert rows[0]["item"]["example"] == "d01"
-    assert rows[1]["item"]["example"] == "d02"
-    assert rows[1]["item"]["source_frames"] == [
-        {"timestamp_seconds": 9.4, "path": "assets/d02-0.png"},
-        {"timestamp_seconds": 8.7, "path": "assets/d02-1.png"},
-        {"timestamp_seconds": 8.0, "path": "assets/d02-2.png"},
-    ]
-    assert rows[1]["item"]["sampled_frames"] == []
-    assert "strictly increasing" in rows[1]["reason"]
+    assert len(reviews) == 1
+    assert reviews.to_dicts()[0]["item"]["example"] == "d01"
+
+
+def test_an_accepted_demo_records_how_many_source_frames_went_unsampled():
+    demo = next(e for e in examples() if e.id == "d01")
+    actions, reviews = ActionLog(), ReviewQueue()
+    helpers.log_demos(demo, answer("unchanged", 0.95), 0.7, actions, reviews)
+    assert len(reviews) == 0
+    (row,) = actions.to_dicts()
+    payload = row["payload"] if "payload" in row else row
+    assert payload["unsampled_source_frames"] == 2  # five drawings, three sampled
+
+
+@pytest.mark.parametrize("times", [(9.4, 8.7, 8.0), (8.0, 8.0, 9.4)])
+def test_reversed_or_duplicate_times_go_to_review_before_any_request(times):
+    source = next(e for e in examples() if e.id == "t01")
+    fields = {
+        "frames": [
+            {"timestamp_seconds": t, "path": f["path"]}
+            for t, f in zip(times, source.fields["frames"], strict=True)
+        ]
+    }
+    assert helpers.preflight_reason(fields) is not None
+    with pytest.raises(ValueError, match="strictly increasing"):
+        helpers.build_request(fields, RECIPE)
+    actions, reviews = ActionLog(), ReviewQueue()
+    outcome = helpers.route(fields, None, 0.7)
+    helpers.log_outcome("bad-times", outcome, None, actions, reviews, fields=fields)
+    assert len(actions) == 0
+    (row,) = reviews.to_dicts()
+    assert row["item"]["sampled_frames"] == []
+    assert row["item"]["source_frames"] == fields["frames"]
+    assert "strictly increasing" in row["reason"]
+
+
+def test_fields_that_are_not_a_mapping_can_be_logged_for_review():
+    actions, reviews = ActionLog(), ReviewQueue()
+    outcome = helpers.route(["not", "a", "mapping"], None, 0.7)
+    helpers.log_outcome(
+        "bad-fields", outcome, None, actions, reviews, fields=["not", "a", "mapping"]
+    )
+    (row,) = reviews.to_dicts()
+    assert row["item"]["source_frames"] is None
 
 
 def test_notebook_calls_the_tested_demo_helper():
@@ -310,7 +339,7 @@ def test_notebook_calls_the_tested_demo_helper():
     assert any(
         ast.unparse(node.func) == "helpers.log_demos"
         and [ast.unparse(arg) for arg in node.args]
-        == ["demo", "demo_result['transition']", "reversed_demo", "threshold", "actions", "reviews"]
+        == ["demo", "demo_result['transition']", "threshold", "actions", "reviews"]
         for node in calls
     )
 

@@ -27,8 +27,9 @@ HERE = Path(__file__).resolve().parent
 helpers = load_helpers(HERE)
 
 # id, split, panel openness per frame, visual nuisance, gold, synthetic winner, top probability.
-# These drawing parameters never enter inference state or baseline inputs. The baseline's fixed
-# door region (helpers.DOOR_REGION) is a calibration of where a fixed camera sees the door.
+# These per-example drawing parameters never enter inference state or baseline inputs. The
+# baseline's fixed door region (helpers.DOOR_REGION) is this generator's door rectangle, standing
+# in for a one-time calibration of where a fixed camera sees the doorway.
 ROWS = [
     ("v01", "validation", (0, .5, 1), "clear", "opened", "opened", .94),
     ("v02", "validation", (1, .5, 0), "clear", "closed", "closed", .92),
@@ -55,7 +56,6 @@ ROWS = [
     ("t11", "test", (0, .3, .7), "clear", "opened", "opened", .84),
     ("t12", "test", (0, 0, 0), "outside", "unchanged", "unchanged", .68),
     ("d01", "demo", (0, 1, 0, 1, 0), "clear", None, "unchanged", .93),
-    ("d02", "demo", (0, .5, 1), "reversed", None, "opened", .99),
 ]  # fmt: skip
 
 
@@ -131,8 +131,6 @@ def draw_frame(openness, nuisance, frame_index, variant):
 def fields_for(row):
     ident, _split, positions, nuisance, *_ = row
     times = [8.0 + i * 0.7 for i in range(len(positions))]
-    if nuisance == "reversed":
-        times = list(reversed(times))
     return {
         "frames": [
             {"timestamp_seconds": t, "path": f"assets/{ident}-{i}.png"} for i, t in enumerate(times)

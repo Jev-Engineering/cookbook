@@ -115,7 +115,7 @@ def test_the_generator_reproduces_the_committed_fixtures_assets_and_manifest(tmp
 def test_every_manifest_entry_redraws_the_original_pixels():
     module = load_module_at(SCRIPT, "door_generator_manifest")
     manifest = json.loads((RECIPE / "assets-manifest.json").read_text("utf-8"))
-    assert len(manifest["assets"]) == 80
+    assert len(manifest["assets"]) == 77
     assert {e["path"] for e in manifest["assets"]} == {
         str(p.relative_to(RECIPE)) for p in (RECIPE / "assets").iterdir()
     }

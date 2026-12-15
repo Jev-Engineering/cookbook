@@ -152,14 +152,15 @@ def route(fields, answer, threshold):
 def log_outcome(ident, outcome, answer, actions, reviews, *, fields):
     """Write a simulated observation or review, keeping the original evidence and reason."""
     sampled = [] if preflight_reason(fields) else deepcopy(sample_frames(fields))
+    source = fields.get("frames") if isinstance(fields, dict) else None
     payload = {
         "example": ident,
         "observation": outcome.prediction,
         "interval": outcome.interval,
-        "source_frames": deepcopy(fields["frames"]),
+        "source_frames": deepcopy(source),
         "sampled_frames": sampled,
         # Frames that were never sent or compared: an observation says nothing about them.
-        "unsampled_source_frames": len(fields["frames"]) - len(sampled) if sampled else None,
+        "unsampled_source_frames": len(source) - len(sampled) if sampled else None,
     }
     if outcome.accepted:
         actions.record("record_observation", payload, answer=answer, rule=outcome.reason)
@@ -167,7 +168,7 @@ def log_outcome(ident, outcome, answer, actions, reviews, *, fields):
         reviews.submit(payload, outcome.reason, answer=answer)
 
 
-def log_demos(demo, demo_answer, invalid_demo, threshold, actions, reviews):
+def log_demos(demo, demo_answer, threshold, actions, reviews):
     """The notebook's demo routing, also exercised directly by its policy tests."""
     log_outcome(
         demo.id,
@@ -176,14 +177,6 @@ def log_demos(demo, demo_answer, invalid_demo, threshold, actions, reviews):
         actions,
         reviews,
         fields=demo.fields,
-    )
-    log_outcome(
-        invalid_demo.id,
-        route(invalid_demo.fields, None, threshold),
-        None,
-        actions,
-        reviews,
-        fields=invalid_demo.fields,
     )
 
 
