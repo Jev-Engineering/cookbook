@@ -117,7 +117,12 @@ COVERED = {
     "48-document-revision-consistency",
     "57-evidence-graph-updates",
     "69-visual-sku-recognition",
+    "72-board-game-piece-recognition",
     "77-visual-browser-element-locator",
+    "78-signature-and-stamp-localization",
+    "79-engineering-diagram-component-locator",
+    "81-defect-localization",
+    "82-reference-guided-object-search",
 }
 
 
