@@ -33,11 +33,12 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
 from itertools import accumulate
+from operator import add, sub
 from pathlib import Path
 from typing import Any
 
 import PIL
-from PIL import Image, ImageChops, ImageDraw, features
+from PIL import Image, ImageChops, ImageDraw, ImageMath, features
 
 from ._generator_refs import GENERATOR, package_generator_problem, source_mentions
 from .vision import IMAGE_LIMITS, resolve_asset_path, validate_image_asset
@@ -481,11 +482,18 @@ class Rng:
         return items[self.below(len(items))]
 
     def bytes(self, count: int) -> bytes:
+        """``count`` bytes: successive :meth:`u64` outputs in little-endian order, the last one
+        cut short. The loop is :meth:`u64` written out, so a long run costs one step per word."""
         count = _int(count, "count", minimum=0)
-        out = bytearray()
-        while len(out) < count:
-            out += self.u64().to_bytes(8, "little")
-        return bytes(out[:count])
+        state = self._state
+        words = []
+        for _ in range(-(-count // 8)):
+            state = (state + 0x9E3779B97F4A7C15) & _MASK64
+            z = ((state ^ (state >> 30)) * 0xBF58476D1CE4E5B9) & _MASK64
+            z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & _MASK64
+            words.append((z ^ (z >> 31)).to_bytes(8, "little"))
+        self._state = state
+        return b"".join(words)[:count]
 
 
 _ONSETS = ("b", "br", "d", "f", "g", "k", "l", "m", "n", "p", "pr", "r", "s", "t", "v", "z")
@@ -1896,10 +1904,12 @@ class Canvas:
         else:
             noise = bytearray(self.rng.bytes(3 * count).translate(table))
         data = patch.tobytes()
-        mixed = bytes(
-            0 if v < 0 else 255 if v > 255 else v
-            for v in (a + b - amount for a, b in zip(data, noise, strict=True))
-        )
+        if len(data) != len(noise):
+            raise AssertionError("noise and patch sizes differ")
+        # a + b - amount clamped to 0..255, looked up by a + b (at most 255 + 2 * amount), so the
+        # per-byte work runs in C-level loops; the integers are the same.
+        clamp = bytes(min(255, max(0, total - amount)) for total in range(256 + 2 * amount))
+        mixed = bytes(map(clamp.__getitem__, map(add, data, noise)))
         self.image.paste(Image.frombytes("RGB", patch.size, mixed), rect[:2])
         return self._record(name, "noise", rect, amount=amount, grey=grey)
 
@@ -1923,14 +1933,25 @@ class Canvas:
             patch = patch.point(_brightness_table(brightness_percent))
         else:
             width = patch.width
-            for column in range(width):
-                percent = max(
-                    0,
-                    brightness_percent
-                    + (gradient_percent * (2 * column + 1 - width)) // (2 * width),
+            # Each column has its own percent; neighbouring columns usually share one, so a run
+            # of equal percents is scaled as one strip (``point`` is per pixel, so the pixels are
+            # the same as scaling column by column).
+            start, current = 0, None
+            for column in range(width + 1):
+                percent = (
+                    None
+                    if column == width
+                    else max(
+                        0,
+                        brightness_percent
+                        + (gradient_percent * (2 * column + 1 - width)) // (2 * width),
+                    )
                 )
-                strip = patch.crop((column, 0, column + 1, patch.height))
-                patch.paste(strip.point(_brightness_table(percent)), (column, 0))
+                if percent != current:
+                    if current is not None:
+                        strip = patch.crop((start, 0, column, patch.height))
+                        patch.paste(strip.point(_brightness_table(current)), (start, 0))
+                    start, current = column, percent
         self.image.paste(patch, rect[:2])
         return self._record(
             name,
@@ -2008,9 +2029,48 @@ def _brightness_table(percent: int) -> list[int]:
 
 
 def _box_blur_rows(image: Image.Image, radius: int) -> Image.Image:
-    """Horizontal box blur of an RGB image with clamped edges and integer rounding."""
+    """Horizontal box blur of an RGB image with clamped edges and integer rounding.
+
+    Each output pixel is ``(sum of the 2 * radius + 1 pixels around it + radius) // window``,
+    with the row's first and last pixels repeated past its ends. Pillow's own integer image
+    arithmetic does it in C where Pillow has ``ImageMath.lambda_eval`` (10.3 and later); the
+    pure-Python version gives the same bytes elsewhere (a test compares the two)."""
+    if getattr(ImageMath, "lambda_eval", None) is None:  # pragma: no cover - Pillow before 10.3
+        return _box_blur_rows_python(image, radius)
+    return _box_blur_rows_pillow(image, radius)
+
+
+def _box_blur_rows_pillow(image: Image.Image, radius: int) -> Image.Image:
+    """:func:`_box_blur_rows` in 32-bit integer ("I") images: sums of shifted copies of each
+    channel, then ``(sum + radius) // window`` (``/`` on integer images is integer division)."""
     width, height = image.size
     window = 2 * radius + 1
+    planes = []
+    for plane in image.split():
+        wide = Image.new("I", (width + 2 * radius, height))
+        wide.paste(plane.convert("I"), (radius, 0))
+        for column, at in ((0, 0), (width - 1, width + radius)):
+            edge = plane.crop((column, 0, column + 1, height)).convert("I")
+            wide.paste(edge.resize((radius, height), Image.Resampling.NEAREST), (at, 0))
+        total = wide.crop((0, 0, width, height))
+        for shift in range(1, window):
+            total = ImageMath.lambda_eval(
+                lambda a: a["total"] + a["shifted"],
+                total=total,
+                shifted=wide.crop((shift, 0, shift + width, height)),
+            )
+        averaged = ImageMath.lambda_eval(lambda a: (a["total"] + radius) / window, total=total)
+        planes.append(averaged.convert("L"))
+    return Image.merge("RGB", planes)
+
+
+def _box_blur_rows_python(image: Image.Image, radius: int) -> Image.Image:
+    """:func:`_box_blur_rows` in plain Python: running totals, one row and channel at a time."""
+    width, height = image.size
+    window = 2 * radius + 1
+    # (sum + radius) // window for every possible window sum, looked up instead of computed per
+    # pixel; the window sums come from running totals. Same integers, done in C-level loops.
+    divide = bytes((total + radius) // window for total in range(255 * window + 1)).__getitem__
     data = image.tobytes()
     out = bytearray(len(data))
     stride = width * 3
@@ -2018,10 +2078,10 @@ def _box_blur_rows(image: Image.Image, radius: int) -> Image.Image:
         row = data[y * stride : (y + 1) * stride]
         for channel in range(3):
             values = row[channel::3]
-            padded = [values[0]] * radius + list(values) + [values[-1]] * radius
+            padded = values[:1] * radius + values + values[-1:] * radius
             total = list(accumulate(padded, initial=0))
             out[y * stride + channel : (y + 1) * stride : 3] = bytes(
-                (total[i + window] - total[i] + radius) // window for i in range(width)
+                map(divide, map(sub, total[window:], total))
             )
     return Image.frombytes("RGB", image.size, bytes(out))
 
@@ -2135,15 +2195,43 @@ def encode_png(image: Image.Image) -> bytes:
     """
     if image.mode != "RGB":
         image = image.convert("RGB")
-    buffer = io.BytesIO()
-    image.save(buffer, "PNG", **_PNG_SAVE)
-    data = buffer.getvalue()
+    data = _deflate_png(image)
     _check_png(data)
     # The API's size limits (280 to 1568 pixels a side, the area range): checked on the exact
     # bytes that would be written, so a rejected image never reaches the disk.
     validate_image_asset(
         {"type": "image", "format": "png", "data_base64": base64.b64encode(data).decode("ascii")}
     )
+    return data
+
+
+# Pillow's PNG bytes for an RGB image, remembered for the life of the process. Encoding at
+# compress_level 9 is most of the time a builder spends, and builders encode the same picture more
+# than once (to check that two pictures differ, then to write it). The encoder is deterministic, so
+# a picture with the same size and pixels under the same settings gets the bytes it got before;
+# only the deflate step is skipped, and encode_png still checks the chunks and the API limits on
+# every call. Bounded, oldest first out, so a long run cannot grow it without limit.
+_DEFLATED: dict[tuple[Any, ...], bytes] = {}
+_DEFLATED_MAX = 64
+
+
+def _deflate_png(image: Image.Image) -> bytes:
+    raw = image.tobytes()
+    key = (
+        image.size,
+        hashlib.sha256(raw).digest(),
+        tuple(sorted(_PNG_SAVE.items())),
+        PIL.__version__,
+        features.version("zlib"),
+    )
+    data = _DEFLATED.get(key)
+    if data is None:
+        buffer = io.BytesIO()
+        image.save(buffer, "PNG", **_PNG_SAVE)
+        data = buffer.getvalue()
+        if len(_DEFLATED) >= _DEFLATED_MAX:
+            del _DEFLATED[next(iter(_DEFLATED))]
+        _DEFLATED[key] = data
     return data
 
 

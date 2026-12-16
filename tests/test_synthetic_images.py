@@ -791,6 +791,115 @@ def test_a_lighting_gradient_runs_left_to_right_around_the_brightness():
     assert c.image.getpixel((100, 5)) == (200, 200, 200)
 
 
+# -- the fast paths give the bytes of the plain ones -------------------------------------------
+# The blur, noise, gradient lighting, random stream and PNG encoding were made faster for the
+# rebuild tests (each image builder runs many times in a suite). These pin the faster code to the
+# straightforward definitions, on images with random pixels, so a change in either is caught.
+
+
+def random_rgb(width, height, seed):
+    return Image.frombytes("RGB", (width, height), si.Rng(seed).bytes(width * height * 3))
+
+
+def reference_noise(image, rng, amount, grey):
+    """The per-byte definition of Canvas.noise on the whole image."""
+    count = image.width * image.height
+    table = bytes(b % (2 * amount + 1) for b in range(256))
+    if grey:
+        single = rng.bytes(count).translate(table)
+        noise = bytearray(3 * count)
+        noise[0::3] = noise[1::3] = noise[2::3] = single
+    else:
+        noise = rng.bytes(3 * count).translate(table)
+    data = image.tobytes()
+    return bytes(min(255, max(0, a + b - amount)) for a, b in zip(data, noise, strict=True))
+
+
+def reference_gradient(image, brightness_percent, gradient_percent):
+    """Canvas.lighting's gradient, one column at a time."""
+    width = image.width
+    out = image.copy()
+    for column in range(width):
+        percent = max(
+            0, brightness_percent + (gradient_percent * (2 * column + 1 - width)) // (2 * width)
+        )
+        strip = out.crop((column, 0, column + 1, out.height))
+        out.paste(strip.point(si._brightness_table(percent)), (column, 0))
+    return out.tobytes()
+
+
+def test_the_pillow_box_blur_matches_the_python_one_for_every_radius():
+    rng = si.Rng(426)
+    for radius in range(1, 21):
+        for _ in range(3):
+            image = random_rgb(rng.between(1, 45), rng.between(1, 12), rng.u64())
+            fast = si._box_blur_rows_pillow(image, radius).tobytes()
+            assert fast == si._box_blur_rows_python(image, radius).tobytes(), radius
+    edge = Image.new("RGB", (5, 2), (255, 255, 255))
+    edge.putpixel((0, 0), (0, 0, 0))
+    # x 0: (0 * 21 + 255 * 20 + 20) // 41 = 124, the missing left neighbours repeat x 0
+    assert si._box_blur_rows_pillow(edge, 20).getpixel((0, 0)) == (124, 124, 124)
+
+
+def test_the_blur_used_by_canvas_is_the_pillow_one_and_gives_the_python_bytes():
+    c = si.Canvas(W, H, seed=7)
+    c.image = random_rgb(W, H, 7)
+    expected = c.image.copy()
+    for _ in range(2):  # the two passes Canvas.blur makes
+        expected = si._box_blur_rows_python(expected, 3).transpose(Image.Transpose.TRANSPOSE)
+    c.blur(3)
+    assert c.image.tobytes() == expected.tobytes()
+
+
+@pytest.mark.parametrize("grey", [True, False])
+@pytest.mark.parametrize("amount", [1, 5, 64, 127])
+def test_noise_matches_its_per_byte_definition(amount, grey):
+    c = si.Canvas(W, H, seed=amount)
+    c.image = random_rgb(W, H, amount + 1)
+    expected = reference_noise(c.image, si.Rng(amount), amount, grey)
+    c.noise(amount, grey=grey)
+    assert c.image.tobytes() == expected
+
+
+@pytest.mark.parametrize(
+    ("brightness", "gradient", "width"),
+    [(100, 40, 100), (60, 300, 7), (5, -250, 300), (150, 1, 300), (0, 90, 33)],
+)
+def test_a_lighting_gradient_matches_scaling_column_by_column(brightness, gradient, width):
+    c = si.Canvas(W, H)
+    c.image = random_rgb(W, H, width)
+    expected = reference_gradient(c.image.crop((0, 0, width, H)), brightness, gradient)
+    c.lighting(brightness, gradient_percent=gradient, region=(0, 0, width, H))
+    assert c.image.crop((0, 0, width, H)).tobytes() == expected
+
+
+def test_stream_bytes_are_successive_u64_words_and_leave_the_same_state():
+    for count in (0, 1, 7, 8, 9, 64, 1001):
+        fast, slow = si.Rng(count), si.Rng(count)
+        words = b"".join(slow.u64().to_bytes(8, "little") for _ in range(-(-count // 8)))
+        assert fast.bytes(count) == words[:count]
+        assert fast.u64() == slow.u64()
+
+
+def test_a_repeated_encoding_gives_the_encoder_bytes_and_the_cache_stays_bounded():
+    image = random_rgb(W, H, 3)
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", **si._PNG_SAVE)
+    assert si.encode_png(image) == buffer.getvalue()
+    assert si.encode_png(image.copy()) == buffer.getvalue()  # same pixels, remembered bytes
+    other = image.copy()
+    other.putpixel((0, 0), tuple(255 - v for v in image.getpixel((0, 0))))
+    assert png_pixels(si.encode_png(other)) == other.tobytes()
+    for seed in range(si._DEFLATED_MAX + 5):
+        si.encode_png(Image.new("RGB", (W, H), (seed, 0, 0)))
+    assert len(si._DEFLATED) <= si._DEFLATED_MAX
+
+
+def png_pixels(data):
+    with Image.open(io.BytesIO(data)) as decoded:
+        return decoded.convert("RGB").tobytes()
+
+
 @pytest.mark.parametrize(
     ("side", "fraction", "expected"),
     [
