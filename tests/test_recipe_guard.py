@@ -2196,9 +2196,9 @@ _UNREADABLE_CITATIONS = {
     "acceptance-criterion": ("the acceptance criterion also asks for it", "acceptance criteria"),
     "review-round": ("after its first review round", "review round"),
     "fix-round": ("in the recipe's first fix round", "review round"),
-    "unpublished-recipe-number": ("Rule 11 (recipe 99 lineage)", "not published"),
+    "unpublished-recipe-number": ("Rule 11 (recipe 998 lineage)", "not published"),
     "unpublished-recipe-link": ("see ../99-not-a-recipe/ for the shape", "not published"),
-    "unpublished-recipe-100": ("the recipe 100 pattern", "not published"),
+    "unpublished-recipe-three-digit": ("the recipe 999 pattern", "not published"),
     "unpublished-recipe-100-link": ("see ../100-not-a-recipe/ for the shape", "not published"),
     "published-number-wrong-slug": ("see ../30-not-a-real-slug/ for the shape", "not published"),
     "rule-of-an-absolute-path": ("rule 4 of /etc/hosts", "house rule"),
@@ -2303,8 +2303,8 @@ _CITATION_VOCABULARY_PAIRS = {
         "see ../../recipes/30-wrong-slug/",
         "see ../../recipes/30-citation-verification/README.md",
     ),
-    "recipe-number-list": ("recipes 30 and 99", "recipes 28 and 30"),
-    "recipe-comma-list": ("recipes 28, 30, and 99", "recipes 28, 30, and 36"),
+    "recipe-number-list": ("recipes 30 and 998", "recipes 28 and 30"),
+    "recipe-comma-list": ("recipes 28, 30, and 998", "recipes 28, 30, and 36"),
     "multiple-rule-target": (
         "rules 4 and 5 of docs/missing.md",
         "rules 4 and 5 of docs/glossary.md",
@@ -2468,17 +2468,29 @@ def test_rule_n_of_license_is_pinned_bare_does_not_qualify_but_a_code_span_does(
 @pytest.mark.parametrize(
     "text,numbers",
     [
-        ("recipes 30 and 99", [99]),
-        ("recipes 99 and 30", [99]),
-        ("recipes 30, 99, and 100", [99, 100]),
-        ("recipes 99 or 100", [99, 100]),
-        ("recipes 30 & 99", [99]),
+        ("recipes 30 and 998", [998]),
+        ("recipes 998 and 30", [998]),
+        ("recipes 30, 998, and 999", [998, 999]),
+        ("recipes 998 or 999", [998, 999]),
+        ("recipes 30 & 998", [998]),
     ],
 )
 def test_citation_recipe_lists_check_every_number(text, numbers):
     hits = _citation_hits(text, "prose")
     assert len(hits) == len(numbers), hits
     assert all(any(f"recipe {number} " in hit for hit in hits) for number in numbers), hits
+
+
+# The citation cases above use 998 and 999 as recipe numbers that will never be published. They
+# used to use 99 and 100, which broke as soon as those recipes landed. The catalog lists every
+# recipe a folder can publish, so a number outside it can never become published.
+UNPUBLISHABLE_RECIPE_NUMBERS = frozenset({998, 999})
+
+
+def test_unpublishable_example_numbers_are_outside_the_catalog():
+    catalog_numbers = {int(r["slug"].split("-", 1)[0]) for r in CATALOG["recipes"]}
+    assert not UNPUBLISHABLE_RECIPE_NUMBERS & catalog_numbers
+    assert not UNPUBLISHABLE_RECIPE_NUMBERS & PUBLISHED_NUMBERS
 
 
 @pytest.mark.parametrize(
@@ -2590,10 +2602,10 @@ _CITATION_NO_LOOSENING_PAIRS = {
     "arabic-wave": ("wave ٣", 'the fixture says "wave ٣"'),
     "fullwidth-rule": ("rule ６", "rule ６ of docs/glossary.md"),
     "arabic-rule": ("rule ٦", "rule ٦ of docs/glossary.md"),
-    "fullwidth-recipe": ("recipe ９９", "recipe ３０"),
-    "arabic-recipe": ("recipe ٩٩", "recipe ٣٠"),
-    "mixed-fullwidth-list": ("recipes 30 and ９９", "recipes 30 and ２８"),
-    "mixed-arabic-list": ("recipes 30 and ٩٩", "recipes 30 and ٢٨"),
+    "fullwidth-recipe": ("recipe ９９８", "recipe ３０"),
+    "arabic-recipe": ("recipe ٩٩٨", "recipe ٣٠"),
+    "mixed-fullwidth-list": ("recipes 30 and ９９８", "recipes 30 and ２８"),
+    "mixed-arabic-list": ("recipes 30 and ٩٩٨", "recipes 30 and ٢٨"),
     "unicode-batch-input": ("batch ３", "process batch ３ of ５"),
     "bare-slug-period": ("see ../99-not-a-recipe.", "see ../30-citation-verification."),
     "bare-slug-backticks": ("see `../99-not-a-recipe`", "see `../30-citation-verification`"),
@@ -2795,7 +2807,7 @@ def test_citation_publication_inventory_is_a_frozen_module_snapshot(monkeypatch)
     # Scanning a file/cell must use the snapshot instead of iterating the catalog again.
     monkeypatch.setitem(globals(), "PUBLISHED", None)
     assert _citation_hits("recipe 30 and ../30-citation-verification/", "prose") == []
-    assert _citation_hits("recipe 99 and ../99-missing/", "prose")
+    assert _citation_hits("recipe 998 and ../99-missing/", "prose")
     assert RECIPE_SLUG_LINK.groups == 1
 
 
@@ -2865,7 +2877,7 @@ def test_a_recipe_that_cites_an_unpublished_recipe_fails_where_a_published_one_p
     published = "Same shape as [recipe 30](../30-citation-verification/)."
     _append_cell(folder, "markdown", published)
     assert _recipe_citation_hits(folder) == []
-    _append_cell(folder, "markdown", "Rule 11 (recipe 99 lineage).", cell_id="lineage")
+    _append_cell(folder, "markdown", "Rule 11 (recipe 998 lineage).", cell_id="lineage")
     hits = _recipe_citation_hits(folder)
     assert any("not published" in h and "lineage" in h for h in hits), hits
 
