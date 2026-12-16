@@ -19,7 +19,7 @@
 **100 notebook recipes for typed decisions with Jev, covering text and images, starting from a first `Choice` question.**
 
 <!-- catalog:progress:start -->
-![Recipes: 75 of 100 published](https://img.shields.io/badge/Recipes-75%20of%20100%20published-F386A1?style=flat-square&labelColor=1E1E1E) ![Status: in progress](https://img.shields.io/badge/Status-in%20progress-E551BA?style=flat-square&labelColor=1E1E1E) ![Categories: 15](https://img.shields.io/badge/Categories-15-F386A1?style=flat-square&labelColor=1E1E1E) ![Levels: 5](https://img.shields.io/badge/Levels-5-F386A1?style=flat-square&labelColor=1E1E1E)
+![Recipes: 77 of 100 published](https://img.shields.io/badge/Recipes-77%20of%20100%20published-F386A1?style=flat-square&labelColor=1E1E1E) ![Status: in progress](https://img.shields.io/badge/Status-in%20progress-E551BA?style=flat-square&labelColor=1E1E1E) ![Categories: 15](https://img.shields.io/badge/Categories-15-F386A1?style=flat-square&labelColor=1E1E1E) ![Levels: 5](https://img.shields.io/badge/Levels-5-F386A1?style=flat-square&labelColor=1E1E1E)
 <!-- catalog:progress:end -->
 ![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-F386A1?style=flat-square&labelColor=1E1E1E) [![License: MIT](https://img.shields.io/badge/License-MIT-64748B?style=flat-square&labelColor=1E1E1E)](LICENSE)
 
@@ -324,8 +324,8 @@ Stateful workflows, provenance, adversarial cases, model calibration, or several
 | 95 | **AI livestream overlay verification**<br>Compare gameplay frames and recorded agent state with displayed strategy, phase, and action overlays to flag unsupported status claims in a simulated livestream review. | Multimodal & long context | `Noul` | Coming soon · [#409](https://github.com/Jev-Engineering/cookbook/issues/409) |
 | 96 | **Multilingual visual instruction verification**<br>Classify whether synthetic drawings of signage support instructions across languages, comparing pinned Jev 1.13 and 1.14 versions on identical labeled tasks with an uncertain outcome. | Multimodal & long context | `Choice` | Coming soon · [#438](https://github.com/Jev-Engineering/cookbook/issues/438) |
 | 97 | **Photo-based equipment troubleshooting**<br>Combine a photographed symptom, equipment model information, and a long troubleshooting manual to select candidate diagnostic checks from a supplied catalog for simulated review. | Multimodal & long context | `Choice` | Coming soon · [#439](https://github.com/Jev-Engineering/cookbook/issues/439) |
-| 99 | **Historical screenshot sequence analysis**<br>Check candidate state transitions against a long sequence of screenshots and textual test logs so Python can identify the earliest supported visible transition associated with a defect. | Multimodal & long context | `Noul` | Coming soon · [#440](https://github.com/Jev-Engineering/cookbook/issues/440) |
-| 100 | **Multimodal agent handoff verification**<br>Classify a reported agent result and independently check its claims against screenshots and tool records before deterministic policy permits a simulated handoff or requests review. | Multimodal & long context | `Choice` + `Noul` | Coming soon · [#441](https://github.com/Jev-Engineering/cookbook/issues/441) |
+| 99 | **Historical screenshot sequence analysis**<br>Check candidate state transitions against a long sequence of screenshots and textual test logs so Python can identify the earliest supported visible transition associated with a defect. | Multimodal & long context | `Noul` | [Open notebook](recipes/99-historical-screenshot-sequence-analysis/notebook.ipynb) |
+| 100 | **Multimodal agent handoff verification**<br>Classify a reported agent result and independently check its claims against screenshots and tool records before deterministic policy permits a simulated handoff or requests review. | Multimodal & long context | `Choice` + `Noul` | [Open notebook](recipes/100-multimodal-agent-handoff-verification/notebook.ipynb) |
 
 #### Multimodal level 5 · Expert
 
