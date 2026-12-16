@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "sites": {
+    "helpers.dispatch": 2
+  },
+  "not_side_effects": {
+    "RequestSession": "Caches typed answers and counts backend attempts only; does not write a review queue, action log, store or simulator."
+  }
+}
