@@ -20,14 +20,20 @@ The arithmetic, for a run that has nothing wrong with its notebook (seconds):
     total             480-525
 
 The job running the suite (``.github/workflows/ci.yml``, ``test``) is killed at its
-``timeout-minutes`` (35, 2100 s). ``SUITE_SECONDS`` is the room reserved for everything else in
-that job, set from a measurement: on 40 green ``Tests`` jobs (both Python versions, the 20 latest
-completed ``ci.yml`` runs of ``main``, 2026-11-23 to 2026-11-24: 45362482014, 45353978518,
-45339006617, 45331038848, 45325473338, 45312755626, 45297265734, 45292659298, 45286323114,
-45278896910, 45273047052, 45269922191, 45264123735, 45260332723, 45247056990, 45243951827,
-45227786640, 45224571272, 45208293006, 45194692135), the whole job, set-up and install included,
-took 609 to 1104 s (``MEASURED_JOB_SECONDS``). The reserve is that maximum plus about 22%, 1350 s,
-so no guard here may exceed what is left, 750 s; the largest (525) leaves 225 s. When the suite grows past the reserve,
+``timeout-minutes`` (65, 3900 s). ``SUITE_SECONDS`` is the room reserved for everything else in
+that job. On 2026-11-24, 40 green ``Tests`` jobs of ``main`` took 609 to 1104 s. By 2026-12-16
+the same job had outgrown the 35 minutes it had then: on the 100 latest ``ci.yml`` runs, 2026-12-15
+to 2026-12-16, 24 ``Tests`` jobs were killed at that limit before pytest finished, on ``main`` and
+on pull requests alike, while the 96 green ones took 779 to 2046 s. The killed jobs set the
+measurement. Two complete runs of the suite (jobs 153003837876 and 153639663806) spent 430 and
+437 s after the test file ``recipes/62-visual-regression-detection/tests/test_quantity_words.py``.
+On the killed jobs 153611773758 (py3.10) and 153611773444 (py3.14), of PR #810, pytest reached that
+file after 2047 and 1972 s, behind 35 and 39 s of set-up, so those jobs needed about 2519 and 2448
+s in all. The longest, rounded up, is an estimated whole job of up to 2520 s
+(``MEASURED_JOB_SECONDS``). The reserve is that plus about 22%, 3075 s, so no guard here may exceed
+what is left, 825 s; the largest (525) leaves 300 s. Runner speed varies a lot (the same suite took
+about 1830 s on one runner and about 2500 s on another), so re-measure from green jobs once they
+run under the longer limit. When the suite grows past the reserve,
 raise ``MEASURED_JOB_SECONDS`` and ``SUITE_SECONDS`` from a new measurement and, if a guard then no
 longer fits, the job's ``timeout-minutes``: never shorten a guard below what the tool may
 legitimately take.
@@ -70,8 +76,8 @@ QUICK_START = "Kernel died before replying"
 WARM_UP_SECONDS = 30
 QUICK_START_SECONDS = 15
 SLACK_SECONDS = 30
-MEASURED_JOB_SECONDS = 1104  # longest of the 40 Tests jobs measured above (45353978518, py3.14)
-SUITE_SECONDS = 1350  # MEASURED_JOB_SECONDS 1104 s, plus about 22%
+MEASURED_JOB_SECONDS = 2520  # estimated whole job, from the killed jobs measured above (#810)
+SUITE_SECONDS = 3075  # MEASURED_JOB_SECONDS 2520 s, plus about 22%
 
 WINDOWS_SOAK_WORKFLOW = REPO / ".github" / "workflows" / "windows-soak.yml"
 WINDOWS_SOAK_JOB = "soak"
