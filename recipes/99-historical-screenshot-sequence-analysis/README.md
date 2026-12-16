@@ -1,0 +1,79 @@
+# Historical screenshot sequence analysis
+
+**Recipe 99** · Level 4 (Advanced) · Decision type: `Noul`
+
+Check candidate state transitions against a long sequence of screenshots and textual test logs so Python can identify the earliest supported visible transition associated with a defect.
+
+## What it teaches
+
+How to find where a reported defect first became visible in a recorded interface test run. The run left twelve explicitly timestamped screenshots and a long test log. Python reads every screen change the app logged, takes the two screenshots that bracket each one, and asks Jev two independent `Noul` propositions per candidate in one request: the two screenshots show that change, and a note in the log ties the change to the ticket's problem. Python owns everything else: the timestamps and their order, the bracketing, a certainty gate chosen on `validation`, the earliest supported transition (with `jev_cookbook.frames.earliest_transition`, so an undetermined earlier candidate is a [review](../../docs/glossary.md#review), never skipped), and what each candidate was checked against beside a simulated finding or review item.
+
+The logs are generated at 24,000 to 118,000 characters, and the size of every request is counted in characters and UTF-8 bytes, never in tokens. The backend sets `long_context=True`, which sends the experimental long-context header in a live run only ([S11](https://docs.typesafe.ai/models)). The fixtures cover a screen that appeared late or never, a note written long after its change with other changes logged in between, a note about the same tap that describes another problem, and runs where two changes are both supported and only the earlier is the origin.
+
+## Run it offline
+
+From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds
+scikit-learn, which the `Tests` jobs install and a recipe's `helpers.py` may use):
+
+```bash
+python -m jev_cookbook.fixtures validate recipes/99-historical-screenshot-sequence-analysis
+python tools/execute_notebook.py recipes/99-historical-screenshot-sequence-analysis
+pytest recipes/99-historical-screenshot-sequence-analysis
+```
+
+The notebook runs from this folder with no network and no API key, replaying `fixtures/` and reading the images in `assets/`. `build_fixtures.py` draws those images and writes `assets-manifest.json`, which records where each came from, its licence and what it is attested not to be ([docs/fixtures.md](../../docs/fixtures.md#image-provenance-manifest)); [docs/vision.md](../../docs/vision.md) covers loading timestamped frames.
+
+The images were drawn under the notebook constraints pin (the install in the paragraph below). The PNG bytes are part of the replay key of each request that carries a picture, so after a change to the drawing run `python build_fixtures.py --overwrite-assets` under that pin ([docs/synthetic-images.md](../../docs/synthetic-images.md#byte-stability-and-regeneration)).
+
+Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
+`Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
+3.14; `nbclient` and `ipykernel` are core dependencies, so this alone is enough to execute the
+notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does not run; see
+[docs/recipe-template.md](../../docs/recipe-template.md) step 6).
+
+## Switch to live
+
+Live calls are opt-in and change nothing but the backend. Install the SDK
+(`pip install -e ".[live]"`) and set `TYPESAFE_API_KEY`, `JEV_COOKBOOK_LIVE=1` and
+`JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
+of this repository), or record answers with the recorder described in
+[docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
+and always runs offline.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **21** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=21` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
+
+## What was and was not measured
+
+- **Mode:** synthetic (offline replay of hand-written answers about drawn images). Not measured live.
+- **Model, capture date:** not applicable while every answer is synthetic.
+- **N:** 10 `validation` runs and 10 `test` runs, three candidates and six propositions each; one demo run is not scored.
+
+A recorded recipe states the model version the API returned, the capture date and N for every number
+it reports, here and in the notebook.
+
+The offline run replays synthetic answers written for this recipe, about images drawn for it, so its numbers check that the pipeline works. Request sizes are characters and UTF-8 bytes, which are not tokens; tokens, latency and cost are not measured, and a character count or an offline run does not show a long-context inference. Six of each run's twelve screenshots are sent; the other six are never seen, so a change that happened between two unsent screenshots is not found. The set is one invented shop app, three kinds of defect and three logged changes per run; it does not cover real screenshots, real test logs or adversarial text.
+
+## Pull request rules
+
+This recipe's pull request changes only `recipes/99-historical-screenshot-sequence-analysis/`. The root `README.md` is generated; per
+the generated-README exception in
+[CONTRIBUTING.md](../../CONTRIBUTING.md#the-generated-readme-exception), a designated integration
+worker regenerates it **inside this same pull request**, after this branch is handed over, by
+updating against current `main` and running `tools/render_catalog.py`; it is never regenerated by
+a separate pull request, and this recipe's own builder never runs the renderer. While this recipe
+remains unpublished and that integration step has not yet run, `Catalog (README is current)` is
+expected to be red on its pull request, which is not a defect to fix here; once the catalog is
+regenerated for it, the check turns green and stays that way. No sentence anywhere in this
+folder states or implies Jev's real quality, latency, or cost: every number above is a synthetic
+pipeline check. The full contract is
+[CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+## Sources
+
+- S02: [TypeSafe AI: Primitives (Questions)](https://docs.typesafe.ai/primitives)
+- S03: [TypeSafe AI: Confidence](https://docs.typesafe.ai/confidence)
+- S09: [TypeSafe AI: Images](https://docs.typesafe.ai/images)
+- S11: [TypeSafe AI: Models and long context](https://docs.typesafe.ai/models)
+- S12: [TypeSafe AI: Jev 1.14 release](https://typesafe.ai/blog/jev-1-14)
