@@ -20,20 +20,28 @@ The arithmetic, for a run that has nothing wrong with its notebook (seconds):
     total             480-525
 
 The job running the suite (``.github/workflows/ci.yml``, ``test``) is killed at its
-``timeout-minutes`` (65, 3900 s). ``SUITE_SECONDS`` is the room reserved for everything else in
+``timeout-minutes`` (70, 4200 s). ``SUITE_SECONDS`` is the room reserved for everything else in
 that job. On 2026-11-24, 40 green ``Tests`` jobs of ``main`` took 609 to 1104 s. By 2026-12-16
 the same job had outgrown the 35 minutes it had then: on the 100 latest ``ci.yml`` runs, 2026-12-15
 to 2026-12-16, 24 ``Tests`` jobs were killed at that limit before pytest finished, on ``main`` and
-on pull requests alike, while the 96 green ones took 779 to 2046 s. The killed jobs set the
-measurement. Two complete runs of the suite (jobs 153003837876 and 153639663806) spent 430 and
-437 s after the test file ``recipes/62-visual-regression-detection/tests/test_quantity_words.py``.
-On the killed jobs 153611773758 (py3.10) and 153611773444 (py3.14), of PR #810, pytest reached that
-file after 2047 and 1972 s, behind 35 and 39 s of set-up, so those jobs needed about 2519 and 2448
-s in all. The longest, rounded up, is an estimated whole job of up to 2520 s
-(``MEASURED_JOB_SECONDS``). The reserve is that plus about 22%, 3075 s, so no guard here may exceed
-what is left, 825 s; the largest (525) leaves 300 s. Runner speed varies a lot (the same suite took
-about 1830 s on one runner and about 2500 s on another), so re-measure from green jobs once they
-run under the longer limit. When the suite grows past the reserve,
+on pull requests alike, while the green ones took 779 to 2046 s. The killed jobs set the
+measurement, as an estimate. The killed jobs 153611773758 (py3.10) and 153611773444 (py3.14), of
+PR #810, took 56 and 59 s from job start to pytest's session header, then 2047 and 1973 s to the
+test file ``recipes/61-screenshot-error-state-recognition/tests/test_quantity_words.py`` (the
+py3.10 job was killed in recipe 62's tests just after it). Two complete runs (jobs 153639663806,
+py3.10, and 153003837876, py3.14) took 1339 and 1340 s to the same file, then 452 and 445 s to
+pytest's summary line and about 3 s more. The killed runners were about 1.5 times slower all the
+way to that file, so their remaining tests are scaled by the same ratio (691 and 655 s), which
+puts those jobs at about 2797 and 2689 s in all. Since then recipe 74 was published: the three
+fixture-contract tests (``tests/test_fixture_force_byte_contract.py``,
+``tests/test_fixture_provenance_overwrite.py`` and ``tests/test_fixture_overwrite_contract.py``)
+took 1346 s of the py3.10 job for the 17 recipes that then held image assets, about 80 s each, and
+recipe 74 is the 18th. That gives an estimated whole job of up to 2880 s
+(``MEASURED_JOB_SECONDS``). The reserve is that plus about 22%, 3515 s, so no guard here may exceed
+what is left, 685 s; the largest (525) leaves 160 s. Runner speed varies a lot (the same suite took
+about 1830 s on one runner and an estimated 2800 s on another), and each recipe with image assets adds
+to the three fixture-contract tests, so re-measure from green jobs once they run under the longer
+limit. When the suite grows past the reserve,
 raise ``MEASURED_JOB_SECONDS`` and ``SUITE_SECONDS`` from a new measurement and, if a guard then no
 longer fits, the job's ``timeout-minutes``: never shorten a guard below what the tool may
 legitimately take.
@@ -76,8 +84,8 @@ QUICK_START = "Kernel died before replying"
 WARM_UP_SECONDS = 30
 QUICK_START_SECONDS = 15
 SLACK_SECONDS = 30
-MEASURED_JOB_SECONDS = 2520  # estimated whole job, from the killed jobs measured above (#810)
-SUITE_SECONDS = 3075  # MEASURED_JOB_SECONDS 2520 s, plus about 22%
+MEASURED_JOB_SECONDS = 2880  # estimated whole job, from the killed jobs measured above (#810)
+SUITE_SECONDS = 3515  # MEASURED_JOB_SECONDS 2880 s, plus about 22%
 
 WINDOWS_SOAK_WORKFLOW = REPO / ".github" / "workflows" / "windows-soak.yml"
 WINDOWS_SOAK_JOB = "soak"
