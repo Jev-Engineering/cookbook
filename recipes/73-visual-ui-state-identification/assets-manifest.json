@@ -1,0 +1,977 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/component-d01.png",
+      "sha256": "0aaab253b2050f30e02b3f158811e9ca493d2a4ea5165549eb15696924c97b40",
+      "format": "PNG",
+      "width": 729,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "error",
+        "label": "SAVE",
+        "width": 170,
+        "condition": "plain",
+        "dx": 2,
+        "dy": 7,
+        "seed": 50
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'SAVE', 170 pixels wide, drawn in the 'error' state on a plain panel with a narrow margin (seed 50); the 198x76 crop is scaled up to 729x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t01.png",
+      "sha256": "744ed573aae1c16c39a6c22572450a1bead16ee702dfb3d18d96241b7d2285e9",
+      "format": "PNG",
+      "width": 596,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "selected",
+        "label": "SHARE",
+        "width": 170,
+        "condition": "panel",
+        "dx": 8,
+        "dy": -3,
+        "seed": 31
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'SHARE', 170 pixels wide, drawn in the 'selected' state on a tinted panel with a wide margin and part of a neighbouring button (seed 31); the 230x108 crop is scaled up to 596x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t02.png",
+      "sha256": "7a8022984800715dff4e64364bae1306aa25f18922e79830ee50656b536cdee9",
+      "format": "PNG",
+      "width": 933,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "disabled",
+        "label": "SAVE",
+        "width": 160,
+        "condition": "tight",
+        "dx": -11,
+        "dy": 1,
+        "seed": 32
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'SAVE', 160 pixels wide, drawn in the 'disabled' state cropped to its own edge, with no margin (seed 32); the 160x48 crop is scaled up to 933x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t03.png",
+      "sha256": "dba86f104a13ec55c3a9fd1061a30c671c95b0c287dad2b582fd26a50ac07eec",
+      "format": "PNG",
+      "width": 729,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "active",
+        "label": "SEND",
+        "width": 170,
+        "condition": "plain",
+        "dx": -1,
+        "dy": -2,
+        "seed": 33
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'SEND', 170 pixels wide, drawn in the 'active' state on a plain panel with a narrow margin (seed 33); the 198x76 crop is scaled up to 729x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t04.png",
+      "sha256": "9abdc4773eccb8ce27cd81897eb8c3c0d235fb7d34d5fb03a29e81e84667ea55",
+      "format": "PNG",
+      "width": 766,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "hovered",
+        "label": "APPLY",
+        "width": 180,
+        "condition": "plain",
+        "dx": 2,
+        "dy": -2,
+        "seed": 34
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'APPLY', 180 pixels wide, drawn in the 'hovered' state on a plain panel with a narrow margin (seed 34); the 208x76 crop is scaled up to 766x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t05.png",
+      "sha256": "add72e358c53f2d5cf85744a0316f73394b46189653ac26110cb81e513df71c6",
+      "format": "PNG",
+      "width": 570,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "error",
+        "label": "LOGIN",
+        "width": 160,
+        "condition": "panel",
+        "dx": 8,
+        "dy": -7,
+        "seed": 35
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'LOGIN', 160 pixels wide, drawn in the 'error' state on a tinted panel with a wide margin and part of a neighbouring button (seed 35); the 220x108 crop is scaled up to 570x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t06.png",
+      "sha256": "28afb3688429fc936cce2939c242cd7955cead57b4ba835801b40e5c742390cc",
+      "format": "PNG",
+      "width": 544,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "active",
+        "label": "NEXT",
+        "width": 150,
+        "condition": "panel",
+        "dx": 9,
+        "dy": -8,
+        "seed": 36
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'NEXT', 150 pixels wide, drawn in the 'active' state on a tinted panel with a wide margin and part of a neighbouring button (seed 36); the 210x108 crop is scaled up to 544x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t07.png",
+      "sha256": "fdb9b6ab1a3f88d0d5a3e65db159d34700d27cb5cfc4efeabbdae4ebdf035779",
+      "format": "PNG",
+      "width": 992,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "hovered",
+        "label": "CLOSE",
+        "width": 170,
+        "condition": "tight",
+        "dx": 0,
+        "dy": -2,
+        "seed": 37
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'CLOSE', 170 pixels wide, drawn in the 'hovered' state cropped to its own edge, with no margin (seed 37); the 170x48 crop is scaled up to 992x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t08.png",
+      "sha256": "25a3c1b5ff64869e167945ec64d2385c42d92fc2056a02d7808b2b1d592ab28e",
+      "format": "PNG",
+      "width": 729,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "selected",
+        "label": "PRINT",
+        "width": 170,
+        "condition": "plain",
+        "dx": 0,
+        "dy": 7,
+        "seed": 38
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'PRINT', 170 pixels wide, drawn in the 'selected' state on a plain panel with a narrow margin (seed 38); the 198x76 crop is scaled up to 729x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t09.png",
+      "sha256": "72d7b10af74814d7264e9788d2ed31d3a3ecd93c0157bfd95e9074b9f248e7c9",
+      "format": "PNG",
+      "width": 570,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "default",
+        "label": "OPEN",
+        "width": 160,
+        "condition": "panel",
+        "dx": 7,
+        "dy": -4,
+        "seed": 39
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'OPEN', 160 pixels wide, drawn in the 'default' state on a tinted panel with a wide margin and part of a neighbouring button (seed 39); the 220x108 crop is scaled up to 570x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t10.png",
+      "sha256": "13383954ed634917291236ee097aa88aa57da0a661bb1fe813c242dbbe5af38a",
+      "format": "PNG",
+      "width": 933,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "loading",
+        "label": "SYNC",
+        "width": 160,
+        "condition": "tight",
+        "dx": 11,
+        "dy": -7,
+        "seed": 40
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'SYNC', 160 pixels wide, drawn in the 'loading' state cropped to its own edge, with no margin (seed 40); the 160x48 crop is scaled up to 933x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t11.png",
+      "sha256": "9de85da82e21f7c61ec1f5d91e3573eb95a691f79ea67eb904b785200edc3af5",
+      "format": "PNG",
+      "width": 656,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "focused",
+        "label": "EDIT",
+        "width": 150,
+        "condition": "plain",
+        "dx": 1,
+        "dy": 7,
+        "seed": 41
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'EDIT', 150 pixels wide, drawn in the 'focused' state on a plain panel with a narrow margin (seed 41); the 178x76 crop is scaled up to 656x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t12.png",
+      "sha256": "8a11bdc0895e9c242ec6eb77e582e5b704724b06e7a47132b163939a3f95fc7c",
+      "format": "PNG",
+      "width": 1108,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "error",
+        "label": "RENAME",
+        "width": 190,
+        "condition": "tight",
+        "dx": 1,
+        "dy": 2,
+        "seed": 42
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'RENAME', 190 pixels wide, drawn in the 'error' state cropped to its own edge, with no margin (seed 42); the 190x48 crop is scaled up to 1108x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t13.png",
+      "sha256": "d73e1f860f7538227a1a47fa11ef1ba6e0123a161f9926e8ab3fd3027eb48ecc",
+      "format": "PNG",
+      "width": 544,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "disabled",
+        "label": "COPY",
+        "width": 150,
+        "condition": "panel",
+        "dx": -2,
+        "dy": 8,
+        "seed": 43
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'COPY', 150 pixels wide, drawn in the 'disabled' state on a tinted panel with a wide margin and part of a neighbouring button (seed 43); the 210x108 crop is scaled up to 544x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t14.png",
+      "sha256": "d1e0fbc8c19326bdcbff349ea959f5bf0d9a3cc2e50447522051fa2ce651bf72",
+      "format": "PNG",
+      "width": 875,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "active",
+        "label": "MOVE",
+        "width": 150,
+        "condition": "tight",
+        "dx": -6,
+        "dy": -2,
+        "seed": 44
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'MOVE', 150 pixels wide, drawn in the 'active' state cropped to its own edge, with no margin (seed 44); the 150x48 crop is scaled up to 875x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t15.png",
+      "sha256": "9ff669003d20c7de88c2e9a37f848524c74009792907525b4eaaf1ec06895e4c",
+      "format": "PNG",
+      "width": 544,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "hovered",
+        "label": "UNDO",
+        "width": 150,
+        "condition": "panel",
+        "dx": -11,
+        "dy": 4,
+        "seed": 45
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'UNDO', 150 pixels wide, drawn in the 'hovered' state on a tinted panel with a wide margin and part of a neighbouring button (seed 45); the 210x108 crop is scaled up to 544x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-t16.png",
+      "sha256": "a64f6a92cdfea33489ba67b7f7faf0cfa7242fc0f6a193ad082b3f50d44d78b9",
+      "format": "PNG",
+      "width": 875,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "selected",
+        "label": "TAG",
+        "width": 150,
+        "condition": "tight",
+        "dx": 6,
+        "dy": -6,
+        "seed": 46
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'TAG', 150 pixels wide, drawn in the 'selected' state cropped to its own edge, with no margin (seed 46); the 150x48 crop is scaled up to 875x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v01.png",
+      "sha256": "ffe736c28600ee6eda4ee90d30161773b23958b5fc3083f13ecb51baac982cad",
+      "format": "PNG",
+      "width": 693,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "selected",
+        "label": "SAVE",
+        "width": 160,
+        "condition": "plain",
+        "dx": 1,
+        "dy": -4,
+        "seed": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'SAVE', 160 pixels wide, drawn in the 'selected' state on a plain panel with a narrow margin (seed 11); the 188x76 crop is scaled up to 693x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v02.png",
+      "sha256": "d23c716c9792429044d22f6bd3415409c63f157a283346e69fda81d770fac589",
+      "format": "PNG",
+      "width": 596,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "disabled",
+        "label": "SEND",
+        "width": 170,
+        "condition": "panel",
+        "dx": 11,
+        "dy": 5,
+        "seed": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'SEND', 170 pixels wide, drawn in the 'disabled' state on a tinted panel with a wide margin and part of a neighbouring button (seed 12); the 230x108 crop is scaled up to 596x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v03.png",
+      "sha256": "1b98693a8904007aee6b853d5b98e8043a8e474ed2ea0a86513bb2f038a28b10",
+      "format": "PNG",
+      "width": 766,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "active",
+        "label": "APPLY",
+        "width": 180,
+        "condition": "plain",
+        "dx": 8,
+        "dy": -8,
+        "seed": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'APPLY', 180 pixels wide, drawn in the 'active' state on a plain panel with a narrow margin (seed 13); the 208x76 crop is scaled up to 766x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v04.png",
+      "sha256": "e6d805035959e499fe907c90c51fe1c849c7c6a7d524c0feb67a99c96e3ab37b",
+      "format": "PNG",
+      "width": 875,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "hovered",
+        "label": "NEXT",
+        "width": 150,
+        "condition": "tight",
+        "dx": 1,
+        "dy": -7,
+        "seed": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'NEXT', 150 pixels wide, drawn in the 'hovered' state cropped to its own edge, with no margin (seed 14); the 150x48 crop is scaled up to 875x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v05.png",
+      "sha256": "4555f75c8f0a9666576e6141ebfb2a9beabbe234e1d5bbc82ca640693252f81d",
+      "format": "PNG",
+      "width": 840,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "error",
+        "label": "SUBMIT",
+        "width": 200,
+        "condition": "plain",
+        "dx": 4,
+        "dy": -3,
+        "seed": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'SUBMIT', 200 pixels wide, drawn in the 'error' state on a plain panel with a narrow margin (seed 15); the 228x76 crop is scaled up to 840x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v06.png",
+      "sha256": "1c34ecbbf684d17bf3f4c8d86709970dcc41b75138316a6652915a316acef0c8",
+      "format": "PNG",
+      "width": 570,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "hovered",
+        "label": "OPEN",
+        "width": 160,
+        "condition": "panel",
+        "dx": 8,
+        "dy": -3,
+        "seed": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'OPEN', 160 pixels wide, drawn in the 'hovered' state on a tinted panel with a wide margin and part of a neighbouring button (seed 16); the 220x108 crop is scaled up to 570x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v07.png",
+      "sha256": "ca1c5618e80a81fe203fe32dd89a9b1233ce984e4697df2ceaa675199ae7a6f4",
+      "format": "PNG",
+      "width": 992,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "active",
+        "label": "CLOSE",
+        "width": 170,
+        "condition": "tight",
+        "dx": -8,
+        "dy": -5,
+        "seed": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'CLOSE', 170 pixels wide, drawn in the 'active' state cropped to its own edge, with no margin (seed 17); the 170x48 crop is scaled up to 992x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v08.png",
+      "sha256": "8cd352f05bba0d81ad37eca185718c877069b354d392be7860d1517dffe48eea",
+      "format": "PNG",
+      "width": 1108,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "selected",
+        "label": "FILTER",
+        "width": 190,
+        "condition": "tight",
+        "dx": 8,
+        "dy": -2,
+        "seed": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'FILTER', 190 pixels wide, drawn in the 'selected' state cropped to its own edge, with no margin (seed 18); the 190x48 crop is scaled up to 1108x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v09.png",
+      "sha256": "3df434e3b4baec18cdcdb396ee0c3f96a9b13c6029228905e96bc57c56166674",
+      "format": "PNG",
+      "width": 729,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "default",
+        "label": "SAVE",
+        "width": 170,
+        "condition": "plain",
+        "dx": -1,
+        "dy": 5,
+        "seed": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'SAVE', 170 pixels wide, drawn in the 'default' state on a plain panel with a narrow margin (seed 19); the 198x76 crop is scaled up to 729x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v10.png",
+      "sha256": "e1b441f84b950b19e0ad1ff1e00ddc05cfb254fb662a6ec4090da661367fdaac",
+      "format": "PNG",
+      "width": 840,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "loading",
+        "label": "UPLOAD",
+        "width": 200,
+        "condition": "plain",
+        "dx": 7,
+        "dy": 7,
+        "seed": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'UPLOAD', 200 pixels wide, drawn in the 'loading' state on a plain panel with a narrow margin (seed 20); the 228x76 crop is scaled up to 840x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v11.png",
+      "sha256": "4a3b80224521e58df7d2249d47f39f739a03786681695b74a69e6d2899457160",
+      "format": "PNG",
+      "width": 933,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "error",
+        "label": "RESET",
+        "width": 160,
+        "condition": "tight",
+        "dx": 6,
+        "dy": 4,
+        "seed": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'RESET', 160 pixels wide, drawn in the 'error' state cropped to its own edge, with no margin (seed 21); the 160x48 crop is scaled up to 933x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v12.png",
+      "sha256": "d70d88abf701cf2f193148f0adad5b32d63b54e45327b63d2254a784b85cf4f5",
+      "format": "PNG",
+      "width": 766,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "disabled",
+        "label": "DELETE",
+        "width": 180,
+        "condition": "plain",
+        "dx": 9,
+        "dy": 5,
+        "seed": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'DELETE', 180 pixels wide, drawn in the 'disabled' state on a plain panel with a narrow margin (seed 22); the 208x76 crop is scaled up to 766x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v13.png",
+      "sha256": "9d85700c3046bd5860a64ccdb87d57aa5bcda8c2bf13ed30cd9db2d1061147b6",
+      "format": "PNG",
+      "width": 648,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "focused",
+        "label": "SEARCH",
+        "width": 190,
+        "condition": "panel",
+        "dx": 4,
+        "dy": 3,
+        "seed": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'SEARCH', 190 pixels wide, drawn in the 'focused' state on a tinted panel with a wide margin and part of a neighbouring button (seed 23); the 250x108 crop is scaled up to 648x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/component-v14.png",
+      "sha256": "4b07232384a8128df4a9a21a38a29f52d46107f9698ec3f26e0b778e7135f403",
+      "format": "PNG",
+      "width": 803,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "hovered",
+        "label": "EXPORT",
+        "width": 190,
+        "condition": "plain",
+        "dx": -4,
+        "dy": -8,
+        "seed": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented interface button labelled 'EXPORT', 190 pixels wide, drawn in the 'hovered' state on a plain panel with a narrow margin (seed 24); the 218x76 crop is scaled up to 803x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/example-active.png",
+      "sha256": "51d80f213e07ff72fe2375e6ad29abc130c5cf9a7242a8f764d4858bbde9ab71",
+      "format": "PNG",
+      "width": 766,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "active",
+        "label": "BUTTON",
+        "width": 180,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "The example image of the 'active' state: an invented interface button labelled 'BUTTON' on a plain panel; the 208x76 crop is scaled up to 766x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/example-disabled.png",
+      "sha256": "1753b793e989f04efb218cc76144c84dd4596e3b1cbfcea07a16676bf4eb5e69",
+      "format": "PNG",
+      "width": 766,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "disabled",
+        "label": "BUTTON",
+        "width": 180,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "The example image of the 'disabled' state: an invented interface button labelled 'BUTTON' on a plain panel; the 208x76 crop is scaled up to 766x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/example-error.png",
+      "sha256": "7d52044ce3eb8b35ca4d5a44c735601e6504fc86940fffe1aa2271dcc05a96fd",
+      "format": "PNG",
+      "width": 766,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "error",
+        "label": "BUTTON",
+        "width": 180,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "The example image of the 'error' state: an invented interface button labelled 'BUTTON' on a plain panel; the 208x76 crop is scaled up to 766x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/example-hovered.png",
+      "sha256": "9abc74bcd12f7e381316db7003acddff18bbb588378836409e41dcea1caabefd",
+      "format": "PNG",
+      "width": 766,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "hovered",
+        "label": "BUTTON",
+        "width": 180,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "The example image of the 'hovered' state: an invented interface button labelled 'BUTTON' on a plain panel; the 208x76 crop is scaled up to 766x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/example-selected.png",
+      "sha256": "10cd2396822c0d50b3bf7aead37f8dd0b051e3963c5ccfd44c60ca0a85aac171",
+      "format": "PNG",
+      "width": 766,
+      "height": 280,
+      "origin": "generated",
+      "generator": "helpers.py:render_crop",
+      "parameters": {
+        "state": "selected",
+        "label": "BUTTON",
+        "width": 180,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "The example image of the 'selected' state: an invented interface button labelled 'BUTTON' on a plain panel; the 208x76 crop is scaled up to 766x280.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
