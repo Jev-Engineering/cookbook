@@ -1,0 +1,34 @@
+[
+  {
+    "id": "broad",
+    "choice": "Which next support route fits the message?",
+    "criteria": {
+      "documentation": "The request asks for a published explanation or a self-service instruction.",
+      "specialist": "The request needs account investigation, a private change, or investigation of a malfunction.",
+      "needs_review": "There is no clear single support route, including unrelated or ambiguous requests."
+    },
+    "single": "The message contains one actionable support request.",
+    "score": "How much relevant evidence does the message provide?",
+    "rubric": [
+      "No relevant support information.",
+      "A relevant topic is named but the desired help is incomplete.",
+      "A specific request and useful supporting context are stated."
+    ]
+  },
+  {
+    "id": "boundary",
+    "choice": "Which support route addresses the requested help, rather than a keyword in the message?",
+    "criteria": {
+      "documentation": "A general explanation or instruction the sender can follow without private account changes; a broken help page belongs to specialist.",
+      "specialist": "A private account change, account-specific investigation, or reported malfunction; a general policy question belongs to documentation.",
+      "needs_review": "Missing intent, conflicting routes in unrelated requests, or an off-topic message prevents one route."
+    },
+    "single": "The message states a single actionable support intent, rather than several unrelated requests or quoted instructions.",
+    "score": "How completely does the sender state the requested help and observable context?",
+    "rubric": [
+      "Neither actionable intent nor useful context is stated.",
+      "An intent or context is present, but a necessary detail remains unspecified.",
+      "Both the requested help and enough observable context to choose a route are stated."
+    ]
+  }
+]
