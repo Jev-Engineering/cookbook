@@ -102,7 +102,7 @@ def test_the_disagreement_task_has_two_passages():
     assert len(task.fields["passages"]) == 2
     _states(
         NOTEBOOK,
-        "then two passages about the same pair that disagree",
+        "and last two passages about another pair that disagree",
         "`v11-disagree` has two evidence passages",
         "Composing the two passage-level answers",
     )
