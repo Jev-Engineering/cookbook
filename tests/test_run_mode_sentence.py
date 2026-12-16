@@ -20,6 +20,11 @@ stream output: a figure's title and a rich display are not read.
   #233 was filed for, in the variants found so far. They are literal strings, so the same claim in
   other words passes.
 
+Recipe 50 is the one notebook whose recorded or live run would still print the pipeline-check
+label, on its two replay-only backends, its harness-wide lines and its leak check (its own
+``setup-md`` says so). The committed run is synthetic, so the checks above hold; committing a
+recorded run of it would turn them red and needs a narrow exception here first.
+
 The selection label's sentence names no split (read, not checked): it is true of every line that
 carries the label, including the queue counts and previews in recipes 02, 10, 15, 25, 26 and 31 that
 span ``demo`` and ``validation`` or both scored splits (review 2 of PR #317, M1).
@@ -52,8 +57,8 @@ Labelling (#326), checked in a synthetic or scripted run of every carrying noteb
 4. A matrix ``MATRIX_START`` matches, one printed as a nested list or a numpy array whose first row
    starts ``[[`` and a digit, has the pipeline-check label on that row, on a heading directly above
    it, or on its line of class names or a heading above that. A heading is a line that ends in a
-   colon; a line of class names starts with ``[`` and a quote. Today that is recipes 14, 18 and 47
-   only. Known misses: every other printed matrix, an aligned table or ``name  [1, 0]`` rows, which
+   colon; a line of class names starts with ``[`` and a quote. Today that is recipes 14, 18, 43,
+   45, 47 and 48 only. Known misses: every other printed matrix, an aligned table or ``name  [1, 0]`` rows, which
    is what the other carrying notebooks that print one use (nothing here checks the headings,
    column lines or rows of those), and a labelled line that ends in a colon but is not the matrix's
    heading.
