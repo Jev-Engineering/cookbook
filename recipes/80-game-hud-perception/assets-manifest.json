@@ -1,0 +1,890 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/hud-d01.png",
+      "sha256": "242fdc8230f8550bcb8c4461b49f9e54efd727579eee0414155d5572ccc22f0f",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE",
+          "PARRY"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 51
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE, PARRY (seed 51).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-d02.png",
+      "sha256": "21bd16eeabc141db0ed57fd825bd4e4ad95cc252a36623a5024bd848bf90581d",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "MAP",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 52
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 52).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-t01.png",
+      "sha256": "2c7f8b50df80b4f5d2220f4c879edc1d223ae6e51b89f7489583fe109a83ed93",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "VOLLEY",
+          "JAB",
+          "BRACE"
+        ],
+        "energy": 1,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 31
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards VOLLEY, JAB, BRACE (seed 31).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-t02.png",
+      "sha256": "de887b75ea30d74a2c037713dc9317e54b1acadc13b6451e192ba29bc67ae504",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 2,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 32
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 32).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-t03.png",
+      "sha256": "29c8268b9e972bd8da1f0ad279cdc69a475078d531b4c82547a60b0837413798",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 33
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 33).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-t04.png",
+      "sha256": "9a8505eb33f10886d48775f2926fd698dceae904cf1e929226a6e701381e4669",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 11"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 34
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 34).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-t05.png",
+      "sha256": "830321a1a69bc78460108a19f33214a54fcfee2e7d80f41c50c60bcaf9f1079e",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "SURGE",
+          "JAB",
+          "BRACE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 35
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, SURGE, JAB, BRACE (seed 35).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-t06.png",
+      "sha256": "168c7aaacc9ea067d58066a3bc242b4c9109e900cc0d0ebb19fb5dad5012b138",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": "PARRY",
+        "cover": null,
+        "seed": 36
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 36).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-t07.png",
+      "sha256": "475754e708836c0380f08705ad86360bec484857219c3692503d32629b539ec0",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": null,
+        "potion": true,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 37
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 37).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-t08.png",
+      "sha256": "ab16c705e4c90a85ce2e82bbf606feb875a4d085f93d04891948f9ed5f7ebde6",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "MAP",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 38
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 38).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-t09.png",
+      "sha256": "9d78a2620ee38405875bfa2ee1c801f23edf1386fd57dac5f197444d86e972c9",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "SURGE",
+          "PARRY",
+          "JAB"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": "card_0",
+        "seed": 39
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards SURGE, PARRY, JAB (seed 39).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-t10.png",
+      "sha256": "d3ed0d60d23c304707203e139c09a8a7b9194e2195f2194ec1677b41af362cb2",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 6",
+          "ATTACK 10"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 40
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 40).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-t11.png",
+      "sha256": "085a124476ca8e51a4e17ec0e2ceb33628efcc4cca449db9451559f7d7d8bcac",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [],
+        "relic": null,
+        "cover": null,
+        "seed": 41
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 41).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-t12.png",
+      "sha256": "a743d2328f5616638cead4bf2e6e80ad4d609b704fda1611f7388257d38d28ae",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "BRACE",
+          "VOLLEY",
+          "JAB"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 42
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards BRACE, VOLLEY, JAB (seed 42).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-v01.png",
+      "sha256": "ea6971209069f720647ae733305b4323e12af5dc169d55482078ee5231fc01a1",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "SURGE",
+          "BRACE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, SURGE, BRACE (seed 11).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-v02.png",
+      "sha256": "07c18268ab22851726a076a89e45f179abe2a55e1c01ace7ca3b5c3f0f41d852",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 12).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-v03.png",
+      "sha256": "51be387bc6031b70b0c05c2447842011180d40d0c6a86be1b6798d3b43dd76de",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 13).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-v04.png",
+      "sha256": "4c61ae23793314c69b9efe6989cb5209128cd019525d7d6aba0dfb93498cf9d2",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "BLOCK 6",
+          "ATTACK 9"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 14).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-v05.png",
+      "sha256": "66599363f75d329e8afc09e6b3828118c0cfc957f57f35b64b294c33b7a4af3d",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "SURGE",
+          "JAB",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards SURGE, JAB, SURGE (seed 15).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-v06.png",
+      "sha256": "7bafdffae4b1ee5fb75c78c00a625364459e21e42cb09ac04bde2174e16491f9",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 16).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-v07.png",
+      "sha256": "13059e70c2fcdd366eeb67d1f8987234d9ca6cfba40a7a4d94180b0b0c61ce11",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": null,
+        "potion": true,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 17).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-v08.png",
+      "sha256": "cab72e1efa9de02dd2ba2e94886d238ac9d662c50c59511a416fe5bbeb2d99d4",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "MAP",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 18).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-v09.png",
+      "sha256": "fc8633b1c4dc4954a166494ad812c700ae7a51b4a897db28ef359ee2016c482f",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "BRACE",
+          "SURGE",
+          "VOLLEY"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": "card_1",
+        "seed": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards BRACE, SURGE, VOLLEY (seed 19).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-v10.png",
+      "sha256": "0e9732e1f9a51fa238ec04b7f940020164f1ad01084f79f9084d177a3fc4732a",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 5",
+          "ATTACK 8"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 20).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-v11.png",
+      "sha256": "6e428468d619ffa5eb33a779e9309b3130cef2d49339580cdcde560057f11984",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "BRACE",
+          "SURGE"
+        ],
+        "energy": 3,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [],
+        "relic": null,
+        "cover": null,
+        "seed": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, BRACE, SURGE (seed 21).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/hud-v12.png",
+      "sha256": "621635b29e3ac3c6659c251e000d3ab0c4c57c2986666734295319292417c87e",
+      "format": "PNG",
+      "width": 800,
+      "height": 450,
+      "origin": "generated",
+      "generator": "build_fixtures.py:hud_screen",
+      "parameters": {
+        "hand": [
+          "JAB",
+          "VOLLEY",
+          "PARRY"
+        ],
+        "energy": 2,
+        "potion": false,
+        "button": "END TURN",
+        "intents": [
+          "ATTACK 7"
+        ],
+        "relic": null,
+        "cover": null,
+        "seed": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented deck-building game HUD with cards JAB, VOLLEY, PARRY (seed 22).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
