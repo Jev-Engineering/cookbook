@@ -1,0 +1,1175 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/example-gebim-compact.png",
+      "sha256": "8ed41632f5329a9f70200762c4d3bc02808007901a7e131623639d313a22a7cb",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "spiky",
+        "colour": "teal",
+        "flower": "none",
+        "pairs": 2,
+        "hidden": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The compact labeled example of the invented appearance group GEBIM: a potted plant with 2 pairs of teal spiky leaves and no flower, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/example-gebim-tall.png",
+      "sha256": "019717bb026210d8b2e2aae1f9525c4045215dcf439b10d78e9490778e4e5248",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "spiky",
+        "colour": "teal",
+        "flower": "none",
+        "pairs": 4,
+        "hidden": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The tall labeled example of the invented appearance group GEBIM: a potted plant with 4 pairs of teal spiky leaves and no flower, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/example-ragos-compact.png",
+      "sha256": "dd8c362da87d5ac57f428b939ef1ae43c2207ab91909076230a556d24a53d2e2",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "pink",
+        "pairs": 2,
+        "hidden": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The compact labeled example of the invented appearance group RAGOS: a potted plant with 2 pairs of green round leaves and a pink flower, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/example-ragos-tall.png",
+      "sha256": "8bb547b8691e65c36d60c686c3306daf61726302558c6fcf0e5cf9d240123707",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "pink",
+        "pairs": 4,
+        "hidden": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The tall labeled example of the invented appearance group RAGOS: a potted plant with 4 pairs of green round leaves and a pink flower, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/example-rizox-compact.png",
+      "sha256": "f7033a9dfd78d7e6443e6f83208a5cf9f521d87242b5aea04615daddf7306e4d",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "amber",
+        "pairs": 2,
+        "hidden": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The compact labeled example of the invented appearance group RIZOX: a potted plant with 2 pairs of green round leaves and an amber flower, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/example-rizox-tall.png",
+      "sha256": "8fbd8878259cdd2682b3e4aef389a6ba62155d5cd49d847d2de268e2534da260",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "amber",
+        "pairs": 4,
+        "hidden": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The tall labeled example of the invented appearance group RIZOX: a potted plant with 4 pairs of green round leaves and an amber flower, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/example-rolan-compact.png",
+      "sha256": "2a23b64c2985efd572001a74fc79657fa23ba8615f39244851de4f39377d2092",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "narrow",
+        "colour": "purple",
+        "flower": "amber",
+        "pairs": 2,
+        "hidden": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The compact labeled example of the invented appearance group ROLAN: a potted plant with 2 pairs of purple narrow leaves and an amber flower, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/example-rolan-tall.png",
+      "sha256": "af16f0ab4cd88e505343fa4c24ad99ece9d0fe89855de6cb786199b80dd2cd46",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "narrow",
+        "colour": "purple",
+        "flower": "amber",
+        "pairs": 4,
+        "hidden": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The tall labeled example of the invented appearance group ROLAN: a potted plant with 4 pairs of purple narrow leaves and an amber flower, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-d01.png",
+      "sha256": "c40be0a7daef4f27e062740044ee179a845156faacf74023552c91934958c353",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "amber",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "dim",
+        "dx": 7,
+        "dy": -2,
+        "seed": 50,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of green round leaves and an amber flower, drawn under 'dim' conditions (seed 50).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t01.png",
+      "sha256": "c931d024b50fbcf516daebaa267b4d4c5d4adc35377decfc524f31623a634865",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "pink",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "far",
+        "dx": -15,
+        "dy": 3,
+        "seed": 31,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of green round leaves and a pink flower, drawn under 'far' conditions (seed 31).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t02.png",
+      "sha256": "88a957c69f61c6420b23ea6403dfb6bc85a57000b468eba31983360316398467",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "amber",
+        "pairs": 4,
+        "hidden": null,
+        "condition": "studio",
+        "dx": -19,
+        "dy": -14,
+        "seed": 32,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 4 pairs of green round leaves and an amber flower, drawn under 'studio' conditions (seed 32).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t03.png",
+      "sha256": "3a38bdddbe944a54a8656b7b97df4d49da30a5ed5d4e18e7bc9f54ad55bcac88",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "spiky",
+        "colour": "teal",
+        "flower": "none",
+        "pairs": 4,
+        "hidden": null,
+        "condition": "noisy",
+        "dx": -14,
+        "dy": 7,
+        "seed": 33,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 4 pairs of teal spiky leaves and no flower, drawn under 'noisy' conditions (seed 33).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t04.png",
+      "sha256": "67d4a43725ab79b29bfb187421d348beaff0b78b1e7e11e682d503d39c28af44",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "narrow",
+        "colour": "purple",
+        "flower": "amber",
+        "pairs": 2,
+        "hidden": null,
+        "condition": "dim",
+        "dx": -16,
+        "dy": 8,
+        "seed": 34,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 2 pairs of purple narrow leaves and an amber flower, drawn under 'dim' conditions (seed 34).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t05.png",
+      "sha256": "31d1eb3cc6ae2ca22f68bfdbba29ba6410c8afeab60541e8232c465420478ecb",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "spiky",
+        "colour": "teal",
+        "flower": "none",
+        "pairs": 2,
+        "hidden": null,
+        "condition": "studio",
+        "dx": -4,
+        "dy": 15,
+        "seed": 35,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 2 pairs of teal spiky leaves and no flower, drawn under 'studio' conditions (seed 35).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t06.png",
+      "sha256": "117ab1d418078b4889622146837629218f2a60e7b3562ac1fbc67dae66584c1f",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "narrow",
+        "colour": "purple",
+        "flower": "amber",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "far",
+        "dx": 24,
+        "dy": 14,
+        "seed": 36,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of purple narrow leaves and an amber flower, drawn under 'far' conditions (seed 36).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t07.png",
+      "sha256": "fa8e0e00fc3ab67debeec6e272b8f5e47e4443922a7fa2195e59c190184ea49d",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "pink",
+        "pairs": 2,
+        "hidden": null,
+        "condition": "dim",
+        "dx": 19,
+        "dy": 9,
+        "seed": 37,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 2 pairs of green round leaves and a pink flower, drawn under 'dim' conditions (seed 37).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t08.png",
+      "sha256": "60cfe7cf6bf02ac3767981d48a377f58936214b4f09cec10ed04f86003817edd",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "amber",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "noisy",
+        "dx": -15,
+        "dy": -13,
+        "seed": 38,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of green round leaves and an amber flower, drawn under 'noisy' conditions (seed 38).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t09.png",
+      "sha256": "c45e18c6b22ea52aa48aabfd110f142d72485a066a6ecbb31c47ed3bea570d41",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "narrow",
+        "colour": "purple",
+        "flower": "amber",
+        "pairs": 4,
+        "hidden": null,
+        "condition": "studio",
+        "dx": -4,
+        "dy": 10,
+        "seed": 39,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 4 pairs of purple narrow leaves and an amber flower, drawn under 'studio' conditions (seed 39).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t10.png",
+      "sha256": "ead6a69e43d1605bc13b026c884dff97d14d677c1a33bd3815e8cc77a19c2646",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "narrow",
+        "colour": "teal",
+        "flower": "pink",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "studio",
+        "dx": 15,
+        "dy": 7,
+        "seed": 40,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of teal narrow leaves and a pink flower, drawn under 'studio' conditions (seed 40).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t11.png",
+      "sha256": "8df08fb6278414263ac6ca833600415bb858d2bd8b7c49be77f380c396d3bfcc",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "none",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "sill",
+        "dx": 17,
+        "dy": 10,
+        "seed": 41,
+        "plant": false
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented clay pot holding only soil, with no plant in it, drawn under 'sill' conditions (seed 41).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t12.png",
+      "sha256": "b186c57b9092ef2e1a7a15b589660b2eb7cfabb4bffc2583f3d9852899731e09",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "narrow",
+        "colour": "purple",
+        "flower": "pink",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "dim",
+        "dx": 23,
+        "dy": 0,
+        "seed": 42,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of purple narrow leaves and a pink flower, drawn under 'dim' conditions (seed 42).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t13.png",
+      "sha256": "702ebe29db5a4a2acb432ebc1cb002256dbc594727407156ce8820bab2e1057b",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "pink",
+        "pairs": 3,
+        "hidden": "flower",
+        "condition": "dim",
+        "dx": -16,
+        "dy": 0,
+        "seed": 43,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of green round leaves and a pink flower, a white plant label covering its flower, drawn under 'dim' conditions (seed 43).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t14.png",
+      "sha256": "3f0b11d632c0ef17059af2edd30099d91395eda19d966403c6044c7f88a43ff5",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "amber",
+        "pairs": 2,
+        "hidden": "flower",
+        "condition": "far",
+        "dx": -17,
+        "dy": 11,
+        "seed": 44,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 2 pairs of green round leaves and an amber flower, a white plant label covering its flower, drawn under 'far' conditions (seed 44).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t15.png",
+      "sha256": "492bfff0e473899c8d2501697d88bc291f2a99711d2eb3481886b21c566f2baa",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "narrow",
+        "colour": "purple",
+        "flower": "amber",
+        "pairs": 3,
+        "hidden": "flower",
+        "condition": "studio",
+        "dx": 20,
+        "dy": 1,
+        "seed": 45,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of purple narrow leaves and an amber flower, a white plant label covering its flower, drawn under 'studio' conditions (seed 45).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t16.png",
+      "sha256": "180f5eca08f08831a20f7dfbec481c2a557f11b6d95db5aad1b41ac3a34d4020",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "spiky",
+        "colour": "teal",
+        "flower": "none",
+        "pairs": 4,
+        "hidden": null,
+        "condition": "sill",
+        "dx": 21,
+        "dy": 15,
+        "seed": 46,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 4 pairs of teal spiky leaves and no flower, drawn under 'sill' conditions (seed 46).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v01.png",
+      "sha256": "e683188468276dcb635a540fd6d47ded5b8ef59e4d510de2cb7b9f27e9d8cb97",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "pink",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "studio",
+        "dx": -16,
+        "dy": 15,
+        "seed": 11,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of green round leaves and a pink flower, drawn under 'studio' conditions (seed 11).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v02.png",
+      "sha256": "f68cbcdedcf1df77e6c4a0ccde6a480fdb6fffac64cc2437239065fa9fcfd109",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "amber",
+        "pairs": 2,
+        "hidden": null,
+        "condition": "dim",
+        "dx": 5,
+        "dy": -16,
+        "seed": 12,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 2 pairs of green round leaves and an amber flower, drawn under 'dim' conditions (seed 12).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v03.png",
+      "sha256": "0bf57b57621c276a0fb69925e6a4510854f257a9ffe1aa729ae354b7c7beac8a",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "spiky",
+        "colour": "teal",
+        "flower": "none",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "sill",
+        "dx": 20,
+        "dy": -10,
+        "seed": 13,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of teal spiky leaves and no flower, drawn under 'sill' conditions (seed 13).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v04.png",
+      "sha256": "f3dbc4351eb0c59aaf62941d41324a859e33b3268169e16ff4a597b244882192",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "narrow",
+        "colour": "purple",
+        "flower": "amber",
+        "pairs": 4,
+        "hidden": null,
+        "condition": "far",
+        "dx": 2,
+        "dy": -16,
+        "seed": 14,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 4 pairs of purple narrow leaves and an amber flower, drawn under 'far' conditions (seed 14).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v05.png",
+      "sha256": "9ad48eac02d5e15418e61879ed4ada521c05d46a07d8d1ad1525fe0568d66630",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "spiky",
+        "colour": "teal",
+        "flower": "none",
+        "pairs": 2,
+        "hidden": null,
+        "condition": "noisy",
+        "dx": -24,
+        "dy": 12,
+        "seed": 15,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 2 pairs of teal spiky leaves and no flower, drawn under 'noisy' conditions (seed 15).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v06.png",
+      "sha256": "2402c05ce85fd635779d9c817f0e68be9c288b747649b1eeb71c8f0cc50177c0",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "narrow",
+        "colour": "purple",
+        "flower": "amber",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "dim",
+        "dx": -1,
+        "dy": -3,
+        "seed": 16,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of purple narrow leaves and an amber flower, drawn under 'dim' conditions (seed 16).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v07.png",
+      "sha256": "20ff6dd8d617d431257593eb0dd9ba80d3cb5805a7e4090889a69e094d797a87",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "pink",
+        "pairs": 4,
+        "hidden": null,
+        "condition": "sill",
+        "dx": 10,
+        "dy": -15,
+        "seed": 17,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 4 pairs of green round leaves and a pink flower, drawn under 'sill' conditions (seed 17).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v08.png",
+      "sha256": "b3e2a2b93bfeaae9d23bf8d80018a4aca1c0a850af536053aecbdda022226887",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "amber",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "far",
+        "dx": -23,
+        "dy": 2,
+        "seed": 18,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of green round leaves and an amber flower, drawn under 'far' conditions (seed 18).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v09.png",
+      "sha256": "61fd7e86516b5b83b578a448a8b4030ecf5d00eb92c0b4c27c784f394bd776f4",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "pink",
+        "pairs": 2,
+        "hidden": null,
+        "condition": "noisy",
+        "dx": -9,
+        "dy": 10,
+        "seed": 19,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 2 pairs of green round leaves and a pink flower, drawn under 'noisy' conditions (seed 19).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v10.png",
+      "sha256": "0fe94371e9854f3ed10552109b1453a3e1c636a93ce0d531f6b8b19251f371bf",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "spiky",
+        "colour": "purple",
+        "flower": "pink",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "studio",
+        "dx": 23,
+        "dy": 1,
+        "seed": 20,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of purple spiky leaves and a pink flower, drawn under 'studio' conditions (seed 20).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v11.png",
+      "sha256": "0be219e11e47253eb79d72730869c53a110f1075452c1f16adbc0015b0f92942",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "none",
+        "pairs": 3,
+        "hidden": null,
+        "condition": "sill",
+        "dx": -8,
+        "dy": -14,
+        "seed": 21,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of green round leaves and no flower, drawn under 'sill' conditions (seed 21).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v12.png",
+      "sha256": "85004a37359f884d1e93e996bfce886245c95cacc39c8320eb40e1b13d7f2f79",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "pink",
+        "pairs": 3,
+        "hidden": "flower",
+        "condition": "studio",
+        "dx": -15,
+        "dy": 11,
+        "seed": 22,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 3 pairs of green round leaves and a pink flower, a white plant label covering its flower, drawn under 'studio' conditions (seed 22).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v13.png",
+      "sha256": "24235ded004d3db99e29e3f36463cce460d330812cf7f804a084802f8ffbf6b2",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "round",
+        "colour": "green",
+        "flower": "amber",
+        "pairs": 2,
+        "hidden": "flower",
+        "condition": "sill",
+        "dx": 18,
+        "dy": 3,
+        "seed": 23,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 2 pairs of green round leaves and an amber flower, a white plant label covering its flower, drawn under 'sill' conditions (seed 23).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v14.png",
+      "sha256": "9083869d6b9f4f01e5216998c772f59b4a540af5fa4ad02484db8dbbb32fe9ab",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_plant",
+      "parameters": {
+        "leaf": "spiky",
+        "colour": "teal",
+        "flower": "none",
+        "pairs": 4,
+        "hidden": "flower",
+        "condition": "dim",
+        "dx": 7,
+        "dy": 3,
+        "seed": 24,
+        "plant": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented potted plant with 4 pairs of teal spiky leaves and no flower, a white plant label covering its flower, drawn under 'dim' conditions (seed 24).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
