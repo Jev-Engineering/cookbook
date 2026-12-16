@@ -119,6 +119,7 @@ COVERED = {
     "69-visual-sku-recognition",
     "77-visual-browser-element-locator",
     "78-signature-and-stamp-localization",
+    "82-reference-guided-object-search",
 }
 
 
