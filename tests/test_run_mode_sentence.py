@@ -18,7 +18,7 @@ stream output: a figure's title and a rich display are not read.
   proves it does);
 * no notebook's markdown, carrying or not, contains one of the ``FORBIDDEN_WORDINGS``: the sentence
   #233 was filed for, in the variants found so far. They are literal strings, so the same claim in
-  other words passes (recipe 50's ``calibrate-md`` still makes one).
+  other words passes.
 
 The selection label's sentence names no split (read, not checked): it is true of every line that
 carries the label, including the queue counts and previews in recipes 02, 10, 15, 25, 26 and 31 that
@@ -101,14 +101,9 @@ SELECTION = "a selection step, not a reported result"
 # must carry the paragraph, which `tools/new_recipe.py` now scaffolds. Remove a name here when
 # that notebook gains the paragraph (the stale-exemption test fails otherwise). 36 was on this
 # list until review 1 of PR #317 (M2): its setup text made exactly the claim #233 removed.
-LEGACY_WITHOUT_THE_PARAGRAPH = {
-    "41-approval-scope-review",
-    "43-failure-recovery-selection",
-    "44-plan-constraint-assessment",
-    "45-memory-reconciliation",
-    "48-document-revision-consistency",
-    "50-model-comparison-and-calibration",
-}
+# #326 gave the last six (41, 43, 44, 45, 48 and 50) the paragraph and their labels, so the list
+# is empty; it stays so a future exemption has to be argued for here.
+LEGACY_WITHOUT_THE_PARAGRAPH: set[str] = set()
 LABEL = re.compile(r"\((a [^()]*, not a [^()]*)\)")
 PROVENANCE = re.compile(r"Mode: offline(?: replay of (\w+) fixtures|, (scripted) backend)")
 
