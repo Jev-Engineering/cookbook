@@ -1,0 +1,2027 @@
+{
+  "069e7fbf910849cf72bea6e3bdfbd359cb5ff46439e721bf6f692152d9fc7b76": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.141304347826087,
+        "probabilities": {
+          "0": 0.010869565217391304,
+          "1": 0.010869565217391304,
+          "2": 0.8043478260869565,
+          "3": 0.17391304347826086
+        },
+        "confidence": 0.7934782608695652,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "116b25187f256fa18aae51cc8ad04604ed43cf7b80ee56cf4d62661f7ece91bc": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8617021276595747,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.0851063829787234,
+          "3": 0.8936170212765957
+        },
+        "confidence": 0.8617021276595744,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "14f41de4a916f4ec181272d5cb696878dd7ff6df3e5398d8b4f6724ae94340ad": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 1.2065217391304348,
+        "probabilities": {
+          "0": 0.010869565217391304,
+          "1": 0.782608695652174,
+          "2": 0.1956521739130435,
+          "3": 0.010869565217391304
+        },
+        "confidence": 0.7717391304347826,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1a525a2f92a0d103b4169118a879ab535952807a4ae07f3b031751f98883ffc2": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.8617021276595747,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.0851063829787234,
+          "3": 0.8936170212765957
+        },
+        "confidence": 0.8617021276595744,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3925a1ba855e9dce03873e19242e73455f1d94f38e64e41906d8c0d2c298b660": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 1.534090909090909,
+        "probabilities": {
+          "0": 0.011363636363636364,
+          "1": 0.45454545454545453,
+          "2": 0.5227272727272727,
+          "3": 0.011363636363636364
+        },
+        "confidence": 0.5113636363636364,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8617021276595747,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.0851063829787234,
+          "3": 0.8936170212765957
+        },
+        "confidence": 0.8617021276595744,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "40d6f8bb8e4d67ac6f60cd6b6c77caae156279fa12ba62d6bc13bf992cff9f29": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 1.2282608695652175,
+        "probabilities": {
+          "0": 0.010869565217391304,
+          "1": 0.7608695652173914,
+          "2": 0.21739130434782608,
+          "3": 0.010869565217391304
+        },
+        "confidence": 0.75,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "459a9e05fdad4e6e65b4d2482a01acc557d180c6f758fe445b8489477fe0c245": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 0.13541666666666666,
+        "probabilities": {
+          "0": 0.8958333333333334,
+          "1": 0.08333333333333333,
+          "2": 0.010416666666666666,
+          "3": 0.010416666666666666
+        },
+        "confidence": 0.8645833333333334,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8617021276595747,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.0851063829787234,
+          "3": 0.8936170212765957
+        },
+        "confidence": 0.8617021276595744,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "482fae4283e2759cdcda384ec9afeec4496e8ac16f6e8d2a3c2a79d5c1da6042": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8617021276595747,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.0851063829787234,
+          "3": 0.8936170212765957
+        },
+        "confidence": 0.8617021276595744,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 0.11458333333333333,
+        "probabilities": {
+          "0": 0.9166666666666666,
+          "1": 0.0625,
+          "2": 0.010416666666666666,
+          "3": 0.010416666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "57590d96d79b457700e01114cf23e3c136068b59fe225fea8409c6bfb29b96f1": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8645833333333335,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.08333333333333333,
+          "3": 0.8958333333333334
+        },
+        "confidence": 0.8645833333333334,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.90625,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.041666666666666664,
+          "3": 0.9375
+        },
+        "confidence": 0.90625,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6aeff3e0381ba01835bbca040151fe1d6603caeaef21af5365434472c434d160": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.510869565217391,
+        "probabilities": {
+          "0": 0.010869565217391304,
+          "1": 0.010869565217391304,
+          "2": 0.43478260869565216,
+          "3": 0.5434782608695652
+        },
+        "confidence": 0.5108695652173914,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6d9f7a97ac32b932130c77196ec0ab5d2ea6d6840c9a72f34c6990e95654c264": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 1.4777777777777779,
+        "probabilities": {
+          "0": 0.011111111111111112,
+          "1": 0.5111111111111111,
+          "2": 0.4666666666666667,
+          "3": 0.011111111111111112
+        },
+        "confidence": 0.5,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6f63891de362e084defc05b7975497ce6f9f2dfbce25f4b41502748e2d36825f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 1.8829787234042554,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.10638297872340426,
+          "2": 0.8723404255319149,
+          "3": 0.010638297872340425
+        },
+        "confidence": 0.8617021276595744,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7ac928690a58c4deed99cc9ab73753f5351c392cb2b08ca643bb0e9e2732e236": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 1.5444444444444445,
+        "probabilities": {
+          "0": 0.011111111111111112,
+          "1": 0.4444444444444444,
+          "2": 0.5333333333333333,
+          "3": 0.011111111111111112
+        },
+        "confidence": 0.5222222222222223,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7cea7a5fb217ee26a412d765358c8d42f139f4073172733f3353fe9ac79b9d32": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.8617021276595747,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.0851063829787234,
+          "3": 0.8936170212765957
+        },
+        "confidence": 0.8617021276595744,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 0.18085106382978722,
+        "probabilities": {
+          "0": 0.851063829787234,
+          "1": 0.1276595744680851,
+          "2": 0.010638297872340425,
+          "3": 0.010638297872340425
+        },
+        "confidence": 0.8191489361702128,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "81d637c9295af8798e145093140a6d56f2241adadfa276d4b6cde3eee58f3035": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.90625,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.041666666666666664,
+          "3": 0.9375
+        },
+        "confidence": 0.90625,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "858ed2706727a3984cd620971d95fb0cb64bf73a76c32823d15b319f60cb561c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.202127659574468,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.7446808510638298,
+          "3": 0.23404255319148937
+        },
+        "confidence": 0.7340425531914894,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.90625,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.041666666666666664,
+          "3": 0.9375
+        },
+        "confidence": 0.90625,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "91550db7608797f535c3fad15eeba32653042de83feb533b98fd285429a0ce80": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 0.13541666666666666,
+        "probabilities": {
+          "0": 0.8958333333333334,
+          "1": 0.08333333333333333,
+          "2": 0.010416666666666666,
+          "3": 0.010416666666666666
+        },
+        "confidence": 0.8645833333333334,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8617021276595747,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.0851063829787234,
+          "3": 0.8936170212765957
+        },
+        "confidence": 0.8617021276595744,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 0.11458333333333333,
+        "probabilities": {
+          "0": 0.9166666666666666,
+          "1": 0.0625,
+          "2": 0.010416666666666666,
+          "3": 0.010416666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "99d7ddef25e0a30da11b939c7e660a31c79c3e808afa33ba75b63fa7875668b4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 0.8804347826086957,
+        "probabilities": {
+          "0": 0.15217391304347827,
+          "1": 0.8260869565217391,
+          "2": 0.010869565217391304,
+          "3": 0.010869565217391304
+        },
+        "confidence": 0.8152173913043478,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "aec6e7c83838ff6849e6d6fa6bb1fd41b69fb705a76a9490d12c2473fefae9d1": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 1.358695652173913,
+        "probabilities": {
+          "0": 0.010869565217391304,
+          "1": 0.6304347826086957,
+          "2": 0.34782608695652173,
+          "3": 0.010869565217391304
+        },
+        "confidence": 0.6195652173913044,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b4a43ad9413fba9c04cc743cac457c800982bf9ebe7cec5584a9b27c9e8aa3ff": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 1.8111111111111111,
+        "probabilities": {
+          "0": 0.011111111111111112,
+          "1": 0.17777777777777778,
+          "2": 0.8,
+          "3": 0.011111111111111112
+        },
+        "confidence": 0.7888888888888889,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.1222222222222222,
+        "probabilities": {
+          "0": 0.011111111111111112,
+          "1": 0.011111111111111112,
+          "2": 0.8222222222222222,
+          "3": 0.15555555555555556
+        },
+        "confidence": 0.8111111111111111,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.166666666666667,
+        "probabilities": {
+          "0": 0.011111111111111112,
+          "1": 0.011111111111111112,
+          "2": 0.7777777777777778,
+          "3": 0.2
+        },
+        "confidence": 0.7666666666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "bcf6af11dda310e2c6fae906a18144ace126d033724a5377931a6b9d1708b3ba": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 1.184782608695652,
+        "probabilities": {
+          "0": 0.010869565217391304,
+          "1": 0.8043478260869565,
+          "2": 0.17391304347826086,
+          "3": 0.010869565217391304
+        },
+        "confidence": 0.7934782608695652,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "bfa47a68567a650abd360672d93d8bd316cd38fb9980bffa6d5291dcf47eba1a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.8369565217391304,
+        "probabilities": {
+          "0": 0.010869565217391304,
+          "1": 0.010869565217391304,
+          "2": 0.10869565217391304,
+          "3": 0.8695652173913043
+        },
+        "confidence": 0.8369565217391304,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 0.15625,
+        "probabilities": {
+          "0": 0.875,
+          "1": 0.10416666666666667,
+          "2": 0.010416666666666666,
+          "3": 0.010416666666666666
+        },
+        "confidence": 0.84375,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.8617021276595747,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.0851063829787234,
+          "3": 0.8936170212765957
+        },
+        "confidence": 0.8617021276595744,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c0505050942de6a0f604fc958eb85a6251f07301cf5f8694345d8b9f3a934b97": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 0.13829787234042554,
+        "probabilities": {
+          "0": 0.8936170212765957,
+          "1": 0.0851063829787234,
+          "2": 0.010638297872340425,
+          "3": 0.010638297872340425
+        },
+        "confidence": 0.8617021276595744,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 0.13541666666666666,
+        "probabilities": {
+          "0": 0.8958333333333334,
+          "1": 0.08333333333333333,
+          "2": 0.010416666666666666,
+          "3": 0.010416666666666666
+        },
+        "confidence": 0.8645833333333334,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 0.13541666666666666,
+        "probabilities": {
+          "0": 0.8958333333333334,
+          "1": 0.08333333333333333,
+          "2": 0.010416666666666666,
+          "3": 0.010416666666666666
+        },
+        "confidence": 0.8645833333333334,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c05af0a87fa55572160f5d5714517ce5725a0bbb9ec96d170dfc4005623cb65e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.117021276595745,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.8297872340425532,
+          "3": 0.14893617021276595
+        },
+        "confidence": 0.8191489361702128,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c42027d971bea18e8197a874936ddd0b37b0fafcaf17afa51f3e3c7f421ec00c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.8617021276595747,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.0851063829787234,
+          "3": 0.8936170212765957
+        },
+        "confidence": 0.8617021276595744,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d398da03c8014228ce1d81b8f256e1b08cea9ccbf4c99b629a800a6db9058942": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.467391304347826,
+        "probabilities": {
+          "0": 0.010869565217391304,
+          "1": 0.010869565217391304,
+          "2": 0.4782608695652174,
+          "3": 0.5
+        },
+        "confidence": 0.46739130434782605,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e6a4b0af469c804ca17e06311446388589455d3fcb8215ae38e02f6fa32d9c8e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "palette": {
+        "type": "score",
+        "score": 2.119565217391304,
+        "probabilities": {
+          "0": 0.010869565217391304,
+          "1": 0.010869565217391304,
+          "2": 0.8260869565217391,
+          "3": 0.15217391304347827
+        },
+        "confidence": 0.8152173913043478,
+        "legend": {
+          "0": "None of the shapes in the illustration is painted in a colour from the moodboard palette: every shape uses a colour the palette does not have.",
+          "1": "Most of the shape area in the illustration is painted in colours the moodboard palette does not have, and palette colours cover only the smaller part.",
+          "2": "Most of the shape area in the illustration is painted in moodboard palette colours, and a colour the palette does not have covers the smaller part, as an accent.",
+          "3": "Every shape in the illustration is painted in a colour from the moodboard palette, in any proportion and any arrangement."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "surface": {
+        "type": "score",
+        "score": 2.882978723404255,
+        "probabilities": {
+          "0": 0.010638297872340425,
+          "1": 0.010638297872340425,
+          "2": 0.06382978723404255,
+          "3": 0.9148936170212766
+        },
+        "confidence": 0.8829787234042553,
+        "legend": {
+          "0": "Outline strokes or grain are on every shape in the illustration, so none of the shapes reads as the clean flat fill the moodboard tile shows.",
+          "1": "Several shapes in the illustration have outline strokes or grain on them, and some clean flat fills can still be seen.",
+          "2": "The shapes in the illustration are clean flat fills except one, which has an outline stroke or a patch of grain.",
+          "3": "Every shape in the illustration is a clean flat fill with no outline stroke, grain, hatching or shading, like the shapes in the moodboard tile."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "shapes": {
+        "type": "score",
+        "score": 2.8854166666666665,
+        "probabilities": {
+          "0": 0.010416666666666666,
+          "1": 0.010416666666666666,
+          "2": 0.0625,
+          "3": 0.9166666666666666
+        },
+        "confidence": 0.8854166666666666,
+        "legend": {
+          "0": "Every shape in the illustration is angular, with straight edges meeting at sharp corners, such as a triangle or a diamond; none is a rounded form like those in the moodboard tile.",
+          "1": "Most shapes in the illustration are angular, with straight edges meeting at sharp corners, and rounded forms like those in the moodboard tile are the smaller part.",
+          "2": "Most shapes in the illustration are rounded forms like those in the moodboard tile, such as circles and pills, and angular shapes with sharp corners are the smaller part.",
+          "3": "Every shape in the illustration is a rounded form like those in the moodboard tile, such as a circle or a pill, with no sharp corner."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}

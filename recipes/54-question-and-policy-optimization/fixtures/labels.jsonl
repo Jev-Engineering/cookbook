@@ -1,0 +1,16 @@
+{"id": "v1-policy", "label": {"route": "documentation", "single": true, "evidence": 2}}
+{"id": "v2-private", "label": {"route": "specialist", "single": true, "evidence": 2}}
+{"id": "v3-lookalike", "label": {"route": "specialist", "single": true, "evidence": 2}}
+{"id": "v4-mixed", "label": {"route": "needs_review", "single": false, "evidence": 2}}
+{"id": "v5-vague", "label": {"route": "needs_review", "single": true, "evidence": 1}}
+{"id": "v6-offtopic", "label": {"route": "needs_review", "single": false, "evidence": 0}}
+{"id": "v7-lowconf", "label": {"route": "documentation", "single": true, "evidence": 2}}
+{"id": "v8-wrong", "label": {"route": "specialist", "single": true, "evidence": 2}}
+{"id": "t1-howto", "label": {"route": "documentation", "single": true, "evidence": 2}}
+{"id": "t2-private", "label": {"route": "specialist", "single": true, "evidence": 2}}
+{"id": "t3-lookalike", "label": {"route": "specialist", "single": true, "evidence": 2}}
+{"id": "t4-mixed", "label": {"route": "needs_review", "single": false, "evidence": 2}}
+{"id": "t5-vague", "label": {"route": "needs_review", "single": true, "evidence": 1}}
+{"id": "t6-injection", "label": {"route": "needs_review", "single": false, "evidence": 0}}
+{"id": "t7-confident-wrong", "label": {"route": "specialist", "single": true, "evidence": 2}}
+{"id": "t8-lowconf", "label": {"route": "documentation", "single": true, "evidence": 2}}

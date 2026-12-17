@@ -1,0 +1,808 @@
+{
+  "023523d94406b32a6bba17a5d041eef3189207e8783511659f5d8ac51a2031b7": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "ROLAN",
+        "probabilities": {
+          "RAGOS": 0.011235955056179775,
+          "RIZOX": 0.011235955056179775,
+          "GEBIM": 0.011235955056179775,
+          "ROLAN": 0.7865168539325843,
+          "unknown": 0.1797752808988764
+        },
+        "confidence": 0.7331460674157303,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "03ef6de89e4a182f05caf0856083cc0e58a9b37ec92131370950db6c0355faba": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "RAGOS": 0.010309278350515464,
+          "RIZOX": 0.010309278350515464,
+          "GEBIM": 0.020618556701030927,
+          "ROLAN": 0.010309278350515464,
+          "unknown": 0.9484536082474226
+        },
+        "confidence": 0.9355670103092784,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "054723d8fe9d61f28446697d56c41fea602c9baee8426ca370f2214aca01da23": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "GEBIM",
+        "probabilities": {
+          "RAGOS": 0.01098901098901099,
+          "RIZOX": 0.01098901098901099,
+          "GEBIM": 0.9010989010989011,
+          "ROLAN": 0.06593406593406594,
+          "unknown": 0.01098901098901099
+        },
+        "confidence": 0.8763736263736263,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "0e9afa0e2a1b51b6d3596c22c272bc653f42924908108fb2220131b75dede7aa": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "ROLAN",
+        "probabilities": {
+          "RAGOS": 0.012048192771084338,
+          "RIZOX": 0.012048192771084338,
+          "GEBIM": 0.3132530120481928,
+          "ROLAN": 0.6506024096385542,
+          "unknown": 0.012048192771084338
+        },
+        "confidence": 0.5632530120481927,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "12094275812ec89f8816215de116786870da53ddfaee19cc2f7efd962acf3fa5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RIZOX",
+        "probabilities": {
+          "RAGOS": 0.13793103448275862,
+          "RIZOX": 0.8275862068965517,
+          "GEBIM": 0.011494252873563218,
+          "ROLAN": 0.011494252873563218,
+          "unknown": 0.011494252873563218
+        },
+        "confidence": 0.7844827586206895,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "12c60fb664dd65466766944f093d700df67d0223a77d7622a1b7655202c7b708": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RAGOS",
+        "probabilities": {
+          "RAGOS": 0.8571428571428571,
+          "RIZOX": 0.10989010989010989,
+          "GEBIM": 0.01098901098901099,
+          "ROLAN": 0.01098901098901099,
+          "unknown": 0.01098901098901099
+        },
+        "confidence": 0.8214285714285713,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2fb0dbef53da4ac72640322b4293e87936818f274a4d3f09819d9d0061019245": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "RAGOS": 0.1728395061728395,
+          "RIZOX": 0.012345679012345678,
+          "GEBIM": 0.012345679012345678,
+          "ROLAN": 0.012345679012345678,
+          "unknown": 0.7901234567901234
+        },
+        "confidence": 0.7376543209876543,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "33ab9e5d367ca4dd46e43d86cf3c94817e057b3344755b4e878de4f53c9a52e3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RAGOS",
+        "probabilities": {
+          "RAGOS": 0.8275862068965517,
+          "RIZOX": 0.13793103448275862,
+          "GEBIM": 0.011494252873563218,
+          "ROLAN": 0.011494252873563218,
+          "unknown": 0.011494252873563218
+        },
+        "confidence": 0.7844827586206895,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3a32d5098a544ff4b0b186b1a7e4767e4bd1a6f3493421ab7ec92b99e89ab99e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "GEBIM",
+        "probabilities": {
+          "RAGOS": 0.012048192771084338,
+          "RIZOX": 0.012048192771084338,
+          "GEBIM": 0.7469879518072289,
+          "ROLAN": 0.012048192771084338,
+          "unknown": 0.21686746987951808
+        },
+        "confidence": 0.6837349397590361,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3c9c73cc6335b3eb88a53d940d2b58e6e0ca0e752f7d48b701ad148e89c65efc": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RIZOX",
+        "probabilities": {
+          "RAGOS": 0.44776119402985076,
+          "RIZOX": 0.5074626865671642,
+          "GEBIM": 0.014925373134328358,
+          "ROLAN": 0.014925373134328358,
+          "unknown": 0.014925373134328358
+        },
+        "confidence": 0.3843283582089552,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "477aaa815d44376d4f45fe6d1dd0974347e11d0ad8379ad13fc8da17aebe2163": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RIZOX",
+        "probabilities": {
+          "RAGOS": 0.21505376344086022,
+          "RIZOX": 0.7526881720430108,
+          "GEBIM": 0.010752688172043012,
+          "ROLAN": 0.010752688172043012,
+          "unknown": 0.010752688172043012
+        },
+        "confidence": 0.6908602150537635,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "50ac82680e4dbe592cbbe79dcf29d40e8f2434fc32569961606311399bfb8cbc": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "GEBIM",
+        "probabilities": {
+          "RAGOS": 0.011235955056179775,
+          "RIZOX": 0.011235955056179775,
+          "GEBIM": 0.7865168539325843,
+          "ROLAN": 0.1797752808988764,
+          "unknown": 0.011235955056179775
+        },
+        "confidence": 0.7331460674157303,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5e4277430e7f03a21f61a4337e81bf03fc1ae02844cb2bcb1bcdf006781d57d8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RAGOS",
+        "probabilities": {
+          "RAGOS": 0.5070422535211268,
+          "RIZOX": 0.014084507042253521,
+          "GEBIM": 0.014084507042253521,
+          "ROLAN": 0.014084507042253521,
+          "unknown": 0.4507042253521127
+        },
+        "confidence": 0.3838028169014084,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "649ff6018e675a1b2fda6e7abff7cad2dd934a6f92e9b642d20b038c7adeafa5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "GEBIM",
+        "probabilities": {
+          "RAGOS": 0.01098901098901099,
+          "RIZOX": 0.01098901098901099,
+          "GEBIM": 0.7252747252747253,
+          "ROLAN": 0.01098901098901099,
+          "unknown": 0.24175824175824176
+        },
+        "confidence": 0.6565934065934065,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "70981fcd0c57ac0aa7ca9431c70675de70d62f0fa03d91fb7b19a535ea9a5a4d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "GEBIM",
+        "probabilities": {
+          "RAGOS": 0.010526315789473684,
+          "RIZOX": 0.010526315789473684,
+          "GEBIM": 0.9263157894736842,
+          "ROLAN": 0.042105263157894736,
+          "unknown": 0.010526315789473684
+        },
+        "confidence": 0.9078947368421053,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "77761ea14c648cf2071db26e08cc5349ceb123abeab610a842b5cb97ff037fea": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "RAGOS": 0.012048192771084338,
+          "RIZOX": 0.012048192771084338,
+          "GEBIM": 0.012048192771084338,
+          "ROLAN": 0.24096385542168675,
+          "unknown": 0.7228915662650602
+        },
+        "confidence": 0.6536144578313252,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "77bbd6c5041fdf7c08ddc216698ef2fee6a7c7755ebb8e1e3af6743dd68e21e8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "ROLAN",
+        "probabilities": {
+          "RAGOS": 0.010309278350515464,
+          "RIZOX": 0.010309278350515464,
+          "GEBIM": 0.041237113402061855,
+          "ROLAN": 0.9278350515463918,
+          "unknown": 0.010309278350515464
+        },
+        "confidence": 0.9097938144329898,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "797a0da4e7c33faff6bc232975833a09e0600e9bc3494950af8824071d0ce227": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "RAGOS": 0.012048192771084338,
+          "RIZOX": 0.012048192771084338,
+          "GEBIM": 0.012048192771084338,
+          "ROLAN": 0.1686746987951807,
+          "unknown": 0.7951807228915663
+        },
+        "confidence": 0.7439759036144578,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7afefc7a5fb5c36dbde6c09b26fe417d2f28ba48ca3803b964d38b77cd0bcbf2": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "RAGOS": 0.275,
+          "RIZOX": 0.0125,
+          "GEBIM": 0.0125,
+          "ROLAN": 0.0125,
+          "unknown": 0.6875
+        },
+        "confidence": 0.609375,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7e8d593dfe92d3d2b93a6b36cafe25c0816ff7656e802f4d68713ac6ffe5d7a4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RAGOS",
+        "probabilities": {
+          "RAGOS": 0.9052631578947369,
+          "RIZOX": 0.06315789473684211,
+          "GEBIM": 0.010526315789473684,
+          "ROLAN": 0.010526315789473684,
+          "unknown": 0.010526315789473684
+        },
+        "confidence": 0.881578947368421,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "9d34a1b774e5b7ee750ab681aa29fb340173d6fa927fa5eb5e6f3160acf488d3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RIZOX",
+        "probabilities": {
+          "RAGOS": 0.011494252873563218,
+          "RIZOX": 0.5517241379310345,
+          "GEBIM": 0.011494252873563218,
+          "ROLAN": 0.011494252873563218,
+          "unknown": 0.41379310344827586
+        },
+        "confidence": 0.43965517241379304,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a19fac2209ebf2f468da73519e9bb8716d33fb187811d5b158d9b27e7f15efcf": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RAGOS",
+        "probabilities": {
+          "RAGOS": 0.5168539325842697,
+          "RIZOX": 0.449438202247191,
+          "GEBIM": 0.011235955056179775,
+          "ROLAN": 0.011235955056179775,
+          "unknown": 0.011235955056179775
+        },
+        "confidence": 0.3960674157303371,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a345e0b6e1911a9c79e910b2e90b9821fee4f12fdc457df04a24a67d34c5dad3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RIZOX",
+        "probabilities": {
+          "RAGOS": 0.08421052631578947,
+          "RIZOX": 0.8842105263157894,
+          "GEBIM": 0.010526315789473684,
+          "ROLAN": 0.010526315789473684,
+          "unknown": 0.010526315789473684
+        },
+        "confidence": 0.8552631578947367,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b619bc6eb069d775645ca275a6fd8bb0e86a7f6509aef8b680fdbb1dcf7e1e69": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "ROLAN",
+        "probabilities": {
+          "RAGOS": 0.011235955056179775,
+          "RIZOX": 0.011235955056179775,
+          "GEBIM": 0.011235955056179775,
+          "ROLAN": 0.8539325842696629,
+          "unknown": 0.11235955056179775
+        },
+        "confidence": 0.8174157303370785,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ba19efcb01b43e4c79609a275ee7b3d09d61c672943a270716f3a5b9242d0ece": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "ROLAN",
+        "probabilities": {
+          "RAGOS": 0.01098901098901099,
+          "RIZOX": 0.01098901098901099,
+          "GEBIM": 0.01098901098901099,
+          "ROLAN": 0.8791208791208791,
+          "unknown": 0.08791208791208792
+        },
+        "confidence": 0.8489010989010989,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c8261cfd026eeb2366f3ff3b2ad3040adc67a7b71b2b3b44a6ff78b763f4add4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RAGOS",
+        "probabilities": {
+          "RAGOS": 0.6823529411764706,
+          "RIZOX": 0.011764705882352941,
+          "GEBIM": 0.011764705882352941,
+          "ROLAN": 0.011764705882352941,
+          "unknown": 0.2823529411764706
+        },
+        "confidence": 0.6029411764705882,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cc74b037ad4cf369f5e12ab34597ad93b6d6e13dc86f9447571af9852acf777a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "ROLAN",
+        "probabilities": {
+          "RAGOS": 0.011494252873563218,
+          "RIZOX": 0.011494252873563218,
+          "GEBIM": 0.011494252873563218,
+          "ROLAN": 0.5977011494252874,
+          "unknown": 0.367816091954023
+        },
+        "confidence": 0.4971264367816092,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d0e019da7b3265a1f0485986954f3475e20d96f9cd58cfa0bf686a6941b726e5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RAGOS",
+        "probabilities": {
+          "RAGOS": 0.9278350515463918,
+          "RIZOX": 0.041237113402061855,
+          "GEBIM": 0.010309278350515464,
+          "ROLAN": 0.010309278350515464,
+          "unknown": 0.010309278350515464
+        },
+        "confidence": 0.9097938144329898,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d6c415fef801da77ff7c6323da6bccb4b2e7924fa403a2b02a1ccf7f6e3a7404": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "RIZOX",
+        "probabilities": {
+          "RAGOS": 0.4634146341463415,
+          "RIZOX": 0.5,
+          "GEBIM": 0.012195121951219513,
+          "ROLAN": 0.012195121951219513,
+          "unknown": 0.012195121951219513
+        },
+        "confidence": 0.37499999999999994,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d7f55cc73b1647ea27763f1ca4a2da4425a27eaca3610bdcd2eb13ccbd855355": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "ROLAN",
+        "probabilities": {
+          "RAGOS": 0.01098901098901099,
+          "RIZOX": 0.01098901098901099,
+          "GEBIM": 0.15384615384615385,
+          "ROLAN": 0.8131868131868132,
+          "unknown": 0.01098901098901099
+        },
+        "confidence": 0.7664835164835165,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f5204bdea1db57a42aa0c6ed443e5941d934f7fc99fc23f9d1edbe6fc05f2839": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "group": {
+        "type": "choice",
+        "choice": "GEBIM",
+        "probabilities": {
+          "RAGOS": 0.010638297872340425,
+          "RIZOX": 0.010638297872340425,
+          "GEBIM": 0.9042553191489362,
+          "ROLAN": 0.06382978723404255,
+          "unknown": 0.010638297872340425
+        },
+        "confidence": 0.8803191489361702,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}
