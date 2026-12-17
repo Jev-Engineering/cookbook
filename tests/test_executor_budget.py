@@ -58,9 +58,9 @@ def test_the_fit_message_names_the_reserve_and_the_job_timeout_to_update():
 
 
 def test_the_reserve_covers_the_recorded_measurement_constant():
-    # MEASURED_JOB_SECONDS: the longest of the green Tests jobs measured for #117 (see the module
-    # docstring); a reserve below the measurement would let the largest guard fire after the job
-    # is killed.
+    # MEASURED_JOB_SECONDS: the longest whole Tests job, as measured or estimated in the module
+    # docstring (#117, #810); a reserve below the measurement would let the largest guard fire
+    # after the job is killed.
     measured = executor_budget.MEASURED_JOB_SECONDS
     assert executor_budget.SUITE_SECONDS >= measured
     doc = " ".join(executor_budget.__doc__.split())
