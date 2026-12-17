@@ -1,0 +1,3572 @@
+{
+  "001ac23f329c7d59413753b15a7649ea522d645ea8726153af3dbece6586b94d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.71,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.1794871794871795,
+        "probabilities": {
+          "0": 0.05128205128205128,
+          "1": 0.7692307692307693,
+          "2": 0.1282051282051282,
+          "3": 0.05128205128205128
+        },
+        "confidence": 0.717948717948718,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.6511627906976742,
+        "probabilities": {
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.6341463414634148,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.04878048780487805,
+          "2": 0.12195121951219512,
+          "3": 0.7804878048780488
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "0157c00c81504bba50083401e7f0a9d25d5c7ab62277c4377f61f8505baaf606": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.605263157894737,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.05263157894736842,
+          "2": 0.13157894736842105,
+          "3": 0.7631578947368421
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 0.3488372093023256,
+        "probabilities": {
+          "0": 0.7906976744186046,
+          "1": 0.11627906976744186,
+          "2": 0.046511627906976744,
+          "3": 0.046511627906976744
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 1.0909090909090908,
+        "probabilities": {
+          "0": 0.11363636363636363,
+          "1": 0.7272727272727273,
+          "2": 0.11363636363636363,
+          "3": 0.045454545454545456
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "01aa428b22ac75a9d9287434e4669e38d5fa5cf36d7e15be88f02e78d6715edc": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.6511627906976742,
+        "probabilities": {
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.0909090909090908,
+        "probabilities": {
+          "0": 0.11363636363636363,
+          "1": 0.7272727272727273,
+          "2": 0.11363636363636363,
+          "3": 0.045454545454545456
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 1.1052631578947367,
+        "probabilities": {
+          "0": 0.13157894736842105,
+          "1": 0.6842105263157895,
+          "2": 0.13157894736842105,
+          "3": 0.05263157894736842
+        },
+        "confidence": 0.631578947368421,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "09489b8d2333dc80c63969b311d6005d317a74e99302a7cd511a01c47a048382": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.68,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.6341463414634148,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.04878048780487805,
+          "2": 0.12195121951219512,
+          "3": 0.7804878048780488
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 0.42857142857142855,
+        "probabilities": {
+          "0": 0.7428571428571429,
+          "1": 0.14285714285714285,
+          "2": 0.05714285714285714,
+          "3": 0.05714285714285714
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 1.9183673469387754,
+        "probabilities": {
+          "0": 0.04081632653061224,
+          "1": 0.10204081632653061,
+          "2": 0.7551020408163265,
+          "3": 0.10204081632653061
+        },
+        "confidence": 0.7142857142857143,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "10e0966e2e581499f37736d0882953cb0241ac0d70de837b7e7af638cbeb236f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.74,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.68,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.79,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.9183673469387754,
+        "probabilities": {
+          "0": 0.04081632653061224,
+          "1": 0.10204081632653061,
+          "2": 0.7551020408163265,
+          "3": 0.10204081632653061
+        },
+        "confidence": 0.7142857142857143,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.9024390243902438,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.12195121951219512,
+          "2": 0.7073170731707317,
+          "3": 0.12195121951219512
+        },
+        "confidence": 0.6585365853658537,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 1.9130434782608694,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.10869565217391304,
+          "2": 0.7391304347826086,
+          "3": 0.10869565217391304
+        },
+        "confidence": 0.6956521739130435,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "116c801b6bd6a3aefe49afeaba6f3bf43528513b916f5e6c9abf0830bd298333": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.3,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.6739130434782608,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.043478260869565216,
+          "2": 0.10869565217391304,
+          "3": 0.8043478260869565
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 1.0975609756097562,
+        "probabilities": {
+          "0": 0.12195121951219512,
+          "1": 0.7073170731707317,
+          "2": 0.12195121951219512,
+          "3": 0.04878048780487805
+        },
+        "confidence": 0.6585365853658537,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "12c800795a7c202a6502066eaafd189be1c3901a6589fb3c1ac0892b6842d04d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 0.39473684210526316,
+        "probabilities": {
+          "0": 0.7631578947368421,
+          "1": 0.13157894736842105,
+          "2": 0.05263157894736842,
+          "3": 0.05263157894736842
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 0.3488372093023256,
+        "probabilities": {
+          "0": 0.7906976744186046,
+          "1": 0.11627906976744186,
+          "2": 0.046511627906976744,
+          "3": 0.046511627906976744
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 0.36585365853658536,
+        "probabilities": {
+          "0": 0.7804878048780488,
+          "1": 0.12195121951219512,
+          "2": 0.04878048780487805,
+          "3": 0.04878048780487805
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "161f09aabfc40b789f01b7be0e147049b5d0c1928325e259dac5f90a38b84a14": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.71,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.0869565217391304,
+        "probabilities": {
+          "0": 0.10869565217391304,
+          "1": 0.7391304347826086,
+          "2": 0.10869565217391304,
+          "3": 0.043478260869565216
+        },
+        "confidence": 0.6956521739130435,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.9090909090909092,
+        "probabilities": {
+          "0": 0.045454545454545456,
+          "1": 0.11363636363636363,
+          "2": 0.7272727272727273,
+          "3": 0.11363636363636363
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3137e3f8d29e773e002d27f47b6bb2b6a7a1881c6603d3c5ede8cc0d7e9dd911": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.79,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.605263157894737,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.05263157894736842,
+          "2": 0.13157894736842105,
+          "3": 0.7631578947368421
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.9130434782608694,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.10869565217391304,
+          "2": 0.7391304347826086,
+          "3": 0.10869565217391304
+        },
+        "confidence": 0.6956521739130435,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 1.0909090909090908,
+        "probabilities": {
+          "0": 0.11363636363636363,
+          "1": 0.7272727272727273,
+          "2": 0.11363636363636363,
+          "3": 0.045454545454545456
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "352d0d5a2544ea1c51517e8c382571c0a3e0826edf2fef6b1ef627bb802e9cc0": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.6341463414634148,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.04878048780487805,
+          "2": 0.12195121951219512,
+          "3": 0.7804878048780488
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 0.42857142857142855,
+        "probabilities": {
+          "0": 0.7428571428571429,
+          "1": 0.14285714285714285,
+          "2": 0.05714285714285714,
+          "3": 0.05714285714285714
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.6739130434782608,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.043478260869565216,
+          "2": 0.10869565217391304,
+          "3": 0.8043478260869565
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "394f4f48354f9149ff057bbc7e47f427481112f6fb0bbd48a3d0450bc556f719": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.6511627906976742,
+        "probabilities": {
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.0909090909090908,
+        "probabilities": {
+          "0": 0.11363636363636363,
+          "1": 0.7272727272727273,
+          "2": 0.11363636363636363,
+          "3": 0.045454545454545456
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "42157798145f74b4bb19397273e8cc36734db315ad8611625c18f76c9478d271": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.0975609756097562,
+        "probabilities": {
+          "0": 0.12195121951219512,
+          "1": 0.7073170731707317,
+          "2": 0.12195121951219512,
+          "3": 0.04878048780487805
+        },
+        "confidence": 0.6585365853658537,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.6511627906976742,
+        "probabilities": {
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.6341463414634148,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.04878048780487805,
+          "2": 0.12195121951219512,
+          "3": 0.7804878048780488
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "4e416fa39643a8beec3528ac7c61eba1c29d66362e932c3e4da15b521f88519f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.79,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.4782608695652173,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.4782608695652174,
+          "2": 0.43478260869565216,
+          "3": 0.043478260869565216
+        },
+        "confidence": 0.4347826086956522,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.9090909090909092,
+        "probabilities": {
+          "0": 0.045454545454545456,
+          "1": 0.11363636363636363,
+          "2": 0.7272727272727273,
+          "3": 0.11363636363636363
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "66dc29bcb20cb4ae7a1bf8adf7dc54a6f5c57c603ecacf01594a2a953e82a82d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.35,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.0869565217391304,
+        "probabilities": {
+          "0": 0.10869565217391304,
+          "1": 0.7391304347826086,
+          "2": 0.10869565217391304,
+          "3": 0.043478260869565216
+        },
+        "confidence": 0.6956521739130435,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.0909090909090908,
+        "probabilities": {
+          "0": 0.11363636363636363,
+          "1": 0.7272727272727273,
+          "2": 0.11363636363636363,
+          "3": 0.045454545454545456
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "83b8f51fa79c05df79f048ad94a0b2e14aea45cc135680cf56819dced2bd7c66": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.6341463414634148,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.04878048780487805,
+          "2": 0.12195121951219512,
+          "3": 0.7804878048780488
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.6739130434782608,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.043478260869565216,
+          "2": 0.10869565217391304,
+          "3": 0.8043478260869565
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8904621ba024f65fc1bfa406433de70093eab90683e9a87db966c422b1a5f4c0": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.66,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.6511627906976742,
+        "probabilities": {
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.6341463414634148,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.04878048780487805,
+          "2": 0.12195121951219512,
+          "3": 0.7804878048780488
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8924525303ea15fa762d14f349cc039c12375bafb6d2c5082fc05caeed07dd48": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.71,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.68,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.9090909090909092,
+        "probabilities": {
+          "0": 0.045454545454545456,
+          "1": 0.11363636363636363,
+          "2": 0.7272727272727273,
+          "3": 0.11363636363636363
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 0.42857142857142855,
+        "probabilities": {
+          "0": 0.7428571428571429,
+          "1": 0.14285714285714285,
+          "2": 0.05714285714285714,
+          "3": 0.05714285714285714
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 1.9183673469387754,
+        "probabilities": {
+          "0": 0.04081632653061224,
+          "1": 0.10204081632653061,
+          "2": 0.7551020408163265,
+          "3": 0.10204081632653061
+        },
+        "confidence": 0.7142857142857143,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "922308a42b50ec375e6d936c3cee4dbf5acf49ec9797fb73bd58136f88ddbde5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.45,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.9183673469387754,
+        "probabilities": {
+          "0": 0.04081632653061224,
+          "1": 0.10204081632653061,
+          "2": 0.7551020408163265,
+          "3": 0.10204081632653061
+        },
+        "confidence": 0.7142857142857143,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.605263157894737,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.05263157894736842,
+          "2": 0.13157894736842105,
+          "3": 0.7631578947368421
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "95402b5dfc3e4d63cb890f48a616ff2adb0e09b5a8dd6f6fe255baeed9715fc2": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.6341463414634148,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.04878048780487805,
+          "2": 0.12195121951219512,
+          "3": 0.7804878048780488
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.6739130434782608,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.043478260869565216,
+          "2": 0.10869565217391304,
+          "3": 0.8043478260869565
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "98fb6a33ef3acb06c54021e07d2e1c535811511cc61d2ab9f41a351f7ce648e1": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.71,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 0.36585365853658536,
+        "probabilities": {
+          "0": 0.7804878048780488,
+          "1": 0.12195121951219512,
+          "2": 0.04878048780487805,
+          "3": 0.04878048780487805
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.8947368421052633,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.13157894736842105,
+          "2": 0.6842105263157895,
+          "3": 0.13157894736842105
+        },
+        "confidence": 0.631578947368421,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.6739130434782608,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.043478260869565216,
+          "2": 0.10869565217391304,
+          "3": 0.8043478260869565
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a3e98b813bc7edfe627597e9c8d9e1efd5aff9e306f496586c410f790146efdb": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.71,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.8947368421052633,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.13157894736842105,
+          "2": 0.6842105263157895,
+          "3": 0.13157894736842105
+        },
+        "confidence": 0.631578947368421,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.6739130434782608,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.043478260869565216,
+          "2": 0.10869565217391304,
+          "3": 0.8043478260869565
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 1.5217391304347827,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.43478260869565216,
+          "2": 0.4782608695652174,
+          "3": 0.043478260869565216
+        },
+        "confidence": 0.4347826086956522,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a73ac957838842a495dade4148eee367e1134dafa33433f4a937da46abbf3261": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.3,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.6739130434782608,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.043478260869565216,
+          "2": 0.10869565217391304,
+          "3": 0.8043478260869565
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.0975609756097562,
+        "probabilities": {
+          "0": 0.12195121951219512,
+          "1": 0.7073170731707317,
+          "2": 0.12195121951219512,
+          "3": 0.04878048780487805
+        },
+        "confidence": 0.6585365853658537,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.6511627906976742,
+        "probabilities": {
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a90094ebd9905e94dd1b96d9863a37552aae187b36333a22b0f05503fce0aa07": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.0816326530612244,
+        "probabilities": {
+          "0": 0.10204081632653061,
+          "1": 0.7551020408163265,
+          "2": 0.10204081632653061,
+          "3": 0.04081632653061224
+        },
+        "confidence": 0.7142857142857143,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.605263157894737,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.05263157894736842,
+          "2": 0.13157894736842105,
+          "3": 0.7631578947368421
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.6511627906976742,
+        "probabilities": {
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ab1ee182b97de87cd8cf2ffcee71840f4f0fb95c8091f76f4c2d4a29791f7380": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.605263157894737,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.05263157894736842,
+          "2": 0.13157894736842105,
+          "3": 0.7631578947368421
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.6511627906976742,
+        "probabilities": {
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.6341463414634148,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.04878048780487805,
+          "2": 0.12195121951219512,
+          "3": 0.7804878048780488
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b508805275e1091689536f4942a1402228312789084a892c0751e8f35c2f44f9": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.68,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.9183673469387754,
+        "probabilities": {
+          "0": 0.04081632653061224,
+          "1": 0.10204081632653061,
+          "2": 0.7551020408163265,
+          "3": 0.10204081632653061
+        },
+        "confidence": 0.7142857142857143,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 1.0975609756097562,
+        "probabilities": {
+          "0": 0.12195121951219512,
+          "1": 0.7073170731707317,
+          "2": 0.12195121951219512,
+          "3": 0.04878048780487805
+        },
+        "confidence": 0.6585365853658537,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b91eb910ead1e7a52b8f7fd00dbb87f7d30c021e23e0c31c16bb2e53f450c506": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.6739130434782608,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.043478260869565216,
+          "2": 0.10869565217391304,
+          "3": 0.8043478260869565
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.605263157894737,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.05263157894736842,
+          "2": 0.13157894736842105,
+          "3": 0.7631578947368421
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 0.3488372093023256,
+        "probabilities": {
+          "0": 0.7906976744186046,
+          "1": 0.11627906976744186,
+          "2": 0.046511627906976744,
+          "3": 0.046511627906976744
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c07d297ee28afedff9bc882b283bda3bb494d6f9a3f6ecc5d4ae68b3838e49d7": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.74,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.8947368421052633,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.13157894736842105,
+          "2": 0.6842105263157895,
+          "3": 0.13157894736842105
+        },
+        "confidence": 0.631578947368421,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.0816326530612244,
+        "probabilities": {
+          "0": 0.10204081632653061,
+          "1": 0.7551020408163265,
+          "2": 0.10204081632653061,
+          "3": 0.04081632653061224
+        },
+        "confidence": 0.7142857142857143,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 0.39473684210526316,
+        "probabilities": {
+          "0": 0.7631578947368421,
+          "1": 0.13157894736842105,
+          "2": 0.05263157894736842,
+          "3": 0.05263157894736842
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cdfebf5199a100c6554e2643f3a98df88e9d773d66e79d9b1614d0cdefd0d149": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.71,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.74,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.68,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.8947368421052633,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.13157894736842105,
+          "2": 0.6842105263157895,
+          "3": 0.13157894736842105
+        },
+        "confidence": 0.631578947368421,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.9183673469387754,
+        "probabilities": {
+          "0": 0.04081632653061224,
+          "1": 0.10204081632653061,
+          "2": 0.7551020408163265,
+          "3": 0.10204081632653061
+        },
+        "confidence": 0.7142857142857143,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 1.9024390243902438,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.12195121951219512,
+          "2": 0.7073170731707317,
+          "3": 0.12195121951219512
+        },
+        "confidence": 0.6585365853658537,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ced3519c2ceae9351f8a421d5d31cac24a3946f615238aaac3c67ca1dfee206e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.79,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.6341463414634148,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.04878048780487805,
+          "2": 0.12195121951219512,
+          "3": 0.7804878048780488
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.4782608695652173,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.4782608695652174,
+          "2": 0.43478260869565216,
+          "3": 0.043478260869565216
+        },
+        "confidence": 0.4347826086956522,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.6739130434782608,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.043478260869565216,
+          "2": 0.10869565217391304,
+          "3": 0.8043478260869565
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d425c92aa805b5479041adb386edad82f6a64cb9ff51ad114d2a7e822310b04b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.79,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.605263157894737,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.05263157894736842,
+          "2": 0.13157894736842105,
+          "3": 0.7631578947368421
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.6511627906976742,
+        "probabilities": {
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 1.9090909090909092,
+        "probabilities": {
+          "0": 0.045454545454545456,
+          "1": 0.11363636363636363,
+          "2": 0.7272727272727273,
+          "3": 0.11363636363636363
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e40549a55f25bf7456c769c04d138e165f9b482d4132073904a75c7ae0313bd3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.62,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.6739130434782608,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.043478260869565216,
+          "2": 0.10869565217391304,
+          "3": 0.8043478260869565
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.605263157894737,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.05263157894736842,
+          "2": 0.13157894736842105,
+          "3": 0.7631578947368421
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e6970256f452c1214c7a4b919a0e6fa74803cf76466b9b5b17eb598cf1055a61": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.79,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.9090909090909092,
+        "probabilities": {
+          "0": 0.045454545454545456,
+          "1": 0.11363636363636363,
+          "2": 0.7272727272727273,
+          "3": 0.11363636363636363
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 0.32608695652173914,
+        "probabilities": {
+          "0": 0.8043478260869565,
+          "1": 0.10869565217391304,
+          "2": 0.043478260869565216,
+          "3": 0.043478260869565216
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "eda0cdeeea85fe084241fd5c75197c1338d67d859cd9923705685c21cc680b2f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.74,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 1.5217391304347827,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.43478260869565216,
+          "2": 0.4782608695652174,
+          "3": 0.043478260869565216
+        },
+        "confidence": 0.4347826086956522,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.6341463414634148,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.04878048780487805,
+          "2": 0.12195121951219512,
+          "3": 0.7804878048780488
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ee7c5e4108f7bc1f38d2f56d77d64c54fabfc6b0289869db467aa6ed71b49f4e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.4,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 2.6739130434782608,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.043478260869565216,
+          "2": 0.10869565217391304,
+          "3": 0.8043478260869565
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 2.605263157894737,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.05263157894736842,
+          "2": 0.13157894736842105,
+          "3": 0.7631578947368421
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 1.9130434782608694,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.10869565217391304,
+          "2": 0.7391304347826086,
+          "3": 0.10869565217391304
+        },
+        "confidence": 0.6956521739130435,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ef9d66d925dfce7a7ec740e9d4e930e1b17eb3db19e08069bca9f0a5d8721a2a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "colour": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "colour_similarity": {
+        "type": "score",
+        "score": 0.32608695652173914,
+        "probabilities": {
+          "0": 0.8043478260869565,
+          "1": 0.10869565217391304,
+          "2": 0.043478260869565216,
+          "3": 0.043478260869565216
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "material_similarity": {
+        "type": "score",
+        "score": 1.0975609756097562,
+        "probabilities": {
+          "0": 0.12195121951219512,
+          "1": 0.7073170731707317,
+          "2": 0.12195121951219512,
+          "3": 0.04878048780487805
+        },
+        "confidence": 0.6585365853658537,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "finish_similarity": {
+        "type": "score",
+        "score": 0.3488372093023256,
+        "probabilities": {
+          "0": 0.7906976744186046,
+          "1": 0.11627906976744186,
+          "2": 0.046511627906976744,
+          "3": 0.046511627906976744
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "Clearly different: a person glancing at the two would describe this aspect with different words, for example a different colour, a different material or a different kind of finish.",
+          "1": "Noticeably different: both would be described with the same words, but the difference is plain at a glance, at arm's length, without placing the two side by side.",
+          "2": "Slightly different: a small difference is visible only when the two are compared side by side and closely; a person looking at the product on its own would not notice it.",
+          "3": "The same: no difference in this aspect can be seen, even with the two side by side."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}

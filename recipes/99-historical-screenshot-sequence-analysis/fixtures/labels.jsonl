@@ -1,0 +1,20 @@
+{"id": "v01", "label": {"transition": "checkout->payment_error", "seconds": 4.0}}
+{"id": "v02", "label": {"transition": "checkout->payment_error", "seconds": 16.0}}
+{"id": "v03", "label": {"transition": "checkout->payment_error", "seconds": 10.0}}
+{"id": "v04", "label": {"transition": "no_supported_transition"}}
+{"id": "v05", "label": {"transition": "no_supported_transition"}}
+{"id": "v06", "label": {"transition": "no_supported_transition"}}
+{"id": "v07", "label": {"transition": "catalog->cart_empty", "seconds": 10.0}}
+{"id": "v08", "label": {"transition": "checkout->payment_error", "seconds": 16.0}}
+{"id": "v09", "label": {"transition": "catalog->cart_empty", "seconds": 4.0}}
+{"id": "v10", "label": {"transition": "catalog->loading", "seconds": 10.0}}
+{"id": "t01", "label": {"transition": "checkout->payment_error", "seconds": 4.0}}
+{"id": "t02", "label": {"transition": "checkout->payment_error", "seconds": 16.0}}
+{"id": "t03", "label": {"transition": "checkout->payment_error", "seconds": 10.0}}
+{"id": "t04", "label": {"transition": "no_supported_transition"}}
+{"id": "t05", "label": {"transition": "no_supported_transition"}}
+{"id": "t06", "label": {"transition": "no_supported_transition"}}
+{"id": "t07", "label": {"transition": "catalog->cart_empty", "seconds": 10.0}}
+{"id": "t08", "label": {"transition": "checkout->payment_error", "seconds": 16.0}}
+{"id": "t09", "label": {"transition": "catalog->cart_empty", "seconds": 4.0}}
+{"id": "t10", "label": {"transition": "catalog->loading", "seconds": 10.0}}
