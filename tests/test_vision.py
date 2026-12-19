@@ -13,6 +13,7 @@ import json
 import math
 import random
 import re
+import subprocess
 import sys
 from dataclasses import is_dataclass
 from fractions import Fraction
@@ -704,6 +705,171 @@ def test_load_frames_preserves_order_and_deduplicates_identical_bytes(tmp_path, 
 def test_load_frames_rejects_empty_invalid_or_nonascending_times(image_path, timestamps):
     with pytest.raises(ValueError):
         vision.load_frames((timestamp, image_path) for timestamp in timestamps)
+
+
+def _spy_image_format(monkeypatch, after=None):
+    """Record the bytes each full validation receives; ``after(n)`` runs after the n-th."""
+    calls = []
+    original = vision._image_format
+
+    def spy(data):
+        calls.append(data)
+        try:
+            return original(data)
+        finally:
+            if after is not None:
+                after(len(calls))
+
+    monkeypatch.setattr(vision, "_image_format", spy)
+    return calls
+
+
+def _digest_reference(data):
+    return "image:sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def test_load_frames_validates_each_read_once_and_builds_asset_and_reference_from_those_bytes(
+    tmp_path, image_path, monkeypatch
+):
+    copy = tmp_path / "copy.png"
+    copy.write_bytes(image_path.read_bytes())
+    other = save_image(tmp_path, name="other.png", color="black")
+    paths = [image_path, copy, other, image_path]  # a recurring path is read and checked again
+    calls = _spy_image_format(monkeypatch)
+    frames, assets = vision.load_frames(enumerate(paths))
+    assert calls == [path.read_bytes() for path in paths]
+    assert [frame["image"] for frame in frames] == [_digest_reference(data) for data in calls]
+    assert len(set(calls)) == len(assets) == 2
+    for reference, asset in assets.items():
+        assert reference == _digest_reference(base64.b64decode(asset["data_base64"]))
+
+
+def test_load_frames_reads_a_path_again_when_its_file_changed(tmp_path, image_path, monkeypatch):
+    first = image_path.read_bytes()
+    calls = _spy_image_format(
+        monkeypatch, after=lambda n: save_image(tmp_path, color="black") if n == 1 else None
+    )
+    frames, assets = vision.load_frames([(0, image_path), (1, image_path)])
+    assert calls[0] == first != calls[1] == image_path.read_bytes()
+    assert [frame["image"] for frame in frames] == [_digest_reference(data) for data in calls]
+    assert {base64.b64decode(a["data_base64"]) for a in assets.values()} == set(calls)
+
+
+def test_load_frames_rejects_a_damaged_later_frame_after_validating_the_earlier_one(
+    tmp_path, image_path, monkeypatch
+):
+    damaged = tmp_path / "damaged.png"
+    damaged.write_bytes(image_path.read_bytes()[:-40])
+    calls = _spy_image_format(monkeypatch)
+    with pytest.raises(ValueError, match="damaged"):
+        vision.load_frames([(0, image_path), (1, damaged)])
+    assert len(calls) == 2
+
+
+def test_load_frames_checks_every_timestamp_before_reading_any_file(tmp_path, monkeypatch):
+    calls = _spy_image_format(monkeypatch)
+    missing = tmp_path / "missing.png"
+    with pytest.raises(ValueError, match="strictly increasing"):
+        vision.load_frames([(1, missing), (0.5, missing)])
+    assert calls == []
+
+
+@pytest.mark.parametrize("escape", ["../outside.png", "absolute"])
+def test_load_frames_confines_every_path_to_the_root_before_reading_it(
+    tmp_path, escape, monkeypatch
+):
+    recipe = tmp_path / "recipe"
+    recipe.mkdir()
+    save_image(recipe, name="inside.png")
+    outside = save_image(tmp_path, name="outside.png")
+    calls = _spy_image_format(monkeypatch)
+    with pytest.raises(vision.AssetPathError):
+        vision.load_frames(
+            [(0, "inside.png"), (1, str(outside) if escape == "absolute" else escape)],
+            root=recipe,
+        )
+    assert calls == [(recipe / "inside.png").read_bytes()]
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda asset: asset.update(format="jpeg"),
+        lambda asset: asset.update(data_base64=base64.b64encode(b"not an image").decode()),
+        lambda asset: asset.update(extra="field"),
+        lambda asset: asset.pop("type"),
+    ],
+    ids=["format", "bytes", "extra-key", "missing-key"],
+)
+def test_image_reference_still_validates_a_mapping_that_was_changed_after_loading(
+    image_path, monkeypatch, mutate
+):
+    frames, assets = vision.load_frames([(0, image_path)])
+    (asset,) = assets.values()
+    calls = _spy_image_format(monkeypatch)
+    assert vision.image_reference(asset) == frames[0]["image"]
+    assert len(calls) == 1
+    mutate(asset)
+    with pytest.raises(ValueError):
+        vision.image_reference(asset)
+
+
+_LIGHT_IMPORT_SCRIPT = """
+import json
+import sys
+from types import SimpleNamespace
+
+sys.path.insert(0, sys.argv[1])
+from PIL import Image
+
+from jev_cookbook import NoulAnswer, Provenance, synthetic_images, vision
+
+heavy = ("numpy", "matplotlib", "jev_cookbook.style", "jev_cookbook.evaluation")
+loaded = [name for name in heavy if name in sys.modules]
+box = {"top": 0.25, "bottom": 0.75, "left": 0.125, "right": 0.625}
+drawn = vision.draw_boxes(Image.new("RGB", (160, 80), (255, 255, 255)), {"predicted": box})
+answers = {"q": NoulAnswer(0.5, Provenance.recorded("jev-test-model", "2026-10-31"))}
+result = SimpleNamespace(
+    source="recorded",
+    model="jev-test-model",
+    usage={"input_tokens": 50, "output_tokens": 8},
+    answers=answers,
+)
+print(
+    json.dumps(
+        {
+            "loaded": loaded,
+            "from_checkout": vision.__file__.startswith(sys.argv[1]),
+            "pixel": drawn.getpixel((20, 40)),
+            "record": vision.run_record(result, mode="recorded"),
+        }
+    )
+)
+"""
+
+
+def test_lightweight_imports_skip_the_plotting_stack_and_drawing_and_accounting_still_work():
+    src = str(Path(__file__).resolve().parent.parent / "src")
+    done = subprocess.run(
+        [sys.executable, "-I", "-c", _LIGHT_IMPORT_SCRIPT, src],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    report = json.loads(done.stdout)
+    assert report["from_checkout"]
+    assert report["loaded"] == []
+    assert report["pixel"] == [243, 134, 161]  # Cookbook PINK #F386A1.
+    assert report["record"] == {
+        "mode": "recorded",
+        "model": "jev-test-model",
+        "input_tokens": 50,
+        "output_tokens": 8,
+        "latency_seconds": None,
+        "cost_usd": None,
+    }
 
 
 def _accounting_answers(model="jev-test-model", date="2026-10-31"):
