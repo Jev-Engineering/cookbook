@@ -1,4 +1,37 @@
 {
+  "05bc4c4e11c5f14f31ca8c4b961220cfd0b04fe7b45d756cf6711631e6bee229": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "suitability": {
+        "type": "score",
+        "score": 1.5,
+        "probabilities": {
+          "0": 0.2,
+          "1": 0.4,
+          "2": 0.2,
+          "3": 0.1,
+          "4": 0.1
+        },
+        "confidence": 0.2499999999999999,
+        "legend": {
+          "0": "Nothing in the agent's track record resembles this kind of work; attempting the subtask would very likely fail.",
+          "1": "The agent's track record is in a related area but does not cover the specific kind of outcome this subtask needs; completing it would take substantial unsupported effort.",
+          "2": "The agent's track record covers the general skill this subtask needs, without a completed example of this particular kind of outcome; a workable fit that is not yet demonstrated.",
+          "3": "The agent's track record includes a directly comparable completed example of this subtask's kind of outcome; a strong, demonstrated fit.",
+          "4": "The agent's track record shows multiple successful completions of exactly this kind of outcome; the best possible fit."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
   "05f32f9fc968bacc7421cffc614b6395d2588f837970654b8457250e7faf36bc": {
     "model": "synthetic",
     "usage": {
@@ -248,6 +281,39 @@
           "4": 0.7
         },
         "confidence": 0.5416666666666666,
+        "legend": {
+          "0": "Nothing in the agent's track record resembles this kind of work; attempting the subtask would very likely fail.",
+          "1": "The agent's track record is in a related area but does not cover the specific kind of outcome this subtask needs; completing it would take substantial unsupported effort.",
+          "2": "The agent's track record covers the general skill this subtask needs, without a completed example of this particular kind of outcome; a workable fit that is not yet demonstrated.",
+          "3": "The agent's track record includes a directly comparable completed example of this subtask's kind of outcome; a strong, demonstrated fit.",
+          "4": "The agent's track record shows multiple successful completions of exactly this kind of outcome; the best possible fit."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "28842b27159a4ea907264d5db8a18e708975724bda2efafa4d5c726417691d81": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "suitability": {
+        "type": "score",
+        "score": 2.0500000000000003,
+        "probabilities": {
+          "0": 0.1,
+          "1": 0.15,
+          "2": 0.45,
+          "3": 0.2,
+          "4": 0.1
+        },
+        "confidence": 0.375,
         "legend": {
           "0": "Nothing in the agent's track record resembles this kind of work; attempting the subtask would very likely fail.",
           "1": "The agent's track record is in a related area but does not cover the specific kind of outcome this subtask needs; completing it would take substantial unsupported effort.",
@@ -1997,6 +2063,72 @@
           "4": 0.1
         },
         "confidence": 0.5666666666666667,
+        "legend": {
+          "0": "Nothing in the agent's track record resembles this kind of work; attempting the subtask would very likely fail.",
+          "1": "The agent's track record is in a related area but does not cover the specific kind of outcome this subtask needs; completing it would take substantial unsupported effort.",
+          "2": "The agent's track record covers the general skill this subtask needs, without a completed example of this particular kind of outcome; a workable fit that is not yet demonstrated.",
+          "3": "The agent's track record includes a directly comparable completed example of this subtask's kind of outcome; a strong, demonstrated fit.",
+          "4": "The agent's track record shows multiple successful completions of exactly this kind of outcome; the best possible fit."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cedfbc2521705365260f29104d183c7288697c1770ddecd409c73b2062ab4b34": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "suitability": {
+        "type": "score",
+        "score": 2.5500000000000003,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.25,
+          "3": 0.45,
+          "4": 0.15
+        },
+        "confidence": 0.375,
+        "legend": {
+          "0": "Nothing in the agent's track record resembles this kind of work; attempting the subtask would very likely fail.",
+          "1": "The agent's track record is in a related area but does not cover the specific kind of outcome this subtask needs; completing it would take substantial unsupported effort.",
+          "2": "The agent's track record covers the general skill this subtask needs, without a completed example of this particular kind of outcome; a workable fit that is not yet demonstrated.",
+          "3": "The agent's track record includes a directly comparable completed example of this subtask's kind of outcome; a strong, demonstrated fit.",
+          "4": "The agent's track record shows multiple successful completions of exactly this kind of outcome; the best possible fit."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d19244c98607b746bb8e1c85d1eb28865506a806126578cd45428de7d6b48a9a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "suitability": {
+        "type": "score",
+        "score": 2.0500000000000003,
+        "probabilities": {
+          "0": 0.1,
+          "1": 0.15,
+          "2": 0.45,
+          "3": 0.2,
+          "4": 0.1
+        },
+        "confidence": 0.375,
         "legend": {
           "0": "Nothing in the agent's track record resembles this kind of work; attempting the subtask would very likely fail.",
           "1": "The agent's track record is in a related area but does not cover the specific kind of outcome this subtask needs; completing it would take substantial unsupported effort.",
