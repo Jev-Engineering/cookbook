@@ -1,0 +1,18 @@
+{"id": "v01", "label": {"present": true, "box": {"top": 0.1715909090909091, "bottom": 0.20681818181818182, "left": 0.16666666666666666, "right": 0.19666666666666666}}}
+{"id": "v02", "label": {"present": true, "box": {"top": 0.34204545454545454, "bottom": 0.37727272727272726, "left": 0.49166666666666664, "right": 0.5216666666666666}}}
+{"id": "v03", "label": {"present": false}}
+{"id": "v04", "label": {"present": false}}
+{"id": "v05", "label": {"present": true, "box": {"top": 0.2056818181818182, "bottom": 0.22045454545454546, "left": 0.45666666666666667, "right": 0.47}}}
+{"id": "v06", "label": {"present": true, "box": {"top": 0.7397727272727272, "bottom": 0.775, "left": 0.75, "right": 0.78}}}
+{"id": "v07", "label": {"present": true, "box": {"top": 0.7965909090909091, "bottom": 0.8318181818181818, "left": 0.25, "right": 0.28}}}
+{"id": "v08", "label": {"present": true, "box": {"top": 0.22840909090909092, "bottom": 0.2636363636363636, "left": 0.8333333333333334, "right": 0.8633333333333333}}}
+{"id": "t01", "label": {"present": true, "box": {"top": 0.6261363636363636, "bottom": 0.6613636363636364, "left": 0.125, "right": 0.155}}}
+{"id": "t02", "label": {"present": true, "box": {"top": 0.2852272727272727, "bottom": 0.3159090909090909, "left": 0.5233333333333333, "right": 0.5483333333333333}}}
+{"id": "t03", "label": {"present": false}}
+{"id": "t04", "label": {"present": false}}
+{"id": "t05", "label": {"present": true, "box": {"top": 0.5147727272727273, "bottom": 0.5295454545454545, "left": 0.39166666666666666, "right": 0.405}}}
+{"id": "t06", "label": {"present": true, "box": {"top": 0.1715909090909091, "bottom": 0.20681818181818182, "left": 0.75, "right": 0.78}}}
+{"id": "t07", "label": {"present": true, "box": {"top": 0.7965909090909091, "bottom": 0.8318181818181818, "left": 0.6666666666666666, "right": 0.6966666666666667}}}
+{"id": "t08", "label": {"present": true, "box": {"top": 0.2852272727272727, "bottom": 0.32045454545454544, "left": 0.2916666666666667, "right": 0.32166666666666666}}}
+{"id": "t09", "label": {"present": true, "box": {"top": 0.48977272727272725, "bottom": 0.525, "left": 0.5, "right": 0.53}}}
+{"id": "t10", "label": {"present": false}}

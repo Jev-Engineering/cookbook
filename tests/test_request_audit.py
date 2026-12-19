@@ -10,6 +10,7 @@ import copy
 import importlib.util
 import io
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -856,12 +857,18 @@ def test_a_malformed_declaration_file_fails_rather_than_falling_back(cells, tmp_
 
 
 def load_guard():
-    guard_spec = importlib.util.spec_from_file_location(
-        "recipe_guard_for_audit_tests", Path(__file__).with_name("test_recipe_guard.py")
-    )
-    guard = importlib.util.module_from_spec(guard_spec)
-    guard_spec.loader.exec_module(guard)
-    return guard
+    saved = dict(sys.modules)
+    try:
+        guard_spec = importlib.util.spec_from_file_location(
+            "recipe_guard_for_audit_tests", Path(__file__).with_name("test_recipe_guard.py")
+        )
+        guard = importlib.util.module_from_spec(guard_spec)
+        guard_spec.loader.exec_module(guard)
+        return guard
+    finally:
+        for key in set(sys.modules) - set(saved):
+            del sys.modules[key]
+        sys.modules.update(saved)
 
 
 def run_guard(guard, folder, monkeypatch):
