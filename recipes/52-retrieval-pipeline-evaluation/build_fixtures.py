@@ -299,6 +299,10 @@ ROWS = [
         ],
         SUPPORTED,
         [2, 4],
+        # Right for the wrong reason: with only the price passage the stored verdict still says
+        # "supported", fairly confidently, though nothing it read gives the 12 hours. The
+        # evidence-backed rate does not count it; the answer-support rate does.
+        verify={"partial": (0.80, 0.05, 0.15)},
     ),
     row(
         "t03",
@@ -495,11 +499,11 @@ class SpecBackend:
 
 
 def requests_for(split, fields, spec):
-    """Every request the pipeline makes, in order, answered from the synthetic spec.
-    Request ordering, candidate selection and empty-evidence behavior belong to run_pipeline."""
+    """Every request the notebook makes for one example, in order, answered from the synthetic
+    spec. Request ordering, the shared stage-one request, candidate selection, the once-per-
+    evidence verdict and empty-evidence behavior belong to run_configurations."""
     backend = SpecBackend(fields, spec)
-    for config in helpers.RUN_CONFIGS[split]:
-        helpers.run_pipeline(backend, "fixture", fields, config)
+    helpers.run_configurations(backend, "fixture", fields, helpers.RUN_CONFIGS[split])
     return backend.requests
 
 

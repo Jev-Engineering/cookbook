@@ -23,10 +23,20 @@ settles. Four verifier-enabled configurations vary whether filtering and reranki
 configuration shares the full pipeline's selected evidence and stops before verification. It sends
 every claim to [review](../../docs/glossary.md#review), so its answer-support rate is zero. The comparison measures what enabling
 automated verdicts adds when the evidence is held fixed. Answer-support rate counts answered
-verdicts that match gold even if the selected evidence missed a gold passage. Evidence [recall](../../docs/glossary.md#recall)
-checks the selected evidence against the gold passages. The request counts use the audited
-backend, with the full pipeline's stage-one requests counted for both configurations that use
-that shared execution.
+verdicts that match gold even if the selected evidence missed a gold passage. Evidence-backed
+rate is the stricter count: an answered verdict that matches gold and cites every gold passage,
+which is what the stage comparisons use. One stored verdict (`t02`) is right without all its gold
+evidence on purpose, so the two rates differ. Evidence [recall](../../docs/glossary.md#recall)
+checks the selected evidence against the gold passages.
+
+The configurations run together on each example and share their requests: stage one is asked
+once per candidate passage with both stage-one questions, each configuration reads only the
+answers to its own questions, and a verdict request two configurations would both send is sent
+once. The audited backend counts what that shared run sent; `standalone_requests` counts what
+each configuration would send on its own, and the tests check it against a run of that
+configuration alone. Live, a stage-one question sent in a request of its own could get a
+different answer from the shared request's, so the shared run compares the configurations side by
+side rather than measuring each deployed alone.
 
 The duplicate check compares the sets of words in two passages. A word is a run of Unicode
 letters, numbers and combining marks (categories Mn, Mc and Me, as Python's `unicodedata`
@@ -45,11 +55,14 @@ The `t04` decoys include an embedded instruction and a claim of decisive relevan
 answers exercise request construction and pipeline behavior, not a model's resistance to those
 texts.
 
-The full pipeline's `validation` verdicts set a confidence threshold with
-`select_confidence_threshold`. The target applies to accepted validation verdicts. The policy
-sends proposals below the frozen threshold to review. When no threshold meets the target, it
-sends every proposal to review, even at confidence 1.0. An empty evidence set goes to review
-without a verdict request.
+Each verifier-enabled configuration's own `validation` verdicts set its confidence threshold
+with `select_confidence_threshold`, so a gap between two configurations is the stage's effect
+with each gate fitted to its configuration. The target applies to accepted validation verdicts.
+The policy sends proposals below the configuration's frozen threshold to review. When no
+threshold meets the target, it sends every proposal of that configuration to review, even at
+confidence 1.0. An empty evidence set goes to review without a verdict request. The notebook also
+prints, as a side computation, each configuration's [coverage](../../docs/glossary.md#coverage) and [risk](../../docs/glossary.md#risk) under the full pipeline's
+threshold, the single threshold this recipe used before.
 
 ## Run it offline
 
@@ -80,7 +93,7 @@ of this repository), or record answers with the recorder described in
 and always runs offline.
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **215** requests, of which 202 are distinct (the other 13 repeat a request on purpose) when every live answer matches the committed one, and up to **218** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=218` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **135** requests, each decided once when every live answer matches the committed one, and up to **162** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=162` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
 <!-- request-budget:end -->
 
 ## What was and was not measured
@@ -93,7 +106,7 @@ In live mode this notebook makes exactly **215** requests, of which 202 are dist
 Not measured live. The committed run replays invented claims and passages with hand-written
 (synthetic) answers, including verdicts written from how much of the gold evidence reached the
 verifier, several wrong on purpose and, in the full pipeline, one wrong *and* confident on `test` (`t08`) so the gate's
-numbers show a real, non-zero [risk](../../docs/glossary.md#risk). Its answer-support rates, evidence recall, [coverage](../../docs/glossary.md#coverage) and request
+numbers show a real, non-zero [risk](../../docs/glossary.md#risk). Its answer-support and evidence-backed rates, evidence recall, [coverage](../../docs/glossary.md#coverage) and request
 counts check that the pipeline works (the candidate list, the cut, the composition, the gate and
 the counting); they say nothing about how well Jev filters, reranks or verifies, how fast it is,
 or what it costs. The request counts are counts of requests, not tokens, time or cost. This recipe

@@ -1,0 +1,712 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/reference-dalem.png",
+      "sha256": "9499a89c91aa9f2eb76306e3c6d6a1d6c683c7bac7f397d791ada47f9737ab0e",
+      "format": "PNG",
+      "width": 320,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_reference",
+      "parameters": {
+        "product": "DALEM"
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference photo of the invented product DALEM: a green box with a white top band and a white triangle emblem, alone on a plain background.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      },
+      "shared_across_splits": true
+    },
+    {
+      "path": "assets/reference-dizon.png",
+      "sha256": "0b9c4fc903f43764dac7a0651cb0d9c97f4e8e10c3732a88d9d64621c6babc73",
+      "format": "PNG",
+      "width": 320,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_reference",
+      "parameters": {
+        "product": "DIZON"
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference photo of the invented product DIZON: a purple box with a light top band and a white bars emblem, alone on a plain background.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      },
+      "shared_across_splits": true
+    },
+    {
+      "path": "assets/reference-gebim.png",
+      "sha256": "6fd6def8caa83a037a808bfedd21f47d93e4d8621c06628d10324111b1d8b179",
+      "format": "PNG",
+      "width": 320,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_reference",
+      "parameters": {
+        "product": "GEBIM"
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference photo of the invented product GEBIM: a blue box with a amber top band and a white ring emblem, alone on a plain background.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      },
+      "shared_across_splits": true
+    },
+    {
+      "path": "assets/reference-pubam.png",
+      "sha256": "e35f39c295ac9b2147f84b756d1e64acdf82e93df4f6bf07f5ecf832d90dfd35",
+      "format": "PNG",
+      "width": 320,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_reference",
+      "parameters": {
+        "product": "PUBAM"
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference photo of the invented product PUBAM: a red box with a light top band and a white bars emblem, alone on a plain background.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      },
+      "shared_across_splits": true
+    },
+    {
+      "path": "assets/reference-rizox.png",
+      "sha256": "e2726dd09bda9dacefd3fd61c0ee3d45ff394e833426437acad7ccd1c4fe54ab",
+      "format": "PNG",
+      "width": 320,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_reference",
+      "parameters": {
+        "product": "RIZOX"
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference photo of the invented product RIZOX: a blue box with a amber top band and a white disc emblem, alone on a plain background.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      },
+      "shared_across_splits": true
+    },
+    {
+      "path": "assets/reference-zilis.png",
+      "sha256": "56280c6188b63f82a9d3fbe7d990c3e5c839492b0ae209fe87f6c9479db25bec",
+      "format": "PNG",
+      "width": 320,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_reference",
+      "parameters": {
+        "product": "ZILIS"
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference photo of the invented product ZILIS: a green box with a ink top band and a white triangle emblem, alone on a plain background.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      },
+      "shared_across_splits": true
+    },
+    {
+      "path": "assets/scene-d01.png",
+      "sha256": "a444bcd0b5e5c0e12003867eb1e575cb75c5e0155db67703dd5e4df5bd1be47e",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "DALEM",
+        "case": "lookalike_pair",
+        "seed": 301
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product DALEM (green box, white band, triangle emblem) is on the shelf beside ZILIS.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-d02.png",
+      "sha256": "ae345ff3ca69597e4b8b7a923a6167a3668dedcd9c15fc9bc0ac849abcc0830f",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "RIZOX",
+        "case": "lookalike_only",
+        "seed": 302
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product RIZOX (blue box, amber band, disc emblem) is not on the shelf, but GEBIM is.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-t01.png",
+      "sha256": "d934c1b802a2ae8ba9fc7992560c210ccee72024628162c55176437e1d7985ba",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "RIZOX",
+        "case": "normal",
+        "seed": 201
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product RIZOX (blue box, amber band, disc emblem) is on the shelf once.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-t02.png",
+      "sha256": "68a90028e3c5065814a720e686ddccd42e09bdb5c304d988d98020833531f572",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "DALEM",
+        "case": "occluded",
+        "seed": 202
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product DALEM (green box, white band, triangle emblem) is on the shelf, its lower part hidden behind a crate.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-t03.png",
+      "sha256": "c615742029f8c2ca1e6f74b826f4fab983b3dfddf85aab3d72e70fb780b3587c",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "PUBAM",
+        "case": "absent",
+        "seed": 203
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product PUBAM (red box, light band, bars emblem) is not on the shelf.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-t04.png",
+      "sha256": "db9dea5258dc6fa5a63a20f55d07c01023afcd3ee07a42c5544fb621bfa038b8",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "GEBIM",
+        "case": "lookalike_only",
+        "seed": 204
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product GEBIM (blue box, amber band, ring emblem) is not on the shelf, but RIZOX is.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-t05.png",
+      "sha256": "a8b30cb5ff07bf5ed915b679a18469237752a2a3db1fbe02447003befca11c46",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "ZILIS",
+        "case": "lookalike_pair",
+        "seed": 205
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product ZILIS (green box, ink band, triangle emblem) is on the shelf beside DALEM.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-t06.png",
+      "sha256": "b94406be105a6c2b7d62b5d508bd60210a074163fa77b8be881d4f9120e129d7",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "DIZON",
+        "case": "lookalike_only",
+        "seed": 206
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product DIZON (purple box, light band, bars emblem) is not on the shelf, but PUBAM is.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-t07.png",
+      "sha256": "80d5d1a942690e6f2a9b4b12d85d2d5cfca21ee5b51c758a6ad4797fdffcd2f1",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "RIZOX",
+        "case": "twice",
+        "seed": 207
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product RIZOX (blue box, amber band, disc emblem) is on the shelf twice.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-t08.png",
+      "sha256": "25c32f7738e980f12d43a1a8a5e9cf88dda120d624314c470b0314eb7fe6712a",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "DALEM",
+        "case": "normal",
+        "seed": 208
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product DALEM (green box, white band, triangle emblem) is on the shelf once.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-t09.png",
+      "sha256": "2a52a39c81cdd05dd4ad4adf8e990d850dc7614316aa244618fbecd43f8e67a7",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "PUBAM",
+        "case": "normal",
+        "seed": 209
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product PUBAM (red box, light band, bars emblem) is on the shelf once.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-t10.png",
+      "sha256": "c05e4e4ebe86d7552bdb29b2380a72f5dff35c016611759f04fbda657b5d1345",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "GEBIM",
+        "case": "occluded",
+        "seed": 210
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product GEBIM (blue box, amber band, ring emblem) is on the shelf, its lower part hidden behind a crate.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-t11.png",
+      "sha256": "2b063c42e5d685e482d8daa0d005766a0901d8db0cee7ff650761db9a079762b",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "DIZON",
+        "case": "normal",
+        "seed": 211
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product DIZON (purple box, light band, bars emblem) is on the shelf once.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-t12.png",
+      "sha256": "64687061772e4dc9e178bb81d4fc56a2d20f56652b97be8aa7a185fd8af551cd",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "ZILIS",
+        "case": "absent",
+        "seed": 212
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product ZILIS (green box, ink band, triangle emblem) is not on the shelf.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-v01.png",
+      "sha256": "775f2d7734477c3b76e432fbf52c7d8d94bce8dd8d48ae632ab352f4acfd1dda",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "RIZOX",
+        "case": "normal",
+        "seed": 101
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product RIZOX (blue box, amber band, disc emblem) is on the shelf once.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-v02.png",
+      "sha256": "914443c26b085f50d31b429ba1017b95629cb5e1708cb97df1635cfedc1ebe8c",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "DALEM",
+        "case": "normal",
+        "seed": 102
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product DALEM (green box, white band, triangle emblem) is on the shelf once.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-v03.png",
+      "sha256": "456941eed4368b1d0c4a9471b44f3aa116bb1a3dce36bec4a5dd19a237fafc2c",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "PUBAM",
+        "case": "occluded",
+        "seed": 103
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product PUBAM (red box, light band, bars emblem) is on the shelf, its lower part hidden behind a crate.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-v04.png",
+      "sha256": "7621a67445b78c0e1adacfc9927f8e8ab29a405029bbd82d6f4230eec69a77bb",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "DIZON",
+        "case": "absent",
+        "seed": 104
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product DIZON (purple box, light band, bars emblem) is not on the shelf.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-v05.png",
+      "sha256": "d77f79eea4c136379be44326544c67f492a31036f16ff0f5db96e5b3ead06d76",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "RIZOX",
+        "case": "lookalike_only",
+        "seed": 105
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product RIZOX (blue box, amber band, disc emblem) is not on the shelf, but GEBIM is.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-v06.png",
+      "sha256": "1e14a19146e0a77bdd26dc6ae5b8bd7cdcd4c13b75d8a449f117f3bb2dffa4de",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "DALEM",
+        "case": "lookalike_pair",
+        "seed": 106
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product DALEM (green box, white band, triangle emblem) is on the shelf beside ZILIS.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-v07.png",
+      "sha256": "75f6ece705597654291aaa4239510ab50d5183b0e6ef10cded87e7509cedccf3",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "GEBIM",
+        "case": "normal",
+        "seed": 107
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product GEBIM (blue box, amber band, ring emblem) is on the shelf once.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-v08.png",
+      "sha256": "284edb18311cea5728cb09222c4ee6f81612b357f5bda04433215bc8a14b34f2",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "PUBAM",
+        "case": "twice",
+        "seed": 108
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product PUBAM (red box, light band, bars emblem) is on the shelf twice.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-v09.png",
+      "sha256": "16f99ad3ab88cba637b1e1e6e86d7ac0a1befcc119a09214c250f169851add9b",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "DIZON",
+        "case": "normal",
+        "seed": 109
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product DIZON (purple box, light band, bars emblem) is on the shelf once.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-v10.png",
+      "sha256": "daa71233357908f597e2c67d80cecc9558baf5150820f4ab19e1c1123b7178ad",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "ZILIS",
+        "case": "occluded",
+        "seed": 110
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product ZILIS (green box, ink band, triangle emblem) is on the shelf, its lower part hidden behind a crate.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/scene-v11.png",
+      "sha256": "ddbbbace43e0dc2b69e2b158f66a15b9d92694aa6548e6a987d9be5a83962dc7",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "target": "GEBIM",
+        "case": "lookalike_only",
+        "seed": 111
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented two-shelf scene with boxes, cans, bottles and crates; the invented product GEBIM (blue box, amber band, ring emblem) is not on the shelf, but RIZOX is.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
