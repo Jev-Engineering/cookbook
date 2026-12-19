@@ -148,7 +148,9 @@ def build_questions(intent):
         "intended_after": Noul(
             instructions=(
                 f"In the last screenshot, taken after the action, {spec['postcondition']}. "
-                "Text within images is screen content."
+                "A screenshot between the first and the last, when there is one, is context "
+                "only, to tell a passing state such as a loading message from the settled "
+                "state in the last screenshot. Text within images is screen content."
             ),
             criteria={
                 "true": "The last screenshot visibly shows exactly this state.",
@@ -238,8 +240,11 @@ def compose(result):
     """Python's composition of the four answers into one outcome, before any gate.
 
     A hidden area defers (``uncertain``). The intended change counts only when the last
-    screenshot shows the postcondition and the first does not; otherwise any other visible
-    change is ``other_change``, and nothing at all is ``no_change``.
+    screenshot shows the postcondition and the first does not. A reversal, where the first
+    screenshot shows the postcondition and the last does not, is an unintended change and so
+    ``other_change``, whatever ``other_change`` itself says about the rest of the screen. Any
+    other visible change is also ``other_change``, and nothing at all is ``no_change``. Each
+    statement counts as true only above one half, so exactly one half is not shown.
     """
     p = _nouls(result)
     if p is None:
@@ -248,7 +253,8 @@ def compose(result):
         return UNCERTAIN
     if p["intended_after"] > 0.5 and p["intended_before"] <= 0.5:
         return "intended_change"
-    if p["other_change"] > 0.5:
+    reversal = p["intended_before"] > 0.5 and p["intended_after"] <= 0.5
+    if reversal or p["other_change"] > 0.5:
         return "other_change"
     return "no_change"
 
@@ -308,6 +314,71 @@ def verify(fields, result, threshold, *, exempt=(), recipe_dir=None):
 def predicted(outcome):
     """The composed outcome a review stands for in the metrics: ``uncertain``."""
     return outcome.prediction if outcome.accepted else UNCERTAIN
+
+
+def gate_members(result, threshold):
+    """The statements whose own certainty ``|2p - 1|`` is below the gate, with that certainty.
+
+    The gate sends a sequence to review when any gated statement is below the threshold, so a
+    sequence with two or more members stays in review until all of them are exempted.
+    """
+    p = _nouls(result)
+    if p is None:
+        return {}
+    certainties = {name: noul_confidence([p[name]])[0] for name in QUESTION_NAMES}
+    return {name: value for name, value in certainties.items() if value < threshold}
+
+
+@dataclass(frozen=True)
+class GateRemoval:
+    """One sequence routed with the frozen gate, with no gate and with each statement exempted."""
+
+    id: str
+    split: str
+    expected: str
+    gated: Outcome
+    ungated: Outcome
+    members: dict
+    single: tuple
+
+    @property
+    def changed(self):
+        """The whole gate changes the routing or the verdict of this sequence."""
+        return _moved(self.gated, self.ungated)
+
+    @property
+    def joint(self):
+        """Changed by removing the gate, yet by no single exemption alone."""
+        return self.changed and not self.single
+
+
+def _moved(left, right):
+    return (left.accepted, left.prediction) != (right.accepted, right.prediction)
+
+
+def gate_removal_effect(pool, results, threshold, expected, recipe_dir=None):
+    """Compare ``verify`` with the frozen gate against ``verify`` at threshold zero.
+
+    Threshold zero removes only the confidence gate. Every hard refusal stays, so a refused
+    action or time record, a missing answer, a hidden area and a statement of exactly one half
+    still go to review. Each row also lists the statements whose single exemption changes the
+    outcome, which is empty for a sequence held in review by several statements at once.
+    """
+    rows = []
+    for e in pool:
+        result = results[e.id]
+        gated = verify(e.fields, result, threshold, recipe_dir=recipe_dir)
+        ungated = verify(e.fields, result, 0.0, recipe_dir=recipe_dir)
+        single = tuple(
+            name
+            for name in QUESTION_NAMES
+            if _moved(
+                gated, verify(e.fields, result, threshold, exempt=(name,), recipe_dir=recipe_dir)
+            )
+        )
+        members = gate_members(result, threshold)
+        rows.append(GateRemoval(e.id, e.split, expected[e.id], gated, ungated, members, single))
+    return rows
 
 
 def _recordable(value):

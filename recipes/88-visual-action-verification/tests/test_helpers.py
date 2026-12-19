@@ -188,6 +188,30 @@ def test_each_question_is_an_independent_true_false_statement_about_python_text_
         assert spec["area"] in questions["area_hidden"].instructions
 
 
+def test_the_intended_after_question_uses_a_middle_frame_as_context_only():
+    for intent in helpers.INTENTS:
+        questions = helpers.build_questions(intent)
+        text = questions["intended_after"].instructions
+        # The endpoint is unchanged: the statement is still about the last screenshot.
+        assert text.startswith("In the last screenshot, taken after the action, ")
+        assert (
+            "A screenshot between the first and the last, when there is one, is context only"
+            in text
+        )
+        assert "passing state" in text and "settled state in the last screenshot" in text
+        assert questions["intended_after"].criteria == {
+            "true": "The last screenshot visibly shows exactly this state.",
+            "false": (
+                "The last screenshot shows a different state; a loading message, another "
+                "change or a report of clicking is not this state."
+            ),
+        }
+        for name in ("intended_before", "area_hidden"):
+            assert "between the first and the last" not in questions[name].instructions
+            assert "context" not in questions[name].instructions
+        assert list(questions) == list(helpers.QUESTION_NAMES)
+
+
 # --- Python preflight ------------------------------------------------------------------------
 
 
@@ -366,6 +390,14 @@ def test_phases_come_from_python_comparing_times_with_the_action():
         ((0.9, 0.1, 0.1, 0.9), helpers.UNCERTAIN),  # a hidden area always defers
         ((0.1, 0.9, 0.9, 0.51), helpers.UNCERTAIN),
         ((0.9, 0.1, 0.1, 0.5), "intended_change"),
+        # A reversal (visible before, gone after) is an unintended change, with the separate
+        # statement about changes elsewhere either false or true.
+        ((0.05, 0.95, 0.05, 0.05), "other_change"),
+        ((0.05, 0.95, 0.95, 0.05), "other_change"),
+        ((0.5, 0.95, 0.05, 0.05), "other_change"),  # one half is not shown after the action
+        ((0.05, 0.5, 0.05, 0.05), "no_change"),  # one half is not visible before: no reversal
+        ((0.05, 0.95, 0.05, 0.9), helpers.UNCERTAIN),  # a hidden area still defers
+        ((0.05, 0.95, 0.05, 0.5), "other_change"),  # exactly one half hides nothing
     ],
 )
 def test_python_composes_the_four_answers(nouls, outcome):
@@ -374,6 +406,28 @@ def test_python_composes_the_four_answers(nouls, outcome):
         helpers.compose(raw_result(**dict(zip(helpers.QUESTION_NAMES, nouls, strict=True))))
         == outcome
     )
+
+
+@pytest.mark.parametrize("other_change", [0.05, 0.95])
+def test_a_visible_reversal_is_other_change_whatever_the_separate_question_says(other_change):
+    answer = result(0.05, 0.95, other_change, 0.05)
+    assert helpers.compose(answer) == "other_change"  # and never passes as no_change
+    threshold = helpers.certainty(answer)
+    assert threshold == pytest.approx(0.9)  # every answer is 0.05 or 0.95
+    accepted = helpers.verify(fields(), answer, threshold)
+    assert accepted.accepted and accepted.prediction == "other_change"
+    stricter = helpers.verify(fields(), answer, threshold + 1e-9)
+    assert not stricter.accepted and stricter.reason == helpers.LOW_CONFIDENCE
+    hidden = helpers.verify(fields(), result(0.05, 0.95, other_change, 0.9), 0.0)
+    assert hidden.reason == "the changed area is hidden" and not hidden.accepted
+    undecided = helpers.verify(fields(), result(0.5, 0.95, other_change, 0.05), 0.0)
+    assert not undecided.accepted and undecided.reason == "a statement is exactly undecided"
+
+
+def test_visible_on_both_sides_stays_no_change_and_the_intended_change_wins():
+    assert helpers.compose(result(0.95, 0.95, 0.05, 0.05)) == "no_change"
+    assert helpers.compose(result(0.95, 0.05, 0.05, 0.05)) == "intended_change"
+    assert helpers.compose(result(0.95, 0.05, 0.95, 0.05)) == "intended_change"
 
 
 def test_the_fixture_whose_intended_state_was_already_visible_composes_no_change():
@@ -900,6 +954,149 @@ def test_the_threshold_is_frozen_on_validation_and_accepts_its_boundary_example(
     assert not helpers.verify(example("v10").fields, v10, threshold).accepted
 
 
+# --- The gate removed as a whole --------------------------------------------------------------
+
+
+def gate_removal_rows():
+    """The notebook's gate-effect pool, answers and expected outcomes, from real replay."""
+    session = fixture_session()
+    labels = load_labels(RECIPE)
+    threshold = frozen_threshold(session)
+    pool = [e for e in examples() if e.split in ("validation", "test")]
+    results = {e.id: session.decide(e) for e in pool}
+    expected = {e.id: helpers.expected_outcome(labels[e.id]) for e in pool}
+    rows = helpers.gate_removal_effect(pool, results, threshold, expected)
+    return {row.id: row for row in rows}, results, threshold
+
+
+def test_one_statement_exemptions_credit_only_the_uniquely_decisive_gate():
+    rows, results, threshold = gate_removal_rows()
+    assert len(rows) == 24
+    by_statement = {
+        name: sorted(i for i, row in rows.items() if name in row.single)
+        for name in helpers.QUESTION_NAMES
+    }
+    assert by_statement == {
+        "intended_after": ["t03", "v10"],
+        "intended_before": [],
+        "other_change": [],
+        "area_hidden": [],
+    }
+    for ident in by_statement["intended_after"]:
+        assert results[ident]["intended_after"].noul > 0.5  # a weak yes on the high side
+
+
+def test_removing_the_whole_gate_changes_more_than_the_one_statement_exemptions_show():
+    rows, results, threshold = gate_removal_rows()
+    changed = sorted(i for i, row in rows.items() if row.changed)
+    assert changed == ["t03", "t12", "v10"]
+    assert sorted(i for i, row in rows.items() if row.joint) == ["t12"]
+    assert {i for i, row in rows.items() if row.single} == {"t03", "v10"}
+    assert sorted(i for i, row in rows.items() if row.changed and row.split == "validation") == [
+        "v10"
+    ]
+    assert sorted(i for i, row in rows.items() if row.changed and row.split == "test") == [
+        "t03",
+        "t12",
+    ]
+    # Every change is a low-confidence review that threshold zero turns into an accepted verdict.
+    for ident in changed:
+        row = rows[ident]
+        assert not row.gated.accepted and row.gated.reason == helpers.LOW_CONFIDENCE
+        assert row.ungated.accepted and row.ungated.reason == "accepted verdict"
+        assert row.members, ident
+    # An unchanged sequence that answers at threshold zero has no statement under the cutoff.
+    for ident, row in rows.items():
+        if not row.changed and row.ungated.accepted:
+            assert row.gated.accepted and not row.members, ident
+        # Threshold zero is verify itself, not a re-implementation of it.
+        item = example(ident)
+        assert row.ungated == helpers.verify(item.fields, results[ident], 0.0)
+        assert row.gated == helpers.verify(item.fields, results[ident], threshold)
+
+
+def test_t12_is_held_by_three_statements_so_no_single_exemption_releases_it():
+    rows, results, threshold = gate_removal_rows()
+    row = rows["t12"]
+    assert row.joint and row.split == "test" and row.single == ()
+    assert list(row.members) == ["intended_after", "other_change", "area_hidden"]
+    assert all(value < threshold for value in row.members.values())
+    assert row.members["intended_after"] == pytest.approx(0.3)
+    assert row.members["other_change"] == pytest.approx(0.1)
+    assert row.members["area_hidden"] == pytest.approx(0.2)
+    # Real outcomes: the gate keeps the expected review, and no gate accepts a wrong verdict.
+    assert row.expected == helpers.UNCERTAIN
+    assert helpers.predicted(row.gated) == helpers.UNCERTAIN == row.expected
+    assert row.ungated.prediction == "other_change" and row.ungated.accepted
+    assert helpers.predicted(row.ungated) != row.expected
+    fields_t12 = example("t12").fields
+    for name in helpers.QUESTION_NAMES:
+        one = helpers.verify(fields_t12, results["t12"], threshold, exempt=(name,))
+        assert not one.accepted and one.reason == helpers.LOW_CONFIDENCE
+    all_but_before = ("intended_after", "other_change", "area_hidden")
+    assert helpers.certainty(results["t12"], exempt=all_but_before) >= threshold
+    released = helpers.verify(fields_t12, results["t12"], threshold, exempt=all_but_before)
+    assert released.accepted and released.prediction == "other_change"
+
+
+def test_threshold_zero_keeps_every_hard_refusal():
+    rows, results, threshold = gate_removal_rows()
+    refused = {i: row.ungated.reason for i, row in rows.items() if not row.ungated.accepted}
+    assert refused == {
+        "t09": "the changed area is hidden",
+        "v08": "the changed area is hidden",
+        "v12": "the changed area is hidden",
+    }
+    assert all(not rows[i].changed for i in refused)
+    assert len(rows) - len(refused) == 21
+    assert sum(row.changed for row in rows.values()) == 3
+    # Hard refusals do not depend on the gate: a refused record or a half stays in review.
+    pool = [
+        SimpleNamespace(id="late", split="test", fields=_late_fields()),
+        SimpleNamespace(id="half", split="test", fields=fields()),
+        SimpleNamespace(id="none", split="test", fields=fields()),
+    ]
+    answers = {
+        "late": result(0.99, 0.01, 0.01, 0.01),
+        "half": result(0.5, 0.01, 0.01, 0.01),
+        "none": None,
+    }
+    expected = dict.fromkeys(answers, "intended_change")
+    rows = {r.id: r for r in helpers.gate_removal_effect(pool, answers, 0.9, expected, RECIPE)}
+    assert rows["late"].ungated.reason == "the last screenshot is too long after the action"
+    assert rows["half"].ungated.reason == "a statement is exactly undecided"
+    assert rows["none"].ungated.reason == "no usable answer"
+    assert not any(row.changed for row in rows.values())
+    assert rows["none"].members == {}
+
+
+def _late_fields():
+    item = fields("t01")
+    item["frames"][-1]["timestamp_seconds"] = 3.5
+    return item
+
+
+def test_two_weak_statements_are_joint_and_one_weak_statement_is_single():
+    pool = [
+        SimpleNamespace(id="two", split="validation", fields=fields()),
+        SimpleNamespace(id="one", split="validation", fields=fields()),
+    ]
+    answers = {
+        "two": result(0.6, 0.1, 0.65, 0.1),  # intended_after and other_change under 0.7
+        "one": result(0.6, 0.1, 0.05, 0.1),  # only intended_after under 0.7
+    }
+    expected = dict.fromkeys(answers, "intended_change")
+    rows = {r.id: r for r in helpers.gate_removal_effect(pool, answers, 0.7, expected, RECIPE)}
+    assert rows["two"].changed and rows["two"].joint and rows["two"].single == ()
+    assert list(rows["two"].members) == ["intended_after", "other_change"]
+    assert rows["one"].changed and not rows["one"].joint
+    assert rows["one"].single == ("intended_after",)
+    assert list(rows["one"].members) == ["intended_after"]
+    assert rows["two"].ungated.prediction == rows["one"].ungated.prediction == "intended_change"
+    assert helpers.gate_members(None, 0.7) == {}
+    assert helpers.gate_members(raw_result(area_hidden=float("nan")), 0.7) == {}
+
+
 # --- Notebook --------------------------------------------------------------------------------
 
 
@@ -925,6 +1122,24 @@ def test_notebook_routes_the_demo_through_the_tested_helper():
     assert [[ast.unparse(arg) for arg in call.args] for call in calls] == [
         ["demo", "demo_result", "threshold", "actions", "reviews"]
     ]
+
+
+def test_notebook_gate_effect_cell_compares_the_whole_gate_through_the_named_helper():
+    source = notebook_cell("gate-effect")
+    (call,) = _calls(source, "helpers.gate_removal_effect")
+    assert [ast.unparse(arg) for arg in call.args] == [
+        "gate_pool",
+        "gate_results",
+        "threshold",
+        "expected",
+    ]
+    assert not call.keywords
+    # The cell never calls verify at a literal threshold itself, so the frozen gate is the only
+    # threshold it passes to verify directly. The zero-threshold run lives in the helper.
+    for verify_call in _calls(source, "helpers.verify"):
+        assert ast.unparse(verify_call.args[2]) == "threshold"
+    assert "row.joint" in source and "row.members" in source
+    assert "0.0" not in source
 
 
 def test_notebook_gate_effect_cell_compares_verify_with_and_without_exempt():

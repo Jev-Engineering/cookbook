@@ -20,11 +20,16 @@ checks that exactly one screenshot comes before the action and that the rest fol
 a settling window, samples at most three frames and writes each one's phase. Jev judges only
 what the pictures show: whether the intended state is visible after the action, whether it was
 already visible before, whether anything else changed, and whether a cover hides the area.
-Python turns those answers into one outcome, so a change that was already on screen counts as
-`no_change`, and a hidden area defers as `uncertain`.
+Python turns those answers into one outcome. A state that was on screen both before and after
+counts as `no_change`, a state that was on screen before the action and gone afterwards counts
+as `other_change` even when the separate statement about changes elsewhere is false, and a
+hidden area defers as `uncertain`. Each statement counts as true only above one half.
 
 The sampling demo keeps the first and last of four screenshots, so the saved state is visible
-even though a loading frame in between is dropped. Held-out example t07 stops at a loading
+even though a loading frame in between is dropped. When a middle screenshot is sent, the
+question about the intended state treats it as context only, to tell a passing state such as a
+loading message from the settled state, and the last screenshot alone is what that statement is
+about. Held-out example t07 stops at a loading
 message, and its confidently wrong stored answer is accepted by the gate, which shows that a
 confidence cutoff cannot catch every error. A pixel baseline compares the first and last
 sampled screenshots inside and outside the area where the intended change appears; it cannot
@@ -134,7 +139,15 @@ paths/timestamps, sampled evidence, the typed answers and the actual reason. Acc
 verifications exist only in an in-memory `ActionLog`, with `executed=False`. The notebook also
 measures, for each statement, how many outcomes the gate changes on each side of one half, as
 [the evaluation guide](../../docs/evaluation.md#noul-three-path-pattern) asks for a gated
-`Noul`.
+`Noul`. That one-statement count credits a statement only when it is the sole reason a
+sequence is in review. The notebook therefore also compares `verify` with the frozen gate
+against `verify` at threshold zero, which removes the whole gate and keeps every hard refusal.
+It prints the identifiers and denominators for the validation and test sequences, the outcome
+with and without the gate, the expected outcome and the statements under the cutoff for each
+sequence that changes, and it marks as joint the sequences that change only when several
+statements are removed together. Held-out t12 is such a case. With the gate it goes to review,
+and without the gate it is accepted as a wrong `other_change`. These are synthetic pipeline
+checks and the validation figures are a selection step.
 
 [Gold labels](../../docs/glossary.md#gold-label) use `{"transition": "intended_change"}`
 objects. This classification task makes no event-time estimate, so gold omits `seconds`. Gold
