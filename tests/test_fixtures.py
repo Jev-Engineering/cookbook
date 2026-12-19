@@ -14,7 +14,7 @@ import json
 import subprocess
 import sys
 import time
-from pathlib import Path
+from pathlib import Path, PurePath, PureWindowsPath
 
 import pytest
 
@@ -462,11 +462,25 @@ def test_one_stray_top_level_box_label_names_a_label_that_is_one(recipe):
     stray line can be found; a label that is not a Box label gets that one message only."""
     bad = {"target": {"present": True}, "rubric": 1}
     write(recipe, box_set({"target": BOX_LABEL}, bad, {"present": False}, {"target": BOX_LABEL}))
-    assert messages(recipe) == [
-        str(recipe / "fixtures" / "labels.jsonl") + f":{n} (id 't{n - 1}'): label is not a Box "
+    labels = recipe / "fixtures" / "labels.jsonl"
+    assert messages(recipe) == [stray_box_label_message(labels, n) for n in (1, 2, 4)]
+
+
+def stray_box_label_message(labels: PurePath, n: int) -> str:
+    """The expected diagnostic; the validator renders paths with ``as_posix()``, never ``str``."""
+    return (
+        f"{labels.as_posix()}:{n} (id 't{n - 1}'): label is not a Box "
         "label ({'present': ...}) but other labels in this file are (for example id 't2')"
-        for n in (1, 2, 4)
-    ]
+    )
+
+
+def test_the_expected_box_label_message_is_portable_for_a_windows_path():
+    """On Windows ``str(path)`` has backslashes; this shows the expectation does not."""
+    labels = PureWindowsPath("C:\\tmp\\01-demo\\fixtures\\labels.jsonl")
+    assert stray_box_label_message(labels, 2) == (
+        "C:/tmp/01-demo/fixtures/labels.jsonl:2 (id 't1'): label is not a Box "
+        "label ({'present': ...}) but other labels in this file are (for example id 't2')"
+    )
 
 
 @pytest.mark.parametrize(
