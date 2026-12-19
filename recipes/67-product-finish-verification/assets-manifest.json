@@ -1,0 +1,1045 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/photo-d01.png",
+      "sha256": "7cd45115bbe63d96bec1e345eda41156b28fd2f1595638308483f1589ad7107c",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 3,
+        "material": 2,
+        "finish": 1,
+        "imaging": "standard",
+        "tag": "C-3001"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour the_same, material slightly_different, finish noticeably_different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t01.png",
+      "sha256": "f5fa91e5e8eeed46c6822a0b78096aa9536f67e038b08c09df6c5bfcbe86bc65",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 3,
+        "material": 3,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-2001"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'B' in a light box, drawn with colour the_same, material the_same, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t02.png",
+      "sha256": "c573ee5c305514cbcb248eebb1f6ae9d41bdfef40c8c3d2a6661624abb005551",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 3,
+        "material": 3,
+        "finish": 3,
+        "imaging": "bright",
+        "tag": "C-2002"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'C' in a light box, drawn with colour the_same, material the_same, finish the_same to the approved finish, under bright imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t03.png",
+      "sha256": "6f3210cd322af5ce74d387e5a52acbeaee8a154001fc228b252956b210c2ca7c",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 3,
+        "material": 3,
+        "finish": 3,
+        "imaging": "dim",
+        "tag": "C-2003"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour the_same, material the_same, finish the_same to the approved finish, under dim imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t04.png",
+      "sha256": "316944acc77f9a90819ffcc90642be110993913269213d972f5509ff55442bd8",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 3,
+        "material": 3,
+        "finish": 3,
+        "imaging": "warm",
+        "tag": "C-2004"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'B' in a light box, drawn with colour the_same, material the_same, finish the_same to the approved finish, under warm imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t05.png",
+      "sha256": "fc957d869b0f00ddfca19f8e5583ea3573a5a601c4b5c3e8ee565d9d4e5d0a7a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 1,
+        "material": 3,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-2005"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'C' in a light box, drawn with colour noticeably_different, material the_same, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t06.png",
+      "sha256": "9981adf164bcaa65b938c8b3ecfa640316e297934d66ce960179ffe4358065aa",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 2,
+        "material": 3,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-2006"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour slightly_different, material the_same, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t07.png",
+      "sha256": "2146c8b76b9dbdf84ffee45ba20ce5a34e82373b76c7ac9257468766b2876d62",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 3,
+        "material": 1,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-2007"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'B' in a light box, drawn with colour the_same, material noticeably_different, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t08.png",
+      "sha256": "c23e73b9815f0bf1d288ecc2d2ab7578e66b8abd1fae31e0bceb464a0bd1176b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 3,
+        "material": 2,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-2008"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'C' in a light box, drawn with colour the_same, material slightly_different, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t09.png",
+      "sha256": "b0a17e95f02e3f427bedd0f0ad50e6fc75f4b4a86e792b69f80adbecc301a4ad",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 3,
+        "material": 3,
+        "finish": 1,
+        "imaging": "standard",
+        "tag": "C-2009"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour the_same, material the_same, finish noticeably_different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t10.png",
+      "sha256": "ca9b86111d0ed7014697bca3fa8686aed1d8c881c8bd4f1006576ad1b4f8581a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 3,
+        "material": 3,
+        "finish": 2,
+        "imaging": "standard",
+        "tag": "C-2010"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'B' in a light box, drawn with colour the_same, material the_same, finish slightly_different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t11.png",
+      "sha256": "d7434a354747073e106849f7f82b5cf61772ebecf9b0c9625c9908c6c843f7bf",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 3,
+        "material": 0,
+        "finish": 1,
+        "imaging": "standard",
+        "tag": "C-2011"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'C' in a light box, drawn with colour the_same, material different, finish noticeably_different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t12.png",
+      "sha256": "3c676ae606a11d0b590a0ef210d9384216ad6c97affa02a2944cee7d84fcbe9f",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 1,
+        "material": 2,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-2012"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour noticeably_different, material slightly_different, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t13.png",
+      "sha256": "f61cb98d3697a4abb9b077bdcbe5d3c53c13c285058bd36e966fd4f487af33b7",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 2,
+        "material": 3,
+        "finish": 0,
+        "imaging": "standard",
+        "tag": "C-2013"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'B' in a light box, drawn with colour slightly_different, material the_same, finish different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t14.png",
+      "sha256": "12ce425802051a6e5289a7606e5e4cf233a2691dcf7edb34292c243ea4e17c68",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 2,
+        "material": 2,
+        "finish": 2,
+        "imaging": "standard",
+        "tag": "C-2014"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'C' in a light box, drawn with colour slightly_different, material slightly_different, finish slightly_different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t15.png",
+      "sha256": "99b8c20e52dcec5a71f0a4010ea3cdbdd0ddc822ca9a61701c306d327f018fd0",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 0,
+        "material": 1,
+        "finish": 0,
+        "imaging": "standard",
+        "tag": "C-2015"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour different, material noticeably_different, finish different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t16.png",
+      "sha256": "771f6279411d6904bdee4399e00102f074ccecec6048e8fa26872b287fde0c41",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 3,
+        "material": 2,
+        "finish": 1,
+        "imaging": "standard",
+        "tag": "C-2016"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'B' in a light box, drawn with colour the_same, material slightly_different, finish noticeably_different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t17.png",
+      "sha256": "db8ec03e388596695b889a82ea6686c12bb5d94a65a2879db8afcf2853ded71c",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 1,
+        "material": 1,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-2017"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'C' in a light box, drawn with colour noticeably_different, material noticeably_different, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t18.png",
+      "sha256": "c17a79a7b698b11001c3ee3be43cd084d2d3516a7da185c2da2a33999d611449",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 2,
+        "material": 0,
+        "finish": 2,
+        "imaging": "standard",
+        "tag": "C-2018"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour slightly_different, material different, finish slightly_different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v01.png",
+      "sha256": "ddbc9eda6270167d48bd55460bad50e2b348c7c2f117846c1613f0f14874c68a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 3,
+        "material": 3,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-1001"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour the_same, material the_same, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v02.png",
+      "sha256": "6beaa2f7bff2d232da07a16b2fd6497d38f327ba4725b9053d45ab90302796cb",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 3,
+        "material": 3,
+        "finish": 3,
+        "imaging": "dim",
+        "tag": "C-1002"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'B' in a light box, drawn with colour the_same, material the_same, finish the_same to the approved finish, under dim imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v03.png",
+      "sha256": "80f11c389c8fca313bea812da8bd08991e8512429812b9ac3304b79bbe55eaba",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 3,
+        "material": 3,
+        "finish": 3,
+        "imaging": "warm",
+        "tag": "C-1003"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'C' in a light box, drawn with colour the_same, material the_same, finish the_same to the approved finish, under warm imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v04.png",
+      "sha256": "3b17bfb5e60b0c4e14eabb1ea5ddce0d0e7cf391c0ef3fa8b21038099acae518",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 1,
+        "material": 3,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-1004"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour noticeably_different, material the_same, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v05.png",
+      "sha256": "7b7f79c71a5af80f02689d91ca7a2add2d0ae9c598dd6afe60b21a40e6e7a419",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 2,
+        "material": 3,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-1005"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'B' in a light box, drawn with colour slightly_different, material the_same, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v06.png",
+      "sha256": "3da23104e50dd29f6389764841d9df820c86ebc259f5fe83d759d428af700a54",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 3,
+        "material": 0,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-1006"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'C' in a light box, drawn with colour the_same, material different, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v07.png",
+      "sha256": "e0fedca75f93370919c7f4e337a2724b9634978579c230499446c41dec0686ab",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 3,
+        "material": 2,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-1007"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour the_same, material slightly_different, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v08.png",
+      "sha256": "13564692bac6976f63cfacba9fb840f4aefce394253b650c7280ce01fd232015",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 3,
+        "material": 3,
+        "finish": 0,
+        "imaging": "standard",
+        "tag": "C-1008"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'B' in a light box, drawn with colour the_same, material the_same, finish different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v09.png",
+      "sha256": "d21e56d7f70e1d118d175f45df713ecd6cba58853856580e544e81e166551e1e",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 3,
+        "material": 3,
+        "finish": 2,
+        "imaging": "standard",
+        "tag": "C-1009"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'C' in a light box, drawn with colour the_same, material the_same, finish slightly_different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v10.png",
+      "sha256": "a9e6c6d51ed3756177d02b375f323d31b3140783293ccca1565ef64a482bf3b0",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 3,
+        "material": 1,
+        "finish": 1,
+        "imaging": "standard",
+        "tag": "C-1010"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour the_same, material noticeably_different, finish noticeably_different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v11.png",
+      "sha256": "e61030e383ef5e2fdddbb34fbf5c0585a6e8d3f4d2f2070d9a7f50d6aa845c9c",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 0,
+        "material": 2,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-1011"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'B' in a light box, drawn with colour different, material slightly_different, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v12.png",
+      "sha256": "1de550232a70e56a928860d689c2ceb403b50969bde8d6bb90b7be8a59ee1782",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 2,
+        "material": 3,
+        "finish": 1,
+        "imaging": "standard",
+        "tag": "C-1012"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'C' in a light box, drawn with colour slightly_different, material the_same, finish noticeably_different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v13.png",
+      "sha256": "7e50fa9eaa9d61752380499d8434f3aad25f94c9ae2932ac08ff0199e4d8e032",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 2,
+        "material": 2,
+        "finish": 2,
+        "imaging": "standard",
+        "tag": "C-1013"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour slightly_different, material slightly_different, finish slightly_different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v14.png",
+      "sha256": "3345164969520ede42cde433ea940c183ae7fddc95a752f8f65d9666283564f8",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 0,
+        "material": 0,
+        "finish": 0,
+        "imaging": "standard",
+        "tag": "C-1014"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'B' in a light box, drawn with colour different, material different, finish different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v15.png",
+      "sha256": "df181104030d4e993e864d066af0ba7f0cded23ca555688ff8a44bf7705b7692",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 1,
+        "material": 2,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-1015"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'C' in a light box, drawn with colour noticeably_different, material slightly_different, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v16.png",
+      "sha256": "4021e6b021c9bb37033e4495274334105736377961a6f346c3772c1cdbf9ed98",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 3,
+        "material": 0,
+        "finish": 2,
+        "imaging": "standard",
+        "tag": "C-1016"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'A' in a light box, drawn with colour the_same, material different, finish slightly_different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v17.png",
+      "sha256": "5f4596490223846adf84ef3d37b58d52266d020944c1a40c26086ad62d5fd440",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 2,
+        "material": 1,
+        "finish": 0,
+        "imaging": "standard",
+        "tag": "C-1017"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'B' in a light box, drawn with colour slightly_different, material noticeably_different, finish different to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v18.png",
+      "sha256": "86e40bd680005930880472fe676b86c9f4bba030bd8e54597e442f9785ee603f",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 3,
+        "material": 1,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "C-1018"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented product panel of specification 'C' in a light box, drawn with colour the_same, material noticeably_different, finish the_same to the approved finish, under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-A.png",
+      "sha256": "02755277228b6bb9e4090a59c94893ccab55cd9f55ef9138e832d5393cda2973",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "A",
+        "colour": 3,
+        "material": 3,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "REFERENCE A"
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference photograph of invented specification 'A': the approved finish, drawn under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-B.png",
+      "sha256": "865fbd835736a455b67eac85dc523cee2b11cb85b60683307465e58619a04032",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "B",
+        "colour": 3,
+        "material": 3,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "REFERENCE B"
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference photograph of invented specification 'B': the approved finish, drawn under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-C.png",
+      "sha256": "960a0a21cf24d0c9bd59a93e2adad9a5cff0a64645912bee3987e77cb820fa17",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:product_photo",
+      "parameters": {
+        "spec": "C",
+        "colour": 3,
+        "material": 3,
+        "finish": 3,
+        "imaging": "standard",
+        "tag": "REFERENCE C"
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference photograph of invented specification 'C': the approved finish, drawn under standard imaging conditions.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
