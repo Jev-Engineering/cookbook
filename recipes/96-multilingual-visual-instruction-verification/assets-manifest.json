@@ -1,0 +1,620 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/photo-d01.png",
+      "sha256": "1f84122b38ba5ed7a3670d89b5909bd7c53899fa90c2edb1ea0b1ddbc469f6f9",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "exit_left",
+        "language": "el",
+        "seed": 301,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Greek capitals (seed 301).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t01.png",
+      "sha256": "fbcf542fca8751c2a1252eb96cd9ffc6b98690db775b213d32ac52dcdbd57a5c",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "exit_right",
+        "language": "ru",
+        "seed": 201,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Cyrillic capitals (seed 201).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t02.png",
+      "sha256": "2b0ecd26e596460f8aec5fd2fe2d8a5c548c784bd80c5790e4b0c40a2b458e3b",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "pull",
+        "language": "el",
+        "seed": 202,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Greek capitals (seed 202).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t03.png",
+      "sha256": "68f3728aeb2465faff39c9b1254fd2682eacc97844481ff9f9d4db64314229fb",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "no_entry",
+        "language": "en",
+        "seed": 203,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Latin capitals (seed 203).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t04.png",
+      "sha256": "ecb6aed106049e276dc50d2cb41fccc3015bbf12f45b5c5829a6814a092eb03a",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "entry",
+        "language": "el",
+        "seed": 204,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Greek capitals (seed 204).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t05.png",
+      "sha256": "343453380875f6cfa216df8447984a3f97630617c2a23f0618486dae72f35607",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "exit_right",
+        "language": "el",
+        "seed": 205,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Greek capitals (seed 205).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t06.png",
+      "sha256": "e872a2f50f24b4d68adf2dc55d11c3842ab340eaedb7a7ded1cc002fd9374eb0",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "no_entry",
+        "language": "ru",
+        "seed": 206,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Cyrillic capitals (seed 206).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t07.png",
+      "sha256": "0f67e223206507ff046703c75936e5b82801f56a20b0390e08c769554e99f5e0",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "push",
+        "language": "ru",
+        "seed": 207,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Cyrillic capitals (seed 207).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t08.png",
+      "sha256": "d963eb7d04db0b08c31ad7a972bffe7ebfd5139778442e82d88ca9b4fb22ba8e",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "exit_left",
+        "language": "en",
+        "seed": 208,
+        "hide": [
+          "bottom",
+          0.5
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Latin capitals, with 50% of its words covered from the bottom (seed 208).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t09.png",
+      "sha256": "dc3dfb132f61d7bf33f01f7eeff077c70c6ad66109ee1ea91b3b3c14230823a3",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "pull",
+        "language": "el",
+        "seed": 209,
+        "hide": [
+          "left",
+          0.6
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Greek capitals, with 60% of its words covered from the left (seed 209).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t10.png",
+      "sha256": "d8cd5e0e6d4eccb1f4d1e2efcefb4bb8ea942e891f29108364fe6fa38753ec0f",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "push",
+        "language": "el",
+        "seed": 210,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Greek capitals (seed 210).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t11.png",
+      "sha256": "12300528e0c960d822af59f2206bc15d313e20abe7d6fc950f2a2963c50d2fed",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "push",
+        "language": "en",
+        "seed": 211,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Latin capitals (seed 211).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t12.png",
+      "sha256": "adda55ab382eedb4a4038bdd1f6737727fb21547e5c772f9e754a45f551fb976",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "no_entry",
+        "language": "el",
+        "seed": 212,
+        "hide": [
+          "top",
+          0.5
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Greek capitals, with 50% of its words covered from the top (seed 212).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v01.png",
+      "sha256": "cb8f82563450ac1c0443c95c4a6349f3f9713389ba8a97bef6197503dec298ad",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "exit_left",
+        "language": "ru",
+        "seed": 101,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Cyrillic capitals (seed 101).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v02.png",
+      "sha256": "7f6e9ac23b573ba8339fb96204dadc5e9ede4cb7da414e62b94f337d02bb110d",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "push",
+        "language": "el",
+        "seed": 102,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Greek capitals (seed 102).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v03.png",
+      "sha256": "616f558f2f6088fa512c8f89414f1030eca5af5399196162da720d3ee68b472a",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "entry",
+        "language": "en",
+        "seed": 103,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Latin capitals (seed 103).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v04.png",
+      "sha256": "59cc29005d2a11a13e988c5a5eed4140a217c63fb61aeb09cf0b43dae1395272",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "pull",
+        "language": "en",
+        "seed": 104,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Latin capitals (seed 104).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v05.png",
+      "sha256": "7bbdd616ca45766269661692025b5f8ffaa95137040634d1da8e8d6bc2170d20",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "exit_left",
+        "language": "el",
+        "seed": 105,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Greek capitals (seed 105).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v06.png",
+      "sha256": "3b937d22873012ba0a6e2d1a02547c59d66c5191f058e2e871976d211fefa9da",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "entry",
+        "language": "ru",
+        "seed": 106,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Cyrillic capitals (seed 106).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v07.png",
+      "sha256": "8b8f047863d3da14c68715905b384086b7ece29424e017484694c1075d66c68a",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "pull",
+        "language": "ru",
+        "seed": 107,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Cyrillic capitals (seed 107).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v08.png",
+      "sha256": "1e17cd4d076ca0b052972b4f65e616db2846e56c65653ae69d18e90bc0591293",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "exit_right",
+        "language": "ru",
+        "seed": 108,
+        "hide": [
+          "bottom",
+          0.5
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Cyrillic capitals, with 50% of its words covered from the bottom (seed 108).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v09.png",
+      "sha256": "88c8771cf19b593bac0d7dfa72b4dd5306b48f10085ce15e5584cce877858833",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "push",
+        "language": "el",
+        "seed": 109,
+        "hide": [
+          "left",
+          0.6
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Greek capitals, with 60% of its words covered from the left (seed 109).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v10.png",
+      "sha256": "01a180c924661fd32a819c921f15ca5d3fbc3aafe0efecb0802f6448c49ec102",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "exit_right",
+        "language": "en",
+        "seed": 110,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Latin capitals (seed 110).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v11.png",
+      "sha256": "07789b12eaaff652b573c4321036f4017307ba5642a8f1866bee343c7780171e",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "no_entry",
+        "language": "ru",
+        "seed": 111,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Cyrillic capitals (seed 111).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v12.png",
+      "sha256": "5d3e97a297620b2c580bd3e5c48333efa3c12edaa39e19b28067844e38f53187",
+      "format": "PNG",
+      "width": 640,
+      "height": 440,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "sign": "pull",
+        "language": "ru",
+        "seed": 112,
+        "hide": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented photo-like drawing of a wall, a door and a sign in Cyrillic capitals (seed 112).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}

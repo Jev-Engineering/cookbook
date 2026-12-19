@@ -1,0 +1,602 @@
+{
+  "1f949383cc6cd34598fc6b2839b57efb91674af565f28deabeb03dc3a5223a70": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.84,
+          "contradicts": 0.06,
+          "uncertain": 0.1
+        },
+        "confidence": 0.7599999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2b87888f25be132549f7abb4e52b967a3e0cdefc61bd5b7e1558d72ffbc8c3d0": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.9,
+          "contradicts": 0.04,
+          "uncertain": 0.06
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "334cdd095cc5a9217063115d2cfee1c7b8d8267e1753fd60490cc3be28ce07d8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "contradicts",
+        "probabilities": {
+          "supports": 0.08,
+          "contradicts": 0.82,
+          "uncertain": 0.1
+        },
+        "confidence": 0.7299999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3dd80dd38c9ffbd7ac7b884667a2d14f7f19ee2e1b85f5032ea0cc50482f513f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.58,
+          "contradicts": 0.12,
+          "uncertain": 0.3
+        },
+        "confidence": 0.36999999999999994,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "539ce1bb2488601da178add449591bfcaf505770835a6ca348614a8a033ccc0b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "contradicts",
+        "probabilities": {
+          "supports": 0.15,
+          "contradicts": 0.6,
+          "uncertain": 0.25
+        },
+        "confidence": 0.39999999999999997,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "56d4c433ab96faed79c08f6c5ff6fdcd70f1407d8d4138301503efcb38559115": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.7,
+          "contradicts": 0.1,
+          "uncertain": 0.2
+        },
+        "confidence": 0.5499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "68128ee6264bd523598b221ce5ea703b060217dc8d63e3f1fcb51c2cba43bec6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.84,
+          "contradicts": 0.06,
+          "uncertain": 0.1
+        },
+        "confidence": 0.7599999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7283d8a294cb4f92a315b31c5f2638e8bab9da5428837311839ff959ab57188e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.92,
+          "contradicts": 0.04,
+          "uncertain": 0.04
+        },
+        "confidence": 0.8799999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7c6db420401860d34af8c77ecdd478ec0ff4ea06fe957f1026da1d6a8a287901": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "contradicts",
+        "probabilities": {
+          "supports": 0.2,
+          "contradicts": 0.45,
+          "uncertain": 0.35
+        },
+        "confidence": 0.17500000000000002,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8039220a2f1c4fcda73bed693e9d21b1cc0c19bb1b58336408dd007ffa04a486": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "contradicts",
+        "probabilities": {
+          "supports": 0.1,
+          "contradicts": 0.78,
+          "uncertain": 0.12
+        },
+        "confidence": 0.67,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8b64d692cd3dc6d431260cd36f1708c95fc06655fbb899cc0a2f068c37350ac0": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.55,
+          "contradicts": 0.3,
+          "uncertain": 0.15
+        },
+        "confidence": 0.32500000000000007,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "af558e1e243caa68e40b8fcf58673cf50e1f8a939ecdc6b7753fc4b7651ce7b8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.8,
+          "contradicts": 0.08,
+          "uncertain": 0.12
+        },
+        "confidence": 0.7000000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b46796895d43aade1f6759d89b40effcd6c55ad28734b029903e6833fed1732d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "contradicts",
+        "probabilities": {
+          "supports": 0.2,
+          "contradicts": 0.52,
+          "uncertain": 0.28
+        },
+        "confidence": 0.28,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b94a1ab5033d4a71a9dc93f9d19b7101430394ceedbc96d23cc26c0a9ab504fe": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.6,
+          "contradicts": 0.1,
+          "uncertain": 0.3
+        },
+        "confidence": 0.39999999999999997,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c3ce7fed3bd92aeecfafc078b64b35b151a221b8da3602640128f5ddd17d627c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.74,
+          "contradicts": 0.1,
+          "uncertain": 0.16
+        },
+        "confidence": 0.61,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c6d618356a021d6021af09b8f84f940314b402694d04c52dab4f2b73f29d76e3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "supports": 0.1,
+          "contradicts": 0.12,
+          "uncertain": 0.78
+        },
+        "confidence": 0.67,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c9b38f361ebf764476e87f8e6163aa4cfaaaeb1a4bb16d3b8a1fee1877d60cb8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.72,
+          "contradicts": 0.08,
+          "uncertain": 0.2
+        },
+        "confidence": 0.58,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cae9e3da2100b1ebe87f6f8cb8e92b7570fb1842d2a2ab2c6611a19acb04dbea": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "supports": 0.15,
+          "contradicts": 0.1,
+          "uncertain": 0.75
+        },
+        "confidence": 0.625,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "dc1a2871ee6f55d8b15c292a1dc68d15fefa2a3427f42dfdfaa8cc57e8bca5bd": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "supports": 0.3,
+          "contradicts": 0.05,
+          "uncertain": 0.65
+        },
+        "confidence": 0.47500000000000003,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "dd28f41a68a42045cbd87600cc05cdba1e138d0446c1bd3bc8786072e236c85b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.88,
+          "contradicts": 0.05,
+          "uncertain": 0.07
+        },
+        "confidence": 0.8199999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "de95c74fe6c3033870142e3e4716ba594c71a0a8714f5902e5258a959eee8328": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.62,
+          "contradicts": 0.28,
+          "uncertain": 0.1
+        },
+        "confidence": 0.43,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "df3d4f68552068024b8d8863f53e845927d04e0a32713d93fa8ac8b10a8380f8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "contradicts",
+        "probabilities": {
+          "supports": 0.12,
+          "contradicts": 0.66,
+          "uncertain": 0.22
+        },
+        "confidence": 0.49000000000000005,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e10d9a075d903050a902fa96c6e1178b4e208cd2243b16807b3124caa594fb9e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "supports",
+        "probabilities": {
+          "supports": 0.86,
+          "contradicts": 0.06,
+          "uncertain": 0.08
+        },
+        "confidence": 0.7899999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e7fd14e4a9ec98087f5fb6f825d418e9cbd4e95e8ffd0f84744f58f47c843bcd": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "supports": 0.25,
+          "contradicts": 0.1,
+          "uncertain": 0.65
+        },
+        "confidence": 0.47500000000000003,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "fe81d7d17cc03f8b48b7b18eb9caab6b5707071de008911ff7c76e6e83fddb31": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "verdict": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "supports": 0.2,
+          "contradicts": 0.15,
+          "uncertain": 0.65
+        },
+        "confidence": 0.47500000000000003,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}
