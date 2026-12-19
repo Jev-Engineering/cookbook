@@ -1,0 +1,23 @@
+{"id": "v01", "label": {"target": {"present": true, "box": {"top": 0.74, "bottom": 0.96, "left": 0.6375, "right": 0.725}}, "unique": true, "case": "normal"}}
+{"id": "v02", "label": {"target": {"present": true, "box": {"top": 0.74, "bottom": 0.96, "left": 0.14375, "right": 0.23125}}, "unique": true, "case": "normal"}}
+{"id": "v03", "label": {"target": {"present": true, "box": {"top": 0.27, "bottom": 0.4075, "left": 0.3703125, "right": 0.4578125}}, "unique": true, "case": "occluded"}}
+{"id": "v04", "label": {"target": {"present": false}, "unique": false, "case": "absent"}}
+{"id": "v05", "label": {"target": {"present": false}, "unique": false, "case": "lookalike_only"}}
+{"id": "v06", "label": {"target": {"present": true, "box": {"top": 0.27, "bottom": 0.49, "left": 0.45, "right": 0.5375}}, "unique": true, "case": "lookalike_pair"}}
+{"id": "v07", "label": {"target": {"present": true, "box": {"top": 0.74, "bottom": 0.96, "left": 0.134375, "right": 0.221875}}, "unique": true, "case": "normal"}}
+{"id": "v08", "label": {"target": {"present": true, "box": {"top": 0.27, "bottom": 0.49, "left": 0.375, "right": 0.4625}}, "unique": false, "case": "twice"}}
+{"id": "v09", "label": {"target": {"present": true, "box": {"top": 0.27, "bottom": 0.49, "left": 0.66875, "right": 0.75625}}, "unique": true, "case": "normal"}}
+{"id": "v10", "label": {"target": {"present": true, "box": {"top": 0.74, "bottom": 0.8775, "left": 0.5265625, "right": 0.6140625}}, "unique": true, "case": "occluded"}}
+{"id": "v11", "label": {"target": {"present": false}, "unique": false, "case": "lookalike_only"}}
+{"id": "t01", "label": {"target": {"present": true, "box": {"top": 0.27, "bottom": 0.49, "left": 0.6953125, "right": 0.7828125}}, "unique": true, "case": "normal"}}
+{"id": "t02", "label": {"target": {"present": true, "box": {"top": 0.27, "bottom": 0.4075, "left": 0.24375, "right": 0.33125}}, "unique": true, "case": "occluded"}}
+{"id": "t03", "label": {"target": {"present": false}, "unique": false, "case": "absent"}}
+{"id": "t04", "label": {"target": {"present": false}, "unique": false, "case": "lookalike_only"}}
+{"id": "t05", "label": {"target": {"present": true, "box": {"top": 0.27, "bottom": 0.49, "left": 0.6546875, "right": 0.7421875}}, "unique": true, "case": "lookalike_pair"}}
+{"id": "t06", "label": {"target": {"present": false}, "unique": false, "case": "lookalike_only"}}
+{"id": "t07", "label": {"target": {"present": true, "box": {"top": 0.74, "bottom": 0.96, "left": 0.26875, "right": 0.35625}}, "unique": false, "case": "twice"}}
+{"id": "t08", "label": {"target": {"present": true, "box": {"top": 0.27, "bottom": 0.49, "left": 0.596875, "right": 0.684375}}, "unique": true, "case": "normal"}}
+{"id": "t09", "label": {"target": {"present": true, "box": {"top": 0.27, "bottom": 0.49, "left": 0.025, "right": 0.1125}}, "unique": true, "case": "normal"}}
+{"id": "t10", "label": {"target": {"present": true, "box": {"top": 0.74, "bottom": 0.8775, "left": 0.2546875, "right": 0.3421875}}, "unique": true, "case": "occluded"}}
+{"id": "t11", "label": {"target": {"present": true, "box": {"top": 0.74, "bottom": 0.96, "left": 0.15, "right": 0.2375}}, "unique": true, "case": "normal"}}
+{"id": "t12", "label": {"target": {"present": false}, "unique": false, "case": "absent"}}

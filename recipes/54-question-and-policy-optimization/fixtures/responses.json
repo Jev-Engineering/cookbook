@@ -1,0 +1,1804 @@
+{
+  "0220ab733d093ab18e240910202281eb4f95bc2101f4e90edf0f5d3786f084bb": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.65,
+          "documentation": 0.175,
+          "needs_review": 0.175
+        },
+        "confidence": 0.47500000000000003,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.75,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.0,
+        "probabilities": {
+          "0": 0.1,
+          "1": 0.8,
+          "2": 0.1
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1206bc1a24d6181dc9d777ff7a63661b0192668910236d08d38d6cfdb62bf691": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.8,
+          "documentation": 0.09999999999999998,
+          "needs_review": 0.09999999999999998
+        },
+        "confidence": 0.7000000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.7,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "181a845c14ab0ea30209c4672f45f26b73d3d9df6ba454d4186d3a23287069ae": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.5,
+          "specialist": 0.25,
+          "needs_review": 0.25
+        },
+        "confidence": 0.25,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1de90fb6721aa14f1a931e5877d39df5d00a7f2a511ae9fd972957b258b05f42": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.86,
+          "documentation": 0.07,
+          "needs_review": 0.07
+        },
+        "confidence": 0.7899999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2331c031c8bdb942841ee97b648aaa5f40f3ac06b299892ea4849e75f1c9ec9a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.5,
+          "specialist": 0.25,
+          "needs_review": 0.25
+        },
+        "confidence": 0.25,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3897efefc19976f680e57342f425bf6f89ae1a5a83b34022a7a06033129969ba": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.8,
+          "documentation": 0.09999999999999998,
+          "needs_review": 0.09999999999999998
+        },
+        "confidence": 0.7000000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.2,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3ad1ef840eea95c800202af045e38edd8ee515b4ecb1de53c7cc8b702d7e2517": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "needs_review",
+        "probabilities": {
+          "needs_review": 0.9,
+          "documentation": 0.04999999999999999,
+          "specialist": 0.04999999999999999
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.2,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 0.15000000000000002,
+        "probabilities": {
+          "0": 0.9,
+          "1": 0.05,
+          "2": 0.05
+        },
+        "confidence": 0.7749999999999999,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3d225eb389d54633fd3e0e84c1f0306e97026ecf80ae0eecbe818028fc1cc7e3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.8,
+          "documentation": 0.09999999999999998,
+          "needs_review": 0.09999999999999998
+        },
+        "confidence": 0.7000000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.0,
+        "probabilities": {
+          "0": 0.1,
+          "1": 0.8,
+          "2": 0.1
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "4041efe26500a118d247bec137a82ffc065f65c949f2c4f34a9b59c98107bc03": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.8,
+          "specialist": 0.09999999999999998,
+          "needs_review": 0.09999999999999998
+        },
+        "confidence": 0.7000000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "4a3940f61041088c202efdb3b843db30b0f6f4dd7245ec2099d1519edf3d467b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.88,
+          "specialist": 0.06,
+          "needs_review": 0.06
+        },
+        "confidence": 0.8199999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5026bd91cdeb6347321723f24ec369dc702581cf31fc3d1bcee6f50df6ec4104": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "needs_review",
+        "probabilities": {
+          "needs_review": 0.9,
+          "documentation": 0.04999999999999999,
+          "specialist": 0.04999999999999999
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 0.15000000000000002,
+        "probabilities": {
+          "0": 0.9,
+          "1": 0.05,
+          "2": 0.05
+        },
+        "confidence": 0.7749999999999999,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "573ac6552648be1704ce9b4a39c824409f3431b68751ca6b6e7aa56efdba58fa": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.9,
+          "specialist": 0.04999999999999999,
+          "needs_review": 0.04999999999999999
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5cdc372b55044a78a94a14f6e284af0fa61337d64b0bc579bb9b1d7f668c7972": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.65,
+          "documentation": 0.175,
+          "needs_review": 0.175
+        },
+        "confidence": 0.47500000000000003,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.75,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.0,
+        "probabilities": {
+          "0": 0.1,
+          "1": 0.8,
+          "2": 0.1
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6ba632d89c171b99b0bb3e7f994632adaebe30c537c4fb878f5b6c54f18e3f0f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.8,
+          "documentation": 0.09999999999999998,
+          "needs_review": 0.09999999999999998
+        },
+        "confidence": 0.7000000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.3,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6edec49fa47508d9087e843c6e664f428fd027cfd893cb50f76cd53998b4521b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.55,
+          "specialist": 0.22499999999999998,
+          "needs_review": 0.22499999999999998
+        },
+        "confidence": 0.32500000000000007,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.65,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "709cbbeb8f6b81169ad2c661ad79163594adde2de21d2b927fa04b3fc6ac1071": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "needs_review",
+        "probabilities": {
+          "needs_review": 0.9,
+          "documentation": 0.04999999999999999,
+          "specialist": 0.04999999999999999
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 0.15000000000000002,
+        "probabilities": {
+          "0": 0.9,
+          "1": 0.05,
+          "2": 0.05
+        },
+        "confidence": 0.7749999999999999,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7bf45836eea8b32c40d7c059b5f73c4169d12aa78c0bf39f11ef8e37723eb1f0": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.85,
+          "documentation": 0.07500000000000001,
+          "needs_review": 0.07500000000000001
+        },
+        "confidence": 0.7749999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "97b8e1ce555eecdf43ee806dc24c8d60a3460cf6ed9731e35ba4f32faff1211c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.85,
+          "documentation": 0.07500000000000001,
+          "needs_review": 0.07500000000000001
+        },
+        "confidence": 0.7749999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a04dd194135eda58e2948aa1acda507222dd4eba1e90ace1e927d6d53cdece7e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.8,
+          "documentation": 0.09999999999999998,
+          "needs_review": 0.09999999999999998
+        },
+        "confidence": 0.7000000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.7,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "aa4116ecaa75c5086a94032bbbcf12f8d048cd2b31bd84554d8b3e68226c8014": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.85,
+          "specialist": 0.07500000000000001,
+          "needs_review": 0.07500000000000001
+        },
+        "confidence": 0.7749999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "bc46e83340312d732163877fdc302501f34e295a06d16c375fffbe5f8c3294ab": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.7,
+          "specialist": 0.15000000000000002,
+          "needs_review": 0.15000000000000002
+        },
+        "confidence": 0.5499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "bd1b69fe1550950cb1a40fac4b41f285992e21e1f2a5c478f0e01425cabc6f05": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.6,
+          "specialist": 0.2,
+          "needs_review": 0.2
+        },
+        "confidence": 0.39999999999999997,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ca61318a6c0cd70d8224b1e3647352e028e88f8734c913a9fe5aa892f8415a7a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.95,
+          "specialist": 0.025000000000000022,
+          "needs_review": 0.025000000000000022
+        },
+        "confidence": 0.9249999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d1ffee2a65b3bd93b1ff4656c90e291059bef0b4aa0f8ca4de7f3044a8c45f97": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.9,
+          "specialist": 0.04999999999999999,
+          "needs_review": 0.04999999999999999
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d438539fff66b2d755d7d5180f86f44d354b14a1c1c166febc20f70b3b15bd33": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.8,
+          "specialist": 0.09999999999999998,
+          "needs_review": 0.09999999999999998
+        },
+        "confidence": 0.7000000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d462af68953f56492446552399d50d61983ca0e3ab26c3b703cb6244894a95be": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "needs_review",
+        "probabilities": {
+          "needs_review": 0.9,
+          "documentation": 0.04999999999999999,
+          "specialist": 0.04999999999999999
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.2,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 0.15000000000000002,
+        "probabilities": {
+          "0": 0.9,
+          "1": 0.05,
+          "2": 0.05
+        },
+        "confidence": 0.7749999999999999,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "dbf19c6b90e0fd15490cf832b0cd66341112ef786eecdc4abfdecefb1cb1ccc8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.55,
+          "specialist": 0.22499999999999998,
+          "needs_review": 0.22499999999999998
+        },
+        "confidence": 0.32500000000000007,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e354a166f7a560f1fc4ae2f7cfb448761109dd78727a0086c2244ed3afb14d64": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.9,
+          "specialist": 0.04999999999999999,
+          "needs_review": 0.04999999999999999
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.92,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e4b81b5359c6f337613441171d41d46565c3d6de67220ee8335403e6240a8ca9": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.85,
+          "documentation": 0.07500000000000001,
+          "needs_review": 0.07500000000000001
+        },
+        "confidence": 0.7749999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "eb2478a2334f31f2cc598d2bedee0d2afbaa91f133cbb55e31b5f1d7334f375e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.9,
+          "documentation": 0.04999999999999999,
+          "needs_review": 0.04999999999999999
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f0d4cbb25d8b28477b7d4e345400082a33cfe04ea1145b0958216da4e4cc5750": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.8,
+          "documentation": 0.09999999999999998,
+          "needs_review": 0.09999999999999998
+        },
+        "confidence": 0.7000000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.0,
+        "probabilities": {
+          "0": 0.1,
+          "1": 0.8,
+          "2": 0.1
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f2e867a11aad290d592371b6b258c741083f5b83cfc3ea112c35782dd8fa2712": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.95,
+          "specialist": 0.025000000000000022,
+          "needs_review": 0.025000000000000022
+        },
+        "confidence": 0.9249999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f83d15deef6421902a5ef2cc5a6306d5f2f775a1c16edc52c10e4c5b387b5ff3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "documentation",
+        "probabilities": {
+          "documentation": 0.8,
+          "specialist": 0.09999999999999998,
+          "needs_review": 0.09999999999999998
+        },
+        "confidence": 0.7000000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No relevant support information.",
+          "1": "A relevant topic is named but the desired help is incomplete.",
+          "2": "A specific request and useful supporting context are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "fc8ca93b4792771a94052dbd049762da490c0f59788aa77b1217c4d9a1e62178": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "route": {
+        "type": "choice",
+        "choice": "specialist",
+        "probabilities": {
+          "specialist": 0.88,
+          "documentation": 0.06,
+          "needs_review": 0.06
+        },
+        "confidence": 0.8199999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "single": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "evidence": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "Neither actionable intent nor useful context is stated.",
+          "1": "An intent or context is present, but a necessary detail remains unspecified.",
+          "2": "Both the requested help and enough observable context to choose a route are stated."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}
