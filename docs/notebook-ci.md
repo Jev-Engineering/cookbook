@@ -79,8 +79,8 @@ request opened after the merge is what shows the change on `main` is live:
    reads it after the change — today that is
    `git --config-env=http.https://github.com/.extraheader=AUTH_HEADER` — and not the line it read
    before. This is what tells "the change is live" apart from "`main` had not updated yet when this
-   recipe pull request ran"; a green check alone does not, since a recipe pull request whose
-   branch predates the change runs the old workflow and prints a green check too;
+   recipe pull request ran"; a green check alone does not, since a run whose event fired before
+   the change merged ran the old workflow and printed a green check too;
 3. that same step actually fetched the pull request head — a `* [new ref] refs/pull/<N>/head ->
    pull/head` line, no `could not read Username`, no `403`/`Authentication failed` — rather than
    merely exiting 0, and the following `git cat-file -e "$HEAD_SHA^{commit}"` did not print
@@ -208,7 +208,8 @@ does.
 
 The network guards stop a cell reaching the outside world; they say nothing about the checkout the
 job runs in. Fix round 2 made the matching argument for the scope check ("a pull request cannot
-edit the rule that judges it"); the notebook job has the same hole, by accident as much as on
+edit the rule that judges it"; since #808 that holds only for the script, not for `scope.yml`, see
+"The scope check"); the notebook job has the same hole, by accident as much as on
 purpose (a cell that saves a file with a relative path climbing out of the recipe folder silently
 rewrites whatever it lands on).
 

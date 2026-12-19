@@ -9,8 +9,8 @@ name: Scope
 # This ran on `pull_request_target` until 2026-12-02. From that date GitHub blocks
 # `pull_request_target` by default in public repositories unless an Actions event policy allows
 # it, and every Scope run ended in `startup_failure` with no job. It now runs on `pull_request`.
-# The cost is real: GitHub runs the pull request's OWN copy of this file, so a pull request that
-# edits this file (the step becomes `exit 0`) judges itself. The script is still the base's: the
+# The cost is real: GitHub runs this file from the pull request's merge ref, edits included, so a
+# pull request that edits this file (the step becomes `exit 0`) judges itself. The script is still the base's: the
 # job checks out the base commit and runs that commit's `tools/check_recipe_scope.py`, so a pull
 # request that changes only the script cannot change its own verdict. Reviewers reject any
 # `.github/` change in a recipe pull request by hand, as before. To restore the stronger design,
