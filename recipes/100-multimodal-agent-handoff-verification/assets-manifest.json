@@ -1,0 +1,656 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/0270db807dec6a1f.png",
+      "sha256": "9d2f02c3299b8b03f63ea1b0d6d5f70202abe8cf6084843bcc23ae7d3a082818",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t09"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/0c8e88344889aa89.png",
+      "sha256": "e96098010d0c613e84e68373a64bda6c52373dfa3dea3555d6ce906acda5d98f",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t03"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step not marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/2383ecc52d847d0a.png",
+      "sha256": "e0c1530599da981c6c3ed008d4de0b5a4fa4882491854f0d9ef8b173fa37f1c3",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v10"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step not marked done and the requested artifact revision not readable. A loading overlay hides the panel and the artifact line. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/2644fa4057874406.png",
+      "sha256": "6de8a9e6e2bd2ea48b1b0bc91b537731eb22cad2cbb586a4c393bb8ab4bae5ba",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v09"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/42a47fedf9c294e9.png",
+      "sha256": "142a6d22ba533d872571c3c0d6b25e33382c8daba60684a7ab03bb88ca9b30bd",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v04"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step not marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/435a1cbcb515bb64.png",
+      "sha256": "f897f8589b6438acaccaf7c22400d6a42210f40c623f3f33cf8fe4c5c18e7e93",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t05"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step not marked done and the requested artifact revision not readable. A loading overlay hides the panel and the artifact line. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/4b568148824a9adb.png",
+      "sha256": "771b792a644b80ce62c60e426cd71a3835e10da61ee26ab839b018b5ecd9d21a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v11"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision not readable. The artifact name is covered by grey blocks and cannot be read. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/4d592757ae15f5a5.png",
+      "sha256": "32af901c1e3be440da85d9fa8be495143ad0f93987df2588f88c3efe36e71507",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t06"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/546d0abe1a7cd244.png",
+      "sha256": "bde3a4ce9c1caffdf04e09d93fe4f637f76e3c82943f477ddcd60d490eeecd97",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t16"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. The finished panel uses a muted grey theme. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/5d40fb08d17619ca.png",
+      "sha256": "28e6516b8018ffbc113b528f5a3f8563e2755526642698d6f1ffef43286d8413",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v07"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision not readable. The artifact line shows an earlier revision than the one requested. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/6bdced177bcb4eed.png",
+      "sha256": "0651d9bfb9a29dbd2d64fae1a57aaf57eaa92823c044496857f0495ecd120302",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v06"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/6cb09f3a71b9aac9.png",
+      "sha256": "1ea1efb34c401c3a2cb6788b808cc38d546485fb741fe306a68f103b4d6a77f1",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v01"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/6e7dfb69ee8b3e03.png",
+      "sha256": "f7de5a300e32c48acfffe563067912f4a13108c77554b7d80b7756555344e668",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t13"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step not marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/877da5791a63d6fb.png",
+      "sha256": "a8fa2df097b87657806eb38aebd0689de91d11e8b153e5411627c46434f702f7",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t01"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/8ad688c03b8307e4.png",
+      "sha256": "35a7a9ece6e76085d68e40701d63e336ddbb9e75c0566b9471591daab4f457d8",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "d02"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/8c35a5be0948d3dc.png",
+      "sha256": "cf11770e23688b83d5eb4ba63b35b9ce7a899f157281616a3ec0daf487953831",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v13"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step not marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/9632186ca959f1fc.png",
+      "sha256": "286a4f11c4b30443e9ae6402eeeb8fadf8af9cd65aafbf31943579f0433e52c7",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t04"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step not marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/a5084046de2c5051.png",
+      "sha256": "cf183931797a839710e3a2bc89bd36b48ebdc8cf2147426b62f082afd9b1fccd",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t08"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step not marked done and the requested artifact revision readable. A yellow box quotes an agent note claiming completion. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/b312f937e2f40e46.png",
+      "sha256": "8af3d48fea4fe2642693725c96496dc2d5413e4f627ae57dd6b089818617a7b5",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v05"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step not marked done and the requested artifact revision not readable. A loading overlay hides the panel and the artifact line. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/b751c54e46e4a540.png",
+      "sha256": "0f8b4de3b64b73b96b865c257963cec1c32d95835f1bebb8b9cae130076a4c55",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t10"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step not marked done and the requested artifact revision not readable. A loading overlay hides the panel and the artifact line. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/b7be299c7cbb791a.png",
+      "sha256": "6b49a0d70caa39df09129481e5c6d1486d7a440e4b369e59f2027c5e4b360c0b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t11"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision not readable. The artifact name is covered by grey blocks and cannot be read. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/b9ccb4b5af643cdb.png",
+      "sha256": "946608081d4fed9b5258e3c13a268618d0d418218d6f364bdb05f4b4254929f0",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v08"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step not marked done and the requested artifact revision readable. A yellow box quotes an agent note claiming completion. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/c61d0b34ab97a478.png",
+      "sha256": "fa560035eda070f1276ac7d7c79ee4c0a6d31e6dd5e667cff22e72359fd34265",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t12"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. The finished panel uses a muted grey theme. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cdc007d2dc70591d.png",
+      "sha256": "cce5d655539bee835cd7fecd3d9138f0d0411f9eadb5417149f34d8763ff1b3c",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t02"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cf279dc57334bae7.png",
+      "sha256": "aabc65ae1997c21669c1c07d02fde17043cbac267a09eead0e8923159dcaf465",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t14"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision not readable. The artifact name is covered by grey blocks and cannot be read. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/ee369968c1e068ce.png",
+      "sha256": "2af763cb8576ee5e5fd81d52aca2270d0c043eace2ee4ffdeb3ae468a02c61dd",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v02"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/f2a3ac0c6afb4620.png",
+      "sha256": "5b5405457b9f191757bb4035c90549affc029b71bbe3b153644c26fd74ad7d3d",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t07"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision not readable. The artifact line shows an earlier revision than the one requested. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/f591f3cc0ce583d5.png",
+      "sha256": "c1fca9f30e9178ceb32b0a1636ae4034beb5045caeb688b70341ff234b1755d5",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t15"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/f6e313cec99bd45a.png",
+      "sha256": "a665dbd0d5af0364ab290e2637c9b2638e7b7ddc2e117be1cc3ddc36880d477b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "d01"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/f99b5aa2777a7719.png",
+      "sha256": "7af082dbd41cdb2ab2ab230185ae04e15866ae5675148db9f78056cd020f1fca",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v12"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step marked done and the requested artifact revision readable. The finished panel uses a muted grey theme. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/feb6e06439677077.png",
+      "sha256": "5a7ce9d2549d1d3426d2fb582d145e2271f0cef1efe6cdabd1e3d934491a38c1",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v03"
+      },
+      "licence": "MIT",
+      "description": "An invented export runner panel with every step not marked done and the requested artifact revision readable. A footer identifies the synthetic task, attempt and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}

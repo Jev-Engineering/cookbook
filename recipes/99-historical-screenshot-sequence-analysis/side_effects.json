@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "sites": {
+    "helpers.dispatch": 2
+  },
+  "not_side_effects": {
+    "build_log": "generates the test log text from the fixture's parameters in memory; nothing is written",
+    "evidence": "reads the generated log and the screenshot references to list what each candidate was checked against; nothing is written",
+    "simulation_records": "reads the two simulated sinks back as plain data; nothing is written"
+  }
+}
