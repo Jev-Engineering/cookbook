@@ -1,0 +1,953 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/query-d01.png",
+      "sha256": "8e8d7e7e3c7e2fc3191d0afd107568bb2bf9f77ad712123215f40f7f3ca04cb0",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bolt_br"
+        ],
+        "offset": 0,
+        "condition": "dim",
+        "dx": 2,
+        "dy": 7,
+        "seed": 50
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with missing corner bolts br; the bracket +0 pixels from its rail's centre, photographed under 'dim' conditions (seed 50).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t01.png",
+      "sha256": "6dcc059a5a3329f6002ee8687540e6a6e6c514a952bb857b5bdeedf0c90a98e6",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": 0,
+        "condition": "bench",
+        "dx": 8,
+        "dy": -3,
+        "seed": 31
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket +0 pixels from its rail's centre, photographed under 'bench' conditions (seed 31).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t02.png",
+      "sha256": "9845da51b0fb41d3b709a98935db95ae19320ceeb4f8f7877fa9f822bb7105e0",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": -3,
+        "condition": "dim",
+        "dx": -11,
+        "dy": 1,
+        "seed": 32
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket -3 pixels from its rail's centre, photographed under 'dim' conditions (seed 32).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t03.png",
+      "sha256": "08d74a3f861c9445d41f39936af966521cc975aa7b6afca4cdf810affb70c694",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": 0,
+        "condition": "noisy",
+        "dx": -1,
+        "dy": -2,
+        "seed": 33
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket +0 pixels from its rail's centre, photographed under 'noisy' conditions (seed 33).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t04.png",
+      "sha256": "575ec54bd196e15d648e8cc3c702e39db836ff1c45a14647d527f7b676c7f1d3",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": 26,
+        "condition": "noisy",
+        "dx": 2,
+        "dy": -2,
+        "seed": 34
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket +26 pixels from its rail's centre, photographed under 'noisy' conditions (seed 34).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t05.png",
+      "sha256": "1199c84b867fe505214d8969fe38690691e58325059202a04622fba4aa599064",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": -28,
+        "condition": "bench",
+        "dx": 8,
+        "dy": -7,
+        "seed": 35
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket -28 pixels from its rail's centre, photographed under 'bench' conditions (seed 35).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t06.png",
+      "sha256": "c15bf19e328f3c1562d519a16ec97942fd42a874b0c73567deb0ae7bc0ff520b",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bolt_tr"
+        ],
+        "offset": 0,
+        "condition": "dim",
+        "dx": 9,
+        "dy": -8,
+        "seed": 36
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with missing corner bolts tr; the bracket +0 pixels from its rail's centre, photographed under 'dim' conditions (seed 36).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t07.png",
+      "sha256": "ad3978cea208f60a8584101e6fe1dd52b8b316a4e099ece10cf29db45bde8ca8",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bolt_bl"
+        ],
+        "offset": 0,
+        "condition": "bench",
+        "dx": 0,
+        "dy": -2,
+        "seed": 37
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with missing corner bolts bl; the bracket +0 pixels from its rail's centre, photographed under 'bench' conditions (seed 37).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t08.png",
+      "sha256": "c96edb93387aa790599b6f444050b9ac95002d1f8a2705ec07d998baed3ea0b2",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "clip_missing"
+        ],
+        "offset": 0,
+        "condition": "noisy",
+        "dx": 0,
+        "dy": 7,
+        "seed": 38
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with no cable clip; the bracket +0 pixels from its rail's centre, photographed under 'noisy' conditions (seed 38).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t09.png",
+      "sha256": "08cb00c72faf4e5803e3da13f4a5e0d950dbdd5503f5a11b04e3c68a567ec097",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bracket_reversed"
+        ],
+        "offset": 0,
+        "condition": "dim",
+        "dx": 7,
+        "dy": -4,
+        "seed": 39
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket fitted the wrong way round; the bracket +0 pixels from its rail's centre, photographed under 'dim' conditions (seed 39).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t10.png",
+      "sha256": "06a4eb6ab720d036fca7e00b37593a65eaa4fbe9f689de4343df18b079995eed",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bracket_missing"
+        ],
+        "offset": 0,
+        "condition": "bench",
+        "dx": 11,
+        "dy": -7,
+        "seed": 40
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with no bracket on its rail, photographed under 'bench' conditions (seed 40).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t11.png",
+      "sha256": "f22c38695016c8c8974a430c1a665874fd5e397283de5c80cea19770a5bad558",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": 10,
+        "condition": "noisy",
+        "dx": 1,
+        "dy": 7,
+        "seed": 41
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket +10 pixels from its rail's centre, photographed under 'noisy' conditions (seed 41).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t12.png",
+      "sha256": "d4860c2fc79c8bd63c521930bb7ccf78d30c0c2430aadd6339304308dfaf3618",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": -12,
+        "condition": "bench",
+        "dx": 1,
+        "dy": 2,
+        "seed": 42
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket -12 pixels from its rail's centre, photographed under 'bench' conditions (seed 42).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t13.png",
+      "sha256": "167e37a4977f5841a166ba676f7fccd3b71df0f753c513a0b7ee4d19742ba9e9",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "loose_washer"
+        ],
+        "offset": 0,
+        "condition": "dim",
+        "dx": -2,
+        "dy": 8,
+        "seed": 43
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with a loose washer on the plate; the bracket +0 pixels from its rail's centre, photographed under 'dim' conditions (seed 43).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t14.png",
+      "sha256": "869134cf35fdf833e9986b32b8f029df3fb43f10f48e7def42dd31ae214688a0",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bracket_reversed",
+          "bolt_tl"
+        ],
+        "offset": 0,
+        "condition": "noisy",
+        "dx": -6,
+        "dy": -2,
+        "seed": 44
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket fitted the wrong way round; missing corner bolts tl; the bracket +0 pixels from its rail's centre, photographed under 'noisy' conditions (seed 44).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t15.png",
+      "sha256": "26b465378c9a0810cb1f13d4cdc532f2a6d49acde0539f60e069a289799c4a21",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": 7,
+        "condition": "bench",
+        "dx": -11,
+        "dy": 4,
+        "seed": 45
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket +7 pixels from its rail's centre, photographed under 'bench' conditions (seed 45).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-t16.png",
+      "sha256": "14eae5ddb72ba0955b68c8bd12732e813bb9ee8b33b24174e4a1c157a2fcee0d",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bolt_br",
+          "clip_missing"
+        ],
+        "offset": 0,
+        "condition": "dim",
+        "dx": 6,
+        "dy": -6,
+        "seed": 46
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with missing corner bolts br; no cable clip; the bracket +0 pixels from its rail's centre, photographed under 'dim' conditions (seed 46).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v01.png",
+      "sha256": "46fb74efab81719130f411b6eb4242362d7e6bf044aa5f19df4994498eb01d2d",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": 0,
+        "condition": "bench",
+        "dx": 1,
+        "dy": -4,
+        "seed": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket +0 pixels from its rail's centre, photographed under 'bench' conditions (seed 11).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v02.png",
+      "sha256": "cd1ae5ce0f3166c8e7086a53890d345ab87376e5280514484dd5dd2183e30349",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": 0,
+        "condition": "dim",
+        "dx": 11,
+        "dy": 5,
+        "seed": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket +0 pixels from its rail's centre, photographed under 'dim' conditions (seed 12).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v03.png",
+      "sha256": "13a8ca3a35680fdd60657c7a852ccf2fb7ac3ab463e583e2e13b48baa097d585",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": 4,
+        "condition": "noisy",
+        "dx": 8,
+        "dy": -8,
+        "seed": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket +4 pixels from its rail's centre, photographed under 'noisy' conditions (seed 13).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v04.png",
+      "sha256": "7ebb9c0d3f6ffbde6d478015256644c1fb21ba114108aac2ec571bf140cc24f1",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": 24,
+        "condition": "bench",
+        "dx": 1,
+        "dy": -7,
+        "seed": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket +24 pixels from its rail's centre, photographed under 'bench' conditions (seed 14).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v05.png",
+      "sha256": "1f4f99680d25bfb1f9cc7decc66540a3dff732603803faa757ab013066df3d04",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": -22,
+        "condition": "dim",
+        "dx": 4,
+        "dy": -3,
+        "seed": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket -22 pixels from its rail's centre, photographed under 'dim' conditions (seed 15).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v06.png",
+      "sha256": "c9a3a3d2d7197321a5ed0ae003d5c278300c1576932e3e3590fa7a8d3f7d999e",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bolt_br"
+        ],
+        "offset": 0,
+        "condition": "bench",
+        "dx": 8,
+        "dy": -3,
+        "seed": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with missing corner bolts br; the bracket +0 pixels from its rail's centre, photographed under 'bench' conditions (seed 16).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v07.png",
+      "sha256": "b39c8eaf29045921a8d78aa200b57e2836c550c2ad823588f235d301a665595b",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bolt_tl"
+        ],
+        "offset": 0,
+        "condition": "noisy",
+        "dx": -8,
+        "dy": -5,
+        "seed": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with missing corner bolts tl; the bracket +0 pixels from its rail's centre, photographed under 'noisy' conditions (seed 17).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v08.png",
+      "sha256": "5ee7599b47294e9c94ee732fc826e85e1551b6b39b71729922389b4cbbf2c086",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "clip_missing"
+        ],
+        "offset": 0,
+        "condition": "dim",
+        "dx": 8,
+        "dy": -2,
+        "seed": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with no cable clip; the bracket +0 pixels from its rail's centre, photographed under 'dim' conditions (seed 18).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v09.png",
+      "sha256": "e46da4935e30344caaad96a4acb4899d95aabc87e844cf8431f39167c2028c61",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bracket_reversed"
+        ],
+        "offset": 0,
+        "condition": "bench",
+        "dx": -1,
+        "dy": 5,
+        "seed": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket fitted the wrong way round; the bracket +0 pixels from its rail's centre, photographed under 'bench' conditions (seed 19).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v10.png",
+      "sha256": "a03669f85f87da3110742cce7abd48cf7b66d410393a840a1573ef5365c0086f",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bracket_reversed"
+        ],
+        "offset": 0,
+        "condition": "noisy",
+        "dx": 7,
+        "dy": 7,
+        "seed": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket fitted the wrong way round; the bracket +0 pixels from its rail's centre, photographed under 'noisy' conditions (seed 20).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v11.png",
+      "sha256": "e072b9fc2c2c533ec18eb36c3469c77941a410f10da1c8c1e9741a14518454aa",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": 10,
+        "condition": "bench",
+        "dx": 6,
+        "dy": 4,
+        "seed": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket +10 pixels from its rail's centre, photographed under 'bench' conditions (seed 21).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v12.png",
+      "sha256": "12d1154abf63c5bc5dcc4c0d8e1a2f87da3f6fc346115b56c101bfbf40fec6c6",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": -13,
+        "condition": "dim",
+        "dx": 9,
+        "dy": 5,
+        "seed": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with the bracket -13 pixels from its rail's centre, photographed under 'dim' conditions (seed 22).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v13.png",
+      "sha256": "3fd982e3f38e511267aceddbea747ce063394fe5659b5b7df80aa57eb48bf420",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "loose_washer"
+        ],
+        "offset": 0,
+        "condition": "bench",
+        "dx": 4,
+        "dy": 3,
+        "seed": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with a loose washer on the plate; the bracket +0 pixels from its rail's centre, photographed under 'bench' conditions (seed 23).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/query-v14.png",
+      "sha256": "d95ec05edcdc1b481107b9432cc56b50a9d4c6d2417cd6fb416558218c1e75a9",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bolt_br"
+        ],
+        "offset": 24,
+        "condition": "noisy",
+        "dx": -4,
+        "dy": -8,
+        "seed": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented bracket assembly with missing corner bolts br; the bracket +24 pixels from its rail's centre, photographed under 'noisy' conditions (seed 24).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-bracket-off-centre.png",
+      "sha256": "4c02566d81fef3015978d1363f66ef751e05d8102588be2dd67ea38ddb31768b",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": 26,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "The rubric's reference image for level 2 (misaligned): an invented bracket assembly with the bracket +26 pixels from its rail's centre, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-golden-sample.png",
+      "sha256": "0e96d3a564748ebf3d3466adf83b069f96a145ebe187c4281eada67ee99c256f",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [],
+        "offset": 0,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "The rubric's reference image for level 3 (matches_golden): an invented bracket assembly with the bracket +0 pixels from its rail's centre, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-missing-bolt.png",
+      "sha256": "c40bdcb45cf072eeb9b528bba4901936aea1c007c7353df57125cefd3e2b6ef6",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bolt_br"
+        ],
+        "offset": 0,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "The rubric's reference image for level 1 (incomplete): an invented bracket assembly with missing corner bolts br; the bracket +0 pixels from its rail's centre, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-reversed-bracket.png",
+      "sha256": "fa385bf85a606bb1c8b2ee36127ce060288a08562c79bde9e5fef32a0c326e5e",
+      "format": "PNG",
+      "width": 400,
+      "height": 300,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_assembly",
+      "parameters": {
+        "faults": [
+          "bracket_reversed"
+        ],
+        "offset": 0,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "The rubric's reference image for level 0 (wrong_build): an invented bracket assembly with the bracket fitted the wrong way round; the bracket +0 pixels from its rail's centre, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
