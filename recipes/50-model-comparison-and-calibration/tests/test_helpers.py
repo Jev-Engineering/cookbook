@@ -1,13 +1,4 @@
-"""Tests for recipe 50's helpers. They load the helpers by file path.
-
-Order matters in one respect: no test function in this file carries a decorator. The recipe
-guard's own strong-form check extracts a named test function's body by scanning forward in the
-raw text to the next line starting with "def " or "class "; a decorator line starts with neither,
-so a decorated function placed immediately after ``test_stored_answers_are_not_all_right`` would
-be swallowed into that scan and the resulting text would fail to parse as Python, which is a
-defect in the extraction rather than in this recipe. Keeping every test here undecorated
-sidesteps it entirely rather than relying on ordering.
-"""
+"""Tests for recipe 50's helpers. They load the helpers by file path."""
 
 import ast
 import importlib.util
