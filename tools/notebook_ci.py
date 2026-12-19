@@ -32,9 +32,11 @@ stays an error.
 
 ``fixtures`` validates every folder directly under ``recipes/`` in this one process, calling
 ``jev_cookbook.fixtures.validate_recipe`` for each (imported only by this command) and printing
-what ``python -m jev_cookbook.fixtures validate recipes/<folder>`` prints. It fails a recipe with
-no ``fixtures/`` folder, which ``validate --all`` would skip without a word, and a recipe whose
-validation raises, with the traceback as its diagnostic. Every recipe is still checked.
+the messages of ``python -m jev_cookbook.fixtures validate recipes/<folder>`` (see
+``_validate_folder`` for where the text can differ). It fails a recipe with no ``fixtures/``
+folder, which ``validate --all`` would skip without a word, and a recipe whose validation raises
+an ordinary exception or ``SystemExit``, with the traceback as its diagnostic. Every recipe is
+still checked.
 
 Exit status: 0 success, 1 a gate failed, 2 a usage or environment error.
 """
@@ -241,10 +243,13 @@ def command_matrix(args: argparse.Namespace) -> int:
 
 
 def _validate_folder(folder: Path, prefix: str = "") -> tuple[bool, str]:
-    """``(failed, text)`` for one recipe, the text ``python -m jev_cookbook.fixtures validate``
-    prints (standard output, then standard error). An exception, including a failed import of
-    the package, fails the recipe with its traceback as the text, so one broken recipe never
-    stops the others. A leading ``prefix`` (the absolute root) is removed once from the start of
+    """``(failed, text)`` for one recipe. Normal valid CLI messages and the leading recipe-relative
+    file path of each problem match what ``python -m jev_cookbook.fixtures validate`` prints.
+    A path mentioned later within an error can be absolute, for example a root embedded in an
+    asset error. Warnings now appear on process stderr and tracebacks can differ. An ordinary
+    exception or ``SystemExit``, including a failed import of the package, fails the recipe with
+    its traceback as the text, so one broken recipe never stops the others. ``KeyboardInterrupt``
+    still propagates. A leading ``prefix`` (the absolute root) is removed once from the start of
     each problem, never from later text."""
     name = f"recipes/{folder.name}"
     try:
@@ -253,7 +258,7 @@ def _validate_folder(folder: Path, prefix: str = "") -> tuple[bool, str]:
         from jev_cookbook.fixtures import validate_recipe
 
         report = validate_recipe(folder)
-    except Exception:
+    except (Exception, SystemExit):
         return True, traceback.format_exc()
     if not report:
         return False, f"{name}: fixtures valid (mode {report.mode})"

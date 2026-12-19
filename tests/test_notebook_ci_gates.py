@@ -691,6 +691,18 @@ def test_a_validator_exception_fails_that_recipe_and_the_rest_still_run(
     assert "02-b: INVALID" in out and "RuntimeError: boom" in out
     assert out.splitlines()[-1] == "3 recipe folders, 1 failed"
 
+    def exiting(recipe_dir=None):
+        if Path(recipe_dir).name == "02-b":
+            raise SystemExit("stop now")
+        return real(recipe_dir)
+
+    monkeypatch.setattr(package, "validate_recipe", exiting)
+    assert notebook_ci.main(["--root", str(root), "fixtures"]) == 1
+    out = capsys.readouterr().out
+    assert "01-a: valid" in out and "03-c: valid" in out
+    assert "02-b: INVALID" in out and "SystemExit: stop now" in out
+    assert out.splitlines()[-1] == "3 recipe folders, 1 failed"
+
 
 @pytest.mark.parametrize("as_root", ["plain", "slash"])
 def test_only_the_leading_root_is_stripped_from_a_problem(tmp_path, capsys, monkeypatch, as_root):
@@ -699,7 +711,8 @@ def test_only_the_leading_root_is_stripped_from_a_problem(tmp_path, capsys, monk
     root = tmp_path / "root"
     add_fixture_recipe(root, "01-a")
     if as_root == "slash":
-        prefix, root_arg = "/", "/"
+        # "/" is a drive root on Windows after abspath, so build the prefix from the real root.
+        prefix, root_arg = Path(os.path.abspath("/")).as_posix().rstrip("/") + "/", "/"
         folders = [root / "recipes" / "01-a"]
         monkeypatch.setattr(notebook_ci, "recipe_dirs", lambda _root: folders)
     else:
