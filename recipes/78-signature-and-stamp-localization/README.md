@@ -1,0 +1,93 @@
+# Signature and stamp localization
+
+Recipe 78 · Level 3 (Intermediate) · `Box` and `Noul`
+
+Check whether a scanned purchase approval form carries a requested mark, the handwritten
+signature on the Approver line or the rubber stamp that reads APPROVED, and locate it. A
+[question](../../docs/glossary.md#question) asks for one typed judgment. A
+[Noul](../../docs/glossary.md#noul) answer reports the probability that the mark is present and
+that only one region fits its description. One request asks those two questions and a `Box` for
+the mark's rectangle together; Python uses the rectangle only when the Noul checks pass. It
+checks the Box's [confidence](../../docs/glossary.md#confidence), the reported certainty of the
+location, and its bounds, crops the scan, and counts the ink pixels in the crop: a crop with
+almost no ink is refused whatever its confidence. The action log records a simulated filing of
+the crop with `executed=False`. Nothing here judges whether a signature is genuine or who wrote
+it; the recipe locates a visible mark and nothing more.
+
+The notebook shows typed answers and annotated scans. It freezes thresholds on validation,
+then reports held-out presence [accuracy](../../docs/glossary.md#accuracy), the fraction correct
+among answered examples, and [coverage](../../docs/glossary.md#coverage), the fraction answered.
+[Risk](../../docs/glossary.md#risk) is the fraction wrong among answered examples. The notebook
+also reports localization with its denominators. The [fixtures](../../docs/glossary.md#fixture)
+are saved examples, labels and responses that include absent marks, faint signatures, a second
+signature on the Witness line, a RECEIVED stamp beside the APPROVED one, two marks that both fit
+the description, and a stamp clipped by the page edge. A fixed form-template baseline illustrates
+how shifted layouts and absent marks affect a coordinate-only rule.
+
+The recipe's generator draws all scans: fictional forms with invented names and hand-authored
+pen strokes. The asset manifest records where they came from. The
+[gold labels](../../docs/glossary.md#gold-label) are the exact bounding rectangles of the ink the
+generator drew for each requested mark. Every committed response records its
+[provenance](../../docs/glossary.md#provenance), identifying it as an authored synthetic answer.
+
+From the repository root, after the [development setup](../../docs/development.md):
+
+```bash
+python recipes/78-signature-and-stamp-localization/build_fixtures.py
+python -m jev_cookbook.fixtures validate recipes/78-signature-and-stamp-localization
+python tools/execute_notebook.py recipes/78-signature-and-stamp-localization
+pytest recipes/78-signature-and-stamp-localization
+```
+
+Run fixture generation and response recording for this recipe sequentially. Start the next
+writer only after the previous one finishes so it sees the latest response file.
+
+Open [the notebook](notebook.ipynb) to read the executed recipe.
+
+## Switch to live
+
+Install the optional live dependencies and opt in with `JEV_COOKBOOK_LIVE=1` and
+`TYPESAFE_API_KEY`. The notebook uses the same questions as replay and sets the experimental
+images header with the pinned `jev-1.14.0` model. The single request per scan places its image in
+[state](../../docs/glossary.md#state), the data Jev is asked about, for one image copy per request.
+The notebook prints the raw and expanded image-byte ranges beside those counts. See
+[offline and live](../../docs/offline-and-live.md) for the recording and provenance requirements.
+
+<!-- request-budget:begin -->
+In live mode this notebook makes exactly **24** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=24` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+<!-- request-budget:end -->
+
+## What was and was not measured
+
+- **Mode:** synthetic (offline replay of authored answers). Not measured live.
+- Reported metrics cover the fixture sample. Jev quality, latency, token use and cost are unmeasured.
+
+## Next steps
+
+Compare with [`77-visual-browser-element-locator`](../77-visual-browser-element-locator/), which
+uses the same presence, uniqueness and rectangle pattern on screenshots, or continue with
+[`38-abstention-and-review-queues`](../38-abstention-and-review-queues/) and
+[`39-document-extraction-cascade`](../39-document-extraction-cascade/).
+
+## Pull request rules
+
+This recipe's pull request changes only `recipes/78-signature-and-stamp-localization/`. The root
+`README.md` is generated; per the generated-README exception in
+[CONTRIBUTING.md](../../CONTRIBUTING.md#the-generated-readme-exception), a designated integration
+worker regenerates it **inside this same pull request**, after this branch is handed over, by
+updating against current `main` and running `tools/render_catalog.py`; it is never regenerated by a
+separate pull request, and this recipe's own builder never runs the renderer. While this recipe
+remains unpublished and that integration step has not yet run, `Catalog (README is current)` is
+expected to be red on its pull request, which is not a defect to fix here; once the catalog is
+regenerated for it, the check turns green and stays that way. No sentence anywhere in this folder
+states or implies Jev's real quality, latency, or cost: every number above is a synthetic pipeline
+check. The full contract is [CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+## Sources
+
+- S02: [Primitives](https://docs.typesafe.ai/primitives)
+- S03: [Confidence](https://docs.typesafe.ai/confidence)
+- S09: [Images](https://docs.typesafe.ai/images)
+- S10: [Box](https://docs.typesafe.ai/primitives/box)
+- S11: [Models](https://docs.typesafe.ai/models)
+- S12: [Jev 1.14](https://typesafe.ai/blog/jev-1-14)
