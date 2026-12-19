@@ -791,6 +791,245 @@ def test_a_lighting_gradient_runs_left_to_right_around_the_brightness():
     assert c.image.getpixel((100, 5)) == (200, 200, 200)
 
 
+# -- the fast paths give the bytes of the plain ones -------------------------------------------
+# The blur, noise, gradient lighting, random stream and PNG encoding were made faster for the
+# rebuild tests (each image builder runs many times in a suite). These pin the faster code to the
+# straightforward definitions, on images with random pixels, so a change in either is caught.
+
+
+def random_rgb(width, height, seed):
+    return Image.frombytes("RGB", (width, height), si.Rng(seed).bytes(width * height * 3))
+
+
+def reference_noise(image, rng, amount, grey):
+    """The per-byte definition of Canvas.noise on the whole image."""
+    count = image.width * image.height
+    table = bytes(b % (2 * amount + 1) for b in range(256))
+    if grey:
+        single = rng.bytes(count).translate(table)
+        noise = bytearray(3 * count)
+        noise[0::3] = noise[1::3] = noise[2::3] = single
+    else:
+        noise = rng.bytes(3 * count).translate(table)
+    data = image.tobytes()
+    return bytes(min(255, max(0, a + b - amount)) for a, b in zip(data, noise, strict=True))
+
+
+def reference_gradient(image, brightness_percent, gradient_percent):
+    """Canvas.lighting's gradient, one column at a time."""
+    width = image.width
+    out = image.copy()
+    for column in range(width):
+        percent = max(
+            0, brightness_percent + (gradient_percent * (2 * column + 1 - width)) // (2 * width)
+        )
+        strip = out.crop((column, 0, column + 1, out.height))
+        out.paste(strip.point(si._brightness_table(percent)), (column, 0))
+    return out.tobytes()
+
+
+def has_lambda_eval() -> bool:
+    return getattr(si.ImageMath, "lambda_eval", None) is not None
+
+
+@pytest.fixture
+def blur_calls(monkeypatch):
+    """Which blur helper the dispatch ran, in order; each still does its real work."""
+    calls: list[str] = []
+    for label, name in (("pillow", "_box_blur_rows_pillow"), ("python", "_box_blur_rows_python")):
+        real = getattr(si, name)
+
+        def spy(image, radius, *, _real=real, _label=label):
+            calls.append(_label)
+            return _real(image, radius)
+
+        monkeypatch.setattr(si, name, spy)
+    return calls
+
+
+def test_the_box_blur_dispatch_matches_the_python_reference_for_every_radius(blur_calls):
+    # Through the public dispatch, so it holds on every Pillow version, with or without
+    # ImageMath.lambda_eval.
+    rng = si.Rng(426)
+    for radius in range(1, 21):
+        for _ in range(3):
+            image = random_rgb(rng.between(1, 45), rng.between(1, 12), rng.u64())
+            blurred = si._box_blur_rows(image, radius).tobytes()
+            assert blurred == si._box_blur_rows_python(image, radius).tobytes(), radius
+    edge = Image.new("RGB", (5, 2), (255, 255, 255))
+    edge.putpixel((0, 0), (0, 0, 0))
+    # x 0: (0 * 21 + 255 * 20 + 20) // 41 = 124, the missing left neighbours repeat x 0
+    assert si._box_blur_rows(edge, 20).getpixel((0, 0)) == (124, 124, 124)
+
+
+def test_the_dispatch_runs_the_pillow_fast_path_where_lambda_eval_exists(blur_calls):
+    image = random_rgb(40, 6, 5)
+    si._box_blur_rows(image, 4)
+    if has_lambda_eval():
+        assert blur_calls == ["pillow"]
+        # and the fast helper itself gives the reference bytes, edge pixels included
+        fast = si._box_blur_rows_pillow(image, 4).tobytes()
+        assert fast == si._box_blur_rows_python(image, 4).tobytes()
+    else:
+        assert blur_calls == ["python"]
+
+
+def test_the_dispatch_falls_back_to_python_when_lambda_eval_is_missing(monkeypatch, blur_calls):
+    monkeypatch.delattr(si.ImageMath, "lambda_eval", raising=False)
+    assert not has_lambda_eval()
+    rng = si.Rng(11)
+    for radius in (1, 2, 7, 20):
+        image = random_rgb(rng.between(1, 45), rng.between(1, 12), rng.u64())
+        blur_calls.clear()
+        fallback = si._box_blur_rows(image, radius).tobytes()
+        assert blur_calls == ["python"], radius  # the Pillow helper was never reached
+        assert fallback == si._box_blur_rows_python(image, radius).tobytes()
+    c = si.Canvas(W, H, seed=7)
+    c.image = random_rgb(W, H, 7)
+    expected = c.image.copy()
+    for _ in range(2):  # the two passes Canvas.blur makes
+        expected = si._box_blur_rows_python(expected, 3).transpose(Image.Transpose.TRANSPOSE)
+    c.blur(3)
+    assert c.image.tobytes() == expected.tobytes()
+
+
+def test_canvas_blur_gives_the_python_bytes_on_every_pillow(blur_calls):
+    c = si.Canvas(W, H, seed=7)
+    c.image = random_rgb(W, H, 7)
+    expected = c.image.copy()
+    for _ in range(2):  # the two passes Canvas.blur makes
+        expected = si._box_blur_rows_python(expected, 3).transpose(Image.Transpose.TRANSPOSE)
+    blur_calls.clear()  # the reference above ran the Python helper
+    c.blur(3)
+    assert c.image.tobytes() == expected.tobytes()
+    assert blur_calls == (["pillow"] if has_lambda_eval() else ["python"]) * 2
+
+
+@pytest.mark.parametrize("grey", [True, False])
+@pytest.mark.parametrize("amount", [1, 5, 64, 127])
+def test_noise_matches_its_per_byte_definition(amount, grey):
+    c = si.Canvas(W, H, seed=amount)
+    c.image = random_rgb(W, H, amount + 1)
+    expected = reference_noise(c.image, si.Rng(amount), amount, grey)
+    c.noise(amount, grey=grey)
+    assert c.image.tobytes() == expected
+
+
+@pytest.mark.parametrize(
+    ("brightness", "gradient", "width"),
+    [(100, 40, 100), (60, 300, 7), (5, -250, 300), (150, 1, 300), (0, 90, 33)],
+)
+def test_a_lighting_gradient_matches_scaling_column_by_column(brightness, gradient, width):
+    c = si.Canvas(W, H)
+    c.image = random_rgb(W, H, width)
+    expected = reference_gradient(c.image.crop((0, 0, width, H)), brightness, gradient)
+    c.lighting(brightness, gradient_percent=gradient, region=(0, 0, width, H))
+    assert c.image.crop((0, 0, width, H)).tobytes() == expected
+
+
+def test_stream_bytes_are_successive_u64_words_and_leave_the_same_state():
+    for count in (0, 1, 7, 8, 9, 64, 1001):
+        fast, slow = si.Rng(count), si.Rng(count)
+        words = b"".join(slow.u64().to_bytes(8, "little") for _ in range(-(-count // 8)))
+        assert fast.bytes(count) == words[:count]
+        assert fast.u64() == slow.u64()
+
+
+def test_a_repeated_encoding_gives_the_encoder_bytes_and_the_cache_stays_bounded():
+    image = random_rgb(W, H, 3)
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", **si._PNG_SAVE)
+    assert si.encode_png(image) == buffer.getvalue()
+    assert si.encode_png(image.copy()) == buffer.getvalue()  # same pixels, remembered bytes
+    other = image.copy()
+    other.putpixel((0, 0), tuple(255 - v for v in image.getpixel((0, 0))))
+    assert png_pixels(si.encode_png(other)) == other.tobytes()
+    for seed in range(si._DEFLATED_MAX + 5):
+        si.encode_png(Image.new("RGB", (W, H), (seed, 0, 0)))
+    assert len(si._DEFLATED) <= si._DEFLATED_MAX
+
+
+@pytest.fixture
+def empty_deflate_cache(monkeypatch):
+    """A private, empty PNG byte cache, so the order of calls is the test's own."""
+    cache: dict = {}
+    monkeypatch.setattr(si, "_DEFLATED", cache)
+    return cache
+
+
+def _tagged_and_clean_pair():
+    clean = Image.new("RGB", (300, 300), (9, 8, 7))
+    tagged = clean.copy()
+    tagged.info["icc_profile"] = b"x" * 128  # Pillow writes an iCCP chunk for this
+    return clean, tagged
+
+
+def test_a_clean_encoding_does_not_hide_metadata_on_identical_pixels(empty_deflate_cache):
+    clean, tagged = _tagged_and_clean_pair()
+    clean_bytes = si.encode_png(clean)
+    with pytest.raises(ValueError, match="chunks"):
+        si.encode_png(tagged)
+    assert si.encode_png(clean) == clean_bytes
+    assert list(empty_deflate_cache.values()) == [clean_bytes]
+
+
+def test_a_tagged_encoding_does_not_poison_a_later_clean_one(empty_deflate_cache):
+    clean, tagged = _tagged_and_clean_pair()
+    with pytest.raises(ValueError, match="chunks"):
+        si.encode_png(tagged)
+    assert not empty_deflate_cache  # invalid bytes were never remembered
+    buffer = io.BytesIO()
+    clean.save(buffer, "PNG", **si._PNG_SAVE)
+    assert si.encode_png(clean) == buffer.getvalue()
+    with pytest.raises(ValueError, match="chunks"):
+        si.encode_png(tagged)
+
+
+def test_bytes_are_validated_before_the_cache_admits_them(monkeypatch, empty_deflate_cache):
+    def refuse(data):
+        raise ValueError("refused")
+
+    def over_limits(asset):
+        raise ValueError("limits")
+
+    with monkeypatch.context() as scope:
+        scope.setattr(si, "_check_png", refuse)
+        with pytest.raises(ValueError, match="refused"):
+            si.encode_png(Image.new("RGB", (300, 300), (1, 2, 3)))
+        assert not empty_deflate_cache  # failed _check_png: nothing admitted
+    with monkeypatch.context() as scope:
+        scope.setattr(si, "validate_image_asset", over_limits)
+        with pytest.raises(ValueError, match="limits"):
+            si.encode_png(Image.new("RGB", (300, 300), (1, 2, 3)))
+        assert not empty_deflate_cache  # failed API limits: nothing admitted
+    with pytest.raises(ValueError, match="may hold"):
+        noisy_canvas().png()  # clean pixels, over the byte cap
+    assert not empty_deflate_cache
+
+
+def test_a_cache_hit_is_validated_again_and_not_encoded_again(monkeypatch, empty_deflate_cache):
+    saved, checked = [], []
+    real_save, real_check = si._save_png, si._check_png
+    monkeypatch.setattr(si, "_save_png", lambda image: saved.append(1) or real_save(image))
+    monkeypatch.setattr(si, "_check_png", lambda data: checked.append(1) or real_check(data))
+    image = Image.new("RGB", (300, 300), (4, 5, 6))
+    first = si.encode_png(image)
+    assert (len(saved), len(checked), len(empty_deflate_cache)) == (1, 1, 1)
+    assert si.encode_png(image.copy()) == first
+    assert (len(saved), len(checked), len(empty_deflate_cache)) == (1, 2, 1)  # hit: checked only
+    # a remembered entry that is no longer valid is refused on the hit, not trusted
+    (key,) = empty_deflate_cache
+    empty_deflate_cache[key] = first[:-4] + b"\0\0\0\0"
+    with pytest.raises(ValueError, match="CRC"):
+        si.encode_png(image)
+    assert len(saved) == 1
+
+
+def png_pixels(data):
+    with Image.open(io.BytesIO(data)) as decoded:
+        return decoded.convert("RGB").tobytes()
+
+
 @pytest.mark.parametrize(
     ("side", "fraction", "expected"),
     [
