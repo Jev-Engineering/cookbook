@@ -119,3 +119,27 @@ def test_five_stored_answers_are_wrong_three_of_them_caught_by_the_gate():
     assert sorted(flagged) == ["test", "validation"]
     assert "probabilities, five of them wrong on purpose" in README
     assert "three more (v22 on validation, t18 and t22 on test)" in README
+
+
+def test_eight_borderline_messages_and_one_more_sit_within_0_09_of_an_even_split():
+    """The notebook says eight borderline messages (four per split, two true and two false in
+    each) are held within 0.09 of an even split, and that one more, t18-conditional at 0.50,
+    also sits in that band."""
+    scored = split("validation") + split("test")
+    in_band = [e for e in scored if abs(stored_noul(e.id).noul - 0.5) <= 0.09 + 1e-9]
+    borderline = [e for e in in_band if e.id.endswith("-borderline")]
+    assert len(borderline) == 8
+    for name in ("validation", "test"):
+        labels = [LABELS[e.id] for e in borderline if e.split == name]
+        assert len(labels) == 4
+        assert labels.count(True) == 2
+        assert labels.count(False) == 2
+    others = [e.id for e in in_band if not e.id.endswith("-borderline")]
+    assert others == ["t18-conditional"]
+    assert stored_noul("t18-conditional").noul == 0.5
+    assert "one of eight borderline messages in this recipe's fixtures (four per split)" in NOTEBOOK
+    assert "two true, two false per split" in NOTEBOOK
+    assert (
+        "One more message also sits in that band: t18-conditional, stored at exactly 0.50"
+        in NOTEBOOK
+    )
