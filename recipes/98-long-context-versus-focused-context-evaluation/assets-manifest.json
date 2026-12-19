@@ -1,0 +1,498 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/panel-d01.png",
+      "sha256": "b035c7b821a08ece5ffd2ca846bd850477e488fb598bdb5cb426e738900065a5",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "T-633",
+          "P-130",
+          "C-420",
+          "K-251",
+          "M-302",
+          "T-648"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t01.png",
+      "sha256": "2a574bf7ff4e3ad8cbf55d995c312baf8057b19cbb46028b1f65e984aa4670e2",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "M-318",
+          "T-633",
+          "V-230",
+          "P-117",
+          "H-511",
+          "K-240"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t02.png",
+      "sha256": "45469071f53089449ace5c6646600b3c58e9065e4d3afd56ce358d46130bfcf9",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "C-408",
+          "C-420",
+          "K-251",
+          "P-109",
+          "V-280",
+          "H-511"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t03.png",
+      "sha256": "ab84945688fea6a8adf71ccef41f6f427951c6955eacfaff903935d42b606cd1",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "P-109",
+          "H-511",
+          "T-633",
+          "K-251",
+          "K-240",
+          "C-402"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t04.png",
+      "sha256": "2e7fc50c4a367076b02e22f6d676a1d71cc70774089e2c28158f5355541ca9f0",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "H-519",
+          "C-420",
+          "K-251",
+          "C-408",
+          "F-137",
+          "V-215"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t05.png",
+      "sha256": "341f9313dc69d614c3103e230dd7b9fecbae3e4be4f9590e3a65fddaeeffa156",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "F-124",
+          "M-325",
+          "H-511",
+          "T-648",
+          "F-137",
+          "V-215"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t06.png",
+      "sha256": "874ab6ac1e2b566ea6bc120cb68d781e0ce03840181c9f278860417248291e50",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "V-215",
+          "P-109",
+          "F-113",
+          "C-408",
+          "P-122",
+          "T-648"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t07.png",
+      "sha256": "6bbbb874a165c9bf64eecc92fa22b8ab2446186f3115f2a95df7bf1df40ab58a",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "T-633",
+          "C-408",
+          "P-122",
+          "K-246",
+          "M-318",
+          "F-137"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t08.png",
+      "sha256": "b2e64c651a49c1339637b6bf98ff0c81520cdcb08a1c5983cd11aa9b88b198db",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "F-124",
+          "H-527",
+          "H-511",
+          "P-109",
+          "T-659",
+          "V-230"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v01.png",
+      "sha256": "60aee578f36b28d52dbd61bb01bb67af47eeece40dbf54f87019080bfc479c17",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "F-137",
+          "T-648",
+          "H-511",
+          "H-527",
+          "M-302",
+          "P-104"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v02.png",
+      "sha256": "f1f4161b4f62dcbca17d6108623344a72efee9f4d750702f92261c4d1585b718",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "V-221",
+          "H-511",
+          "K-240",
+          "K-251",
+          "C-408",
+          "F-124"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v03.png",
+      "sha256": "a1ade2a48d0bfe83fe85313e676356e4d4a31ea74200c2fef6900b4a0df66338",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "T-648",
+          "C-451",
+          "V-215",
+          "P-109",
+          "H-527",
+          "K-251"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v04.png",
+      "sha256": "ae09660c92998b8cc87d46c38d1efdf27f3dc2346d4f9a9caad48abc5df2e0be",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "V-215",
+          "C-408",
+          "H-502",
+          "C-420",
+          "F-137",
+          "P-122"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v05.png",
+      "sha256": "a4eb2ccf30af7c424d52927406eb06f53e6d9abb869710235ebb8ea720e57d71",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "P-122",
+          "T-648",
+          "P-109",
+          "M-301",
+          "C-408",
+          "H-511"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v06.png",
+      "sha256": "c501c16be5968ee9b6fe95aa7107bdd1829e4a592f2bc7ea9a80769ca35fee86",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "V-230",
+          "C-420",
+          "V-215",
+          "M-318",
+          "F-181",
+          "T-648"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v07.png",
+      "sha256": "5a76ed2b89297d9278d4e8aff4ed195ae595b5eee6a93878b71747dc41149c5c",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "V-230",
+          "F-124",
+          "M-302",
+          "P-122",
+          "V-215",
+          "K-233"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v08.png",
+      "sha256": "9c3c310b7b778bc56967341d8b8b60106e95066beac1d25a56de88bbec8d3199",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:render_panel",
+      "parameters": {
+        "tags": [
+          "T-640",
+          "K-240",
+          "C-408",
+          "H-527",
+          "M-318",
+          "P-109"
+        ],
+        "title": "LINE 3 PANEL"
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented Line 3 control panel with six tagged components.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}

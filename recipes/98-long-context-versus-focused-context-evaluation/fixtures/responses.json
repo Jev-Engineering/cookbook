@@ -1,0 +1,5440 @@
+{
+  "0a825d633e1416515e8b35718fe747602bb0cbaa119386bd1eb063d5520107f8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s01",
+        "probabilities": {
+          "summary": 0.22999999999999998,
+          "s01": 0.31,
+          "s02": 0.22999999999999998,
+          "s03": 0.22999999999999998
+        },
+        "confidence": 0.08,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "0d68a130260136fbf842f8cd4440a40ff1b73d13ddf53cb8a3a46855d7bf65bc": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s01",
+        "probabilities": {
+          "summary": 0.11499999999999999,
+          "s01": 0.31,
+          "s02": 0.11499999999999999,
+          "s03": 0.11499999999999999,
+          "s04": 0.11499999999999999,
+          "s05": 0.11499999999999999,
+          "s06": 0.11499999999999999
+        },
+        "confidence": 0.19499999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1091437f8e12e874d73d2c1e13173052ba61ef7c8a94619fdf31e6ab22fb0304": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "mechanical",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.87,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.30000000000000004,
+        "probabilities": {
+          "0": 0.85,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1b820d3f4042d3931173bcb55ef86d632ecebcc8aac7cac0cfb3a41bef6b2532": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1b8ee2640c186898d1f0d4baa9ec6c8c668c4cd3e268dba36b2e30d775ab7f73": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.87
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.1,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.85,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1d9429f687777a8220f4a4c49d92d0551941e7687921b46060c278bd66ae625a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "process",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.87,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1ddb9ef657142ea5497fc3f2aa8bcca97dd83a5c43bb8b07b845944b04bc3e5b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "process",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.87,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.30000000000000004,
+        "probabilities": {
+          "0": 0.85,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2505b771f4025fe3e28a17dadc1e365437252b304e16cef40284f3f7fdcb3fe9": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "process",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.87,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6999999999999997,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "29325dc7f80a917947b4a52c4b6d0c09b7f39828c000e792894aebd43a24eaec": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "process",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.87,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2c0853f02ddf9af1f522d7d6c31df24ba3506c8bb5d4bb48dcbd9178374cbc7e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.1,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.85,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3174ab0316cec3d91455e38b944876add31674a0acc42505ff63c0f6c9d973d2": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.1,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.85,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.693359375,
+          "right": 0.962890625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "4335c30034f55aebfd2e12599ed932876f50c37eea6347a87216e8f7fefc7665": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "process",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.87,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.693359375,
+          "right": 0.962890625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "47ada3cde1e4e610564ef434b567bc458de3ade470f3c45829e2acf80c324a1f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s07",
+        "probabilities": {
+          "summary": 0.02571428571428572,
+          "s01": 0.02571428571428572,
+          "s02": 0.02571428571428572,
+          "s03": 0.02571428571428572,
+          "s04": 0.02571428571428572,
+          "s05": 0.02571428571428572,
+          "s06": 0.02571428571428572,
+          "s07": 0.82
+        },
+        "confidence": 0.7942857142857143,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "4836b240c661e3d888714c16ce20c292f6221e8f331af92c0e37598a59500fd6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s11",
+        "probabilities": {
+          "summary": 0.01636363636363637,
+          "s01": 0.01636363636363637,
+          "s02": 0.01636363636363637,
+          "s03": 0.01636363636363637,
+          "s04": 0.01636363636363637,
+          "s05": 0.01636363636363637,
+          "s06": 0.01636363636363637,
+          "s07": 0.01636363636363637,
+          "s08": 0.01636363636363637,
+          "s09": 0.01636363636363637,
+          "s10": 0.01636363636363637,
+          "s11": 0.82
+        },
+        "confidence": 0.8036363636363636,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "55dfe2efe69768eb0b5165e4c6c87af9f257e31bf5ddae1339af225f6e057c5b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s04",
+        "probabilities": {
+          "summary": 0.022500000000000006,
+          "s01": 0.022500000000000006,
+          "s02": 0.022500000000000006,
+          "s03": 0.022500000000000006,
+          "s04": 0.82,
+          "s05": 0.022500000000000006,
+          "s06": 0.022500000000000006,
+          "s07": 0.022500000000000006,
+          "s08": 0.022500000000000006
+        },
+        "confidence": 0.7975000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5a3c6970985ab2ae8bbef101ef715657f2365c796d5a66442e8706a46824871a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s03",
+        "probabilities": {
+          "summary": 0.03600000000000001,
+          "s01": 0.03600000000000001,
+          "s02": 0.03600000000000001,
+          "s03": 0.82,
+          "s04": 0.03600000000000001,
+          "s05": 0.03600000000000001
+        },
+        "confidence": 0.7839999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5dab052d249444adbae543184e82244b4e0ba0acfdeb883fe61d6355b2829d6a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "mechanical",
+        "probabilities": {
+          "electrical": 0.16666666666666666,
+          "mechanical": 0.5,
+          "process": 0.16666666666666666,
+          "not_stated": 0.16666666666666666
+        },
+        "confidence": 0.3333333333333333,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.28,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.36,
+        "probabilities": {
+          "0": 0.18000000000000002,
+          "1": 0.46,
+          "2": 0.18000000000000002,
+          "3": 0.18000000000000002
+        },
+        "confidence": 0.2799999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.7,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.5,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "617790d87291789abc1f9a9df329d11778d8beaae2832a42d92902731604feb5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s02",
+        "probabilities": {
+          "summary": 0.04500000000000001,
+          "s01": 0.04500000000000001,
+          "s02": 0.82,
+          "s03": 0.04500000000000001,
+          "s04": 0.04500000000000001
+        },
+        "confidence": 0.7749999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "653c40fbe674939ad8996ad884952b2db39241d82bb95660761891b225dc71da": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.1,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.85,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.693359375,
+          "right": 0.962890625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "65b78457e53f99a8ceea33884b9d34ff5a7830e662a0f3a2f7110b463c7d6bf2": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "mechanical",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.87,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.30000000000000004,
+        "probabilities": {
+          "0": 0.85,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "691c557bb30c04b703631a05be85bd4355559a9cf0463fcecb8c328abe4b589b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "mechanical",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.87,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.1,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.85,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6c3eef7176e68f74f61f7b181adebcbc5bebb94fe44debdd2d49132d5f606767": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.30000000000000004,
+        "probabilities": {
+          "0": 0.85,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6d5ed7dddb6808c4ed120deeb3f1b727b0f68d61b547335147f69afd04e7526a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "78b24ece864d7ea3aecf24ed41179eb146a3f3a6db1a7d6732b0eff4ba65da4f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "summary",
+        "probabilities": {
+          "summary": 0.86,
+          "s01": 0.028000000000000004,
+          "s02": 0.028000000000000004,
+          "s03": 0.028000000000000004,
+          "s04": 0.028000000000000004,
+          "s05": 0.028000000000000004
+        },
+        "confidence": 0.832,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "process",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.87,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.693359375,
+          "right": 0.962890625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "79eab462d9a744c61a93bd79b893a6e23ebb2626f0c75dbb03363357d4a0955f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6999999999999997,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7b163c85aba0f84cbd1c6cbf9fa67f84afb76f96b6906c925d8323a9debdf01f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "summary",
+        "probabilities": {
+          "summary": 0.86,
+          "s01": 0.035,
+          "s02": 0.035,
+          "s03": 0.035,
+          "s04": 0.035
+        },
+        "confidence": 0.8249999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "mechanical",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.87,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.1,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.85,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7be63a9a377e45c6491e5ddff2e3e5757ef1886b134d6a0dd1868230bc79c71b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6999999999999997,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7e0a5ee89e7a0c95b7bce7d4af45586439ce272215b725107902cba2f3d058df": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s09",
+        "probabilities": {
+          "summary": 0.020000000000000004,
+          "s01": 0.020000000000000004,
+          "s02": 0.020000000000000004,
+          "s03": 0.020000000000000004,
+          "s04": 0.020000000000000004,
+          "s05": 0.020000000000000004,
+          "s06": 0.020000000000000004,
+          "s07": 0.020000000000000004,
+          "s08": 0.020000000000000004,
+          "s09": 0.82
+        },
+        "confidence": 0.7999999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7faaed7e7a11ff4df3452ab5c13fb7f8d12b918f117784c9b68c74e4561f40db": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6999999999999997,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.693359375,
+          "right": 0.962890625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "80692ddefccd3f62b395ca0d96c0160b8e0f5e3011eac62c7d4e2b9bf73f3ebf": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.1,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.85,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "811903d46d2b4386cf453ced5a3dfdac0a5772fdc694fa0f88fd802861f8d85a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.693359375,
+          "right": 0.962890625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8431944f5b3075d885f4cf1ce6151e645a10de54f49e3e992578be8a6e2260a6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "mechanical",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.87,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.30000000000000004,
+        "probabilities": {
+          "0": 0.85,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "84ac1deae12ef753e9279586f3db1d628895e48d3c1d39680aaf2c25419c3059": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "process",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.87,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6999999999999997,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "84aff1e8cd08b45073b681739181a6e3da32d36df403c090375b702b69b3c589": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.87
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.693359375,
+          "right": 0.962890625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8694adf63c5a8fee9880b3d45fdad9248a93b5495339febc748f7aaaaf7995fb": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.87
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.1,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.85,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8ce44a5444cfba0d94bcb5c628d5f62cc9fd1e11d2e11985771ad282beaf5c92": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8e190d664105f95b3e4157c0767cea1284c09731fa0716e665650bbebc11d422": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s04",
+        "probabilities": {
+          "summary": 0.03600000000000001,
+          "s01": 0.03600000000000001,
+          "s02": 0.03600000000000001,
+          "s03": 0.03600000000000001,
+          "s04": 0.82,
+          "s05": 0.03600000000000001
+        },
+        "confidence": 0.7839999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "914cab7e68c8647459ccf35a770c64c0a160d27e2f0c0bf27d5bbde23b04ebf8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s05",
+        "probabilities": {
+          "summary": 0.02571428571428572,
+          "s01": 0.02571428571428572,
+          "s02": 0.02571428571428572,
+          "s03": 0.02571428571428572,
+          "s04": 0.02571428571428572,
+          "s05": 0.82,
+          "s06": 0.02571428571428572,
+          "s07": 0.02571428571428572
+        },
+        "confidence": 0.7942857142857143,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "99ac0fa883be48a4148ca0354a2bd9c240a90f109b5737272d1e8a90760e0d2a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s03",
+        "probabilities": {
+          "summary": 0.04500000000000001,
+          "s01": 0.04500000000000001,
+          "s02": 0.04500000000000001,
+          "s03": 0.82,
+          "s04": 0.04500000000000001
+        },
+        "confidence": 0.7749999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a0d9233eab260a4105d95028fe7674a80d3b210a1575d827bfebd7c8fc63f148": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "summary",
+        "probabilities": {
+          "summary": 0.86,
+          "s01": 0.035,
+          "s02": 0.035,
+          "s03": 0.035,
+          "s04": 0.035
+        },
+        "confidence": 0.8249999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.30000000000000004,
+        "probabilities": {
+          "0": 0.85,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a3c42f73f98c8c7ae1ba4924c3bc0dc3bbe7181ffe526fa7b132798cbb357034": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "summary",
+        "probabilities": {
+          "summary": 0.86,
+          "s01": 0.028000000000000004,
+          "s02": 0.028000000000000004,
+          "s03": 0.028000000000000004,
+          "s04": 0.028000000000000004,
+          "s05": 0.028000000000000004
+        },
+        "confidence": 0.832,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "process",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.87,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6999999999999997,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a4e63e7147fded962d2277d47c792ac18ed96209130d4f31ef05ef71cc63fa6f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ac3ac9c9606fb8d5ab76cf7f2f976177a934f2987efc55d934265d0b1d7a562a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "mechanical",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.87,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6999999999999997,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.693359375,
+          "right": 0.962890625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ac61d79f6fa108f440769e1850b4d4141d04824b2aadb4486ec7cf1f180175fe": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "process",
+        "probabilities": {
+          "electrical": 0.16666666666666666,
+          "mechanical": 0.16666666666666666,
+          "process": 0.5,
+          "not_stated": 0.16666666666666666
+        },
+        "confidence": 0.3333333333333333,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.72,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.6400000000000001,
+        "probabilities": {
+          "0": 0.18000000000000002,
+          "1": 0.18000000000000002,
+          "2": 0.46,
+          "3": 0.18000000000000002
+        },
+        "confidence": 0.2799999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.7,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.5,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ad381993152351e3a851e3c97e1f36cbe8402ebd2245a91516255ffa4b4ea727": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "process",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.87,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6999999999999997,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "adad1a4a8962762d069e5926a8dfafcf99eb55c7a2f895c485f371b39c9e3bbd": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "process",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.87,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "adc123d074958cead28cc95f640cc01a2f62c9988ed616fe8555ef7c9cbe7ded": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.1,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.85,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b698045b6bf77b19e2d9a3f886f023932e1a079451ecc7750df72022da67b90c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "mechanical",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.87,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.5,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c37421f8321a1418f769a5f28604bff6b4d344243168cd803877615dfab904e4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c636f2d3954064a81f70aecfde551be33cf9fd07c9f64798f00f1e4b5da97c0b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c653c62877c6cc4237be31604a860f61788f223a8607167e9a98e3a03a4f39cf": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.30000000000000004,
+        "probabilities": {
+          "0": 0.85,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cbc6d4587b912739b8915a21af45e9b2ea0a78779cb4ff4d319af5a91d14a63f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "mechanical",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.87,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.30000000000000004,
+        "probabilities": {
+          "0": 0.85,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cbdcda31c71c86af1b11c66ef7cb4d821865bbf72bb4fe520bb841e0024ea78d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s05",
+        "probabilities": {
+          "summary": 0.03000000000000001,
+          "s01": 0.03000000000000001,
+          "s02": 0.03000000000000001,
+          "s03": 0.03000000000000001,
+          "s04": 0.03000000000000001,
+          "s05": 0.82,
+          "s06": 0.03000000000000001
+        },
+        "confidence": 0.7899999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d6d8f6c9a9f5b794805ed30fb0d229c0f2286ff3a62f70c288b10367850f692c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.693359375,
+          "right": 0.962890625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "db57cf2ebb1e1ddf66a477fcbd4276d0bbe615ef1aa8957978fac665a21cd4b4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "mechanical",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.87,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6999999999999997,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.693359375,
+          "right": 0.962890625
+        },
+        "confidence": 0.5,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e84ab5f0f0f27b1eec02198ca0049a274223b5c5cde354f68038115a5d255e08": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "section": {
+        "type": "choice",
+        "choice": "s03",
+        "probabilities": {
+          "summary": 0.04500000000000001,
+          "s01": 0.04500000000000001,
+          "s02": 0.04500000000000001,
+          "s03": 0.82,
+          "s04": 0.04500000000000001
+        },
+        "confidence": 0.7749999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e85adb2283db1fbb9c6a069bdda725c1e18d17e58314dd88e3c9e825fc5a961f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "mechanical",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.87,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6999999999999997,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "eb95c7cf4b4fb4aa1036a154df8dc3cb814eeeaeb4c3f4efe1c946ae84f97a62": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "process",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.87,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6999999999999997,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.05000000000000001,
+          "3": 0.85
+        },
+        "confidence": 0.7,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ebba5e2f8711bb6bc1ab0aac4a928d4658443f6287f45e7b964ba74fdf9d4a03": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ec084f4fc56ef8fd295d34e8129d0358781693d8ff25792911ae742cf182a814": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "mechanical",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.87,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.5807291666666666,
+          "bottom": 0.9088541666666666,
+          "left": 0.052734375,
+          "right": 0.322265625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "eff48961189fca066bf4bb1fe61cc62bfa3ffb15ef7eca14f3dc0bbbee4d6988": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.16666666666666666,
+          "mechanical": 0.16666666666666666,
+          "process": 0.16666666666666666,
+          "not_stated": 0.5
+        },
+        "confidence": 0.3333333333333333,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.28,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.6400000000000001,
+        "probabilities": {
+          "0": 0.18000000000000002,
+          "1": 0.18000000000000002,
+          "2": 0.46,
+          "3": 0.18000000000000002
+        },
+        "confidence": 0.2799999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.7,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.693359375,
+          "right": 0.962890625
+        },
+        "confidence": 0.5,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f89eb527e398082ff9cf30ea276feed6676a8c62d737b3d92aadb8128925ce6d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.043333333333333335,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.87
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.06999999999999995,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.693359375,
+          "right": 0.962890625
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "fb203029c5c271e0bdbabe7d2a0986419c8377db2b79c93f77c213be03f0aaa3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "electrical",
+        "probabilities": {
+          "electrical": 0.87,
+          "mechanical": 0.043333333333333335,
+          "process": 0.043333333333333335,
+          "not_stated": 0.043333333333333335
+        },
+        "confidence": 0.8266666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9,
+        "probabilities": {
+          "0": 0.05000000000000001,
+          "1": 0.05000000000000001,
+          "2": 0.85,
+          "3": 0.05000000000000001
+        },
+        "confidence": 0.7999999999999999,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.17447916666666666,
+          "bottom": 0.5026041666666666,
+          "left": 0.373046875,
+          "right": 0.642578125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "fbfbeba9da5ecc18c6bb20dc129e0c5c87f10d2043cdeb539957a3f31712c112": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "cause": {
+        "type": "choice",
+        "choice": "not_stated",
+        "probabilities": {
+          "electrical": 0.19999999999999998,
+          "mechanical": 0.19999999999999998,
+          "process": 0.19999999999999998,
+          "not_stated": 0.4
+        },
+        "confidence": 0.20000000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "isolated": {
+        "type": "noul",
+        "noul": 0.46,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.3,
+        "probabilities": {
+          "0": 0.3,
+          "1": 0.3,
+          "2": 0.2,
+          "3": 0.2
+        },
+        "confidence": 0.0,
+        "legend": {
+          "0": "No effect on production is recorded.",
+          "1": "Production slowed or ran on a spare, but the line kept running.",
+          "2": "The line came to a halt and restarted before the end of that shift.",
+          "3": "The line stayed down for the rest of that shift and the whole of the next."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "panel_shows": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "component": {
+        "type": "box",
+        "box": {
+          "top": 0.18229166666666666,
+          "bottom": 0.4947916666666667,
+          "left": 0.05859375,
+          "right": 0.31640625
+        },
+        "confidence": 0.32,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}
