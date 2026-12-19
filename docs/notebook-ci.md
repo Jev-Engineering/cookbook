@@ -668,15 +668,26 @@ freshness check's output. A change to the file counts as "anything else", so it 
 
 `Lint (ruff)` runs on Python 3.14, reads the `ruff==X.Y.Z` pin from the `dev` extra in
 `pyproject.toml` with `tomllib` and installs only that wheel, so the single-wheel job no longer needs
-the development environment. It fails on a missing, duplicated or non-exact pin and still runs both
-`ruff check .` and `ruff format --check .` on the whole tree. The `Notebook (<recipe>)` and
-`Fixtures (validate)` installs pass `--no-compile`, so bytecode compiles on first import. Keep that
-flag only while whole-job time, including imports and execution, shows it helps.
+the development environment. The `dev` extra must hold exactly one literal `ruff==X.Y.Z` entry,
+lowercase and without spaces. The job fails with `the dev extra must name ruff exactly once, found N`
+when the count is not one, and with `ruff must be pinned as ruff==X.Y.Z, found '<entry>'` when the
+entry is not that exact form. It still runs both `ruff check .` and `ruff format --check .` on the
+whole tree.
+
+The `Notebook (<recipe>)` and `Fixtures (validate)` installs pass `--no-compile`, so pip skips its
+eager bytecode step. In the notebook job this can mean recompiling in memory. The tree is locked
+down before execution, so the unprivileged kernel user cannot write caches into site-packages and
+third-party imports do not persist there. The executor and the kernel are separate processes and
+each may compile what it imports again. Later runner steps run after the kernel and its process
+namespace are gone and may write their own caches under normal runner permissions (umask), which
+is not guaranteed. Timing must therefore include imports and execution and not only the Install
+step. Keep the flag only while whole-job time shows it helps.
 `tests/test_notebook_ci_workflows.py` runs the pin selector and checks these install commands.
 
 ## Run time and scaling
 
-Jobs have timeouts, pip is cached (except in `Lint (ruff)`, see above), and a new push to a pull request cancels its older run. The
+Jobs have timeouts and a new push to a pull request cancels its older run. Pip is cached in the
+notebook and fixture jobs. `Lint (ruff)` installs a single wheel and does not cache pip. The
 execute step prints its own elapsed seconds to the job summary.
 
 **One recipe, measured.** Per-job seconds, read from the API rather than estimated, for the

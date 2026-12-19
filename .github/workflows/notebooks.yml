@@ -122,14 +122,22 @@ jobs:
             .github/constraints-notebooks.txt
       # The core dependencies and the `ml` extra (scikit-learn, for recipes that train a baseline),
       # with the plotting stack pinned by .github/constraints-notebooks.txt. Installation is the
-      # last thing that may use the network. --no-compile defers bytecode compilation from install
-      # time to first import (#841).
+      # last thing that may use the network. --no-compile makes pip skip its eager bytecode step
+      # (#841). The packages are then not compiled to disk at install time. Once the tree is locked
+      # down below, the unprivileged kernel user cannot write caches into it, so third-party
+      # imports are not persisted in site-packages. Each Python process that imports them (the
+      # executor and the kernel) may compile them again in memory. Job timing therefore has to
+      # include that work and not only the Install step.
       - name: Install
         run: pip install -e ".[ml]" -c .github/constraints-notebooks.txt --no-compile
       # setup-python's toolcache (`$pythonLocation`) is installed world-writable, so a notebook
       # could otherwise drop a sitecustomize.py or a .pth file into site-packages, or overwrite the
       # interpreter binary itself, and have every later `python` run it, including the checks. The
-      # install above is the last thing that writes under $pythonLocation, so this is safe here.
+      # final dependency install above runs before this lockdown, so it still works. It is not the
+      # last write to the tree. During execution the unprivileged nbrunner cannot write caches
+      # there. Later runner steps run after the kernel and its process namespace are gone, so they
+      # may populate their own bytecode caches under the runner's normal permissions (umask).
+      # That is not a guarantee and nothing here relies on it.
       - name: Make the interpreter and its site-packages unwritable by anyone but the runner
         run: sudo chmod -R o-w "$pythonLocation"
       # Fix round 3 tried to protect the checks by copying them (and the committed notebook) out of
