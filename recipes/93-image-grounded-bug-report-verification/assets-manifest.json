@@ -1,0 +1,971 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/0a9c8a5dbc476639.png",
+      "sha256": "7620761e4091b7674f200f367141a9fe8ef6dd59ce56b59f9103b4aa3e56b5b9",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t05"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/113302c7f7ed497a.png",
+      "sha256": "b58551e4e1626e33337f80248b489cf914bc7f94bddd5283b343b11a1bf6fb45",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v09"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/181cfdb0d8f90da1.png",
+      "sha256": "0ebdf5d16c71e15f1603e2a2d1d52f484ff473d37fe6397376b9b9243fb62239",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t16"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator absent and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/2193226173ee8080.png",
+      "sha256": "0145986776e56b14c9999585089c6908b25bbe32cd11a49ce619c4238a66df1c",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t18"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator visible and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/2ae09364f73769cb.png",
+      "sha256": "4118dabd2555d5f3493ce9ae5ce0e218458d872a8584e74effd9f48ad145a862",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t11"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/2db8c24a91b43274.png",
+      "sha256": "a3db84f95be32696e9bbdfd0ff19379a9ad03a3c9fddd2cf096d8853045b443c",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t02"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator absent and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/2fe19d275211bbfb.png",
+      "sha256": "5188f37f3b95cb7115d5995f7457ece99cef176acadf4c4091fd6eedceb980c4",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t12"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator absent and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/320e66e61e4de6a1.png",
+      "sha256": "0fb1d6288ba5f466cc2c1d508852af00bb539adf65b297067e52b145bd6a00e1",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v15"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator absent and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/3747145a41ab79e2.png",
+      "sha256": "9e4e7ee0b4c8ad8a294134a418d15050d822d92af54887ffa437bafbdc80fa02",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v10"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator absent and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/3df8fd1ca8497f6f.png",
+      "sha256": "790e6b284221cddeca120cc1de226f14b309c40da95bf06cd883d57dde8d560e",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v01"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/5d377b6a2d0fbda3.png",
+      "sha256": "71a3f7d616dd8ea1eb97f012fc39dc3d16c2d20a4e93aaddae1296fc69ff1be3",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v03"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/647af40083beca07.png",
+      "sha256": "ffff88e1ac021409ca7d0a9056a49283e88f6cb8c7cd0829ff2749240003e529",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t19"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/6fb59288833c9b81.png",
+      "sha256": "0fef424011b45c8ff216e030ea2931e5ab49a9b42e02e9bbdc797e17290870a9",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t14"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator absent and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/714d4262f624b3a6.png",
+      "sha256": "81a6504f984227f40afb13950320a4c5ec5373a4d2c6b6d2fae7b359bfad8238",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t04"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator absent and a Saved confirmation visible. A red help panel explicitly labels its error as an example. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/732b882cf8fce55a.png",
+      "sha256": "40013310a3bdbc84bd7fa84f05689f7b891d5c6c67e60b6be81023ae39f3ec5a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t17"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator absent and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/747e947f6fc4406f.png",
+      "sha256": "968c365732a94080868ad239ff3f1dd1f221dc7abc54bd888b026bda80495caa",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t03"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/785e157084e6fcd5.png",
+      "sha256": "111adc2d21392f345c27bbb4183c20838d879ec1fb4110b9d889e0f16d4e050e",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t08"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/7987570d6f5fbc40.png",
+      "sha256": "883c169ee7d1ec57893b0724e8d50a934ab0add3032af26577537754c2b7d700",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t15"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator absent and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/7ddc06df6fb9ae37.png",
+      "sha256": "2f897021fbd40e62da26f28268e66c4db6af5000fb84d3cd5a39541da5837e99",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v16"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator absent and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/83160794ac38b71e.png",
+      "sha256": "e1c8bbd3bb659da485407c6b6ba1ff64a670ecde98e34c88a5529bf102c7c741",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v14"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator absent and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/84d7329e5893da34.png",
+      "sha256": "055b7e686ac49141065d2c42dd3e9cc8bb01e661a41c71eaf858b9286e773816",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v08"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator absent and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/866dc272326c23e5.png",
+      "sha256": "a96a9e70bf9109705540c51c7df0a8ee7467e90025ea2a6d33562d12b22fddda",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v21"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/89af83438dbf6b90.png",
+      "sha256": "d4e2fa9c27c6b3194adda3d9530fea77564a874659902034249b6740a93b2542",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v18"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator visible and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/8b9e27f97230a8b5.png",
+      "sha256": "856a103e49dfb7e6141d1c0cd15b4141b32b5e4a0876f419a5d8619c07c3877b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v07"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/99a04d2b7b045856.png",
+      "sha256": "8243dac48cc31da00d774c6d8379890c9d6368ca864dbdf96a573a061cdad9df",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t22"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/af5172db651a989b.png",
+      "sha256": "e0ff9816dcb283e9a9bb7b58492f557e3e663fceede4bb8070234cddccb6e694",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t13"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator absent and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/b00fcf593b8768a2.png",
+      "sha256": "fa2051dcb20cf667792d3bbab44f15c94a39e652012fdd004c21a912ed966e8c",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "d01"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/b20527ec0d53c2f1.png",
+      "sha256": "5c2b0da1baa6d83278e3fa395e0d8a318c8ae2922ab910b150f68ecd14cf8409",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t09"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/b53d3ed477127232.png",
+      "sha256": "876328537415d358e9a32a9622f8a149b8205b285231f4b0126ca0d3643457bd",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v12"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/b6f83c3f7d41466c.png",
+      "sha256": "8e1e17f27ab5d64d82dc26d5c5f64c44062ca284a758468328012520da9a0994",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v11"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator absent and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/c46b99359148f407.png",
+      "sha256": "0e8f458d87c6c0dbfd2d9047ea2202ffbd6fec218efc8e82b2c2eb9c850ec97d",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v17"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator absent and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/df7c5b722f5cffff.png",
+      "sha256": "c75e234a89f3aa010a4c469ad522b71039fb457c2784b73a56c2e4bd3abbe9e7",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t10"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator absent and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/e399fcae5f1e7115.png",
+      "sha256": "8795ad03cba924a381584ebda0b5c8bb5fbd4d22f871ba981bc732b5529970df",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v05"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/e430473192cde191.png",
+      "sha256": "a19f7a26c27f0cce7cd75700af78cd773ca66943580dee7c1aec263d85c9a884",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t06"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/e53227c88fcde913.png",
+      "sha256": "76f75349747143e5ec84b40ce0b0f787ba5bd83d365388603d52b2e893df4ab1",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t20"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator visible and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/edaa3d2462bc18d2.png",
+      "sha256": "ee693c8045341a9fa08aaa197750d691a124130a0c00cab37cca8daf6aaa6930",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v22"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/edf665a9800a343e.png",
+      "sha256": "757abfbf185373b002a6e80599cad6c7b484e29233f19eed4abcd3d0d03e2b89",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t07"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator absent and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/ef1b6f07de68ea2f.png",
+      "sha256": "c5d924fcebdf5509153b9a967e69ca8e9354da30c6ee8c970f7a64eb1f6f1d6a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v06"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/f1c5f0acb2b806b0.png",
+      "sha256": "837baac436e0b42f8d59b44e20a5ff0e0ca8950a1f87c169ed9c04ae5fe2e3ad",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v04"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator absent and a Saved confirmation visible. A red help panel explicitly labels its error as an example. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/f31f52354c7941ea.png",
+      "sha256": "138bfb4bbf31dc2a4cbc11dc55d211b433f2c4aa624948d71bbb264d03bd492d",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t01"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/f40a3518a450c688.png",
+      "sha256": "98286309c373126a55ce0713a4b0f03292d296652a7877401c57d22d3e79fcca",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v13"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator absent and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/fbe2dc112d494e25.png",
+      "sha256": "490409025ec378349f3a705ba5285d1515f53ca0663af7c1ea30c2eafad635d8",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "d02"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/fdaa05b70a4c5f2e.png",
+      "sha256": "3085870197d6fabac7b064cd064448f6c79d324884d441567208c65c00a2b427",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v19"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator visible and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/fe09c281dca698e1.png",
+      "sha256": "ca5a115216a199804754ac222d4b0c1c473991307893297c03544fd30f331ea4",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v20"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator visible and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/fe0e6be246cd04df.png",
+      "sha256": "7151bf44e5541b887ac97f1f90cea607aa9991064ab2a72f6a15e106859e1656",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "v02"
+      },
+      "licence": "MIT",
+      "description": "An invented Draft editor screen with a current failure indicator absent and a Saved confirmation visible. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/ff82e1dc25177385.png",
+      "sha256": "7c3393de1e702876e71d5d71d9a3d79cec35393e47f8ee90c84076bdb9d373aa",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_scene",
+      "parameters": {
+        "ident": "t21"
+      },
+      "licence": "MIT",
+      "description": "An invented Billing settings screen with a current failure indicator visible and a Saved confirmation absent. A footer identifies the synthetic build, run and capture time.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}

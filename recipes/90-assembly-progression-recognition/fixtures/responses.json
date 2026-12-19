@@ -1,0 +1,1577 @@
+{
+  "01a105db03e688cec9cd6a54c29de59004cb3bc825108bdceb8e9f731d51decb": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.010000000000000009,
+          "posts": 0.95,
+          "bridge": 0.010000000000000009,
+          "cap": 0.010000000000000009,
+          "unknown": 0.010000000000000009,
+          "uncertain": 0.010000000000000009
+        },
+        "confidence": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.01200000000000001,
+          "posts": 0.01200000000000001,
+          "bridge": 0.94,
+          "cap": 0.01200000000000001,
+          "unknown": 0.01200000000000001,
+          "uncertain": 0.01200000000000001
+        },
+        "confidence": 0.9279999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "cap",
+        "probabilities": {
+          "base": 0.010000000000000009,
+          "posts": 0.010000000000000009,
+          "bridge": 0.010000000000000009,
+          "cap": 0.95,
+          "unknown": 0.010000000000000009,
+          "uncertain": 0.010000000000000009
+        },
+        "confidence": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "0bafef41e4b7a11292e269ad3abb0c22d3dc55abb936fb0b68db50bb708820f7": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.9,
+          "posts": 0.019999999999999997,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.9,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "cap",
+        "probabilities": {
+          "base": 0.082,
+          "posts": 0.082,
+          "bridge": 0.082,
+          "cap": 0.59,
+          "unknown": 0.082,
+          "uncertain": 0.082
+        },
+        "confidence": 0.508,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "274ac97ba08468a6854b7dffc3c1b3c61c780e2a5b9f573159a8f6117e24d64c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.9,
+          "posts": 0.019999999999999997,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "base": 0.039999999999999994,
+          "posts": 0.039999999999999994,
+          "bridge": 0.039999999999999994,
+          "cap": 0.039999999999999994,
+          "unknown": 0.039999999999999994,
+          "uncertain": 0.8
+        },
+        "confidence": 0.76,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.9,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "28d6894cab33b06ce864514371fadcd48d989c8aaf3d046578b15e6cd07436cb": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.9,
+          "posts": 0.019999999999999997,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.9,
+          "posts": 0.019999999999999997,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.9,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "29451fb3bed681a650117b504041e5c5a9dfd1f716945a544542aabbd9046ea8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.015999999999999993,
+          "posts": 0.015999999999999993,
+          "bridge": 0.92,
+          "cap": 0.015999999999999993,
+          "unknown": 0.015999999999999993,
+          "uncertain": 0.015999999999999993
+        },
+        "confidence": 0.904,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.015999999999999993,
+          "posts": 0.92,
+          "bridge": 0.015999999999999993,
+          "cap": 0.015999999999999993,
+          "unknown": 0.015999999999999993,
+          "uncertain": 0.015999999999999993
+        },
+        "confidence": 0.904,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.015999999999999993,
+          "posts": 0.92,
+          "bridge": 0.015999999999999993,
+          "cap": 0.015999999999999993,
+          "unknown": 0.015999999999999993,
+          "uncertain": 0.015999999999999993
+        },
+        "confidence": 0.904,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2ae6b799535d1a600fa744fb89a1aeaae8880b63185ae9a7a5da4bda2511eebb": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.93,
+          "posts": 0.01399999999999999,
+          "bridge": 0.01399999999999999,
+          "cap": 0.01399999999999999,
+          "unknown": 0.01399999999999999,
+          "uncertain": 0.01399999999999999
+        },
+        "confidence": 0.916,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "cap",
+        "probabilities": {
+          "base": 0.01399999999999999,
+          "posts": 0.01399999999999999,
+          "bridge": 0.01399999999999999,
+          "cap": 0.93,
+          "unknown": 0.01399999999999999,
+          "uncertain": 0.01399999999999999
+        },
+        "confidence": 0.916,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "cap",
+        "probabilities": {
+          "base": 0.01399999999999999,
+          "posts": 0.01399999999999999,
+          "bridge": 0.01399999999999999,
+          "cap": 0.93,
+          "unknown": 0.01399999999999999,
+          "uncertain": 0.01399999999999999
+        },
+        "confidence": 0.916,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3671c1d33c1afd8b23a164a0be8dab7ba6051219ad6a06efd8206dbc80640447": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.9,
+          "posts": 0.019999999999999997,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.9,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.06799999999999999,
+          "posts": 0.06799999999999999,
+          "bridge": 0.66,
+          "cap": 0.06799999999999999,
+          "unknown": 0.06799999999999999,
+          "uncertain": 0.06799999999999999
+        },
+        "confidence": 0.5920000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "40a667e586331f7948e8b5611cfaf31cfcccc62c2e338d128ca92803ce6cc745": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.91,
+          "posts": 0.017999999999999995,
+          "bridge": 0.017999999999999995,
+          "cap": 0.017999999999999995,
+          "unknown": 0.017999999999999995,
+          "uncertain": 0.017999999999999995
+        },
+        "confidence": 0.892,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.91,
+          "posts": 0.017999999999999995,
+          "bridge": 0.017999999999999995,
+          "cap": 0.017999999999999995,
+          "unknown": 0.017999999999999995,
+          "uncertain": 0.017999999999999995
+        },
+        "confidence": 0.892,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.91,
+          "posts": 0.017999999999999995,
+          "bridge": 0.017999999999999995,
+          "cap": 0.017999999999999995,
+          "unknown": 0.017999999999999995,
+          "uncertain": 0.017999999999999995
+        },
+        "confidence": 0.892,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "4e9198a06f0c697b53578b38bff397a89144165924746afbbf2098980cddca71": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.9,
+          "posts": 0.019999999999999997,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.084,
+          "posts": 0.58,
+          "bridge": 0.084,
+          "cap": 0.084,
+          "unknown": 0.084,
+          "uncertain": 0.084
+        },
+        "confidence": 0.496,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.019999999999999997,
+          "bridge": 0.9,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "71ae5c9ab61eee0b6e00276e9e4b215a599be8c3bfeba62a933ae698eef1d400": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.93,
+          "posts": 0.01399999999999999,
+          "bridge": 0.01399999999999999,
+          "cap": 0.01399999999999999,
+          "unknown": 0.01399999999999999,
+          "uncertain": 0.01399999999999999
+        },
+        "confidence": 0.916,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.015999999999999993,
+          "posts": 0.92,
+          "bridge": 0.015999999999999993,
+          "cap": 0.015999999999999993,
+          "unknown": 0.015999999999999993,
+          "uncertain": 0.015999999999999993
+        },
+        "confidence": 0.904,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.01200000000000001,
+          "posts": 0.01200000000000001,
+          "bridge": 0.94,
+          "cap": 0.01200000000000001,
+          "unknown": 0.01200000000000001,
+          "uncertain": 0.01200000000000001
+        },
+        "confidence": 0.9279999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7ecfc4275f9ec9264429bdc198c3fda7790140e3c5a5cf8b5addac34755b56a2": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.9,
+          "posts": 0.019999999999999997,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.024,
+          "posts": 0.88,
+          "bridge": 0.024,
+          "cap": 0.024,
+          "unknown": 0.024,
+          "uncertain": 0.024
+        },
+        "confidence": 0.856,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.06000000000000001,
+          "posts": 0.7,
+          "bridge": 0.06000000000000001,
+          "cap": 0.06000000000000001,
+          "unknown": 0.06000000000000001,
+          "uncertain": 0.06000000000000001
+        },
+        "confidence": 0.64,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "803ff95ef92d755d1787874eefbe9da2d14a1005e9367d8ca9ac9c4d767df504": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.010000000000000009,
+          "posts": 0.95,
+          "bridge": 0.010000000000000009,
+          "cap": 0.010000000000000009,
+          "unknown": 0.010000000000000009,
+          "uncertain": 0.010000000000000009
+        },
+        "confidence": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.010000000000000009,
+          "posts": 0.010000000000000009,
+          "bridge": 0.95,
+          "cap": 0.010000000000000009,
+          "unknown": 0.010000000000000009,
+          "uncertain": 0.010000000000000009
+        },
+        "confidence": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "cap",
+        "probabilities": {
+          "base": 0.006000000000000005,
+          "posts": 0.006000000000000005,
+          "bridge": 0.006000000000000005,
+          "cap": 0.97,
+          "unknown": 0.006000000000000005,
+          "uncertain": 0.006000000000000005
+        },
+        "confidence": 0.964,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "81cca1d15399e120f2d43b86458228f3e5d5d60ec4f481f4fd04af7985ca0cc0": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.9,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.019999999999999997,
+          "bridge": 0.9,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.019999999999999997,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.9,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8cc68ef6839525af26b4fd499c1cb35184c0d309b1d2a5eb77f99028c3f16f44": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.015999999999999993,
+          "posts": 0.92,
+          "bridge": 0.015999999999999993,
+          "cap": 0.015999999999999993,
+          "unknown": 0.015999999999999993,
+          "uncertain": 0.015999999999999993
+        },
+        "confidence": 0.904,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.015999999999999993,
+          "posts": 0.015999999999999993,
+          "bridge": 0.92,
+          "cap": 0.015999999999999993,
+          "unknown": 0.015999999999999993,
+          "uncertain": 0.015999999999999993
+        },
+        "confidence": 0.904,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "base": 0.015999999999999993,
+          "posts": 0.015999999999999993,
+          "bridge": 0.015999999999999993,
+          "cap": 0.015999999999999993,
+          "unknown": 0.015999999999999993,
+          "uncertain": 0.92
+        },
+        "confidence": 0.904,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "90ae7ece4c6be31e6cd42c527994f1b59349a464d2324fa9529b7c5918821329": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.017999999999999995,
+          "posts": 0.91,
+          "bridge": 0.017999999999999995,
+          "cap": 0.017999999999999995,
+          "unknown": 0.017999999999999995,
+          "uncertain": 0.017999999999999995
+        },
+        "confidence": 0.892,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.017999999999999995,
+          "posts": 0.017999999999999995,
+          "bridge": 0.91,
+          "cap": 0.017999999999999995,
+          "unknown": 0.017999999999999995,
+          "uncertain": 0.017999999999999995
+        },
+        "confidence": 0.892,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "base": 0.017999999999999995,
+          "posts": 0.017999999999999995,
+          "bridge": 0.017999999999999995,
+          "cap": 0.017999999999999995,
+          "unknown": 0.017999999999999995,
+          "uncertain": 0.91
+        },
+        "confidence": 0.892,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a49711ceaf124450fbe9032da5b715ce66e7b8e13a815440afc21d5130a38853": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.9,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.019999999999999997,
+          "bridge": 0.9,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "cap",
+        "probabilities": {
+          "base": 0.076,
+          "posts": 0.076,
+          "bridge": 0.076,
+          "cap": 0.62,
+          "unknown": 0.076,
+          "uncertain": 0.076
+        },
+        "confidence": 0.544,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ba2328794b20ad28b763383ffb0c45770b78a927c93f60a469b729a43734ec87": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.01399999999999999,
+          "posts": 0.93,
+          "bridge": 0.01399999999999999,
+          "cap": 0.01399999999999999,
+          "unknown": 0.01399999999999999,
+          "uncertain": 0.01399999999999999
+        },
+        "confidence": 0.916,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.01399999999999999,
+          "posts": 0.01399999999999999,
+          "bridge": 0.93,
+          "cap": 0.01399999999999999,
+          "unknown": 0.01399999999999999,
+          "uncertain": 0.01399999999999999
+        },
+        "confidence": 0.916,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "cap",
+        "probabilities": {
+          "base": 0.01399999999999999,
+          "posts": 0.01399999999999999,
+          "bridge": 0.01399999999999999,
+          "cap": 0.93,
+          "unknown": 0.01399999999999999,
+          "uncertain": 0.01399999999999999
+        },
+        "confidence": 0.916,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ba47f4f52098f666c6bae28a16b29ee1bfc4107d9f7aa793a7b38a096b0c6684": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.9,
+          "posts": 0.019999999999999997,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.9,
+          "posts": 0.019999999999999997,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "cap",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.019999999999999997,
+          "bridge": 0.019999999999999997,
+          "cap": 0.9,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c39b252ee41dc71d008b68df280a87034a6b6d29ebb733c2d6420153204bf12c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "cap",
+        "probabilities": {
+          "base": 0.010000000000000009,
+          "posts": 0.010000000000000009,
+          "bridge": 0.010000000000000009,
+          "cap": 0.95,
+          "unknown": 0.010000000000000009,
+          "uncertain": 0.010000000000000009
+        },
+        "confidence": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.010000000000000009,
+          "posts": 0.010000000000000009,
+          "bridge": 0.95,
+          "cap": 0.010000000000000009,
+          "unknown": 0.010000000000000009,
+          "uncertain": 0.010000000000000009
+        },
+        "confidence": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.010000000000000009,
+          "posts": 0.95,
+          "bridge": 0.010000000000000009,
+          "cap": 0.010000000000000009,
+          "unknown": 0.010000000000000009,
+          "uncertain": 0.010000000000000009
+        },
+        "confidence": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ce2c1ffdd5b5e52fe69ad1ae758c46e2f0555e7bb6f7734e407d92c00dcc056e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.94,
+          "posts": 0.01200000000000001,
+          "bridge": 0.01200000000000001,
+          "cap": 0.01200000000000001,
+          "unknown": 0.01200000000000001,
+          "uncertain": 0.01200000000000001
+        },
+        "confidence": 0.9279999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.01399999999999999,
+          "posts": 0.93,
+          "bridge": 0.01399999999999999,
+          "cap": 0.01399999999999999,
+          "unknown": 0.01399999999999999,
+          "uncertain": 0.01399999999999999
+        },
+        "confidence": 0.916,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.01200000000000001,
+          "posts": 0.01200000000000001,
+          "bridge": 0.94,
+          "cap": 0.01200000000000001,
+          "unknown": 0.01200000000000001,
+          "uncertain": 0.01200000000000001
+        },
+        "confidence": 0.9279999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d308467dc43dbc556c593f6897808fdb821ac23adb4027614f71697930a59895": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "cap",
+        "probabilities": {
+          "base": 0.01200000000000001,
+          "posts": 0.01200000000000001,
+          "bridge": 0.01200000000000001,
+          "cap": 0.94,
+          "unknown": 0.01200000000000001,
+          "uncertain": 0.01200000000000001
+        },
+        "confidence": 0.9279999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "cap",
+        "probabilities": {
+          "base": 0.01200000000000001,
+          "posts": 0.01200000000000001,
+          "bridge": 0.01200000000000001,
+          "cap": 0.94,
+          "unknown": 0.01200000000000001,
+          "uncertain": 0.01200000000000001
+        },
+        "confidence": 0.9279999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "cap",
+        "probabilities": {
+          "base": 0.01200000000000001,
+          "posts": 0.01200000000000001,
+          "bridge": 0.01200000000000001,
+          "cap": 0.94,
+          "unknown": 0.01200000000000001,
+          "uncertain": 0.01200000000000001
+        },
+        "confidence": 0.9279999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d449ec17ec380d3d00ed314cbfeb33c1597d8fea01f9a4984d277cda05ccd012": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.91,
+          "posts": 0.017999999999999995,
+          "bridge": 0.017999999999999995,
+          "cap": 0.017999999999999995,
+          "unknown": 0.017999999999999995,
+          "uncertain": 0.017999999999999995
+        },
+        "confidence": 0.892,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.017999999999999995,
+          "posts": 0.91,
+          "bridge": 0.017999999999999995,
+          "cap": 0.017999999999999995,
+          "unknown": 0.017999999999999995,
+          "uncertain": 0.017999999999999995
+        },
+        "confidence": 0.892,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "base": 0.017999999999999995,
+          "posts": 0.017999999999999995,
+          "bridge": 0.017999999999999995,
+          "cap": 0.017999999999999995,
+          "unknown": 0.91,
+          "uncertain": 0.017999999999999995
+        },
+        "confidence": 0.892,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d70e9829723047c9033d9b34f66cae5f840cc9272a9c0bd92962f8d1e8631124": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.9,
+          "posts": 0.019999999999999997,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.05600000000000001,
+          "posts": 0.72,
+          "bridge": 0.05600000000000001,
+          "cap": 0.05600000000000001,
+          "unknown": 0.05600000000000001,
+          "uncertain": 0.05600000000000001
+        },
+        "confidence": 0.664,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "bridge",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.019999999999999997,
+          "bridge": 0.9,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d737b9318d55034ba04e19c47ae4e0f6af169fa28bef28dca0eba1bfe2311f71": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.88,
+          "posts": 0.024,
+          "bridge": 0.024,
+          "cap": 0.024,
+          "unknown": 0.024,
+          "uncertain": 0.024
+        },
+        "confidence": 0.856,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.9,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.022,
+          "posts": 0.89,
+          "bridge": 0.022,
+          "cap": 0.022,
+          "unknown": 0.022,
+          "uncertain": 0.022
+        },
+        "confidence": 0.868,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e09d7fe2590b21d544fa6fc3a3008d3d622fa129669fb04ff06558847a845080": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "frame_0": {
+        "type": "choice",
+        "choice": "base",
+        "probabilities": {
+          "base": 0.87,
+          "posts": 0.026000000000000002,
+          "bridge": 0.026000000000000002,
+          "cap": 0.026000000000000002,
+          "unknown": 0.026000000000000002,
+          "uncertain": 0.026000000000000002
+        },
+        "confidence": 0.844,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_1": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.019999999999999997,
+          "posts": 0.9,
+          "bridge": 0.019999999999999997,
+          "cap": 0.019999999999999997,
+          "unknown": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "frame_2": {
+        "type": "choice",
+        "choice": "posts",
+        "probabilities": {
+          "base": 0.03200000000000001,
+          "posts": 0.84,
+          "bridge": 0.03200000000000001,
+          "cap": 0.03200000000000001,
+          "unknown": 0.03200000000000001,
+          "uncertain": 0.03200000000000001
+        },
+        "confidence": 0.8079999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}

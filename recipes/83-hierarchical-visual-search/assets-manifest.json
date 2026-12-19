@@ -1,0 +1,493 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/board-d01.png",
+      "sha256": "a0de85c835cc466f76e77febebd9d93eed5359699b38e66db14f3bd9114c2e52",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 301,
+        "target": [
+          700,
+          600,
+          24,
+          22
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 301).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t01.png",
+      "sha256": "893f1359c83bfd99d4e2709088722d420f5ca517a99d9854633259f7eb11da43",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 201,
+        "target": [
+          150,
+          550,
+          36,
+          32
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 201).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t02.png",
+      "sha256": "cefbb3308be372bf086f4be1deb63c220473932a96cc304d31d5ece2502461ba",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 202,
+        "target": [
+          628,
+          250,
+          30,
+          28
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 202).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t03.png",
+      "sha256": "dd15919a524789697cf55da272de0064cd56e4c628a3d0f71a91e852f15bc69b",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 203,
+        "target": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes without a small red triangle pointing up (seed 203).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t04.png",
+      "sha256": "054f57f019d3070240711cfd3af75787fdc1173721315b915689c2bdcab2822a",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 204,
+        "target": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes without a small red triangle pointing up (seed 204).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t05.png",
+      "sha256": "ed3975a83befe96a57799a18923ce16e1bb438df8779df6b97cc51845432f907",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 205,
+        "target": [
+          470,
+          452,
+          16,
+          14
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 205).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t06.png",
+      "sha256": "3ecc265edba522bd511384f153a78121787838f83fcad88d7375a58319b86df6",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 206,
+        "target": [
+          900,
+          150,
+          36,
+          32
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 206).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t07.png",
+      "sha256": "02e78e726e284fe022d97d096698254ff8d48300e1a45ab6d30d53cc8a8e3113",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 207,
+        "target": [
+          800,
+          700,
+          36,
+          32
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 207).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t08.png",
+      "sha256": "8718ddac8f2bea7e94c5ba294a3ca8ab76040bc42d846a2ce3ba3bf336dcc543",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 208,
+        "target": [
+          350,
+          250,
+          36,
+          32
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 208).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t09.png",
+      "sha256": "8cbb92686b3e56f7c7bac6d00ad297d96a5f118488fcdadb803cc19dd81ca10b",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 209,
+        "target": [
+          600,
+          430,
+          36,
+          32
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 209).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t10.png",
+      "sha256": "3c00b0a243a2f8fbb0d105fe81a6d2a702ecfde87250b729c163acde5d587e98",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 210,
+        "target": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes without a small red triangle pointing up (seed 210).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v01.png",
+      "sha256": "669fda4700d7029497b1f4e4cf45c9d11f960c9a0cf3648bb8119bf6a8e8b2f0",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 101,
+        "target": [
+          200,
+          150,
+          36,
+          32
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 101).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v02.png",
+      "sha256": "3a265ead36cb8d9791478001ea1eed5b9ee28575908356d31f1df796d3d667dd",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 102,
+        "target": [
+          590,
+          300,
+          36,
+          32
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 102).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v03.png",
+      "sha256": "1c1545072b5ad57248fe264f538451a042ddae9b1a749f9f480de79843d7c27d",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 103,
+        "target": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes without a small red triangle pointing up (seed 103).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v04.png",
+      "sha256": "88fb091f23365046c54b55166271240586cfda47e554222fa25c25dbde93b7da",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 104,
+        "target": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes without a small red triangle pointing up (seed 104).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v05.png",
+      "sha256": "415c43e0ca9050ff82eaeac1d584132936517a506af2cd4c5d1ce4491206873b",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 105,
+        "target": [
+          548,
+          180,
+          16,
+          14
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 105).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v06.png",
+      "sha256": "add23b1af275af77e73a1d24a115467c1ce281c2c27fc799545b59bd9d02e663",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 106,
+        "target": [
+          900,
+          650,
+          36,
+          32
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 106).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v07.png",
+      "sha256": "937b5636125ed8a469ec70d152b9c08bf8fcffc5f70d2b2cc683710941e0d29c",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 107,
+        "target": [
+          300,
+          700,
+          36,
+          32
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 107).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v08.png",
+      "sha256": "f703868a76a909f9dd67ee5b9ea52edee38d91a24bb6b33e55d8db957d706b66",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 108,
+        "target": [
+          1000,
+          200,
+          36,
+          32
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of look-alike shapes with a small red triangle pointing up (seed 108).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
