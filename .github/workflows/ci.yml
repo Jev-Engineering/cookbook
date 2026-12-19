@@ -53,8 +53,10 @@ jobs:
       - name: render_catalog --check
         run: python tools/render_catalog.py --check
 
+  # Each interpreter's suite runs as four shards, which are separate jobs with their own names. The
+  # `tests-complete` job below carries the two names that were the required checks before sharding.
   test:
-    name: Tests (py${{ matrix.python-version }})
+    name: Tests shard ${{ matrix.shard }} (py${{ matrix.python-version }})
     runs-on: ubuntu-latest
     # Room for the suite and one tests/executor_budget.py hang guard, which reads this number.
     timeout-minutes: 80
@@ -63,6 +65,8 @@ jobs:
       matrix:
         # The package floor and the newest interpreter contributors use locally.
         python-version: ["3.10", "3.14"]
+        # tools/ci_shard.py splits the selected tests by node id; the count below must match.
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,4 +94,33 @@ jobs:
       - name: Install pytest-xdist
         run: pip install pytest-xdist
       - name: pytest
-        run: pytest -n auto --dist=worksteal
+        env:
+          PYTHONPATH: ${{ github.workspace }}/tools
+        run: pytest -n auto --dist=worksteal -p ci_shard --ci-shard-index=${{ matrix.shard }} --ci-shard-count=4
+
+  # Fail closed: this runs even when a shard failed, was skipped or was cancelled, and passes only
+  # when every shard of every interpreter succeeded. Its names are the exact names the required
+  # checks had before sharding, so branch protection does not change.
+  tests-complete:
+    name: Tests (py${{ matrix.python-version }})
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.14"]
+    steps:
+      - name: Require every shard to succeed
+        env:
+          VERSION: ${{ matrix.python-version }}
+          RESULT: ${{ needs.test.result }}
+        shell: python
+        run: |
+          import os
+          import sys
+
+          result = os.environ.get("RESULT", "")
+          print(f"Shards (py{os.environ.get('VERSION', '')}): {result}")
+          sys.exit(0 if result == "success" else 1)

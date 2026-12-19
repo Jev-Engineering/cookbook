@@ -1,0 +1,402 @@
+"""The CI test shards (#816): the partition plugin in tools/ci_shard.py and the ci.yml wiring.
+
+The plugin is checked three ways: its pure functions, its hooks with a stand-in config, and real
+``pytest`` subprocesses on a tiny project (serial, and with pytest-xdist when it is installed).
+The workflow cannot run locally, so its text is pinned the way tests/test_notebook_ci_workflows.py
+pins the others, and the aggregate job's script is run with each possible shard result.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from .module_loader import load_module_at
+
+REPO = Path(__file__).resolve().parent.parent
+TOOLS = REPO / "tools"
+CI = (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+DEVELOPMENT = (REPO / "docs" / "development.md").read_text(encoding="utf-8")
+ci_shard = load_module_at(TOOLS / "ci_shard.py", "ci_shard_for_tests")
+
+IDS = [
+    f"tests/test_m{module}.py::test_t{test}[{param}]"
+    for module in range(20)
+    for test in range(5)
+    for param in range(6)
+]
+
+
+def stand_ins(ids):
+    return [SimpleNamespace(nodeid=nodeid) for nodeid in ids]
+
+
+def nodeids(items):
+    return [item.nodeid for item in items]
+
+
+# -- the partition ----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("count", [1, 2, 3, 4, 7, 64])
+def test_the_partition_is_exhaustive_disjoint_and_deterministic(count):
+    items = stand_ins(IDS)
+    owned = []
+    for index in range(1, count + 1):
+        kept, dropped = ci_shard.partition(items, index, count)
+        assert sorted(nodeids(kept) + nodeids(dropped)) == sorted(IDS)
+        assert nodeids(kept) == [n for n in IDS if ci_shard.shard_of(n, count) == index]
+        assert ci_shard.partition(items, index, count) == (kept, dropped)
+        # the shard does not depend on the order the tests were collected in
+        shuffled, _ = ci_shard.partition(list(reversed(items)), index, count)
+        assert sorted(nodeids(shuffled)) == sorted(nodeids(kept))
+        owned += nodeids(kept)
+    assert sorted(owned) == sorted(IDS)  # every test in exactly one shard
+
+
+def test_a_test_belongs_to_the_same_shard_whatever_else_is_selected():
+    few = IDS[::7]
+    for index in (1, 2, 3, 4):
+        kept, _ = ci_shard.partition(stand_ins(few), index, 4)
+        assert nodeids(kept) == [n for n in few if ci_shard.shard_of(n, 4) == index]
+    assert {ci_shard.shard_of(n, 4) for n in IDS} == {1, 2, 3, 4}
+
+
+def test_four_shards_of_the_sample_are_all_in_use_and_roughly_even():
+    sizes = [len(ci_shard.partition(stand_ins(IDS), i, 4)[0]) for i in (1, 2, 3, 4)]
+    assert sum(sizes) == len(IDS)
+    assert min(sizes) > 100 and max(sizes) < 200, sizes  # 600 tests: 150 each if perfectly even
+
+
+@pytest.mark.parametrize(
+    "index, count, expected",
+    [("1", "4", (1, 4)), ("4", "4", (4, 4)), ("1", "1", (1, 1)), ("64", "64", (64, 64))],
+)
+def test_valid_shard_options_are_parsed(index, count, expected):
+    assert ci_shard.parse_shard(index, count) == expected
+
+
+@pytest.mark.parametrize(
+    "index, count",
+    [
+        (None, None),
+        (None, "4"),
+        ("1", None),
+        ("", "4"),
+        ("1", ""),
+        ("0", "4"),
+        ("1", "0"),
+        ("5", "4"),
+        ("1", "65"),
+        ("-1", "4"),
+        ("+1", "4"),
+        ("01", "4"),
+        (" 1", "4"),
+        ("1 ", "4"),
+        ("1\n", "4"),
+        ("1.0", "4"),
+        ("one", "4"),
+        ("\uff11", "4"),  # a full-width digit one is not an ASCII digit
+        ("1", "9" * 5000),
+        (1, 4),
+    ],
+)
+def test_invalid_shard_options_are_refused(index, count):
+    with pytest.raises(ValueError):
+        ci_shard.parse_shard(index, count)
+
+
+# -- the hooks, with a stand-in config ---------------------------------------------------------
+
+
+def stand_in_config(index, count, deselected):
+    options = {"ci_shard_index": index, "ci_shard_count": count}
+    hook = SimpleNamespace(pytest_deselected=lambda items: deselected.append(list(items)))
+    return SimpleNamespace(getoption=options.__getitem__, hook=hook)
+
+
+def test_the_hook_keeps_one_shard_in_place_and_reports_the_rest_as_deselected():
+    deselected = []
+    items = stand_ins(IDS)
+    ci_shard.pytest_collection_modifyitems(stand_in_config("2", "4", deselected), items)
+    kept, dropped = ci_shard.partition(stand_ins(IDS), 2, 4)
+    assert nodeids(items) == nodeids(kept)
+    assert [nodeids(group) for group in deselected] == [nodeids(dropped)]
+
+
+def test_one_shard_of_one_keeps_everything_and_deselects_nothing():
+    deselected = []
+    items = stand_ins(IDS)
+    ci_shard.pytest_collection_modifyitems(stand_in_config("1", "1", deselected), items)
+    assert nodeids(items) == IDS
+    assert deselected == []
+
+
+def test_no_selected_tests_and_an_empty_shard_are_usage_errors():
+    deselected = []
+    with pytest.raises(pytest.UsageError, match="no tests were selected"):
+        ci_shard.pytest_collection_modifyitems(stand_in_config("1", "4", deselected), [])
+    items = stand_ins(IDS[:1])
+    other = "2" if ci_shard.shard_of(IDS[0], 2) == 1 else "1"
+    with pytest.raises(pytest.UsageError, match="selected no tests"):
+        ci_shard.pytest_collection_modifyitems(stand_in_config(other, "2", deselected), items)
+    assert nodeids(items) == IDS[:1] and deselected == []
+
+
+@pytest.mark.parametrize("index, count", [(None, None), ("1", None), ("0", "4"), ("5", "4")])
+def test_configuring_the_plugin_with_a_bad_configuration_is_a_usage_error(index, count):
+    with pytest.raises(pytest.UsageError, match="ci_shard"):
+        ci_shard.pytest_configure(stand_in_config(index, count, []))
+    with pytest.raises(pytest.UsageError, match="ci_shard"):
+        ci_shard.pytest_collection_modifyitems(stand_in_config(index, count, []), stand_ins(IDS))
+
+
+# -- real pytest runs on a tiny project --------------------------------------------------------
+
+PROJECT = """\
+import os
+
+import pytest
+
+
+def record(request):
+    with open(os.environ["SHARD_LOG"], "a", encoding="utf-8") as log:
+        log.write(request.node.nodeid + "\\n")
+
+
+@pytest.mark.parametrize("n", range(30))
+def test_case(n, request):
+    record(request)
+
+
+def test_other(request):
+    record(request)
+"""
+CASES = {f"test_project.py::test_case[{n}]" for n in range(30)}
+EVERYTHING = CASES | {"test_project.py::test_other"}
+XDIST = ("-n", "2", "--dist=worksteal")
+
+
+@pytest.fixture
+def project(tmp_path):
+    (tmp_path / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
+    (tmp_path / "test_project.py").write_text(PROJECT, encoding="utf-8")
+    return tmp_path
+
+
+def run(project, name, *args):
+    """Run pytest on the project; return the process and the node ids the tests recorded."""
+    log = project / f"{name}.log"
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "PYTHONPATH"))}
+    env.update(PYTHONPATH=str(TOOLS), SHARD_LOG=str(log))
+    command = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-q", *args]
+    done = subprocess.run(
+        command, cwd=project, env=env, capture_output=True, text=True, timeout=300
+    )
+    ran = log.read_text(encoding="utf-8").split() if log.exists() else []
+    return done, ran
+
+
+def shard_args(index, count):
+    return ["-p", "ci_shard", f"--ci-shard-index={index}", f"--ci-shard-count={count}"]
+
+
+def output(done):
+    return done.stdout + done.stderr
+
+
+@pytest.mark.parametrize("extra", [(), XDIST], ids=["serial", "xdist"])
+def test_real_runs_cover_every_test_exactly_once(project, extra):
+    if extra:
+        pytest.importorskip("xdist")
+    done, plain = run(project, "plain", *extra)
+    assert done.returncode == 0, output(done)
+    assert sorted(plain) == sorted(EVERYTHING)  # no plugin: nothing is removed
+    owned = []
+    for index in (1, 2, 3):
+        done, ran = run(project, f"shard{index}", *shard_args(index, 3), *extra)
+        assert done.returncode == 0, output(done)
+        assert ran, index
+        # the same answer in another process (a different PYTHONHASHSEED) and on every worker
+        assert all(ci_shard.shard_of(n, 3) == index for n in ran), index
+        owned += ran
+    assert sorted(owned) == sorted(EVERYTHING)
+
+
+def test_sharding_is_applied_after_pytest_has_selected(project):
+    owned = []
+    for index in (1, 2):
+        done, ran = run(project, f"k{index}", "-k", "test_case", *shard_args(index, 2))
+        assert done.returncode == 0, output(done)
+        assert "deselected" in done.stdout
+        owned += ran
+    assert sorted(owned) == sorted(CASES)  # test_other was never selected, so no shard has it
+
+
+def test_the_options_exist_only_when_the_plugin_is_loaded(project):
+    done, ran = run(project, "plain", "--ci-shard-index=1")
+    assert done.returncode != 0 and ran == []
+    assert "ci-shard-index" in output(done)
+
+
+def test_a_missing_invalid_or_empty_configuration_fails_the_run(project):
+    used = {ci_shard.shard_of(n, 64) for n in EVERYTHING}
+    empty = next(i for i in range(1, 65) if i not in used)
+    cases = {
+        "no_options": ["-p", "ci_shard"],
+        "no_count": ["-p", "ci_shard", "--ci-shard-index=1"],
+        "index_zero": shard_args(0, 4),
+        "index_above_count": shard_args(5, 4),
+        "not_a_number": shard_args("a", 4),
+        "empty_shard": shard_args(empty, 64),
+        "nothing_selected": [*shard_args(1, 2), "-k", "no_such_test"],
+    }
+    for label, args in cases.items():
+        done, ran = run(project, label, *args)
+        assert done.returncode == 4, (label, output(done))
+        assert ran == [], label
+        assert "ci_shard" in output(done), label
+
+
+# -- the workflow ------------------------------------------------------------------------------
+
+
+def code(text):
+    """The file without comment lines, so a comment cannot satisfy or break a check."""
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+
+
+def jobs():
+    body = code(CI).split("\njobs:\n", 1)[1]
+    found = re.findall(r"^  ([\w-]+):\n(.*?)(?=^  [\w-]+:\n|\Z)", body, re.DOTALL | re.MULTILINE)
+    return dict(found)
+
+
+def matrix_list(block, key):
+    found = re.search(rf"^        {re.escape(key)}: (\[[^\]\n]*\])$", block, re.MULTILINE)
+    assert found, key
+    return json.loads(found.group(1))
+
+
+def check_names(block):
+    """The check names a job's ``name`` template makes, one per matrix combination."""
+    template = re.search(r"^    name: (.*)$", block, re.MULTILINE).group(1)
+    names = []
+    for version in matrix_list(block, "python-version"):
+        name = template.replace("${{ matrix.python-version }}", version)
+        if "${{ matrix.shard }}" not in name:
+            names.append(name)
+            continue
+        for shard in matrix_list(block, "shard"):
+            names.append(name.replace("${{ matrix.shard }}", str(shard)))
+    return names
+
+
+def test_the_test_job_keeps_its_id_and_its_contract_and_runs_four_shards_per_python():
+    assert list(jobs()) == ["lint", "catalog", "test", "tests-complete"]
+    block = jobs()["test"]
+    for line in (
+        "    runs-on: ubuntu-latest\n",
+        "    timeout-minutes: 80\n",
+        "    strategy:\n      fail-fast: false\n      matrix:\n",
+        "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
+        "      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\n",
+        "          python-version: ${{ matrix.python-version }}\n          cache: pip\n",
+        "          cache-dependency-path: pyproject.toml\n",
+        "        run: pip install pytest-xdist\n",
+        "        run: pip install -e \".[dev,ml${{ matrix.python-version == '3.14' && ',live' || '' }}]\"\n",
+    ):
+        assert line in block, line
+    assert block.count("persist-credentials: false") == 1
+    assert matrix_list(block, "python-version") == ["3.10", "3.14"]
+    assert matrix_list(block, "shard") == [1, 2, 3, 4]
+    for forbidden in ("exclude", "include", "if:", "paths", "continue-on-error", "secrets."):
+        assert forbidden not in block, forbidden
+    assert "    name: Tests shard ${{ matrix.shard }} (py${{ matrix.python-version }})\n" in block
+
+
+def test_every_shard_runs_the_pytest_command_with_its_own_index_and_the_matrix_count():
+    block = jobs()["test"]
+    assert block.count("run: pytest") == 1
+    assert (
+        "        env:\n          PYTHONPATH: ${{ github.workspace }}/tools\n"
+        "        run: pytest -n auto --dist=worksteal -p ci_shard"
+        " --ci-shard-index=${{ matrix.shard }} --ci-shard-count=4\n"
+    ) in block
+    assert len(matrix_list(block, "shard")) == 4  # the count in the command above
+
+
+def test_the_check_names_are_unique_and_the_old_names_come_from_the_aggregate():
+    shards = check_names(jobs()["test"])
+    aggregate = check_names(jobs()["tests-complete"])
+    expected = [f"Tests shard {n} (py{v})" for v in ("3.10", "3.14") for n in (1, 2, 3, 4)]
+    assert shards == expected
+    assert len(set(shards)) == 8
+    assert aggregate == ["Tests (py3.10)", "Tests (py3.14)"]
+    assert not set(shards) & set(aggregate)
+    assert "    name: Tests (py${{ matrix.python-version }})\n" in CI
+
+
+def test_the_aggregate_runs_always_needs_the_shards_and_has_nothing_to_bypass_with():
+    block = jobs()["tests-complete"]
+    assert "    needs: test\n" in block
+    assert "    if: ${{ always() }}\n" in block
+    assert "          RESULT: ${{ needs.test.result }}\n" in block
+    assert "    strategy:\n      fail-fast: false\n      matrix:\n" in block
+    assert matrix_list(block, "python-version") == matrix_list(jobs()["test"], "python-version")
+    assert block.count("      - ") == 1  # one step; no checkout, no install, nothing to skip
+    for forbidden in ("continue-on-error", "uses:", "exclude", "include", "paths"):
+        assert forbidden not in block, forbidden
+    assert code(CI).count("permissions:") == 1
+    assert "permissions:\n  contents: read\n" in code(CI)
+
+
+def aggregate_script():
+    lines = jobs()["tests-complete"].splitlines()
+    start = lines.index("        run: |")
+    script = []
+    for line in lines[start + 1 :]:
+        if line.strip() and not line.startswith(" " * 10):
+            break
+        script.append(line[10:])
+    return "\n".join(script) + "\n"
+
+
+def test_the_aggregate_step_uses_the_python_shell():
+    block = jobs()["tests-complete"]
+    assert "        shell: python\n        run: |\n" in block
+    assert block.count("shell:") == 1
+    assert "bash" not in block
+
+
+@pytest.mark.parametrize(
+    "result, passes",
+    [("success", True), ("failure", False), ("cancelled", False), ("skipped", False), ("", False)],
+)
+def test_the_aggregate_script_passes_only_when_the_shards_succeeded(result, passes, tmp_path):
+    script = tmp_path / "aggregate.py"  # the python shell runs the step as a file
+    script.write_text(aggregate_script(), encoding="utf-8")
+    env = {**os.environ, "VERSION": "3.10", "RESULT": result}
+    command = [sys.executable, str(script)]
+    done = subprocess.run(command, env=env, capture_output=True, text=True, timeout=60)
+    assert (done.returncode == 0) is passes, (result, done.stdout, done.stderr)
+    assert f"Shards (py3.10): {result}" in done.stdout
+
+
+def test_the_development_docs_explain_the_shards():
+    flat = " ".join(DEVELOPMENT.split())
+    for text in (
+        "`Tests shard N (pyX.Y)`",
+        "`tests-complete`",
+        "`Tests (py3.10)` and `Tests (py3.14)`",
+        "`tools/ci_shard.py`",
+        "PYTHONPATH=tools pytest -p ci_shard --ci-shard-index=1 --ci-shard-count=4",
+    ):
+        assert text in flat, text

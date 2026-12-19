@@ -77,8 +77,10 @@ Both are described below and in [notebook-ci.md](notebook-ci.md).
 | --- | --- |
 | `Lint (ruff)` | `ruff check .` and `ruff format --check .` |
 | `Catalog (README is current)` | `python tools/render_catalog.py --check` |
-| `Tests (py3.10)` | `pytest` on the package floor |
-| `Tests (py3.14)` | `pytest` on the newest interpreter contributors use |
+| `Tests shard 1 (py3.10)` to `Tests shard 4 (py3.10)` | One of four `pytest` shards on Python 3.10, the package floor (see "Test shards") |
+| `Tests shard 1 (py3.14)` to `Tests shard 4 (py3.14)` | One of four `pytest` shards on Python 3.14, the newest interpreter contributors use |
+| `Tests (py3.10)` | Aggregate job that installs nothing and succeeds only if every test shard succeeded |
+| `Tests (py3.14)` | Aggregate job that installs nothing and succeeds only if every test shard succeeded |
 | `Hygiene (secrets and notebook outputs)` | `python tools/check_hygiene.py` and `python tools/check_recipe_assets.py` (workflow `Hygiene`, `.github/workflows/hygiene.yml`) |
 
 A fourth workflow, `Windows soak` (`.github/workflows/windows-soak.yml`), is manual only: it runs on
@@ -92,12 +94,14 @@ and record the run URL and the individual results on #328. The hosted soak measu
 Windows starts. To reproduce the original Windows development-machine contention, run the full suite
 on that machine while the other suites are active and record that separately.
 
-The two test jobs differ on purpose: `Tests (py3.14)` installs `.[dev,ml,live]` so the SDK-backed
-tests in `tests/test_live_sdk.py` run, while `Tests (py3.10)` installs `.[dev,ml]` and proves
+The two test suites differ on purpose. Each `Tests (pyX.Y)` check names the suite for that
+interpreter. The check itself is an aggregate job that installs nothing, and the install happens in
+that interpreter's `Tests shard N (pyX.Y)` jobs. `Tests (py3.14)` installs `.[dev,ml,live]` so the SDK-backed
+tests in `tests/test_live_sdk.py` run. `Tests (py3.10)` installs `.[dev,ml]` and shows that
 the package and every offline test work with the SDK absent. There the SDK-backed tests are
-skipped one by one: each test and each parametrized case counts as its own skip, not one skip
-for the module. The `-rs` short summary folds skips that share a location and reason into one
-line, so count the skips from the totals or the `skipped=` figure, not from that list. One more
+skipped one by one, and each test and each parametrized case counts as a skip of its own. The
+`-rs` short summary folds skips that share a location and reason into one
+line, so take the skip count from the totals or the `skipped=` figure. One more
 SDK-backed test, in `tests/test_notebook_ci_netguard.py`, carries the same `live_sdk` marker and
 is skipped on the same condition. The two `Tests` legs also differ by interpreter and by the
 resolved package versions, because other tests skip depending on those. Compare runs on the same
@@ -137,6 +141,44 @@ the default marker filter. For example,
 `pytest tests/test_recipe_guard.py::test_every_recipe_is_linked_from_some_other_recipes_next_steps`
 runs no tests (`N deselected`, zero selected, exit status 5). Include `-m catalog_audit` even
 when you target the test by node ID.
+
+### Test shards
+
+Each `Tests` leg runs as four shards in parallel on `ubuntu-latest`. A shard installs what its leg
+installs, as described above, and runs `pytest -n auto --dist=worksteal` with its own index and a
+count of 4. The `test` job is a matrix of interpreter and shard, and each shard's check is named
+`Tests shard N (pyX.Y)`.
+
+`tools/ci_shard.py` is the pytest plugin that picks each shard's tests. It exists only when
+`-p ci_shard` is given, so a plain `pytest` is unchanged. After `-k`, `-m` and `--deselect` have
+chosen the tests, it keeps those whose node ID hashes to the shard and reports the rest as
+deselected. A test's shard depends only on its own node ID, so adding or removing tests moves no
+other test. The plugin partitions by test count and does not guarantee equal durations, so shard
+sizes are close but not equal and run times can differ. Fixtures and the optional SDK are
+untouched. The workflow supplies the two required arguments, `--ci-shard-index` and
+`--ci-shard-count`. The plugin exits with a usage error (status 4) if either is missing or is not a
+plain positive integer, if the index is above the count, if the count is above 64, if no tests are
+selected at all, or if the shard ends up empty.
+
+A separate job, `tests-complete`, is named `Tests (py3.10)` and `Tests (py3.14)`, so the required
+check names are unchanged. It installs nothing. It runs even when a shard failed, was skipped or
+was cancelled, and succeeds only if the whole `test` matrix succeeded. GitHub gives that matrix one
+result, so one failed shard turns both aggregate checks red. The shard's own check names the
+interpreter that failed. The aggregate step is a small `shell: python` script that behaves the same
+on every platform. It prints a summary line such as `Shards (py3.10): success` and fails on any
+result other than `success`, including `failure`, `cancelled`, `skipped` and an empty result.
+
+To run one shard locally, put `tools` on `PYTHONPATH` and name the plugin in this command.
+
+```bash
+PYTHONPATH=tools pytest -p ci_shard --ci-shard-index=1 --ci-shard-count=4
+```
+
+Add `--collect-only -q` to list a shard's tests. Running it for every index gives lists that do not
+overlap and together equal the plain `pytest --collect-only -q` list. `tests/test_ci_shard.py`
+checks that partition, the option errors, real pytest runs (serial, and with xdist when it is
+installed) and the workflow wiring. A shard's `live extra` summary line describes that shard only.
+Without xdist its `deselected` figure also counts SDK-gated tests that belong to other shards.
 
 ### Wave close-out
 
