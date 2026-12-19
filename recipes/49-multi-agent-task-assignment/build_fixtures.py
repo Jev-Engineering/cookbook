@@ -4,8 +4,9 @@
     python build_fixtures.py --force  # also overwrite a responses.json holding a recorded answer
 
 Every row is one (agent, subtask) pair. Validation and test rows each make one suitability
-``Score`` request. The demo rows illustrate the request format. The stored answers are
-deliberately imperfect -- some wrong, one deliberately adversarial (an agent with none of
+``Score`` request. The security-review demo rows illustrate the request format; the
+cache-migration demo rows each make one request, to show the confidence gate. The stored
+answers are deliberately imperfect -- some wrong, one deliberately adversarial (an agent with none of
 the required skill, written up so confidently that its stored score is high anyway) -- so the
 scheduler in ``helpers.py`` has real hard cases to filter, and the evaluation has real wrong
 answers to find. See docs/fixtures.md and recipes/_template/build_fixtures.py.
@@ -53,12 +54,20 @@ MEDIUM = {
     4: (0.03, 0.04, 0.08, 0.15, 0.70),
 }
 ADVERSARIAL = {4: (0.00, 0.00, 0.01, 0.01, 0.98)}
-SHAPES = {"SHARP": SHARP, "MEDIUM": MEDIUM, "ADVERSARIAL": ADVERSARIAL}
+# UNSURE is a flat, low-confidence spread, used only by the gate demo rows: every one of its
+# answers sits below the frozen confidence threshold, so the scheduler sends the gate demo
+# subtask to review on a stored answer rather than assigning it.
+UNSURE = {
+    1: (0.20, 0.40, 0.20, 0.10, 0.10),
+    2: (0.10, 0.15, 0.45, 0.20, 0.10),
+    3: (0.05, 0.10, 0.25, 0.45, 0.15),
+}
+SHAPES = {"SHARP": SHARP, "MEDIUM": MEDIUM, "ADVERSARIAL": ADVERSARIAL, "UNSURE": UNSURE}
 
 _REGISTRY = {
     "validation": (helpers.VALIDATION_AGENTS, helpers.VALIDATION_SUBTASKS),
     "test": (helpers.TEST_AGENTS, helpers.TEST_SUBTASKS),
-    "demo": (helpers.VALIDATION_AGENTS, (helpers.DEMO_SUBTASK,)),
+    "demo": (helpers.VALIDATION_AGENTS, (helpers.DEMO_SUBTASK, helpers.DEMO_GATE_SUBTASK)),
 }
 
 
@@ -178,6 +187,13 @@ ROWS = [
     # -- demo: a subtask nobody is capable of (illustrative pairs) ------------------------------
     ("d-nova-security-review", "demo", "nova", "d1-security-review", None, None, None),
     ("d-zephyr-security-review", "demo", "zephyr", "d1-security-review", None, None, None),
+    # -- demo: the confidence gate (every code-capable validation agent, all answers unsure) ----
+    # Never scored and never labelled; each row still makes one request, so the notebook can
+    # show helpers.assign sending d2-cache-migration to review for low confidence.
+    ("d-nova-cache-migration", "demo", "nova", "d2-cache-migration", None, "UNSURE", 3),
+    ("d-iris-cache-migration", "demo", "iris", "d2-cache-migration", None, "UNSURE", 2),
+    ("d-orin-cache-migration", "demo", "orin", "d2-cache-migration", None, "UNSURE", 1),
+    ("d-zephyr-cache-migration", "demo", "zephyr", "d2-cache-migration", None, "UNSURE", 2),
 ]
 
 
@@ -197,7 +213,7 @@ def build_inputs_and_labels(rows):
     inputs, labels = [], []
     for ident, split, agent_id, subtask_id, label, _shape, _peak in rows:
         fields = _fields(split, agent_id, subtask_id)
-        keys = [] if split == "demo" else [replay_key(helpers.build_state(fields), QUESTIONS)]
+        keys = [] if _shape is None else [replay_key(helpers.build_state(fields), QUESTIONS)]
         inputs.append({"id": ident, "split": split, "fields": fields, "replay_keys": keys})
         if label is not None:
             labels.append({"id": ident, "label": label})
@@ -209,7 +225,7 @@ def build_responses(rows):
     calls Jev, so it can never produce a recorded response."""
     responses = {}
     for _ident, split, agent_id, subtask_id, _label, shape, peak in rows:
-        if split == "demo":
+        if shape is None:
             continue
         fields = _fields(split, agent_id, subtask_id)
         key = replay_key(helpers.build_state(fields), QUESTIONS)
