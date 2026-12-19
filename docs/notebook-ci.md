@@ -664,9 +664,19 @@ file, run `python tools/execute_notebook.py recipes/<folder>` for each folder in
 with the new versions, commit the regenerated notebooks in the same pull request, and read the
 freshness check's output. A change to the file counts as "anything else", so it runs every notebook.
 
+## Installation choices (#841)
+
+`Lint (ruff)` runs on Python 3.14, reads the `ruff==X.Y.Z` pin from the `dev` extra in
+`pyproject.toml` with `tomllib` and installs only that wheel, so the single-wheel job no longer needs
+the development environment. It fails on a missing, duplicated or non-exact pin and still runs both
+`ruff check .` and `ruff format --check .` on the whole tree. The `Notebook (<recipe>)` and
+`Fixtures (validate)` installs pass `--no-compile`, so bytecode compiles on first import. Keep that
+flag only while whole-job time, including imports and execution, shows it helps.
+`tests/test_notebook_ci_workflows.py` runs the pin selector and checks these install commands.
+
 ## Run time and scaling
 
-Jobs have timeouts, pip is cached, and a new push to a pull request cancels its older run. The
+Jobs have timeouts, pip is cached (except in `Lint (ruff)`, see above), and a new push to a pull request cancels its older run. The
 execute step prints its own elapsed seconds to the job summary.
 
 **One recipe, measured.** Per-job seconds, read from the API rather than estimated, for the

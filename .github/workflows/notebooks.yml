@@ -122,9 +122,10 @@ jobs:
             .github/constraints-notebooks.txt
       # The core dependencies and the `ml` extra (scikit-learn, for recipes that train a baseline),
       # with the plotting stack pinned by .github/constraints-notebooks.txt. Installation is the
-      # last thing that may use the network.
+      # last thing that may use the network. --no-compile defers bytecode compilation from install
+      # time to first import (#841).
       - name: Install
-        run: pip install -e ".[ml]" -c .github/constraints-notebooks.txt
+        run: pip install -e ".[ml]" -c .github/constraints-notebooks.txt --no-compile
       # setup-python's toolcache (`$pythonLocation`) is installed world-writable, so a notebook
       # could otherwise drop a sitecustomize.py or a .pth file into site-packages, or overwrite the
       # interpreter binary itself, and have every later `python` run it, including the checks. The
@@ -476,8 +477,9 @@ jobs:
           python-version: "3.14"
           cache: pip
           cache-dependency-path: pyproject.toml
+      # --no-compile defers bytecode compilation from install time to first import (#841).
       - name: Install
-        run: pip install -e .
+        run: pip install -e . --no-compile
       # Every folder under recipes/ must have fixtures/ and must validate; the validator's own
       # --all skips a recipe without fixtures/.
       - name: Validate every recipe's fixtures
