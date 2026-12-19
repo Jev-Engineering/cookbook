@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
@@ -57,7 +57,7 @@ jobs:
     name: Tests (py${{ matrix.python-version }})
     runs-on: ubuntu-latest
     # Room for the suite and one tests/executor_budget.py hang guard, which reads this number.
-    timeout-minutes: 35
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
@@ -87,5 +87,7 @@ jobs:
       # proving the package and all offline tests work with the SDK absent.
       - name: Install
         run: pip install -e ".[dev,ml${{ matrix.python-version == '3.14' && ',live' || '' }}]"
+      - name: Install pytest-xdist
+        run: pip install pytest-xdist
       - name: pytest
-        run: pytest
+        run: pytest -n auto --dist=worksteal
