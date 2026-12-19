@@ -611,7 +611,10 @@ def add_fixture_recipe(root, name, kind="replay"):
         (target / "responses.json").unlink()
     elif kind == "invalid":
         labels = target / "labels.jsonl"
-        labels.write_text(labels.read_text(encoding="utf-8") + '{"id": "ghost", "label": "x"}\n')
+        labels.write_text(
+            labels.read_text(encoding="utf-8") + '{"id": "ghost", "label": "x"}\n',
+            encoding="utf-8",
+        )
 
 
 def mixed_root(tmp_path):
@@ -639,7 +642,8 @@ def test_mixed_alternate_root_keeps_order_modes_paths_and_counts(tmp_path, capsy
     assert "    1 problem(s) in 1 recipe(s)\n" in out
     assert "04-nofixtures: no fixtures/ folder (every recipe needs one)\n" in out
     assert "05-last: valid" in out  # still checked after the failures before it
-    assert str(root) not in out and Path.cwd() == tmp_path
+    assert str(root) not in out and root.as_posix() not in out
+    assert Path.cwd() == tmp_path
     heads = [line.split(":")[0] for line in out.splitlines() if not line.startswith(" ")]
     assert heads == ["01-replay", "02-scripted", "03-bad", "04-nofixtures", "05-last"] + [
         "5 recipe folders, 2 failed"
@@ -702,6 +706,91 @@ def test_a_validator_exception_fails_that_recipe_and_the_rest_still_run(
     assert "01-a: valid" in out and "03-c: valid" in out
     assert "02-b: INVALID" in out and "SystemExit: stop now" in out
     assert out.splitlines()[-1] == "3 recipe folders, 1 failed"
+
+
+def _report_for(package, kind):
+    """A report whose formatting fails in the way ``kind`` names."""
+    problem = package.Problem(file="labels.jsonl", message="bad")
+    if kind == "plain-list":  # a list has no ``mode``
+        return [problem]
+
+    class Unprintable(package.Problem):
+        def __str__(self):
+            if kind == "str-system-exit":
+                raise SystemExit("cannot print")
+            raise ValueError("cannot print")
+
+    return package.Report([Unprintable(file="labels.jsonl", message="bad")], "replay")
+
+
+@pytest.mark.parametrize(
+    ("kind", "error"),
+    [
+        ("plain-list", "AttributeError"),
+        ("str-error", "ValueError: cannot print"),
+        ("str-system-exit", "SystemExit: cannot print"),
+    ],
+)
+def test_a_report_that_cannot_be_formatted_fails_that_recipe_and_the_rest_still_run(
+    tmp_path, capsys, monkeypatch, kind, error
+):
+    import jev_cookbook.fixtures as package
+
+    root = tmp_path / "root"
+    for name in ("01-a", "02-b", "03-c", "04-d"):
+        add_fixture_recipe(root, name)
+    real = package.validate_recipe
+    called = []
+
+    def broken(recipe_dir=None):
+        called.append(Path(recipe_dir).name)
+        if Path(recipe_dir).name in ("02-b", "04-d"):
+            return _report_for(package, kind)
+        return real(recipe_dir)
+
+    monkeypatch.setattr(package, "validate_recipe", broken)
+    assert notebook_ci.main(["--root", str(root), "fixtures"]) == 1
+    out = capsys.readouterr().out
+    assert called == ["01-a", "02-b", "03-c", "04-d"]
+    assert "01-a: valid\n" in out and "03-c: valid\n" in out
+    assert "02-b: INVALID\n" in out and "04-d: INVALID\n" in out
+    assert out.count("    Traceback (most recent call last):") == 2
+    assert out.count(error) == 2
+    assert "_validate_folder" in out
+    assert out.splitlines()[-1] == "4 recipe folders, 2 failed"
+
+
+@pytest.mark.parametrize("kind", ["validate", "str"])
+def test_keyboard_interrupt_is_never_swallowed_by_the_fixtures_gate(
+    tmp_path, capsys, monkeypatch, kind
+):
+    import jev_cookbook.fixtures as package
+
+    root = tmp_path / "root"
+    for name in ("01-a", "02-b", "03-c"):
+        add_fixture_recipe(root, name)
+    real = package.validate_recipe
+    called = []
+
+    class Interrupting(package.Problem):
+        def __str__(self):
+            raise KeyboardInterrupt
+
+    def interrupted(recipe_dir=None):
+        called.append(Path(recipe_dir).name)
+        if Path(recipe_dir).name == "02-b":
+            if kind == "validate":
+                raise KeyboardInterrupt
+            return package.Report([Interrupting(file="labels.jsonl", message="bad")], "replay")
+        return real(recipe_dir)
+
+    monkeypatch.setattr(package, "validate_recipe", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        notebook_ci.main(["--root", str(root), "fixtures"])
+    out = capsys.readouterr().out
+    assert called == ["01-a", "02-b"]
+    assert "01-a: valid" in out and "03-c" not in out
+    assert "recipe folders" not in out
 
 
 @pytest.mark.parametrize("as_root", ["plain", "slash"])

@@ -554,18 +554,27 @@ When the check fails, run `python tools/execute_notebook.py recipes/NN-slug` and
 ## Fixture validation
 
 `python tools/notebook_ci.py fixtures` calls `jev_cookbook.fixtures.validate_recipe` for every
-folder directly under `recipes/`, in sorted order and in one Python process (no interpreter per
-recipe, and no change of working directory, so `--root` works as before). Normal valid CLI messages
-match `python -m jev_cookbook.fixtures validate recipes/<folder>`, including the mode (`replay` or
-`scripted`), and each problem keeps its leading recipe-relative file path. A path mentioned later
-within an error can be absolute, for example a root embedded in an asset error. Warnings now appear
-on process stderr and tracebacks can differ. The package is imported only by this command, so
-`matrix` needs nothing installed. An ordinary exception or `SystemExit` from the validator fails
-that recipe, prints its traceback and does not stop the other recipes.
-A folder with no `fixtures/` folder fails: the validator's own
-`validate --all` skips such a recipe without a word. An empty `recipes/` directory fails too. A
-scripted recipe, with empty `replay_keys` and no `responses.json`, validates as `scripted`, and
-malformed or drifted responses files fail as the validator defines ([fixtures.md](fixtures.md)).
+folder directly under `recipes/`, in sorted order and in one Python process, with no interpreter
+per recipe and no change of working directory. `--root` selects the repository root whose
+`recipes/` folder is validated, and it defaults to the root of this checkout. The package is
+imported only by this command, so `matrix` needs nothing installed.
+
+For a valid recipe the message matches `python -m jev_cookbook.fixtures validate recipes/<folder>`,
+including the mode (`replay` or `scripted`). Each problem starts with its recipe-relative file
+path, because the absolute root is removed from the start of the problem text. A path inside an
+error message, such as a root embedded in an asset error, can stay absolute. The validator's
+warnings go to this process's stderr, outside the folder's block of output.
+
+An ordinary exception or `SystemExit` fails that recipe, and its diagnostic is this process's
+traceback. This covers a failed import of the package, the validator itself, and the formatting
+of its report, so a report that cannot be formatted fails the recipe in the same way. The
+remaining folders are still checked and counted. `KeyboardInterrupt` is never caught and ends
+the run.
+
+A folder with no `fixtures/` folder fails, although `validate --all` skips such a recipe without
+a word. An empty `recipes/` directory fails too. A scripted recipe, with empty `replay_keys` and
+no `responses.json`, validates as `scripted`. Malformed or drifted responses files fail as the
+validator defines ([fixtures.md](fixtures.md)).
 
 ## The scope check
 
