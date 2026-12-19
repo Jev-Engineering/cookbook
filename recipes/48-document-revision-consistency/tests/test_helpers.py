@@ -6,16 +6,6 @@ requirement that these properties "hold for any model answer" -- a test that onl
 property from the same handful of committed fixtures it is meant to guard would hold whether or
 not the policy itself were correct, which is exactly the trap a prior recipe's own ``Store``
 usage was caught in.
-
-Ordering note: ``test_stored_answers_are_not_all_right`` (the strong-form threshold
-re-derivation the recipe guard's ``stored_answers_strong_form`` check looks for) is placed
-before any ``@pytest.mark.parametrize``-decorated function in this file on purpose.
-``tests/test_recipe_guard.py``'s ``_find_function_body`` extracts a function's source by
-finding the next top-level ``def``/``class`` after it and does not skip over a leading
-decorator line, so a strong-form test immediately followed by a parametrized function has its
-own body polluted with an un-parseable decorator and ``ast.parse`` raises a ``SyntaxError``
-blaming this file instead of the parametrized one. Keeping the strong-form test followed only
-by plain ``def`` functions avoids that trap entirely.
 """
 
 import json
@@ -811,9 +801,7 @@ def test_always_consistent_baseline_is_constant():
 
 
 # --------------------------------------------------------------------------------------------
-# G1(c): the strong-form stored-answers check. Placed above every parametrized test in this
-# file (see the module docstring) so the recipe guard's naive "next def/class" body extraction
-# never swallows a decorator line that belongs to a later function.
+# G1(c): the strong-form stored-answers check.
 # --------------------------------------------------------------------------------------------
 
 
