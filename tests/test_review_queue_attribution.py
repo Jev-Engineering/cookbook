@@ -15,19 +15,30 @@ the recipe's own labels written as a fixed value, by index, ``.get``, ``.pop`` o
 label chosen per item (the ``gating`` name from a recipe's ``helpers.gating_label``, or a loop
 variable over the labels) passes.
 
-Which false positives are avoided. The approach chosen is to scope the check to multi-label
-recipes and to the recipe's own labels: only a recipe whose ``helpers.py`` defines a
-module-level ``LABELS`` with more than one entry is checked, and only an index or ``.get``
-argument equal to one of those labels (string value or constant name) counts. An index by any
-other literal, such as ``row["answer"]`` or an id string, is not flagged, and a single-label
-recipe is out of scope because it has no other proposition to confuse. The vocabulary is the
-module-level ``LABELS``, ``DOMAINS``, ``RULES``, ``CONSTRAINTS``, ``FEATURES``, ``FIELDS``,
-``CONSISTENCY_LABELS``, ``ATTRIBUTES`` or ``NOUL_NAMES`` (first one present), or a declared one, read as a
-tuple, a list or the keys of a dict. The set of recipes this covers is pinned exactly in
-``COVERED``, unconditionally (each must be published and detected); ``PENDING`` separately
-declares catalog recipes not published yet. Each needs a positive integer ``issue`` in the
-catalog and is required to be detected as soon as it is published. Promotion from ``PENDING`` to
-``COVERED`` is not automatic: it is a follow-up step for the next foundation worker.
+Which false positives are avoided. The check is scoped to recipes that declare a vocabulary of
+more than one name, and to the recipe's own names. A vocabulary comes from two sources, tried in
+this order. First, ``DECLARED_VOCABULARY`` lists the names of a recipe that defines no constant
+(recipe 57). Second, the first module-level constant present in the recipe's ``helpers.py`` among
+``LABELS``, ``DOMAINS``, ``RULES``, ``CONSTRAINTS``, ``FEATURES``, ``FIELDS``,
+``CONSISTENCY_LABELS``, ``ATTRIBUTES`` and ``NOUL_NAMES`` is read as a tuple, a list or the keys
+of a dict. Only an index or ``.get`` argument equal to one of those names (string value or
+constant name) counts. An index by any other literal, such as ``row["answer"]`` or an id string,
+is not flagged, and a one-entry vocabulary is out of scope because it has no other proposition
+to confuse.
+
+The detector is deliberately conservative. It reads a vocabulary by its name and size alone and
+does not decide how many questions a recipe asks, so a detected vocabulary never proves that a
+recipe makes several decisions. For example, #760 proposes recipe 72 with a single ``Choice``
+for the piece, and its ``ATTRIBUTES = ("form", "colour", "mark")`` are supporting visual
+features. That recipe has not landed yet. Its attributes would still be detected, so a fixed
+attribute index in its ``answer=`` would be rejected, while recording the one answer, for
+example ``answer=answers``, is not a hit.
+
+Each coverage declaration must match detection exactly. ``COVERED`` pins the published recipes
+unconditionally, so each must be published and detected. ``PENDING`` declares catalog recipes
+not published yet. Each needs a positive integer ``issue`` in the catalog and must be detected
+as soon as it is published. Promotion from ``PENDING`` to ``COVERED`` is a follow-up foundation
+step tracked in #840.
 
 A ``PENDING`` entry whose recipe directory exists must have ``notebook.ipynb`` as a file there.
 A missing, renamed or directory-shaped notebook in an existing folder fails, even though the
@@ -112,9 +123,10 @@ OUT_OF_SCOPE = {
         "position (``[0]``, ``[1]``), which is not a label of any vocabulary"
     ),
 }
-# The recipes whose vocabulary is detected today, pinned exactly. A new multi-label recipe whose
-# vocabulary name is not detected is missing from both sides of the coverage test, so that test
-# does NOT catch it: add the name to VOCABULARY_NAMES and the recipe here when one is published.
+# Published recipes whose vocabulary is detected, pinned exactly and mandatory. Declare a new
+# recipe in PENDING before it publishes and move it here right after publication (#840). A recipe
+# whose vocabulary name is not detected is missing from both sides of the coverage test, so add
+# the name to VOCABULARY_NAMES or DECLARED_VOCABULARY.
 COVERED = {
     "06-multiple-topic-labels",
     "23-pairwise-answer-evaluation",
@@ -134,12 +146,9 @@ COVERED = {
     "78-signature-and-stamp-localization",
     "82-reference-guided-object-search",
 }
-# Assigned catalog slugs (with a positive integer issue) of multi-label recipes whose notebook is
-# not published yet. Unlike COVERED, a pending slug may be unpublished; once published it must be
-# detected. Moving it to COVERED is a follow-up step for the next foundation worker, not
-# automatic; #840 tracks the promotion of each entry immediately after its publication.
-# Declared here: 72 (#420, PR #760), 79 (#426, PR #759) and 81 (#427, PR #764). Unpublished
-# recipes are declared here, never in COVERED.
+# Catalog slugs with a positive integer issue whose notebook may not be published yet. Once
+# published, each must be detected. Move an entry to COVERED right after its recipe publishes
+# (#840).
 PENDING: set[str] = {
     "72-board-game-piece-recognition",
     "79-engineering-diagram-component-locator",
@@ -389,7 +398,8 @@ def test_the_sweep_covers_the_multi_label_recipes():
 
 def test_the_pending_recipes_are_assigned_catalog_slugs():
     issues = _catalog_issues(CATALOG["recipes"])
-    assert not _pending_problems(PENDING, COVERED, issues, OUT_OF_SCOPE)
+    problems = _pending_problems(PENDING, COVERED, issues, OUT_OF_SCOPE)
+    assert not problems, "\n".join(problems)
 
 
 def test_a_pending_recipe_folder_keeps_its_notebook():
@@ -573,6 +583,17 @@ def test_a_single_label_vocabulary_is_out_of_scope_and_aliases_resolve():
     assert _label_vocabulary(two) == ({"A", "B"}, {"a", "b"})
     alias = 'A = "a"\nB = "b"\nCS = (A, B)\nLABELS = CS\n'
     assert _label_vocabulary(alias) == ({"A", "B"}, {"a", "b"})
+
+
+def test_a_module_level_attributes_tuple_is_detected_and_recording_the_one_answer_is_not():
+    # recipe 72 shape: one Choice over visual attributes, still a detected vocabulary
+    helpers = 'ATTRIBUTES = ("form", "colour", "mark")\n'
+    names, values = _label_vocabulary(helpers)
+    assert (names, values) == (set(), {"form", "colour", "mark"})
+    assert _fixed_label_answers(
+        'queue.submit(item, reason, answer=answers["colour"])', names, values
+    )
+    assert not _fixed_label_answers("queue.submit(item, reason, answer=answers)", names, values)
 
 
 def test_a_dict_vocabulary_is_read_by_its_keys_and_other_names_are_accepted():
