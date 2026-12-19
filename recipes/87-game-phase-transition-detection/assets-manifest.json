@@ -1,0 +1,1776 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/d01-0.png",
+      "sha256": "30cbb9681e95b3b6e6d4268aeafb608784837ac77fee80e7509dad6c18c7ea10",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 0,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-1.png",
+      "sha256": "8658c7f068590da0dee8378ebb8c8aba10b309a403424ff0e623366ab58fa264",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "menu:combat",
+        "frame_index": 1,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen with the pause menu open: a purple status bar and a centred panel of four menu rows over a dimmed screen behind it; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-2.png",
+      "sha256": "8ac8657399b2e387b41af2d4f02d5433a28350a3059d0b7451f14895f6cde35c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 2,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-3.png",
+      "sha256": "004ee56fde06ff8032a067dd4d74c56b093d3099eb3f8cbece7d14c7ae1ada66",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "menu:combat",
+        "frame_index": 3,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen with the pause menu open: a purple status bar and a centred panel of four menu rows over a dimmed screen behind it; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-4.png",
+      "sha256": "a67310cb810dd01bd02cf97bed434c1231eb12ac48574f2e525aeb2d8a03301c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 4,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-0.png",
+      "sha256": "a27e471c0abb7e750c651ae4e2b3aa23e372799a33bfef2d19c40d2315f61c58",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 0,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-1.png",
+      "sha256": "bde1fc79c92c42144133a036d7b5ebb51c742e781adbe210e12345d58aa5f192",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 1,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-2.png",
+      "sha256": "101d8822ed46f213f11d23f76c195729384cf967f3f80b39e14b6df5eb771518",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 2,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-0.png",
+      "sha256": "fe21093f403398517ea7f2546df4d90edaa7bf27666c6370fbe16f7dd919050a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 0,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-1.png",
+      "sha256": "b0ac83263dfb8a477ab5826500aed91e4f359f9a2220891ac4b8ee15388ed592",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 1,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-2.png",
+      "sha256": "2725c84a7b0134b083632ea08590cbb01137856d0a3407de5e2c2ce83eee0d6a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 2,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-0.png",
+      "sha256": "d1cee568381a8233e5a678292b62f908e48c7e72bca42310e5a834aa9c3e3e8e",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 0,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-1.png",
+      "sha256": "19cf7eae8a2811915706224ab2de21bbb83987ccfa6c37f59250bf37a06c60f6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 1,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-2.png",
+      "sha256": "98dd79c000cbe5e21429495e448932c09ed2be4005142c0135df7d57f787cf28",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 2,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-0.png",
+      "sha256": "c53e87dc5effa7fc5ee42cfa49a473a894651427960e5d7c15bdb4c8dd4ac5e9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 0,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-1.png",
+      "sha256": "52799fe1d5f99ed1f38a642c8967a89d7a50fd2c93e00b876bb70a16e984c92d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat+flash",
+        "frame_index": 1,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons, the whole screen washed pale by a bright flash; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-2.png",
+      "sha256": "c31e02b1146c6cb7eacefe038aa5aadbf1144c73fa4cd8d906a882e251217ab1",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 2,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-0.png",
+      "sha256": "a9c13bbb07119811148e9218a83d489c80180d2949b2d36495309288a56479e0",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 0,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-1.png",
+      "sha256": "8868c56fa76d42ddd6fd18957a02972747f7ab01701b2972bb5127794c36bbf5",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "menu:map",
+        "frame_index": 1,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen with the pause menu open: a purple status bar and a centred panel of four menu rows over a dimmed screen behind it; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-2.png",
+      "sha256": "dbe3de83677024ddaff8cab72c39962e02d6ceaae47616ee238c806eeffa79d9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "menu:map",
+        "frame_index": 2,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen with the pause menu open: a purple status bar and a centred panel of four menu rows over a dimmed screen behind it; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-0.png",
+      "sha256": "854d6987ab4e6b998d7791f757f7aaceb3042985cbfb1386cf79e40c6435d421",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "menu:combat",
+        "frame_index": 0,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen with the pause menu open: a purple status bar and a centred panel of four menu rows over a dimmed screen behind it; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-1.png",
+      "sha256": "a0b72e34a6c6fd9ac422f76bf65d30a14ad24e373f9372d9e40432fdcf4cbd5c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 1,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-2.png",
+      "sha256": "57f5ff74af59b68d229f3e8492040808053a2ad5dba44d2dc5c0922ba43a9f17",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 2,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-0.png",
+      "sha256": "acdf6ba517ce040608d8b88d07bd60c5819a5fdb538b798f1125e38ea27b6ba3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 0,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-1.png",
+      "sha256": "ea4964e47de8ee84b8fdbfe4f12912d36daaca4f38e34fff8c3f3f338be2cf43",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "fade:combat:rewards",
+        "frame_index": 1,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen half-way through a fade: an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons and a rewards panel with three gem slots and a green collect button show at once, each at half strength, so no single phase shows; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-2.png",
+      "sha256": "e69433cdfd50850faa20598c2a3065565c40ee14533afe81d0138859fc72bb35",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 2,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-0.png",
+      "sha256": "3f81222cd467aa99de5a4772de8ceb29bdee02c25825757ed59d37bee8c90e67",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 0,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-1.png",
+      "sha256": "b566a918b323a3afb416404089d18fb2ec8cff6a4bdfa8d43285e0e3a4eaab5a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 1,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-2.png",
+      "sha256": "2582f0737848882ba49e7b0d0d5eceb8df94f31778c643485f6d83a049428ce6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "fade:map:combat",
+        "frame_index": 2,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen half-way through a fade: a route map: a grid of connected round nodes with one node ringed in yellow and an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons show at once, each at half strength, so no single phase shows; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-0.png",
+      "sha256": "f9b128ae5c165b47ee8f33af62d2c931197cee33c5400afda16534309ce19784",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 0,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-1.png",
+      "sha256": "54ea7846029e79cdd55166b5bc7600185cdc33bd2a12b2dd309e1ef5f4d6f8ae",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 1,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-2.png",
+      "sha256": "f6a874ead41b6dba65629438da5154afdf321fd1631d076752fd291438530cdb",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 2,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-0.png",
+      "sha256": "f1342d695c2454b980dddca9dad37ebf31e3fc32ef247a2aa3cfe01f6f69cd25",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 0,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-1.png",
+      "sha256": "4164036aa24f62156c2b09473896f3e5251da99ebbb7b58ce071faa931b7d500",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 1,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-2.png",
+      "sha256": "906cb410b51dcf662d56980e25791f4a8f9f57ed8b66611addffa6f4f55a90ce",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 2,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-0.png",
+      "sha256": "dbaf2fdf381b6bd06e26ab3c700fe50e550fb2dd776207d58783a1ed6ee42677",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "menu:rewards",
+        "frame_index": 0,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen with the pause menu open: a purple status bar and a centred panel of four menu rows over a dimmed screen behind it; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-1.png",
+      "sha256": "593340f54075ae82f96eb339b2775cc27831514645ade2dda6574c28be84f451",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "menu:rewards",
+        "frame_index": 1,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen with the pause menu open: a purple status bar and a centred panel of four menu rows over a dimmed screen behind it; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-2.png",
+      "sha256": "e0a89a5e92733a1b0df0927765a5d1b6b4942532bcf6413db4bd31c06542f909",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 2,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-0.png",
+      "sha256": "d3232d5ebd463d4d32412dc5697c3b89a9812c3a634ef6a984fa14d4f41255e5",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 0,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-1.png",
+      "sha256": "903a9af8fadebb640291b122daf30ab08710fc3cba789d4bcaef48c10b584107",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 1,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-2.png",
+      "sha256": "fa34b49dafd061db182d938bff53d4261b36cfeb2ce5fea4ca96415b94762235",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "fade:combat:rewards",
+        "frame_index": 2,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen half-way through a fade: an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons and a rewards panel with three gem slots and a green collect button show at once, each at half strength, so no single phase shows; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-0.png",
+      "sha256": "9a05be875be63e5cb40f9a0baa269fbd9822b132ad84cf51fb0db4023fd501d3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 0,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-1.png",
+      "sha256": "0d8b4e6f54c1d8838d1c886b8e0f4e27a0f8588981ef286670ff063add18aa4a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 1,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-2.png",
+      "sha256": "feda2c96294440f630e3be83162fcb49105a313e832982e6a2f8b95c1eb37603",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 2,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-0.png",
+      "sha256": "137bc02a0f6925ede499d1f49c39b08f8a7d10ebe674ddb77bbbe0b93ece9519",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 0,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-1.png",
+      "sha256": "02fb0e63ec3e98d368800340b6fd8692f5e9863f5780f709d0f73d1b972299b4",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 1,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-2.png",
+      "sha256": "a3db8fd52edd9add5dc9e536bf95176b0e2fd48c64a599520d7ed0b68dee042b",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 2,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-0.png",
+      "sha256": "2cf3422d03428317493ded0e34737ec8ee20e973a0bbc648614c2d2ddf707da4",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 0,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-1.png",
+      "sha256": "ed55e4757b82a573ed154e320eceb3cc48ccaad0e36feac93b8f66ceaad5c541",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 1,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-2.png",
+      "sha256": "dca6f1fc0a5b1ea2138368238d154d5d64f7182c4996898131562d749d50c2cc",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 2,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-0.png",
+      "sha256": "466eed06bf8a50ca08ef622e61ce15e013765c539e58b084f519a86ef156aadc",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 0,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-1.png",
+      "sha256": "61d71179100c62531f873a0112251f80e3dcea5b77c31b06c45cdf120745e1cd",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat+flash",
+        "frame_index": 1,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons, the whole screen washed pale by a bright flash; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-2.png",
+      "sha256": "a6b38691859619a1511e3b3186032bdbd0786cb4c6ea97dfac32bbc8fed046c8",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 2,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-0.png",
+      "sha256": "436c5424ea49e1549ed70ffab23534411bbf8da5ecfa8215efec4c4faea12b44",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 0,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-1.png",
+      "sha256": "5c50ec1329bb54c9fd362d97517cd688e4152d791378d1236cfc668f54457a12",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 1,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-2.png",
+      "sha256": "bad4007858310590f2af863965809952b3c3445a7bd8f7d4f02b1a3337a9ca32",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 2,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-0.png",
+      "sha256": "29721af25866a2d23148c7b70624d3e186a5a5b6c9a307aea047acf2db6c9868",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 0,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-1.png",
+      "sha256": "7d0cf6940d3e755011790d9ce9367721757bae218bb80e632c30ee19ea3b60c2",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "menu:combat",
+        "frame_index": 1,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen with the pause menu open: a purple status bar and a centred panel of four menu rows over a dimmed screen behind it; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-2.png",
+      "sha256": "fa6b72e50816fcfeddea16cfb420bf8951c7554b3e3994bf436b69d001ac8699",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "menu:combat",
+        "frame_index": 2,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen with the pause menu open: a purple status bar and a centred panel of four menu rows over a dimmed screen behind it; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-0.png",
+      "sha256": "af252e3d37ec6cd5468401136cfdc476b68b439c83b7f41ef461b8e87ae5837a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "menu:map",
+        "frame_index": 0,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen with the pause menu open: a purple status bar and a centred panel of four menu rows over a dimmed screen behind it; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-1.png",
+      "sha256": "323b5c9d4e95c115a369bad2432d7b83fc595b233458fd635bc05c5b9b894fb8",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "menu:map",
+        "frame_index": 1,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen with the pause menu open: a purple status bar and a centred panel of four menu rows over a dimmed screen behind it; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-2.png",
+      "sha256": "64f5dd95217b3d3107b2db04ad0581fe5c66a2d2395be2e7b0a07010ad4b0cf4",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 2,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-0.png",
+      "sha256": "1af360f991dcccef7eb527cf51b46c3c791782395d47883cbeaf64375c45f4cf",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 0,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-1.png",
+      "sha256": "b70abeafc2f1eb0a26caa3906a4913236f958de038ccee0501eb168e901e55af",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "fade:combat:rewards",
+        "frame_index": 1,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen half-way through a fade: an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons and a rewards panel with three gem slots and a green collect button show at once, each at half strength, so no single phase shows; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-2.png",
+      "sha256": "277aa32626707cbd6bf4512afcfb8109eb3b9e2a1923d7f18ea4798c78ffd1e0",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 2,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-0.png",
+      "sha256": "5531f695505f90ea8f2027dc215079f54c1bdd4e4cdbb2bfab5e452ae003fc4c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 0,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-1.png",
+      "sha256": "d2b8386158bb2fb2f01ec6579336f601699c4d8fdfb5b13f53fb5a3f3d1a2d00",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 1,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-2.png",
+      "sha256": "467a54e8cf03b17b75a2855122983d784ef8893b48ee63343efdd5426a18e379",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "fade:combat:rewards",
+        "frame_index": 2,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen half-way through a fade: an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons and a rewards panel with three gem slots and a green collect button show at once, each at half strength, so no single phase shows; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-0.png",
+      "sha256": "8ef5e460da3d104cd4ff269d77a85e8301c10103903e0352e05750174c3507ad",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 0,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-1.png",
+      "sha256": "e964453d9347baf066561f5d9bcf587ae4684200ec37714871215f9e41de0ac5",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 1,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-2.png",
+      "sha256": "0eff795015cae298769dcc7448e2efe8913605ef3cb6bb36cba93e268acf0fdb",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 2,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-0.png",
+      "sha256": "01c4c04d0c37fb4a5cdd38833bd353917acad51fcc33ab568131b6097e1eb002",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 0,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-1.png",
+      "sha256": "a60f4a0396d67d0fb7658e1fc0adf7acdc37c68db691f17292d29239d577e23b",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "rewards",
+        "frame_index": 1,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a rewards panel with three gem slots and a green collect button; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-2.png",
+      "sha256": "b49036326a94a660c9f607b530fc8b6ad2d75a648c2916e6ffac7862fe324db4",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "map",
+        "frame_index": 2,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing a route map: a grid of connected round nodes with one node ringed in yellow; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-0.png",
+      "sha256": "4bb90afc2659fee06f1059d09a4351f44526eab239829ed58c4d9b71a1defbc2",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 0,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-1.png",
+      "sha256": "38d37bfb1a1af80d6d8bdde91631522f1b1a2f854a53b2f36d1bd825fb995129",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 1,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-2.png",
+      "sha256": "101339d7d20be579f84624dfb553d6ad0aab7cfd1234ddbc5f3ec1500f805ad9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_screen",
+      "parameters": {
+        "screen": "combat",
+        "frame_index": 2,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game screen showing an encounter: a blue square figure and a purple round figure with health bars, and a row of three round action buttons; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}

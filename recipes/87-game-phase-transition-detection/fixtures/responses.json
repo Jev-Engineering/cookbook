@@ -1,0 +1,1502 @@
+{
+  "14db82f0979447943deeb28c545e6094729e35db3c87126687a43a25f2291691": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.03,
+          "menu": 0.03,
+          "map": 0.03,
+          "rewards": 0.88,
+          "uncertain": 0.03
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.035,
+          "menu": 0.035,
+          "map": 0.035,
+          "rewards": 0.86,
+          "uncertain": 0.035
+        },
+        "confidence": 0.8249999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.55,
+          "menu": 0.11249999999999999,
+          "map": 0.11249999999999999,
+          "rewards": 0.11249999999999999,
+          "uncertain": 0.11249999999999999
+        },
+        "confidence": 0.4375,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "17e4728158e82432ee217bbfc5ae126e5525b882cfc6ffa33ce02ea96a937066": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.017499999999999988,
+          "menu": 0.017499999999999988,
+          "map": 0.93,
+          "rewards": 0.017499999999999988,
+          "uncertain": 0.017499999999999988
+        },
+        "confidence": 0.9125,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.01999999999999999,
+          "menu": 0.01999999999999999,
+          "map": 0.92,
+          "rewards": 0.01999999999999999,
+          "uncertain": 0.01999999999999999
+        },
+        "confidence": 0.8999999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.74,
+          "menu": 0.065,
+          "map": 0.065,
+          "rewards": 0.065,
+          "uncertain": 0.065
+        },
+        "confidence": 0.675,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1e90bff20e2c1a2a57de3dd7336adc026f901b69a640fbd04cca2159d18f2b35": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.88,
+          "menu": 0.03,
+          "map": 0.03,
+          "rewards": 0.03,
+          "uncertain": 0.03
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.8,
+          "menu": 0.04999999999999999,
+          "map": 0.04999999999999999,
+          "rewards": 0.04999999999999999,
+          "uncertain": 0.04999999999999999
+        },
+        "confidence": 0.7500000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.9,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.024999999999999994,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1ee6ba8d218c8bbbb96e6327166ddfb2c00bc91b407c5716191216a5ea5efacd": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.024999999999999994,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.9,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.01999999999999999,
+          "menu": 0.01999999999999999,
+          "map": 0.92,
+          "rewards": 0.01999999999999999,
+          "uncertain": 0.01999999999999999
+        },
+        "confidence": 0.8999999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.03,
+          "menu": 0.03,
+          "map": 0.88,
+          "rewards": 0.03,
+          "uncertain": 0.03
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "24138f01194a802b182442c19660c8f3a6bbf0af1bd1113ef6c2d1a0fa1960b6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "menu",
+        "probabilities": {
+          "combat": 0.035,
+          "menu": 0.86,
+          "map": 0.035,
+          "rewards": 0.035,
+          "uncertain": 0.035
+        },
+        "confidence": 0.8249999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.9,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.024999999999999994,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.92,
+          "menu": 0.01999999999999999,
+          "map": 0.01999999999999999,
+          "rewards": 0.01999999999999999,
+          "uncertain": 0.01999999999999999
+        },
+        "confidence": 0.8999999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2a016b06c09b20fefdc060604a9f27fe0d060c50127adfea14fedc4df1c31797": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.9,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.024999999999999994,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.9,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.024999999999999994,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "combat": 0.07999999999999999,
+          "menu": 0.07999999999999999,
+          "map": 0.07999999999999999,
+          "rewards": 0.07999999999999999,
+          "uncertain": 0.68
+        },
+        "confidence": 0.6,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "372a5ed9c5e1eacd9d6e1e24b66e8a549832f0a83b6ca8e567bdcdcf21322e8e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.91,
+          "menu": 0.022499999999999992,
+          "map": 0.022499999999999992,
+          "rewards": 0.022499999999999992,
+          "uncertain": 0.022499999999999992
+        },
+        "confidence": 0.8875,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.89,
+          "menu": 0.027499999999999997,
+          "map": 0.027499999999999997,
+          "rewards": 0.027499999999999997,
+          "uncertain": 0.027499999999999997
+        },
+        "confidence": 0.8624999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.015000000000000013,
+          "menu": 0.015000000000000013,
+          "map": 0.015000000000000013,
+          "rewards": 0.94,
+          "uncertain": 0.015000000000000013
+        },
+        "confidence": 0.9249999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "38bc861a66ab2cc529608551b829edddd3dac94ca887367e52070f8f7e08056e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.027499999999999997,
+          "menu": 0.027499999999999997,
+          "map": 0.027499999999999997,
+          "rewards": 0.89,
+          "uncertain": 0.027499999999999997
+        },
+        "confidence": 0.8624999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.03,
+          "menu": 0.03,
+          "map": 0.03,
+          "rewards": 0.88,
+          "uncertain": 0.03
+        },
+        "confidence": 0.8499999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.017499999999999988,
+          "menu": 0.017499999999999988,
+          "map": 0.93,
+          "rewards": 0.017499999999999988,
+          "uncertain": 0.017499999999999988
+        },
+        "confidence": 0.9125,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3bcecc95d7deb476149cc3fc934d76376543df96e5fb6dd162334aa7aaff0434": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "menu",
+        "probabilities": {
+          "combat": 0.04000000000000001,
+          "menu": 0.84,
+          "map": 0.04000000000000001,
+          "rewards": 0.04000000000000001,
+          "uncertain": 0.04000000000000001
+        },
+        "confidence": 0.7999999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "menu",
+        "probabilities": {
+          "combat": 0.035,
+          "menu": 0.86,
+          "map": 0.035,
+          "rewards": 0.035,
+          "uncertain": 0.035
+        },
+        "confidence": 0.8249999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.0875,
+          "menu": 0.0875,
+          "map": 0.0875,
+          "rewards": 0.65,
+          "uncertain": 0.0875
+        },
+        "confidence": 0.5625,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "51e0a3235c95ea6d8291fee99e646f08f8162e630fd7b418b9d64552b417b8f1": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.93,
+          "menu": 0.017499999999999988,
+          "map": 0.017499999999999988,
+          "rewards": 0.017499999999999988,
+          "uncertain": 0.017499999999999988
+        },
+        "confidence": 0.9125,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.91,
+          "menu": 0.022499999999999992,
+          "map": 0.022499999999999992,
+          "rewards": 0.022499999999999992,
+          "uncertain": 0.022499999999999992
+        },
+        "confidence": 0.8875,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.92,
+          "menu": 0.01999999999999999,
+          "map": 0.01999999999999999,
+          "rewards": 0.01999999999999999,
+          "uncertain": 0.01999999999999999
+        },
+        "confidence": 0.8999999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "540984ac28d9002e8d531070721a28cb7c2e71cb21d8ab7ac1a661c9cde1dcca": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.9,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.024999999999999994,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.1,
+          "menu": 0.1,
+          "map": 0.1,
+          "rewards": 0.6,
+          "uncertain": 0.1
+        },
+        "confidence": 0.49999999999999994,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.095,
+          "menu": 0.095,
+          "map": 0.095,
+          "rewards": 0.62,
+          "uncertain": 0.095
+        },
+        "confidence": 0.5249999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "69d2e38a10a213e0db8c5f2eb9f329bd160cfa6c444f4af06f4c482edb4b7c47": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.024999999999999994,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.9,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.022499999999999992,
+          "menu": 0.022499999999999992,
+          "map": 0.022499999999999992,
+          "rewards": 0.91,
+          "uncertain": 0.022499999999999992
+        },
+        "confidence": 0.8875,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.027499999999999997,
+          "menu": 0.027499999999999997,
+          "map": 0.027499999999999997,
+          "rewards": 0.89,
+          "uncertain": 0.027499999999999997
+        },
+        "confidence": 0.8624999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6fe922fb0a955877e0dd2130b3c220b4a24444a0a93c6e0d113eec824af22f9c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.92,
+          "menu": 0.01999999999999999,
+          "map": 0.01999999999999999,
+          "rewards": 0.01999999999999999,
+          "uncertain": 0.01999999999999999
+        },
+        "confidence": 0.8999999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "menu",
+        "probabilities": {
+          "combat": 0.035,
+          "menu": 0.86,
+          "map": 0.035,
+          "rewards": 0.035,
+          "uncertain": 0.035
+        },
+        "confidence": 0.8249999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "menu",
+        "probabilities": {
+          "combat": 0.0325,
+          "menu": 0.87,
+          "map": 0.0325,
+          "rewards": 0.0325,
+          "uncertain": 0.0325
+        },
+        "confidence": 0.8374999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7bfc9247a42e50ac7ba3636b86d2ae672c63a79b28c0ad16bceec1d7287d9bba": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.92,
+          "menu": 0.01999999999999999,
+          "map": 0.01999999999999999,
+          "rewards": 0.01999999999999999,
+          "uncertain": 0.01999999999999999
+        },
+        "confidence": 0.8999999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.91,
+          "menu": 0.022499999999999992,
+          "map": 0.022499999999999992,
+          "rewards": 0.022499999999999992,
+          "uncertain": 0.022499999999999992
+        },
+        "confidence": 0.8875,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.024999999999999994,
+          "menu": 0.024999999999999994,
+          "map": 0.9,
+          "rewards": 0.024999999999999994,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7dc971b3ad75973918d36ff116cb21469e1bb9f7d0a40fa7543ef260d81a1879": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.022499999999999992,
+          "menu": 0.022499999999999992,
+          "map": 0.91,
+          "rewards": 0.022499999999999992,
+          "uncertain": 0.022499999999999992
+        },
+        "confidence": 0.8875,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "menu",
+        "probabilities": {
+          "combat": 0.04000000000000001,
+          "menu": 0.84,
+          "map": 0.04000000000000001,
+          "rewards": 0.04000000000000001,
+          "uncertain": 0.04000000000000001
+        },
+        "confidence": 0.7999999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "menu",
+        "probabilities": {
+          "combat": 0.035,
+          "menu": 0.86,
+          "map": 0.035,
+          "rewards": 0.035,
+          "uncertain": 0.035
+        },
+        "confidence": 0.8249999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8c65d3cfae7c96484864d87ad628e96908b2301494392f2af03d8c208fbe150a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.9,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.024999999999999994,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.017499999999999988,
+          "menu": 0.017499999999999988,
+          "map": 0.017499999999999988,
+          "rewards": 0.93,
+          "uncertain": 0.017499999999999988
+        },
+        "confidence": 0.9125,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.022499999999999992,
+          "menu": 0.022499999999999992,
+          "map": 0.022499999999999992,
+          "rewards": 0.91,
+          "uncertain": 0.022499999999999992
+        },
+        "confidence": 0.8875,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "91f5ad0dde29470d9b25ae206355f23c17e517f517029e2616b66bac379f8808": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.015000000000000013,
+          "menu": 0.015000000000000013,
+          "map": 0.94,
+          "rewards": 0.015000000000000013,
+          "uncertain": 0.015000000000000013
+        },
+        "confidence": 0.9249999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.017499999999999988,
+          "menu": 0.017499999999999988,
+          "map": 0.93,
+          "rewards": 0.017499999999999988,
+          "uncertain": 0.017499999999999988
+        },
+        "confidence": 0.9125,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.012500000000000011,
+          "menu": 0.012500000000000011,
+          "map": 0.95,
+          "rewards": 0.012500000000000011,
+          "uncertain": 0.012500000000000011
+        },
+        "confidence": 0.9375,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a587b0a86ad79068e9a73d61dd34f691957e21e8d931b71c23b51b3c93b592c9": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.9,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.024999999999999994,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "combat": 0.07500000000000001,
+          "menu": 0.07500000000000001,
+          "map": 0.07500000000000001,
+          "rewards": 0.07500000000000001,
+          "uncertain": 0.7
+        },
+        "confidence": 0.6249999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.01999999999999999,
+          "menu": 0.01999999999999999,
+          "map": 0.01999999999999999,
+          "rewards": 0.92,
+          "uncertain": 0.01999999999999999
+        },
+        "confidence": 0.8999999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a932482983b1aa62e25d5e4b6d2465cc30838166ac4aa41d0fc22ce2b74fc177": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "menu",
+        "probabilities": {
+          "combat": 0.037500000000000006,
+          "menu": 0.85,
+          "map": 0.037500000000000006,
+          "rewards": 0.037500000000000006,
+          "uncertain": 0.037500000000000006
+        },
+        "confidence": 0.8124999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "menu",
+        "probabilities": {
+          "combat": 0.04000000000000001,
+          "menu": 0.84,
+          "map": 0.04000000000000001,
+          "rewards": 0.04000000000000001,
+          "uncertain": 0.04000000000000001
+        },
+        "confidence": 0.7999999999999998,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.022499999999999992,
+          "menu": 0.022499999999999992,
+          "map": 0.91,
+          "rewards": 0.022499999999999992,
+          "uncertain": 0.022499999999999992
+        },
+        "confidence": 0.8875,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b9d407268a435768a7d51842e811eaa2bfb5fca104765c4d178ac3b925502bfa": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.92,
+          "menu": 0.01999999999999999,
+          "map": 0.01999999999999999,
+          "rewards": 0.01999999999999999,
+          "uncertain": 0.01999999999999999
+        },
+        "confidence": 0.8999999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.9,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.024999999999999994,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "combat": 0.08499999999999999,
+          "menu": 0.08499999999999999,
+          "map": 0.08499999999999999,
+          "rewards": 0.08499999999999999,
+          "uncertain": 0.66
+        },
+        "confidence": 0.575,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cd5a8ea1e33a9df4bee546ab7ba3f4933a4c5d9c1ba43fd60b2320726e4d3d3f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.87,
+          "menu": 0.0325,
+          "map": 0.0325,
+          "rewards": 0.0325,
+          "uncertain": 0.0325
+        },
+        "confidence": 0.8374999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.78,
+          "menu": 0.05499999999999999,
+          "map": 0.05499999999999999,
+          "rewards": 0.05499999999999999,
+          "uncertain": 0.05499999999999999
+        },
+        "confidence": 0.7250000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.89,
+          "menu": 0.027499999999999997,
+          "map": 0.027499999999999997,
+          "rewards": 0.027499999999999997,
+          "uncertain": 0.027499999999999997
+        },
+        "confidence": 0.8624999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d0944d81b865e9415d240ea87efc1a458d7c6002a551f6dc475344acd86c5bae": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.022499999999999992,
+          "menu": 0.022499999999999992,
+          "map": 0.91,
+          "rewards": 0.022499999999999992,
+          "uncertain": 0.022499999999999992
+        },
+        "confidence": 0.8875,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.024999999999999994,
+          "menu": 0.024999999999999994,
+          "map": 0.9,
+          "rewards": 0.024999999999999994,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.027499999999999997,
+          "menu": 0.027499999999999997,
+          "map": 0.027499999999999997,
+          "rewards": 0.89,
+          "uncertain": 0.027499999999999997
+        },
+        "confidence": 0.8624999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d439fb83448461ba799969502f7952eaa57d2d6179fc96095df50ef23817fcf7": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.017499999999999988,
+          "menu": 0.017499999999999988,
+          "map": 0.93,
+          "rewards": 0.017499999999999988,
+          "uncertain": 0.017499999999999988
+        },
+        "confidence": 0.9125,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.9,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.024999999999999994,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.92,
+          "menu": 0.01999999999999999,
+          "map": 0.01999999999999999,
+          "rewards": 0.01999999999999999,
+          "uncertain": 0.01999999999999999
+        },
+        "confidence": 0.8999999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d8347375f49b235fdb5644bdb4a3242777e78c493fd3d35adf37c198cd6eff72": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "map",
+        "probabilities": {
+          "combat": 0.01999999999999999,
+          "menu": 0.01999999999999999,
+          "map": 0.92,
+          "rewards": 0.01999999999999999,
+          "uncertain": 0.01999999999999999
+        },
+        "confidence": 0.8999999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.91,
+          "menu": 0.022499999999999992,
+          "map": 0.022499999999999992,
+          "rewards": 0.022499999999999992,
+          "uncertain": 0.022499999999999992
+        },
+        "confidence": 0.8875,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.9,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.024999999999999994,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d8d68e22020023ee280d737afe500e5721a5b2b96d5b4eedc288cacfebecd673": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "phase_0": {
+        "type": "choice",
+        "choice": "combat",
+        "probabilities": {
+          "combat": 0.91,
+          "menu": 0.022499999999999992,
+          "map": 0.022499999999999992,
+          "rewards": 0.022499999999999992,
+          "uncertain": 0.022499999999999992
+        },
+        "confidence": 0.8875,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_1": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "combat": 0.07,
+          "menu": 0.07,
+          "map": 0.07,
+          "rewards": 0.07,
+          "uncertain": 0.72
+        },
+        "confidence": 0.65,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "phase_2": {
+        "type": "choice",
+        "choice": "rewards",
+        "probabilities": {
+          "combat": 0.024999999999999994,
+          "menu": 0.024999999999999994,
+          "map": 0.024999999999999994,
+          "rewards": 0.9,
+          "uncertain": 0.024999999999999994
+        },
+        "confidence": 0.8749999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}
