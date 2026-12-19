@@ -2035,7 +2035,7 @@ def _box_blur_rows(image: Image.Image, radius: int) -> Image.Image:
     with the row's first and last pixels repeated past its ends. Pillow's own integer image
     arithmetic does it in C where Pillow has ``ImageMath.lambda_eval`` (10.3 and later); the
     pure-Python version gives the same bytes elsewhere (a test compares the two)."""
-    if getattr(ImageMath, "lambda_eval", None) is None:  # pragma: no cover - Pillow before 10.3
+    if getattr(ImageMath, "lambda_eval", None) is None:  # Pillow before 10.3
         return _box_blur_rows_python(image, radius)
     return _box_blur_rows_pillow(image, radius)
 
@@ -2195,13 +2195,21 @@ def encode_png(image: Image.Image) -> bytes:
     """
     if image.mode != "RGB":
         image = image.convert("RGB")
-    data = _deflate_png(image)
+    key = _png_cache_key(image)
+    cached = _DEFLATED.get(key) if key is not None else None
+    data = cached if cached is not None else _save_png(image)
+    # Every call validates the bytes it returns, a remembered hit included. A miss is remembered
+    # only after both checks pass, so a rejected encoding is never admitted to the cache.
     _check_png(data)
     # The API's size limits (280 to 1568 pixels a side, the area range): checked on the exact
     # bytes that would be written, so a rejected image never reaches the disk.
     validate_image_asset(
         {"type": "image", "format": "png", "data_base64": base64.b64encode(data).decode("ascii")}
     )
+    if key is not None and cached is None:
+        if len(_DEFLATED) >= _DEFLATED_MAX:
+            del _DEFLATED[next(iter(_DEFLATED))]
+        _DEFLATED[key] = data
     return data
 
 
@@ -2210,29 +2218,33 @@ def encode_png(image: Image.Image) -> bytes:
 # than once (to check that two pictures differ, then to write it). The encoder is deterministic, so
 # a picture with the same size and pixels under the same settings gets the bytes it got before;
 # only the deflate step is skipped, and encode_png still checks the chunks and the API limits on
-# every call. Bounded, oldest first out, so a long run cannot grow it without limit.
+# every call, a remembered hit included. Bytes enter only after those checks pass. Bounded,
+# oldest first out, so a long run cannot grow it without limit.
 _DEFLATED: dict[tuple[Any, ...], bytes] = {}
 _DEFLATED_MAX = 64
 
 
-def _deflate_png(image: Image.Image) -> bytes:
-    raw = image.tobytes()
-    key = (
+def _png_cache_key(image: Image.Image) -> tuple[Any, ...] | None:
+    """The cache key of ``image``, or None for an image that is never looked up or stored."""
+    if image.info:
+        # Pillow can serialize ``image.info`` into extra chunks (an ICC profile writes an iCCP
+        # chunk, for example), so the pixels alone do not determine the bytes. Such an image is
+        # encoded fresh, never looked up and never stored: its bytes cannot answer for clean
+        # pixels, and a clean entry cannot hide the stray chunks that encode_png must reject.
+        return None
+    return (
         image.size,
-        hashlib.sha256(raw).digest(),
+        hashlib.sha256(image.tobytes()).digest(),
         tuple(sorted(_PNG_SAVE.items())),
         PIL.__version__,
         features.version("zlib"),
     )
-    data = _DEFLATED.get(key)
-    if data is None:
-        buffer = io.BytesIO()
-        image.save(buffer, "PNG", **_PNG_SAVE)
-        data = buffer.getvalue()
-        if len(_DEFLATED) >= _DEFLATED_MAX:
-            del _DEFLATED[next(iter(_DEFLATED))]
-        _DEFLATED[key] = data
-    return data
+
+
+def _save_png(image: Image.Image) -> bytes:
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", **_PNG_SAVE)
+    return buffer.getvalue()
 
 
 def _pixels(data: bytes) -> tuple[tuple[int, int], bytes]:
