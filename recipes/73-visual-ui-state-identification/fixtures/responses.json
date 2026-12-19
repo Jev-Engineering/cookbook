@@ -1,0 +1,839 @@
+{
+  "0000982d30b639fe3449ec57acbc125b126f2cec9ff6c2f2571648557fe69bec": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "selected": 0.011363636363636364,
+          "disabled": 0.011363636363636364,
+          "active": 0.011363636363636364,
+          "hovered": 0.29545454545454547,
+          "error": 0.011363636363636364,
+          "unknown": 0.6590909090909091
+        },
+        "confidence": 0.5909090909090909,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "0452e5b585715190589436ed675ab47bab3e3652ef8d51bbcca3c9a045a41e58": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "hovered",
+        "probabilities": {
+          "selected": 0.011111111111111112,
+          "disabled": 0.011111111111111112,
+          "active": 0.2222222222222222,
+          "hovered": 0.7333333333333333,
+          "error": 0.011111111111111112,
+          "unknown": 0.011111111111111112
+        },
+        "confidence": 0.6799999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "05c9fdcfc61aca20e850d9ad2682c2f9a1460f8a53dccdee1e211e3d698068f6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "selected",
+        "probabilities": {
+          "selected": 0.8979591836734694,
+          "disabled": 0.01020408163265306,
+          "active": 0.061224489795918366,
+          "hovered": 0.01020408163265306,
+          "error": 0.01020408163265306,
+          "unknown": 0.01020408163265306
+        },
+        "confidence": 0.8775510204081632,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "05fbca32ddd1076d69ec8ad74855b2eaf434935cd1b6842f654e7a719190430e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "active",
+        "probabilities": {
+          "selected": 0.011111111111111112,
+          "disabled": 0.011111111111111112,
+          "active": 0.5111111111111111,
+          "hovered": 0.011111111111111112,
+          "error": 0.011111111111111112,
+          "unknown": 0.4444444444444444
+        },
+        "confidence": 0.41333333333333333,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "09266a821cb1e0385e6c56028f0d62449e955650841143a87b4408d6a37a4006": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "hovered",
+        "probabilities": {
+          "selected": 0.010869565217391304,
+          "disabled": 0.010869565217391304,
+          "active": 0.1956521739130435,
+          "hovered": 0.7608695652173914,
+          "error": 0.010869565217391304,
+          "unknown": 0.010869565217391304
+        },
+        "confidence": 0.7130434782608697,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3d8b2e2068dd0a4f099a9d437fef855c425e03a9c14c93559f89cbae86eaca2b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "selected",
+        "probabilities": {
+          "selected": 0.8043478260869565,
+          "disabled": 0.010869565217391304,
+          "active": 0.15217391304347827,
+          "hovered": 0.010869565217391304,
+          "error": 0.010869565217391304,
+          "unknown": 0.010869565217391304
+        },
+        "confidence": 0.7652173913043478,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3fb4cf05aad8a6b738cf070ea25b37e4862b983ca9bd69b7c09093a0f34ec99a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "error",
+        "probabilities": {
+          "selected": 0.011363636363636364,
+          "disabled": 0.011363636363636364,
+          "active": 0.011363636363636364,
+          "hovered": 0.011363636363636364,
+          "error": 0.5,
+          "unknown": 0.45454545454545453
+        },
+        "confidence": 0.4,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "424b043d9198d32efcac4643475c4e37074c1c25bb83b53d60fe554606a0a543": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "active",
+        "probabilities": {
+          "selected": 0.011111111111111112,
+          "disabled": 0.011111111111111112,
+          "active": 0.5777777777777777,
+          "hovered": 0.011111111111111112,
+          "error": 0.011111111111111112,
+          "unknown": 0.37777777777777777
+        },
+        "confidence": 0.4933333333333333,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "4834d6ef54818b8f3e03fa08fbbc70ca1525419c2045e3340646bd29aa75de90": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "error",
+        "probabilities": {
+          "selected": 0.011111111111111112,
+          "disabled": 0.011111111111111112,
+          "active": 0.011111111111111112,
+          "hovered": 0.011111111111111112,
+          "error": 0.7111111111111111,
+          "unknown": 0.24444444444444444
+        },
+        "confidence": 0.6533333333333334,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "492aa4fc7f3d9f68620b8b974f476fe3343f68d6fa02aa0a4b76cc82e89ec22e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "selected",
+        "probabilities": {
+          "selected": 0.8913043478260869,
+          "disabled": 0.010869565217391304,
+          "active": 0.06521739130434782,
+          "hovered": 0.010869565217391304,
+          "error": 0.010869565217391304,
+          "unknown": 0.010869565217391304
+        },
+        "confidence": 0.8695652173913043,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "53ca4ac851b21d2cdf52d354e05c30c087a08a7d9cc92757cedbb31a472e4625": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "selected": 0.011363636363636364,
+          "disabled": 0.011363636363636364,
+          "active": 0.011363636363636364,
+          "hovered": 0.011363636363636364,
+          "error": 0.4090909090909091,
+          "unknown": 0.5454545454545454
+        },
+        "confidence": 0.45454545454545453,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "57a31c71ea850cba278cc88fc5bb81de4dd14f60de2e825e7d8ff8f98402ece6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "error",
+        "probabilities": {
+          "selected": 0.010869565217391304,
+          "disabled": 0.010869565217391304,
+          "active": 0.010869565217391304,
+          "hovered": 0.010869565217391304,
+          "error": 0.7608695652173914,
+          "unknown": 0.1956521739130435
+        },
+        "confidence": 0.7130434782608697,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5e841dac911d6e645ff81d686586f2df327259ad9531be11f0984b086e11de2b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "error",
+        "probabilities": {
+          "selected": 0.010869565217391304,
+          "disabled": 0.010869565217391304,
+          "active": 0.010869565217391304,
+          "hovered": 0.010869565217391304,
+          "error": 0.8695652173913043,
+          "unknown": 0.08695652173913043
+        },
+        "confidence": 0.8434782608695652,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "614fd0030a1381b09edd7c3e66680e2b53a515b1011e94adbbe565a7e8c75810": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "error",
+        "probabilities": {
+          "selected": 0.010526315789473684,
+          "disabled": 0.010526315789473684,
+          "active": 0.010526315789473684,
+          "hovered": 0.010526315789473684,
+          "error": 0.8947368421052632,
+          "unknown": 0.06315789473684211
+        },
+        "confidence": 0.8736842105263158,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "67a611cb67a15d19edad3cec506b530c17892b07eae3c0724842f8fc28b654a5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "selected",
+        "probabilities": {
+          "selected": 0.8695652173913043,
+          "disabled": 0.010869565217391304,
+          "active": 0.08695652173913043,
+          "hovered": 0.010869565217391304,
+          "error": 0.010869565217391304,
+          "unknown": 0.010869565217391304
+        },
+        "confidence": 0.8434782608695652,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "699828635d770fcf20aa45e82540466be14a258abcd4dfd21a7bf92d6e2d6e70": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "active",
+        "probabilities": {
+          "selected": 0.010869565217391304,
+          "disabled": 0.010869565217391304,
+          "active": 0.6304347826086957,
+          "hovered": 0.32608695652173914,
+          "error": 0.010869565217391304,
+          "unknown": 0.010869565217391304
+        },
+        "confidence": 0.5565217391304348,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6dc93efdd7ecb123068cdc9494c70a8446d3f40a7698f8bf468d56aaec4dd5c3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "hovered",
+        "probabilities": {
+          "selected": 0.011111111111111112,
+          "disabled": 0.011111111111111112,
+          "active": 0.4444444444444444,
+          "hovered": 0.5111111111111111,
+          "error": 0.011111111111111112,
+          "unknown": 0.011111111111111112
+        },
+        "confidence": 0.41333333333333333,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "819b9c9535e45e72ed6cbbec56e0f56ff4e186ce88c9e0977eb60aca31fbfdd3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "error",
+        "probabilities": {
+          "selected": 0.011363636363636364,
+          "disabled": 0.011363636363636364,
+          "active": 0.011363636363636364,
+          "hovered": 0.011363636363636364,
+          "error": 0.8181818181818182,
+          "unknown": 0.13636363636363635
+        },
+        "confidence": 0.7818181818181819,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "95c89914631717c2bfee67eb0b652171decf84dc7a5b6710ff77501ac38b68f1": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "disabled",
+        "probabilities": {
+          "selected": 0.010638297872340425,
+          "disabled": 0.8936170212765957,
+          "active": 0.010638297872340425,
+          "hovered": 0.010638297872340425,
+          "error": 0.010638297872340425,
+          "unknown": 0.06382978723404255
+        },
+        "confidence": 0.8723404255319148,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a5b71c93045432988a425dfc22a3dbd62bf52fc62e6f9e8d337ffea1ca4d9701": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "selected",
+        "probabilities": {
+          "selected": 0.9148936170212766,
+          "disabled": 0.010638297872340425,
+          "active": 0.010638297872340425,
+          "hovered": 0.0425531914893617,
+          "error": 0.010638297872340425,
+          "unknown": 0.010638297872340425
+        },
+        "confidence": 0.8978723404255319,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ae09e55ef74c9d30aec3279e73fffe997ee64e31d69c1722fcb99a0e47fc2659": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "hovered",
+        "probabilities": {
+          "selected": 0.010869565217391304,
+          "disabled": 0.010869565217391304,
+          "active": 0.21739130434782608,
+          "hovered": 0.7391304347826086,
+          "error": 0.010869565217391304,
+          "unknown": 0.010869565217391304
+        },
+        "confidence": 0.6869565217391304,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b9d66f799f0733597440cb6c846b9f21e377a2f2315710551234c891d235856c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "active",
+        "probabilities": {
+          "selected": 0.010638297872340425,
+          "disabled": 0.010638297872340425,
+          "active": 0.5957446808510638,
+          "hovered": 0.3617021276595745,
+          "error": 0.010638297872340425,
+          "unknown": 0.010638297872340425
+        },
+        "confidence": 0.5148936170212766,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "bfdc1bc08a4322402455e66e10f7aa0d0b74d89025e6f769d21bb8ab85e53055": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "hovered",
+        "probabilities": {
+          "selected": 0.010869565217391304,
+          "disabled": 0.010869565217391304,
+          "active": 0.2826086956521739,
+          "hovered": 0.6739130434782609,
+          "error": 0.010869565217391304,
+          "unknown": 0.010869565217391304
+        },
+        "confidence": 0.6086956521739131,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c64dd459d94eca5322c60d02ec0a88bd9701084d33d5ae68dc8861b0ac2a2208": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "hovered",
+        "probabilities": {
+          "selected": 0.010638297872340425,
+          "disabled": 0.010638297872340425,
+          "active": 0.44680851063829785,
+          "hovered": 0.5106382978723404,
+          "error": 0.010638297872340425,
+          "unknown": 0.010638297872340425
+        },
+        "confidence": 0.4127659574468085,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ccf824ad108787b88b9999675415c3fc49e38f78227cd6e2ad667fea1d8463b0": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "disabled",
+        "probabilities": {
+          "selected": 0.011363636363636364,
+          "disabled": 0.8636363636363636,
+          "active": 0.011363636363636364,
+          "hovered": 0.011363636363636364,
+          "error": 0.011363636363636364,
+          "unknown": 0.09090909090909091
+        },
+        "confidence": 0.8363636363636364,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d9f91208a20277099ae2372e27594b997b93da54e8e4c6b80b61152fa34ed0b5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "disabled",
+        "probabilities": {
+          "selected": 0.011111111111111112,
+          "disabled": 0.8,
+          "active": 0.011111111111111112,
+          "hovered": 0.011111111111111112,
+          "error": 0.011111111111111112,
+          "unknown": 0.15555555555555556
+        },
+        "confidence": 0.76,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ee4b464e75579d1d7aa3f53c4bfe60967375e041479987d4c011d355bf5a418f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "selected": 0.011363636363636364,
+          "disabled": 0.011363636363636364,
+          "active": 0.011363636363636364,
+          "hovered": 0.25,
+          "error": 0.011363636363636364,
+          "unknown": 0.7045454545454546
+        },
+        "confidence": 0.6454545454545455,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f1def2d4ee0300b7df95fe0ff5b7ec755e06f46ba96cdd1fd747bd4ef73005d6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "disabled",
+        "probabilities": {
+          "selected": 0.011363636363636364,
+          "disabled": 0.8863636363636364,
+          "active": 0.011363636363636364,
+          "hovered": 0.06818181818181818,
+          "error": 0.011363636363636364,
+          "unknown": 0.011363636363636364
+        },
+        "confidence": 0.8636363636363636,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f52c86423b9bb5e5771deb03965747df65c6f63dcb80091d80adde3ffa621c9d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "active",
+        "probabilities": {
+          "selected": 0.010638297872340425,
+          "disabled": 0.010638297872340425,
+          "active": 0.6382978723404256,
+          "hovered": 0.3191489361702128,
+          "error": 0.010638297872340425,
+          "unknown": 0.010638297872340425
+        },
+        "confidence": 0.5659574468085107,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "fa7b13a150990821118ca2bb604c0c7b438c77194933da7fa3ab8cbda69b1b51": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "hovered",
+        "probabilities": {
+          "selected": 0.010638297872340425,
+          "disabled": 0.010638297872340425,
+          "active": 0.425531914893617,
+          "hovered": 0.5319148936170213,
+          "error": 0.010638297872340425,
+          "unknown": 0.010638297872340425
+        },
+        "confidence": 0.43829787234042555,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "fe2ab9bf7c50dd138b53c600172ae486629edcfa5b90136bd79fa5b5ab429d86": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "state": {
+        "type": "choice",
+        "choice": "hovered",
+        "probabilities": {
+          "selected": 0.010869565217391304,
+          "disabled": 0.010869565217391304,
+          "active": 0.15217391304347827,
+          "hovered": 0.8043478260869565,
+          "error": 0.010869565217391304,
+          "unknown": 0.010869565217391304
+        },
+        "confidence": 0.7652173913043478,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}

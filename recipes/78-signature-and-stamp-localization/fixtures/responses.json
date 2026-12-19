@@ -1,0 +1,1010 @@
+{
+  "029a1e1c92cbb7667bdce57617ad2f092d6f304c002f025d8e19f6c2e1d92741": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.7421875,
+          "bottom": 0.8203125,
+          "left": 0.5520833333333334,
+          "right": 0.921875
+        },
+        "confidence": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "15cecea41f257b7b4f251be638606e524d9b24b037e86e7f1f68d86da9ed1dd2": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.583984375,
+          "bottom": 0.63671875,
+          "left": 0.09635416666666667,
+          "right": 0.390625
+        },
+        "confidence": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "195467e893440e1e43e5b912cb95270629ef25c5be7224bafb4dd57e648f5b05": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.40234375,
+          "bottom": 0.51171875,
+          "left": 0.5729166666666666,
+          "right": 0.9270833333333334
+        },
+        "confidence": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1f211fae8483971b08bfe27defad6ad75d4ea7ff92f5da15ecd4f5d653347e1f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.583984375,
+          "bottom": 0.62890625,
+          "left": 0.578125,
+          "right": 0.8932291666666666
+        },
+        "confidence": 0.8,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "25d6faa89a4a8e7631d99bef3bf2ab04dd1c0a202052513c8baf5d7f3930b8f5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.96,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.40625,
+          "bottom": 0.505859375,
+          "left": 0.7682291666666666,
+          "right": 0.9947916666666666
+        },
+        "confidence": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2e57095a5cc6fe7caf50ab147f4507a0f2f642a547e4cda5b48c83b1cafb843d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.759765625,
+          "bottom": 0.8125,
+          "left": 0.09635416666666667,
+          "right": 0.390625
+        },
+        "confidence": null,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2f17b4f9b297501ed9af466dcebc448a053d7be72b013e79909e73f0a5978ec9": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.82421875,
+          "bottom": 0.923828125,
+          "left": 0.5807291666666666,
+          "right": 0.921875
+        },
+        "confidence": 0.96,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "44f0ebd6491636ff6fba48cd0de649f3fb24ada7dc55c1807589f80b79eb7975": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.56640625,
+          "bottom": 0.64453125,
+          "left": 0.07291666666666667,
+          "right": 0.4427083333333333
+        },
+        "confidence": 0.96,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "579fb8614f90aef1d0846ea8ad65fc8cd3b228d8e10d564f57edb74c7534743f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.40625,
+          "bottom": 0.505859375,
+          "left": 0.5807291666666666,
+          "right": 0.921875
+        },
+        "confidence": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5811592f6e5af6e7e785f3bc00de2555923507b05667eeb9690107d1f2ffba6e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.96,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.40234375,
+          "bottom": 0.51171875,
+          "left": 0.7604166666666666,
+          "right": 1.0
+        },
+        "confidence": null,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5e3828c8305e8c5ea0f2b27c28c2ea095290bf579de30b7a72a7d2afa78eec91": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.759765625,
+          "bottom": 0.8046875,
+          "left": 0.09895833333333333,
+          "right": 0.4140625
+        },
+        "confidence": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5e8e8b79da576e41968ca32582a26b2f4a6659b1fc03441ed930eecafbe51551": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.587890625,
+          "bottom": 0.619140625,
+          "left": 0.5729166666666666,
+          "right": 0.90625
+        },
+        "confidence": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5f347a21b323360eee55ba52c6154538468a547b46ecca70aff721fae925f200": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.40234375,
+          "bottom": 0.51171875,
+          "left": 0.10416666666666667,
+          "right": 0.4583333333333333
+        },
+        "confidence": 0.82,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6cc78877043cfb72f4f6c228fb804271ccd772cf69fd8e5abf58970ad06a4d03": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.62,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.8203125,
+          "bottom": 0.9296875,
+          "left": 0.5729166666666666,
+          "right": 0.9270833333333334
+        },
+        "confidence": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "71faadc42b9c53fdf3719fb81fd2e8c8a2532486709bce098ec06ccf70856f7e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.56640625,
+          "bottom": 0.64453125,
+          "left": 0.07291666666666667,
+          "right": 0.4427083333333333
+        },
+        "confidence": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "95a112948e150afb6979dec95f21425a9dc3ec5abc2d22095bfb11ce790aebef": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.759765625,
+          "bottom": 0.806640625,
+          "left": 0.0,
+          "right": 0.2630208333333333
+        },
+        "confidence": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "95e90e92e10981808303fcc48f0ccbc1b50f380324795c44adfa7604e4bc2910": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.7421875,
+          "bottom": 0.8203125,
+          "left": 0.5520833333333334,
+          "right": 0.921875
+        },
+        "confidence": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a21bbae7848f90876fcda1094e725390e754c7019a21612b1bdb829918315298": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.5859375,
+          "bottom": 0.68359375,
+          "left": 0.5989583333333334,
+          "right": 0.9375
+        },
+        "confidence": 0.96,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "aa63fd465a7fd921fd81075b726df0e9a9041fc52c3cebef27e6ac8e522432c8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.40234375,
+          "bottom": 0.51171875,
+          "left": 0.10416666666666667,
+          "right": 0.4583333333333333
+        },
+        "confidence": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d1a7055382387798db93f6a7a26af3213b69aa97c73f1c91fa8af71a3ce65465": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.755859375,
+          "bottom": 0.810546875,
+          "left": 0.09114583333333333,
+          "right": 0.4192708333333333
+        },
+        "confidence": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "dd69ff402cef036fe6f3779ab97013d16a6e0ad5919cb2c7982e6a4656873f0e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.8203125,
+          "bottom": 0.9296875,
+          "left": 0.5729166666666666,
+          "right": 0.9270833333333334
+        },
+        "confidence": 0.99,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "df97517a5950e662f4c3b681d35aedc09f99d8c6dd94be4cc86495f99ccae5bd": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.03,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.40234375,
+          "bottom": 0.51171875,
+          "left": 0.5729166666666666,
+          "right": 0.9270833333333334
+        },
+        "confidence": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "edb4f246668fa890cff5c90390481c9fa10c7fa18c8cfb0327b3baf1f674963d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.763671875,
+          "bottom": 0.806640625,
+          "left": 0.10416666666666667,
+          "right": 0.3854166666666667
+        },
+        "confidence": 0.98,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f125742a2c8be9f1fc812da65ee2e3f5df225d80ef992cf05a35cc4253e20a82": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "mark_box": {
+        "type": "box",
+        "box": {
+          "top": 0.82421875,
+          "bottom": 0.923828125,
+          "left": 0.5807291666666666,
+          "right": 0.921875
+        },
+        "confidence": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}

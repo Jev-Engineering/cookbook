@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "sites": {"helpers.submit_reviews": 1},
+  "not_side_effects": {
+    "Ledger": "Counts bounded requests and scored configurations in an in-memory study ledger; writes to no queue, log, store or simulator.",
+    "Holdout": "Keeps the frozen snapshot and one-shot access state in memory; submit_reviews separately owns all simulated queue writes."
+  }
+}
