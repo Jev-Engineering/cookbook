@@ -36,19 +36,22 @@ of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
 and always runs offline. Never put a key in a notebook or a fixture.
 
-The notebook makes one request per `validation` or `test` (agent, subtask) pair; it caches each
-answer by example id and uses the `demo` rows for illustration only.
+The notebook asks Jev about each `validation` or `test` (agent, subtask) pair and each
+`d2-cache-migration` demo pair, and caches every answer by example id. The `demo` rows are
+illustration only and never scored.
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **72** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=72` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **76** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=76` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
 <!-- request-budget:end -->
 
 ## What was and was not measured
 
 - **Mode:** synthetic (offline replay of hand-written answers). Not measured live.
 - **Model, capture date:** not applicable while every answer is synthetic.
-- **N:** 36 validation and 36 test (agent, subtask) pairs are scored (72 total). The 2 `demo`
-  pairs illustrate a subtask for which no agent holds the required skill. The task-level
+- **N:** 36 validation and 36 test (agent, subtask) pairs are scored (72 total). The 2
+  `d1-security-review` demo pairs illustrate a subtask for which no agent holds the required
+  skill, and the 4 `d2-cache-migration` demo pairs show the confidence gate sending a subtask to
+  [review](../../docs/glossary.md#review); no demo pair is scored. The task-level
   "assignment quality against gold" figures in the notebook are over a different, smaller
   count: 6 validation subtasks and 6 test subtasks (one unit per subtask, not per pair).
 

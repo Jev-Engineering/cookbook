@@ -298,7 +298,21 @@ DEMO_SUBTASK = _subtask(
     "Review the new integration for a security vulnerability before it ships.",
 )
 
-_ALL_SUBTASKS = VALIDATION_SUBTASKS + TEST_SUBTASKS + (DEMO_SUBTASK,)
+# The gate demo subtask is one every code agent on the validation roster could take, but whose
+# need (moving a live cache onto new storage) nobody's track record shows directly. Its stored
+# answers are deliberately unsure, so the notebook can show the confidence gate sending a subtask
+# to review on a stored answer. It is a demo: never scored, never labelled, and never part of the
+# validation or test scenario, so it moves no threshold and no reported number.
+DEMO_GATE_SUBTASK = _subtask(
+    "d2-cache-migration",
+    "code",
+    1,
+    (),
+    "Move the session cache onto the new storage layer, keeping the old cache readable until "
+    "the switch is finished.",
+)
+
+_ALL_SUBTASKS = VALIDATION_SUBTASKS + TEST_SUBTASKS + (DEMO_SUBTASK, DEMO_GATE_SUBTASK)
 _SKILL_BY_SUBTASK = {s.id: s.required_skill for s in _ALL_SUBTASKS}
 
 
