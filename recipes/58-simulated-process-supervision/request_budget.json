@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "backends": {
+    "main": {
+      "requests": 24,
+      "fixtures": "fixtures/responses.json"
+    }
+  }
+}
