@@ -200,12 +200,12 @@ def test_effect_against_the_control_and_the_forgone_counts():
     assert t["gated_assigned"] == sum(i.gated.outcome == helpers.ASSIGNED for i in items)
     assert t["control_assigned"] == sum(i.control.outcome == helpers.ASSIGNED for i in items)
     # Every gold-correct change is either a direct deferral or a spillover, so the books close.
-    other = [i for i in items if i.kind in ("dependency", "agent", "newly", "other")]
+    non_direct = [i for i in items if i.kind in ("dependency", "agent", "newly", "other")]
     assert t["gated_ok"] - t["control_ok"] == t["other_net_ok"] - t["forgone_ok"]
     assert t["other_net_ok"] == sum(
         (i.gated.agent_id == _gold_agent(i.subtask) and i.gated.outcome == helpers.ASSIGNED)
         - (i.control.agent_id == _gold_agent(i.subtask))
-        for i in other
+        for i in non_direct
     )
 
 
@@ -233,13 +233,21 @@ def _counts():
                 c["forgone_ok"] += k_ok
                 c["forgone_bad"] += k.outcome == helpers.ASSIGNED and not k_ok
                 c["already_reviewed"] += k.outcome == helpers.REVIEW
-            elif (g.outcome, g.agent_id) != (k.outcome, k.agent_id):
-                c["other"] += 1
-                c["other_net_ok"] += g_ok - k_ok
-                if g.outcome == k.outcome == helpers.ASSIGNED:
+            elif (g.outcome, g.agent_id) != (k.outcome, k.agent_id) or (
+                g.outcome == k.outcome == helpers.REVIEW and g.reason != k.reason
+            ):
+                # "non_direct" is every change that is not a direct confidence review. The study
+                # calls only its leftover bucket "other", which is counted apart as "other" here.
+                c["non_direct"] += 1
+                c["non_direct_net_ok"] += g_ok - k_ok
+                if g.reason == helpers.DEPENDENCY_NOT_ASSIGNED:
+                    c["dependency"] += 1
+                elif g.outcome == k.outcome == helpers.ASSIGNED:
                     c["agent"] += 1
-                if g.outcome == helpers.ASSIGNED and k.outcome == helpers.REVIEW:
+                elif g.outcome == helpers.ASSIGNED and k.outcome == helpers.REVIEW:
                     c["newly"] += 1
+                else:
+                    c["other"] += 1
     return c, reasons
 
 
@@ -257,23 +265,34 @@ def test_the_study_totals_match_the_independent_counts_and_the_recorded_audit():
         "forgone_ok",
         "forgone_bad",
         "already_reviewed",
-        "other_net_ok",
     ):
         study_key = {"gate_assigned": "gated_assigned", "gate_ok": "gated_ok"}.get(key, key)
         assert t[study_key] == COUNTS[key], key
+    # The study's net figure covers every non-direct change, which the oracle names non_direct.
+    assert t["other_net_ok"] == COUNTS["non_direct_net_ok"]
     assert t["decisions"] == COUNTS["n"] and t["folds"] == COUNTS["folds"]
     assert t["kinds"]["agent"] == COUNTS["agent"]
     assert t["kinds"]["newly"] == COUNTS["newly"]
-    assert t["kinds"]["dependency"] == 0
+    assert t["kinds"]["dependency"] == COUNTS["dependency"] == 0
+    # The study's "other" is only the leftover bucket, never the aggregate of non-direct changes.
+    assert t["kinds"]["other"] == COUNTS["other"] == 0
+    non_direct_kinds = sum(t["kinds"][k] for k in study.OTHER_KINDS)
+    assert non_direct_kinds == COUNTS["non_direct"]
+    assert non_direct_kinds == (
+        COUNTS["dependency"] + COUNTS["agent"] + COUNTS["newly"] + COUNTS["other"]
+    )
     # The same figures as an independent bitmask audit of the stored answers.
     assert (COUNTS["folds"], COUNTS["n"]) == (62, 186)
     assert (COUNTS["control_assigned"], COUNTS["control_ok"]) == (155, 93)
     assert (COUNTS["gate_assigned"], COUNTS["gate_ok"]) == (146, 85)
     assert (COUNTS["direct"], COUNTS["forgone_ok"], COUNTS["forgone_bad"]) == (16, 15, 0)
     assert COUNTS["already_reviewed"] == 1
-    assert (COUNTS["agent"], COUNTS["newly"], COUNTS["other"]) == (7, 6, 13)
-    assert COUNTS["other_net_ok"] == 7
-    assert COUNTS["gate_ok"] - COUNTS["control_ok"] == COUNTS["other_net_ok"] - COUNTS["forgone_ok"]
+    assert (COUNTS["agent"], COUNTS["newly"], COUNTS["non_direct"]) == (7, 6, 13)
+    assert COUNTS["non_direct_net_ok"] == 7
+    assert (
+        COUNTS["gate_ok"] - COUNTS["control_ok"]
+        == COUNTS["non_direct_net_ok"] - COUNTS["forgone_ok"]
+    )
 
 
 def test_only_the_two_real_review_reasons_appear_and_no_dependency_review_does():
@@ -304,6 +323,48 @@ def test_the_dependency_path_is_classified_by_an_explicit_synthetic_control():
     assert study._kind(assigned, none_left) == "newly"
     assert study._kind(none_left, assigned) == "other"
     assert study._kind(assigned, assigned) == "same"
+
+
+def _synthetic_decision(outcome, reason, agent=None):
+    return SimpleNamespace(outcome=outcome, reason=reason, agent_id=agent)
+
+
+def test_reviews_with_the_same_outcome_and_agent_are_told_apart_by_their_reason():
+    review = helpers.REVIEW
+    dependency = _synthetic_decision(review, helpers.DEPENDENCY_NOT_ASSIGNED)
+    no_agent = _synthetic_decision(review, helpers.NO_ELIGIBLE_AGENT)
+    low_a = _synthetic_decision(review, helpers.BELOW_CONFIDENCE_THRESHOLD, "a")
+    held_a = _synthetic_decision(review, "held for a person", "a")
+    # Same outcome and agent, different reason: the reason change is classified, not hidden.
+    assert study._kind(dependency, no_agent) == "dependency"
+    assert study._kind(no_agent, dependency) == "other"
+    # A direct review is direct even when the control also reviews that same agent.
+    assert study._kind(low_a, held_a) == "direct"
+    # A reason that is not a confidence or dependency reason is a new "other" change.
+    assert study._kind(held_a, low_a) == "other"
+    assert study._kind(held_a, _synthetic_decision(review, "held again", "a")) == "other"
+    # Identical reviews, and assignments that differ only in wording, are still unchanged.
+    assert study._kind(no_agent, _synthetic_decision(review, helpers.NO_ELIGIBLE_AGENT)) == "same"
+    assert study._kind(low_a, _synthetic_decision(review, low_a.reason, "a")) == "same"
+    assert (
+        study._kind(
+            _synthetic_decision(helpers.ASSIGNED, "best eligible agent", "a"),
+            _synthetic_decision(helpers.ASSIGNED, "another wording", "a"),
+        )
+        == "same"
+    )
+
+
+def test_a_reason_change_is_counted_under_other_and_not_under_direct_or_same():
+    gated = _synthetic_decision(helpers.REVIEW, "held for a person", "a")
+    control = _synthetic_decision(helpers.REVIEW, helpers.NO_ELIGIBLE_AGENT, "a")
+    item = study.Item("s", gated, control, "a", study._kind(gated, control))
+    t = study.totals([study.Fold(("s",), 0, 0.0, (item,))])
+    assert item.kind == "other"
+    assert t["kinds"] == {"other": 1}
+    assert t["direct"] == 0
+    assert sum(t["kinds"][k] for k in study.OTHER_KINDS) == 1
+    assert t["other_net_ok"] == 0
 
 
 def test_other_changes_are_counted_apart_from_direct_ones():
@@ -396,7 +457,10 @@ def test_the_printed_table_group_heading_columns_and_rows_are_aligned(capsys):
     start = lines.index(study.GROUPS)
     assert lines[start + 1] == study.HEADER
     rows = lines[start + 2 : start + 2 + 62]
-    assert len(rows) == 62 and all(" | " in r or r.count("|") == 4 for r in rows)
+    assert len(rows) == 62
+    for r in rows:
+        assert r.count("|") == 4, r
+    assert "|" not in lines[start + 2 + 62]  # the 62 rows are all of them, then the legend
     table = [lines[start], lines[start + 1], *rows]
     bars = [i for i, ch in enumerate(study.HEADER) if ch == "|"]
     assert len(bars) == 4
@@ -409,11 +473,59 @@ def test_the_printed_table_group_heading_columns_and_rows_are_aligned(capsys):
     assert "low-confidence reviews" not in study.GROUPS
 
 
-def test_each_fold_gets_a_fresh_budget():
-    holdout = {"s2-api-implementation"}
-    assert study.run_fold(holdout, SCORES, GOLD) == study.run_fold(holdout, SCORES, GOLD)
+def test_each_fold_gets_a_fresh_budget(monkeypatch):
+    """Observe the real scheduler building a new ``Budget`` for every schedule it runs.
+
+    The real ``Budget`` class and the real ``assign`` still do all the work. The wrappers only
+    remember each budget the moment it is built, with its counters then, and each result.
+    """
+    assert study.helpers is helpers  # one module, so patching it reaches the study's scheduler
     for agent in helpers.VALIDATION_AGENTS:
         assert agent.capacity == 1
+    real_budget, real_assign = helpers.Budget, helpers.assign
+    built, results = [], []
+
+    def recording_budget(*args, **limits):
+        budget = real_budget(*args, **limits)
+        built.append((budget, budget.to_dict()))
+        return budget
+
+    def recording_assign(*args, **kwargs):
+        result = real_assign(*args, **kwargs)
+        results.append(result)
+        return result
+
+    monkeypatch.setattr(helpers, "Budget", recording_budget)
+    monkeypatch.setattr(helpers, "assign", recording_assign)
+
+    folds = study.all_folds(SCORES, GOLD)
+    # Every fold runs the gated and the control schedule, and each builds its own Budget.
+    assert len(folds) == 62
+    assert len(results) == len(built) == 2 * len(folds)
+    assert len({id(b) for b, _ in built}) == len(built)  # all alive in `built`, so none reused
+    cost = {s.id: s.cost for s in helpers.VALIDATION_SUBTASKS}
+    capacity = {a.id: a.capacity for a in helpers.VALIDATION_AGENTS}
+    spent_anything = False
+    for result, (budget, at_construction) in zip(results, built, strict=True):
+        assert result.budget is budget  # the schedule's own budget, built for that schedule
+        # It started untouched at full capacity, whatever earlier schedules had spent.
+        assert at_construction == {
+            a: {"limit": cap, "used": 0, "remaining": cap} for a, cap in capacity.items()
+        }
+        # It holds exactly what this schedule's own assignments cost and nothing carried over.
+        expected = dict.fromkeys(capacity, 0)
+        for d in result.decisions:
+            if d.outcome == helpers.ASSIGNED:
+                expected[d.agent_id] += cost[d.subtask_id]
+        assert {a: budget.used(a) for a in capacity} == expected
+        spent_anything |= any(expected.values())
+    assert spent_anything, "no schedule spent any budget, so reuse would have gone unnoticed"
+    # A run on its own is repeatable and builds two new budgets again.
+    before = len(built)
+    holdout = {"s2-api-implementation"}
+    assert study.run_fold(holdout, SCORES, GOLD) == study.run_fold(holdout, SCORES, GOLD)
+    assert len(built) == before + 4
+    assert len({id(b) for b, _ in built}) == len(built)
 
 
 def test_a_live_request_in_the_environment_is_ignored(monkeypatch, capsys):
@@ -481,7 +593,7 @@ def test_the_readme_quotes_the_reproduction_command_and_the_observed_counts():
         f"{c['already_reviewed']} was already in review",
         f"{c['agent']} different agents",
         f"{c['newly']} newly assigned instead of review",
-        f"net gold-correct change of {c['other_net_ok']:+d}",
+        f"net gold-correct change of {c['non_direct_net_ok']:+d}",
         f"{c['folds']} folds",
         "synthetic",
         "overlap",

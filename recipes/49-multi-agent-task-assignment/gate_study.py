@@ -118,7 +118,10 @@ def select_threshold(scores, gold_levels, train_keys):
 
 def _kind(g, c):
     if (g.outcome, g.agent_id) == (c.outcome, c.agent_id):
-        return "same"
+        # Two reviews of the same agent (or of no agent) can still differ in why they happened.
+        # Only then is the reason change classified below instead of being hidden as "same".
+        if g.outcome != helpers.REVIEW or g.reason == c.reason:
+            return "same"
     if g.reason == helpers.BELOW_CONFIDENCE_THRESHOLD:
         return "direct"
     if g.reason == helpers.DEPENDENCY_NOT_ASSIGNED:
