@@ -1,0 +1,2995 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/d01-0.png",
+      "sha256": "819bd37a5d6abc71d000e68530e628888748754290738eca6ab5776f72adf3e8",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 0,
+        "variant": 25
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-1.png",
+      "sha256": "5a379aa873c76d1c601692e4517659d5a3d8d575c2ac695cd9aaf593932cb4bc",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 1,
+        "variant": 25
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-2.png",
+      "sha256": "1cb590c43796334d2e262251f4dd52625849cc367f3ecf1f5ed42a9a7ca4783d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 2,
+        "variant": 25
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-3.png",
+      "sha256": "465dc9b4df77a8974f59d9f2162b3d698dbe441e68c658218a4d8e94b154e8bd",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 3,
+        "variant": 25
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-4.png",
+      "sha256": "76f8b8ef522d18eaa828446311b355ad73db98d9ef758f1a4e344dc2d0d300cd",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 4,
+        "variant": 25
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-0.png",
+      "sha256": "0a8dd93296a24f2daf67c244a358ca0764e7842c1ee52656a82f90444fbbde02",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "running",
+        "frame_index": 0,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-1.png",
+      "sha256": "8e31f8671f7880613abbbd4be584dcf98bbe03031dc7ed1664d883245b49723f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "running",
+        "frame_index": 1,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-2.png",
+      "sha256": "7390ebaf63a1f2c649395722b577b02d7bb6906873f3d0116df5d8ffd2141753",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "running",
+        "frame_index": 2,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-3.png",
+      "sha256": "4b628283140c9a57477e5f6fb108cb3d7d1c20c68d870d324dd01cd64db69a92",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "running",
+        "frame_index": 3,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-4.png",
+      "sha256": "74228fcd31a0637f6564ed9e757715ecf8ac02cde3a7c595c8dcc0bf3b87efea",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "running",
+        "frame_index": 4,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-0.png",
+      "sha256": "f7f40a30427fa39eddbc679400dce08fbb21c223c5c024f107106c3315c0f350",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "jam",
+        "frame_index": 0,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-1.png",
+      "sha256": "2e1a016a7dcfe2d66c6840c6300a5591dbae9a675ce2769a626b0000ce24d52f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "jam",
+        "frame_index": 1,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-2.png",
+      "sha256": "736de9fa2fe4c42b7dc5ba1e883990c4b6a15e06b0a68d992b7e6c95245a6c1e",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "jam",
+        "frame_index": 2,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-3.png",
+      "sha256": "53a7386ddd42f75ad2ea955d28246be0f3374ccf2219697f9aece57e0da332d6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "jam",
+        "frame_index": 3,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-4.png",
+      "sha256": "c97363e050b1b58c3b3ae00fefa79b216d222253d5a2f2f30535416f6550dceb",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "jam",
+        "frame_index": 4,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-0.png",
+      "sha256": "6e1309fada56dc888cd2766489173a1e6d0d8611774f961bd3be41e202dfb678",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "blockage",
+        "frame_index": 0,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-1.png",
+      "sha256": "a7231681c7e98719b6ec41e6487f64cac8dd07d77ec5698bf05bcaa67a43f9d6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "blockage",
+        "frame_index": 1,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-2.png",
+      "sha256": "06c397c0c3d8526387f5556a270bc651357deee8782f021cbe374d48230899da",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "blockage",
+        "frame_index": 2,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-3.png",
+      "sha256": "edb9125a6376d96354f7c631a139237ffe065d0ccb886823a90ad64e13efe3a9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "blockage",
+        "frame_index": 3,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-4.png",
+      "sha256": "ef0b355146aafb10de1023b19c81ac573aaf34924043a2e4c02a3957c23e6861",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "blockage",
+        "frame_index": 4,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-0.png",
+      "sha256": "e8b7ed721ed79ecbb949b12a5e733529edd759d09e4b7b40f9d6a791ead2c9b7",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt",
+        "frame_index": 0,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-1.png",
+      "sha256": "62021aebabb18d9d5bfc6c0cf76c4532d9ab7f9a4ce8a7742925d7ee00751d41",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt",
+        "frame_index": 1,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-2.png",
+      "sha256": "44e763fbad47a272012b2408b3047dc17ee0e7cf5c9179543a9608d507597bc0",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt",
+        "frame_index": 2,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-3.png",
+      "sha256": "a9875e0e9335fb8611c4cd087d02927b366395023007fef41b1f7c8a3bd26139",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt",
+        "frame_index": 3,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-4.png",
+      "sha256": "1d4ba2118cb2555aaf91cf2e877adeeb0c0df7fb3fbb26be8aa0ae318d896f4a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt",
+        "frame_index": 4,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-0.png",
+      "sha256": "f6880d0f6aeef608211954259f7b2f430236cd0ddcaf0305234b26adf9b1a45c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 0,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-1.png",
+      "sha256": "7caa76c5602005b98db124dda39e8814230dcd503253012bdf06cc94ea804bb9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 1,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-2.png",
+      "sha256": "78beecd75f8ac9e934b77da2897b41fcd72e6a330c77d015f5044a8dd4e1843d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 2,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-3.png",
+      "sha256": "d2bbe59bbf769255d0c64afcb7cf8cae07478f44c4ab448e43e1bcde27b1500c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 3,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-4.png",
+      "sha256": "4b7ba2ec8f8ef3ed888be39375a44d030f6ada74ef02cc121b861f7cd7300cb8",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 4,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-0.png",
+      "sha256": "308b77c923010d1387ed37d73aa8546dbf6155f6413aa0a38a24e9fcfbc02948",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dark",
+        "frame_index": 0,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-1.png",
+      "sha256": "b6daf4b9f57ac05bce5525816c26bf881f62ac44f7438d9cc83a7eeb5b949479",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dark",
+        "frame_index": 1,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-2.png",
+      "sha256": "8aa1b4d8546ba238de92d8afea4151cecfa642047829525d3daf5a70f51960ca",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dark",
+        "frame_index": 2,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-3.png",
+      "sha256": "0bb6c749d46e8955a8069604d2f42c89300f48793cc0acc6587357491e80f4bd",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dark",
+        "frame_index": 3,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-4.png",
+      "sha256": "9e9e8c6351714af30e8acb26c8cc03bb7007e5cede81219a0b2a92c663651930",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dark",
+        "frame_index": 4,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor scene, almost black: the lights are out; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-0.png",
+      "sha256": "080e1ce014075edf62b497cb8815fac00ef45eac07d5dfdf66379d99f4ab6a15",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt_onset",
+        "frame_index": 0,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-1.png",
+      "sha256": "ecccc604296bf7d72daf46cc41dee7005a3a51fbf9ecfd2349fd3a8deb789ee3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt_onset",
+        "frame_index": 1,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-2.png",
+      "sha256": "8acd89bb974d086daab7acdf0a82f3a21c889bf387cad5250849c8951cdbe729",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt_onset",
+        "frame_index": 2,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-3.png",
+      "sha256": "f32f1f1952d823bfc25bb82bcb8fa4da2ca11e5af02c473c18a93e8402936c87",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt_onset",
+        "frame_index": 3,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-4.png",
+      "sha256": "bddf35eceef155bc52ba49daf966d387df66df143e6f9bafb13b7b4c440ab17a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt_onset",
+        "frame_index": 4,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-0.png",
+      "sha256": "a7a4cb999a0049d09641ca9cdf197bcd84be27f062b208534fe36837562a0cb8",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "glare_blockage",
+        "frame_index": 0,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit with glare washing out the left half of the frame; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-1.png",
+      "sha256": "c333c5b7a73b8da4649679c358d7b9438e87a9f41c2170e6808d2a47b246b6af",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "glare_blockage",
+        "frame_index": 1,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit with glare washing out the left half of the frame; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-2.png",
+      "sha256": "6d7376a461555e471364acb81fd441eb61c44051f0116a208f157152729e021b",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "glare_blockage",
+        "frame_index": 2,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit with glare washing out the left half of the frame; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-3.png",
+      "sha256": "39b6208e971d76151974202bc4a1ade743313087d0429efbc460cb29b4b2c868",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "glare_blockage",
+        "frame_index": 3,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit with glare washing out the left half of the frame; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-4.png",
+      "sha256": "418a21fb63cf9ec8c2988d147dfba40b3e2f52e1f0f7921a531c768c21da9683",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "glare_blockage",
+        "frame_index": 4,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit with glare washing out the left half of the frame; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-0.png",
+      "sha256": "1e93c676bacf90093cb8d0553ce6f8ee534d78a6220a875afd70375c20471ad6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "shadow",
+        "frame_index": 0,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-1.png",
+      "sha256": "11303eac776e9dbbc537d25bf796a60149ee4217a0fa2616fb66fc2858519d3f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "shadow",
+        "frame_index": 1,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a dark shadow over the exit end of the belt; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-2.png",
+      "sha256": "5fb89f4c1e2c8b0c6b6428550959279cb4b18b95ff3a853762de7dce55812b1c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "shadow",
+        "frame_index": 2,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a dark shadow over the exit end of the belt; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-3.png",
+      "sha256": "4901fa02c04bc6ff3b0e87fab49086c2b290982e4c582d9921518fec95f7840d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "shadow",
+        "frame_index": 3,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a dark shadow over the exit end of the belt; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-4.png",
+      "sha256": "df077196124047b71f7d404870d2702db5b7ec5aed3f4312fc14dd1ed9ada52b",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "shadow",
+        "frame_index": 4,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a dark shadow over the exit end of the belt; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-0.png",
+      "sha256": "0a245e120bfe3a08726ff9309627247c82987a32465495ac088a10b53f74b1ac",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "haze",
+        "frame_index": 0,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-1.png",
+      "sha256": "2c6244ba9647ad8365869e77daeae164df00c271a8bf723541a4868ba1fc2bed",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "haze",
+        "frame_index": 1,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-2.png",
+      "sha256": "cf604d1350b1d07d83fb9fb0852039539c38864876047141a5c313d2ece35b06",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "haze",
+        "frame_index": 2,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-3.png",
+      "sha256": "0aeb67e493392a9a7862f7d6e6cc970ad116db89933ba15cb9f0aa2d0f700755",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "haze",
+        "frame_index": 3,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-4.png",
+      "sha256": "39f74f1b636e9e976affe5af298b727d3c78ff1b99c7099becc6933d6ad2c7cc",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "haze",
+        "frame_index": 4,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt where pale steam hides the right third of the frame, the exit end of the belt included; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-0.png",
+      "sha256": "ec03696bfb2b86c625b77cc605e3ce51d736853d226fdbb004101ecb6cc91dab",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "empty",
+        "frame_index": 0,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 0 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-1.png",
+      "sha256": "079263926d1b4a7724e4b737751c2835e5608e0ac586b6bdab8f72af3918b85c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "empty",
+        "frame_index": 1,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 0 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-2.png",
+      "sha256": "306a280b101e9b5c0f15c87d445eecb1a23c97c7fc759c471242882181edfc6e",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "empty",
+        "frame_index": 2,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 0 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-3.png",
+      "sha256": "7ddbd8b7edb0f290d736328c9089c991b3da912d2da463123d630269e0b8ab57",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "empty",
+        "frame_index": 3,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 0 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-4.png",
+      "sha256": "4b73690086db1269c47cecf355e38c5947d6b13edf2d53bdac974ea110385e19",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "empty",
+        "frame_index": 4,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 0 parcels; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-0.png",
+      "sha256": "dcbfef166d4c05f4d980628cbcc508b749729dc8babcacb51679cbd806b462db",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "guard",
+        "frame_index": 0,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a red bar mounted above the belt near the exit; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-1.png",
+      "sha256": "bb4d3307ff3b9112bcb23ea6f3f8e78bb7a767192ddba57f4f00a3797bd52191",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "guard",
+        "frame_index": 1,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a red bar mounted above the belt near the exit; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-2.png",
+      "sha256": "ffd503b82085ae44bb2ac1a7dedd7000ee04c0d577d4843dab7c746153a3f6d5",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "guard",
+        "frame_index": 2,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a red bar mounted above the belt near the exit; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-3.png",
+      "sha256": "cf9ad6315fe541a3346be54c7241ee03286fe35b4dadcf955d49a02c227b5f87",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "guard",
+        "frame_index": 3,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a red bar mounted above the belt near the exit; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-4.png",
+      "sha256": "cc8093b6badc34148f02041111db0c86b1c36dcd2a055af538b0a762b264093c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "guard",
+        "frame_index": 4,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a red bar mounted above the belt near the exit; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-0.png",
+      "sha256": "6f392c22a128d21cad4f4376a9b950f3e43340e577242805a319805bcf16ef71",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "running",
+        "frame_index": 0,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-1.png",
+      "sha256": "605cdbce6ade0a7a024024a31912596393ee0788b123dcae6c6a9add6d0ee3f0",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "running",
+        "frame_index": 1,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-2.png",
+      "sha256": "d809f2d9a5e5f57c7017fd5ff2e784a4943f325c39b01afe31220682608118ed",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "running",
+        "frame_index": 2,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-3.png",
+      "sha256": "1b308257300060416b0f53e5aef559d0d57b30c5a5afbc837881d709d2d01f13",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "running",
+        "frame_index": 3,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-4.png",
+      "sha256": "be8c51e014f5402bab223ce4f20ab4c4f1d4787fe43ed98d4c6935c6306587c5",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "running",
+        "frame_index": 4,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-0.png",
+      "sha256": "b851d80cc2150f874ead4b6f2dceb02b74c9a565b7da71756af2c0e35439a41f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "jam",
+        "frame_index": 0,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-1.png",
+      "sha256": "f35a9a900b2eed8527da1fcaa98e4e718bddc11711243dbafa9e74bdbbfe9174",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "jam",
+        "frame_index": 1,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-2.png",
+      "sha256": "d28468eae8c4243ebea2fa6282d0f70e6fdaf5db1e37dd7a1994631fc106c180",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "jam",
+        "frame_index": 2,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-3.png",
+      "sha256": "251af5a8e20ea821b3eaedf3cfa0ce341721b2a6a1871242645bc8bf751ef4d5",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "jam",
+        "frame_index": 3,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-4.png",
+      "sha256": "d9213291ec4da62d09e3f943e5fe6869aa23495abb81f81ec7bb78221439c531",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "jam",
+        "frame_index": 4,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-0.png",
+      "sha256": "620367514f8b84f7d8cbc2c3cc17197302eea0fe3a5bb57c91239bd44191f74e",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "blockage",
+        "frame_index": 0,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-1.png",
+      "sha256": "acca01447638b163e3d7c7d27afd9ceb070a3cb99df4e129fd766b8aa327a8d9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "blockage",
+        "frame_index": 1,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-2.png",
+      "sha256": "b7558416b7f98c3be73b08eae9dda8a921ec6b2f6b0bd7d9d6f749d372019392",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "blockage",
+        "frame_index": 2,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-3.png",
+      "sha256": "3311a9f9fe31820f8209f07838fccaf92dc1eb33f9059d45244427a3d04f7927",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "blockage",
+        "frame_index": 3,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-4.png",
+      "sha256": "e4860c91cff736553dffb8e3d0a63e976d123a5c5e87a9446e3ff9bc920ba17a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "blockage",
+        "frame_index": 4,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels one of them against a red crate lying across the exit; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-0.png",
+      "sha256": "c29d2c60e98a09161de10493487ac96deb764419ef99a2565334f94c63faacc9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt",
+        "frame_index": 0,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-1.png",
+      "sha256": "955d09423c54553b9b097c3ff143684b4cef96754565909af00e2b97948bb81b",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt",
+        "frame_index": 1,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-2.png",
+      "sha256": "371e9742c7e6c60fd665cda8307d80823869b3a209b1a9fa735384ec5980ce67",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt",
+        "frame_index": 2,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-3.png",
+      "sha256": "c97c961730fc80e4e085fe17b0b7f44b984c491f2ca60372859cb840f250e4c7",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt",
+        "frame_index": 3,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-4.png",
+      "sha256": "fd3dc3bca05afaca9bda3f7fbea240efef853931fea334853cb20b6cd91a69d5",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt",
+        "frame_index": 4,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-0.png",
+      "sha256": "b6c4ef56c35e1ac6f4db516012008af7dae1c292ea92b47da4935b1fc1c48e29",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "empty",
+        "frame_index": 0,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 0 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-1.png",
+      "sha256": "ea233298ada10a3a5a20ce184ee91e7d2a7ebce348b88e7ddf0790fca1f2ea94",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "empty",
+        "frame_index": 1,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 0 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-2.png",
+      "sha256": "a02cccc1c08b2225d07c7bf4711586e2b1571ba0d04a457ea36df6992c1510ff",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "empty",
+        "frame_index": 2,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 0 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-3.png",
+      "sha256": "d1d7e49fbd400f9d4a66ecae0f39407b58f7319fc9902022116f0a883074e1f7",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "empty",
+        "frame_index": 3,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 0 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-4.png",
+      "sha256": "d1b0bc655777363331e0ca46a0679a8042652a006cb06e880b1ac0671d3159f3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "empty",
+        "frame_index": 4,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 0 parcels; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-0.png",
+      "sha256": "0baf35b22eb5a322f46771ed9010804a1257c7eee67f8008012d841acffd3ee9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dim_running",
+        "frame_index": 0,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels in dim light; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-1.png",
+      "sha256": "c8f8803b89cd9cfe9a474ad1c701080d5253ce46ad0c29b1e212b1f8bb26df69",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dim_running",
+        "frame_index": 1,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels in dim light; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-2.png",
+      "sha256": "e63209fef18c2d5245076691b998e4aa5d283a1237c661b4532d6a26909e7339",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dim_running",
+        "frame_index": 2,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels in dim light; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-3.png",
+      "sha256": "3127b2d119e1ff778ba43552ee5d327f69f3c5a433865caffe8dae75198091c5",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dim_running",
+        "frame_index": 3,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels in dim light; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-4.png",
+      "sha256": "a030efd2e05417567d28380ab417ce7fd0a06ef05ffca343f78f977412af3d33",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dim_running",
+        "frame_index": 4,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels in dim light; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-0.png",
+      "sha256": "b4eb4b16e883f05ff35ef7e6b2c0387eb3d321230961f39db9ee8e9cbc920923",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dark",
+        "frame_index": 0,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-1.png",
+      "sha256": "3d5a58293f7bb072385b45495754581eca4e8fc212153a0c0ae91349ef559338",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dark",
+        "frame_index": 1,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-2.png",
+      "sha256": "fe44f4261587d961112f9a60339c009e828f5b279b0cfb6b0dd72ee8644d75c0",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dark",
+        "frame_index": 2,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-3.png",
+      "sha256": "a0c0cef62dce9eb40e17c8b4be8a6f6007ebb75b8e40f696ce79912ab5769602",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dark",
+        "frame_index": 3,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-4.png",
+      "sha256": "cb14e0563f9650dbf977ff98c4cf1fef8b6333cbfc942b66b853c3cad0706a64",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dark",
+        "frame_index": 4,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor scene, almost black: the lights are out; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-0.png",
+      "sha256": "c18adbf9cd2d564c83dc24d978b61cebe83f035b2396ed3e570ff47bd57ff60f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt_onset",
+        "frame_index": 0,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-1.png",
+      "sha256": "ab17cda862556aa451bb299d7a79a5d60bad773fe536f85180bb7c931429a34c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt_onset",
+        "frame_index": 1,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-2.png",
+      "sha256": "29aca6f7ec19aad38d74c8711f7fe73a53f29105378e3a14c7c8a82d024f3728",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt_onset",
+        "frame_index": 2,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-3.png",
+      "sha256": "d36d4dff2cecbb0dce1a96893a684687511bad824e8097b15da55d65c1fa2c49",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt_onset",
+        "frame_index": 3,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-4.png",
+      "sha256": "741f7e07a5517317f17afa94dbbd718ecb459cc8a3816274af1af6043a1544fe",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "halt_onset",
+        "frame_index": 4,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-0.png",
+      "sha256": "ec7d59a1f43d429ec191cc4cf6b409c7b5ee27451a0ac381e30415e65ff6d8ba",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "guard",
+        "frame_index": 0,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a red bar mounted above the belt near the exit; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-1.png",
+      "sha256": "5a7706e96f17ae751be89ba1153f7e8f68785c56f5d030c2407d56fe7360d3a6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "guard",
+        "frame_index": 1,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a red bar mounted above the belt near the exit; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-2.png",
+      "sha256": "d900188426c6443cf1d944ce0fff12973242288296e4016941396a0fef3dac08",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "guard",
+        "frame_index": 2,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a red bar mounted above the belt near the exit; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-3.png",
+      "sha256": "f3b0318f369036c5f9f4179d7f15081a57bc15e40ee655c7868acc35164f7f7a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "guard",
+        "frame_index": 3,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a red bar mounted above the belt near the exit; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-4.png",
+      "sha256": "32d0e90930e12e06afbe2ff369be56ecac5e152513d760a7eedfd7ddc116d4f8",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "guard",
+        "frame_index": 4,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels and a red bar mounted above the belt near the exit; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-0.png",
+      "sha256": "f9c8ba99cf208df2ed098f0ad313156beb938fd41f48f6e028efc207252a02a5",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 0,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-1.png",
+      "sha256": "12360155bd5ae76da5007a9c44ab3904d563e2ca8628fcf3cbedc61307c83481",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 1,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-2.png",
+      "sha256": "dbf6ae783cfc7cdd216445856c57c60a41a1a5f943b46c231f0be3fe0c51c6b1",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 2,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-3.png",
+      "sha256": "ab1724c701910d2dc7d1c520f22fa8f43c9138372f3cbdc50d4bbbe2842d2025",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 3,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-4.png",
+      "sha256": "4dad29b9c4636aec4560c585fd3f55fa6b50dfe89d0059719020a7963811e5e1",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "short_halt",
+        "frame_index": 4,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-0.png",
+      "sha256": "d644b5a8951b57ea53ade9264c83569136090401748904b826c957dd7f1a8717",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "haze",
+        "frame_index": 0,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-1.png",
+      "sha256": "94bf6dc38386ccda487819f41870e3e6fdf8a2e0d55d7cc800f213b2f0507baa",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "haze",
+        "frame_index": 1,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-2.png",
+      "sha256": "18d72f0e4b859317e6233cd29e053500b9db792cd190ca0e7c8ba976ea4fc737",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "haze",
+        "frame_index": 2,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-3.png",
+      "sha256": "ad0f9d5c1844e47d6d1f711d6e5df88e88dabd0a1aab0795da9997416866a028",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "haze",
+        "frame_index": 3,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-4.png",
+      "sha256": "c7bb9248bbeb3254036659393f709f9d6a5278b305aab2a23725cb0c8d6362a0",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "haze",
+        "frame_index": 4,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt where pale steam hides the right third of the frame, the exit end of the belt included; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-0.png",
+      "sha256": "8614ac23b992c5838130eaf87687ee8efd63ebf4bb9a6bbdff606590806b1601",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dim_jam",
+        "frame_index": 0,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit in dim light; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-1.png",
+      "sha256": "f1d1bcc4b74b7f5561ad25490929f352368cca90b25d3448b0195969dbbb6fdf",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dim_jam",
+        "frame_index": 1,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit in dim light; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-2.png",
+      "sha256": "9429a9bf2b114a1a7a14073a65e7f42d0d888b673850ab364baa2d1cec2bb82d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dim_jam",
+        "frame_index": 2,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit in dim light; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-3.png",
+      "sha256": "db22b620f651ce27277533998ecf82c06e051f72a0d3e312699dc0f4134bc7ef",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dim_jam",
+        "frame_index": 3,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit in dim light; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-4.png",
+      "sha256": "afa4977873afc0a419f023c58ec865492c95a331c1a6311869b33a1c51d5724c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "dim_jam",
+        "frame_index": 4,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 3 parcels pressed together against a red crate lying across the exit in dim light; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v13-0.png",
+      "sha256": "b966c116e65ab09c6563b9a78a34ad976b9b5e3270059da0aaad32c334ad89d8",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "lone_halt",
+        "frame_index": 0,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 1 parcel; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v13-1.png",
+      "sha256": "731e75870cf466d7b4a352e076ac596ebcc047273f473f6235916418dc8362b2",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "lone_halt",
+        "frame_index": 1,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 1 parcel; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v13-2.png",
+      "sha256": "779d239eb35ace6b7b749a1d7ceaa8929c5afe9e7366a5ebf77581919d0ae139",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "lone_halt",
+        "frame_index": 2,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 1 parcel; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v13-3.png",
+      "sha256": "dc6eb19dfb7d0f858d4bd45a651a1650d9ec035bb893f9d9607f5f8ff79dbd31",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "lone_halt",
+        "frame_index": 3,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 1 parcel; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v13-4.png",
+      "sha256": "42fd583ebfa5c5b668a5bb7143375ebef7b3c5da664435a21f12129ffbe92041",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "scene": "lone_halt",
+        "frame_index": 4,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented conveyor belt with 1 parcel; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
