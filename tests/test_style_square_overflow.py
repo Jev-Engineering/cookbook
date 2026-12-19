@@ -1,4 +1,6 @@
-"""Square confusion matrices retain whole labels inside their owned figure (#495).
+"""Square confusion matrices retain whole labels and titles inside their owned figure.
+
+Labels: #495. Titles are wrapped above the square matrix and checked on the saved canvas: #683.
 
 These are Agg-rendered synthetic cases, not notebook freshness or model-quality evidence.
 The no-growth control proves that the same boundary assertion detects the original defect.
@@ -6,12 +8,15 @@ The no-growth control proves that the same boundary assertion detects the origin
 
 from __future__ import annotations
 
+import io
 import warnings
 
 import numpy as np
 import pytest
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
+from matplotlib.text import Text
+from PIL import Image
 
 from jev_cookbook import style
 
@@ -137,17 +142,114 @@ def test_short_square_keeps_its_size_and_png_when_growth_is_unneeded(monkeypatch
     _assert_readable(actual, SHORT_LABELS, SHORT_LABELS)
 
 
-def test_limit_pin_a_square_with_an_over_wide_title_keeps_its_size():
-    """Documented limit (#495 ruling): a square's title is not measured, so it never grows it.
+LONG_TITLE = (
+    "Confusion matrix on the validation split for the synthetic refund intent detector "
+    "(pipeline check, not a Jev result)"
+)
 
-    If this fails because squares now measure their title, update the docs
-    (docs/notebook-style.md and the plot_confusion_matrix docstring) and re-execute the
-    committed square figures whose titles would then resize them.
-    """
-    title = "T" * 150
+
+def _left_title(fig):
+    ax = fig.axes[0]
+    for child in ax.get_children():
+        if child is ax.title:
+            continue
+        if isinstance(child, Text) and child.get_text() == ax.get_title(loc="left"):
+            return child
+    raise AssertionError("no left title")
+
+
+def _saved_rgb(fig):
+    """The whole canvas as saved to PNG (no tight crop), as an RGB array."""
+    return np.asarray(Image.open(io.BytesIO(full_canvas_png(fig))).convert("RGB"))
+
+
+def _assert_title_not_clipped(fig, title):
+    """The saved figure shows the whole title, wrapped only between words, above the matrix."""
+    rgb = _saved_rgb(fig)
+    # The saved canvas is the whole figure (PNG sizes are whole pixels, so allow rounding).
+    width_px, height_px = fig.get_size_inches() * fig.dpi
+    assert abs(rgb.shape[0] - height_px) <= 1 and abs(rgb.shape[1] - width_px) <= 1
+    width_px, height_px = rgb.shape[1], rgb.shape[0]
+    FigureCanvasAgg(fig)
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    heading = _left_title(fig)
+    lines = heading.get_text().split("\n")
+    # Nothing truncated or split: the lines hold exactly the title's words, in order.
+    assert [word for line in lines for word in line.split()] == title.split()
+    box = heading.get_window_extent(renderer)
+    assert 0 <= box.x0 and box.x1 <= width_px and 0 <= box.y0 and box.y1 <= height_px, (
+        f"title {box.extents} is cut off by the saved {width_px}x{height_px} canvas"
+    )
+    matrix = fig.axes[0].get_window_extent(renderer)
+    assert box.y0 >= matrix.y1, "the title must sit above the matrix, not over it"
+    # A clipped title leaves its ink on the canvas edge; a fitted one leaves only paper.
+    paper = np.array([int(style.PAPER[i : i + 2], 16) for i in (1, 3, 5)])
+    for edge in (rgb[:, -1], rgb[0, :]):
+        assert np.all(np.abs(edge.astype(int) - paper) <= 2), "ink on the saved canvas edge"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert_no_overlapping_text(fig)
+    return lines, matrix
+
+
+def _matrix_px(fig):
+    FigureCanvasAgg(fig)
+    fig.canvas.draw()
+    return fig.axes[0].get_window_extent(fig.canvas.get_renderer())
+
+
+@pytest.mark.parametrize("normalize", [False, True], ids=["counts", "fractions"])
+def test_a_long_square_title_wraps_above_a_square_matrix_and_is_not_clipped(normalize):
+    """#683: wrap at word boundaries, reserve the top margin, never shrink the matrix."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        fig = style.plot_confusion_matrix(
+            COUNTS, SHORT_LABELS, normalize=normalize, title=LONG_TITLE
+        )
+        short = style.plot_confusion_matrix(
+            COUNTS, SHORT_LABELS, normalize=normalize, title="Synthetic square matrix"
+        )
+    lines, matrix = _assert_title_not_clipped(fig, LONG_TITLE)
+    assert len(lines) > 1
+    # The axes stay square, and the matrix is at least as large as under a one-line title.
+    assert matrix.width == pytest.approx(matrix.height, abs=1.0)
+    reference = _matrix_px(short)
+    assert matrix.width >= reference.width - 0.5
+    # Room for the extra lines comes from a taller figure, not a wider one.
+    assert fig.get_size_inches()[0] == pytest.approx(INITIAL_SIDE)
+    assert fig.get_size_inches()[1] > INITIAL_SIDE
+
+
+def test_a_square_title_word_too_long_to_wrap_widens_the_figure_instead_of_splitting():
+    title = "Short " + "W" * 90 + " tail"
     fig = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title=title)
+    lines, matrix = _assert_title_not_clipped(fig, title)
+    assert "W" * 90 in lines
+    assert matrix.width == pytest.approx(matrix.height, abs=1.0)
+    assert fig.get_size_inches()[0] > INITIAL_SIDE
+
+
+def test_a_square_title_that_fits_stays_on_one_line_and_keeps_the_figure():
+    title = "A title that fits inside the figure"
+    fig = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title=title)
+    lines, _ = _assert_title_not_clipped(fig, title)
+    assert lines == [title]
     assert fig.get_size_inches() == pytest.approx([INITIAL_SIDE, INITIAL_SIDE])
-    # The rectangular table, which measures its title, grows for the same title.
+
+
+@pytest.mark.filterwarnings("ignore:constrained_layout not applied:UserWarning")
+def test_disabling_the_wrap_reddens_the_saved_title_clip_check(monkeypatch):
+    """Control: the same check catches the pre-#683 square figure, whose title ran off."""
+    monkeypatch.setattr(style, "_wrap_square_title", lambda *args: False)
+    fig = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title=LONG_TITLE)
+    assert fig.get_size_inches() == pytest.approx([INITIAL_SIDE, INITIAL_SIDE])
+    with pytest.raises(AssertionError, match="cut off"):
+        _assert_title_not_clipped(fig, LONG_TITLE)
+
+
+def test_a_rectangular_table_still_grows_for_its_title():
+    title = "T" * 150
     rect = style.plot_confusion_matrix(
         np.ones((2, 3)), row_labels=SHORT_LABELS, col_labels=list("abc"), title=title
     )
