@@ -1,608 +1,5 @@
 {
-  "02822e3a5b50f467d012e767cea55c30c2a036a131bae335247b90bff389d6fc": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.86,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.86,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.86,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.86,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 2.5714285714285716,
-        "probabilities": {
-          "0": 0.05714285714285714,
-          "1": 0.05714285714285714,
-          "2": 0.14285714285714285,
-          "3": 0.7428571428571429
-        },
-        "confidence": 0.5714285714285714,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "0648133ad84e0076504b6f3a5b7f160743fc1677f0483c75bbe7ff628b0d70f8": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.81,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.81,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.81,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.4583333333333335,
-        "probabilities": {
-          "0": 0.041666666666666664,
-          "1": 0.5,
-          "2": 0.4166666666666667,
-          "3": 0.041666666666666664
-        },
-        "confidence": 0.45833333333333337,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "06cc3f029a0795ee2bb082c33a6d1253fbcdd54c427c5d729def7ef484e764b5": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.15,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.1,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.06,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 0.42857142857142855,
-        "probabilities": {
-          "0": 0.7428571428571429,
-          "1": 0.14285714285714285,
-          "2": 0.05714285714285714,
-          "3": 0.05714285714285714
-        },
-        "confidence": 0.5714285714285714,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "0ee9766513f58aa7894049e66eb4bfc58a6008939fa6511d9a5d77fcfdf21578": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.15,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.1,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.58,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.9130434782608694,
-        "probabilities": {
-          "0": 0.043478260869565216,
-          "1": 0.10869565217391304,
-          "2": 0.7391304347826086,
-          "3": 0.10869565217391304
-        },
-        "confidence": 0.6956521739130435,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "11c45779e986112896d3fe00df5766d4ecc778ea3263644e8a3ef36bf7143846": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.93,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.93,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.93,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.93,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.9090909090909092,
-        "probabilities": {
-          "0": 0.045454545454545456,
-          "1": 0.11363636363636363,
-          "2": 0.7272727272727273,
-          "3": 0.11363636363636363
-        },
-        "confidence": 0.6818181818181819,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "1af4fcd569bfd422a12bca1322be84657c3fe2ae2e5000c2d1757d9c54e5f47e": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 2.6511627906976742,
-        "probabilities": {
-          "0": 0.046511627906976744,
-          "1": 0.046511627906976744,
-          "2": 0.11627906976744186,
-          "3": 0.7906976744186046
-        },
-        "confidence": 0.6511627906976745,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "2a0f47112c666571f5696801144d4a07d589456fcce84d2a9af6befaa53e5f83": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.62,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.09,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.15,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 0.42857142857142855,
-        "probabilities": {
-          "0": 0.7428571428571429,
-          "1": 0.14285714285714285,
-          "2": 0.05714285714285714,
-          "3": 0.05714285714285714
-        },
-        "confidence": 0.5714285714285714,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "2f852f68b9bc2565e7b0a3db2d0ea4d1cb0bb7db39d577804ca49e854503ee3b": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 2.6511627906976742,
-        "probabilities": {
-          "0": 0.046511627906976744,
-          "1": 0.046511627906976744,
-          "2": 0.11627906976744186,
-          "3": 0.7906976744186046
-        },
-        "confidence": 0.6511627906976745,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "36d4b61ed8534ce88afc31ae7fbf781bb79541ad2eac1dde2992d0af6dd350df": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 2.6739130434782608,
-        "probabilities": {
-          "0": 0.043478260869565216,
-          "1": 0.043478260869565216,
-          "2": 0.10869565217391304,
-          "3": 0.8043478260869565
-        },
-        "confidence": 0.6739130434782609,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "3c3a364a275c7d3f4131ba1f6a11898139de447bf65d7567877a2a0c5e61aae5": {
+  "09af4e390dc45fd5cf363764dc68b323e6e38be5e0cde87d37b141da00d50a10": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -669,7 +66,7 @@
       }
     }
   },
-  "4e7f7caabed3e011e8228806cef85138534000c3e4107ffa1a6724aec5914cdf": {
+  "11c5ce241c23786bcfd4f867c9276ac57198a59e65c7f9f4de647c2a2aca878e": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -677,158 +74,6 @@
     },
     "answers": {
       "scratch": {
-        "type": "noul",
-        "noul": 0.15,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.93,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.93,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.9090909090909092,
-        "probabilities": {
-          "0": 0.045454545454545456,
-          "1": 0.11363636363636363,
-          "2": 0.7272727272727273,
-          "3": 0.11363636363636363
-        },
-        "confidence": 0.6818181818181819,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "52304d1a8daa0e84bea07be297fe78440290ee7f7e819b93aadc2ff548f3b180": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.93,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.09,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.15,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.9090909090909092,
-        "probabilities": {
-          "0": 0.045454545454545456,
-          "1": 0.11363636363636363,
-          "2": 0.7272727272727273,
-          "3": 0.11363636363636363
-        },
-        "confidence": 0.6818181818181819,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "56fa5fc02860151ad9a93de9281cf133c8587e369b2ee16ca3d9d957e24adf29": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.81,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
         "type": "noul",
         "noul": 0.1,
         "provenance": {
@@ -837,125 +82,9 @@
           "date": null
         }
       },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.81,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.8800000000000001,
-        "probabilities": {
-          "0": 0.04,
-          "1": 0.3,
-          "2": 0.4,
-          "3": 0.26
-        },
-        "confidence": 0.36,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "574737a964107ba9df2609e7160c872225f19bb07eefa3c51ce76bc4c1704db4": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.93,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
       "dent": {
-        "type": "noul",
-        "noul": 0.93,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
         "type": "noul",
         "noul": 0.06,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.0909090909090908,
-        "probabilities": {
-          "0": 0.11363636363636363,
-          "1": 0.7272727272727273,
-          "2": 0.11363636363636363,
-          "3": 0.045454545454545456
-        },
-        "confidence": 0.6818181818181819,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "62682d879056b7947824850342fc60278c2ae24a479aa74c2c8e1be37a463b04": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.88,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -973,475 +102,6 @@
       },
       "incorrect_assembly": {
         "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.9130434782608694,
-        "probabilities": {
-          "0": 0.043478260869565216,
-          "1": 0.10869565217391304,
-          "2": 0.7391304347826086,
-          "3": 0.10869565217391304
-        },
-        "confidence": 0.6956521739130435,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "6428a7f670570b57f6b5f924df7b0ed6632a218343e555dc3dcf1e7323e4240f": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.06,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.09,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.3,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 2.6341463414634148,
-        "probabilities": {
-          "0": 0.04878048780487805,
-          "1": 0.04878048780487805,
-          "2": 0.12195121951219512,
-          "3": 0.7804878048780488
-        },
-        "confidence": 0.6341463414634146,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "6942b3e2bb83ced80bc22b09740239e2345a2a68b6ca75f16c747af89abdc43d": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.35,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.09,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.15,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.0869565217391304,
-        "probabilities": {
-          "0": 0.10869565217391304,
-          "1": 0.7391304347826086,
-          "2": 0.10869565217391304,
-          "3": 0.043478260869565216
-        },
-        "confidence": 0.6956521739130435,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "6d7ac3e0362e262aea640bf467e734a1933e66f81076108b1cd0c77e24f4aa3f": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.09,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.15,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.81,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.1,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.9024390243902438,
-        "probabilities": {
-          "0": 0.04878048780487805,
-          "1": 0.12195121951219512,
-          "2": 0.7073170731707317,
-          "3": 0.12195121951219512
-        },
-        "confidence": 0.6585365853658537,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "6e42985510a02dfc741edb646f75e07b6e32f373588de8131d42dfe5567ba759": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.1,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.06,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.9130434782608694,
-        "probabilities": {
-          "0": 0.043478260869565216,
-          "1": 0.10869565217391304,
-          "2": 0.7391304347826086,
-          "3": 0.10869565217391304
-        },
-        "confidence": 0.6956521739130435,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "7f06cc5d281a2ba701ca0b7bdd1193438802bd4bfb2c22e903666ce9875100b2": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.15,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.1,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.9183673469387754,
-        "probabilities": {
-          "0": 0.04081632653061224,
-          "1": 0.10204081632653061,
-          "2": 0.7551020408163265,
-          "3": 0.10204081632653061
-        },
-        "confidence": 0.7142857142857143,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "8b8ebf4b6dcceb50186d0cb556f60741619c3e5aa56ab3210c7aa16eff74dabe": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.4782608695652173,
-        "probabilities": {
-          "0": 0.043478260869565216,
-          "1": 0.4782608695652174,
-          "2": 0.43478260869565216,
-          "3": 0.043478260869565216
-        },
-        "confidence": 0.4347826086956522,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "978bf1dfa1df992cf36bf2de8d46bbac57a067bd8603e31574177f4e669144f4": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.71,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.06,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
         "noul": 0.09,
         "provenance": {
           "source": "synthetic",
@@ -1451,14 +111,14 @@
       },
       "severity": {
         "type": "score",
-        "score": 0.39473684210526316,
+        "score": 2.6511627906976742,
         "probabilities": {
-          "0": 0.7631578947368421,
-          "1": 0.13157894736842105,
-          "2": 0.05263157894736842,
-          "3": 0.05263157894736842
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
         },
-        "confidence": 0.6052631578947368,
+        "confidence": 0.6511627906976745,
         "legend": {
           "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
           "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
@@ -1473,7 +133,7 @@
       }
     }
   },
-  "a02cfd3dcad6b04f2d768c1a42d08610311afd33c7046698de545fd801f53d97": {
+  "1be8862cc7cc97c6b5a852a139b7eda6e42876432b25c592febe028a58dab60c": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -1540,7 +200,7 @@
       }
     }
   },
-  "a101266c94b55cfd26e6be43668064911214fac87be5c08118ad6fcb1d263cea": {
+  "1eeae700c1dd5f6b0b2e258d11106300c7cb70be92b8b25f8fbeffdb53fc614c": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -1549,7 +209,7 @@
     "answers": {
       "scratch": {
         "type": "noul",
-        "noul": 0.06,
+        "noul": 0.9,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -1558,7 +218,7 @@
       },
       "dent": {
         "type": "noul",
-        "noul": 0.12,
+        "noul": 0.9,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -1567,74 +227,7 @@
       },
       "missing_component": {
         "type": "noul",
-        "noul": 0.09,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.15,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 0.36585365853658536,
-        "probabilities": {
-          "0": 0.7804878048780488,
-          "1": 0.12195121951219512,
-          "2": 0.04878048780487805,
-          "3": 0.04878048780487805
-        },
-        "confidence": 0.6341463414634146,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "a49f6ac16af45ea9dd784e4c766a8511a9d896750b65b8d726def69cee7c0d7b": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.44,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.15,
+        "noul": 0.9,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -1652,12 +245,12 @@
       },
       "severity": {
         "type": "score",
-        "score": 0.32608695652173914,
+        "score": 2.6739130434782608,
         "probabilities": {
-          "0": 0.8043478260869565,
-          "1": 0.10869565217391304,
-          "2": 0.043478260869565216,
-          "3": 0.043478260869565216
+          "0": 0.043478260869565216,
+          "1": 0.043478260869565216,
+          "2": 0.10869565217391304,
+          "3": 0.8043478260869565
         },
         "confidence": 0.6739130434782609,
         "legend": {
@@ -1674,7 +267,7 @@
       }
     }
   },
-  "aaba65d5cc93dba306387284b8ab8bdf1775d3d9290a7ac69130019fa5329c1e": {
+  "2318ca8011d7c4c46704ee0ae8ecd29af9cd8227344b0422f3879c740baa1830": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -1682,6 +275,15 @@
     },
     "answers": {
       "scratch": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
         "type": "noul",
         "noul": 0.09,
         "provenance": {
@@ -1690,18 +292,9 @@
           "date": null
         }
       },
-      "dent": {
-        "type": "noul",
-        "noul": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
       "missing_component": {
         "type": "noul",
-        "noul": 0.66,
+        "noul": 0.15,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -1709,115 +302,182 @@
         }
       },
       "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 2.6511627906976742,
-        "probabilities": {
-          "0": 0.046511627906976744,
-          "1": 0.046511627906976744,
-          "2": 0.11627906976744186,
-          "3": 0.7906976744186046
-        },
-        "confidence": 0.6511627906976745,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "b6de30a018958fd97bd17196fe4409fcd5041c94c251d536f2a5802b90c8e1f9": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.48,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.81,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.81,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 2.605263157894737,
-        "probabilities": {
-          "0": 0.05263157894736842,
-          "1": 0.05263157894736842,
-          "2": 0.13157894736842105,
-          "3": 0.7631578947368421
-        },
-        "confidence": 0.6052631578947368,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "bb3107e469ad6056b15d1910d6aee6258f9fc9a3df18541817aa0b26ecd8203a": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
         "type": "noul",
         "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9090909090909092,
+        "probabilities": {
+          "0": 0.045454545454545456,
+          "1": 0.11363636363636363,
+          "2": 0.7272727272727273,
+          "3": 0.11363636363636363
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2d6ef539be819d0740ca7759d490936ec817c954a702572693d94b426ee877ab": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9183673469387754,
+        "probabilities": {
+          "0": 0.04081632653061224,
+          "1": 0.10204081632653061,
+          "2": 0.7551020408163265,
+          "3": 0.10204081632653061
+        },
+        "confidence": 0.7142857142857143,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3100bb6ba718c76a9bb63852479214fbc5618c6712bbe569ccb9808f8e616cf7": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "31f8cab380d355b0d04bf56f76d8cbb63598e5dc33f0b9fd55434c81b0d81554": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.93,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -1835,7 +495,7 @@
       },
       "missing_component": {
         "type": "noul",
-        "noul": 0.35,
+        "noul": 0.93,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -1875,7 +535,7 @@
       }
     }
   },
-  "bd01feba22ea50b2e665abc29fe66f12ba80e9c9b1a52f42169cbafe701c68f7": {
+  "32163439ce6e6011506b2c5cbef152ad6b9c00f4fc0cd9c65439395cf3f4330c": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -1883,33 +543,6 @@
     },
     "answers": {
       "scratch": {
-        "type": "noul",
-        "noul": 0.86,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.86,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.15,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
         "type": "noul",
         "noul": 0.04,
         "provenance": {
@@ -1918,38 +551,25 @@
           "date": null
         }
       },
-      "severity": {
-        "type": "score",
-        "score": 1.1052631578947367,
-        "probabilities": {
-          "0": 0.13157894736842105,
-          "1": 0.6842105263157895,
-          "2": 0.13157894736842105,
-          "3": 0.05263157894736842
-        },
-        "confidence": 0.631578947368421,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
+      "dent": {
+        "type": "noul",
+        "noul": 0.81,
         "provenance": {
           "source": "synthetic",
           "model": null,
           "date": null
         }
-      }
-    }
-  },
-  "c278ac8abdbba610f0e760aa4e95a8d76c546053519561918ca0d619d0816fa8": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
         "type": "noul",
         "noul": 0.12,
         "provenance": {
@@ -1958,43 +578,16 @@
           "date": null
         }
       },
-      "dent": {
-        "type": "noul",
-        "noul": 0.81,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.81,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
       "severity": {
         "type": "score",
-        "score": 2.605263157894737,
+        "score": 1.9024390243902438,
         "probabilities": {
-          "0": 0.05263157894736842,
-          "1": 0.05263157894736842,
-          "2": 0.13157894736842105,
-          "3": 0.7631578947368421
+          "0": 0.04878048780487805,
+          "1": 0.12195121951219512,
+          "2": 0.7073170731707317,
+          "3": 0.12195121951219512
         },
-        "confidence": 0.6052631578947368,
+        "confidence": 0.6585365853658537,
         "legend": {
           "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
           "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
@@ -2009,7 +602,7 @@
       }
     }
   },
-  "c6a4851ff8e1553db87b14d6ffaf695bab4da3ebf2067dea5e4a49c096d55d7a": {
+  "42e2b4ab63d8f6e82a0ec9034c82fb70b3503c14535c0c0a0a8436b3ca8ee9a8": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -2076,7 +669,7 @@
       }
     }
   },
-  "c79d9b4c494dc00aef521f444603339c0038a6f2fe06ee24c11b3d1aaf379c24": {
+  "45fb22fcf267cda9bd93ec832553e32000eb0b1f55a2252ad2760b214e5670a6": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -2085,7 +678,7 @@
     "answers": {
       "scratch": {
         "type": "noul",
-        "noul": 0.06,
+        "noul": 0.9,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -2094,7 +687,74 @@
       },
       "dent": {
         "type": "noul",
-        "noul": 0.86,
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9183673469387754,
+        "probabilities": {
+          "0": 0.04081632653061224,
+          "1": 0.10204081632653061,
+          "2": 0.7551020408163265,
+          "3": 0.10204081632653061
+        },
+        "confidence": 0.7142857142857143,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "4b3b7e6aff28c7354f4cb248a75285b151444f1b42b9cf6a3673f9e98c3628d8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.35,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.12,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -2121,14 +781,14 @@
       },
       "severity": {
         "type": "score",
-        "score": 1.8947368421052633,
+        "score": 1.0869565217391304,
         "probabilities": {
-          "0": 0.05263157894736842,
-          "1": 0.13157894736842105,
-          "2": 0.6842105263157895,
-          "3": 0.13157894736842105
+          "0": 0.10869565217391304,
+          "1": 0.7391304347826086,
+          "2": 0.10869565217391304,
+          "3": 0.043478260869565216
         },
-        "confidence": 0.631578947368421,
+        "confidence": 0.6956521739130435,
         "legend": {
           "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
           "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
@@ -2143,7 +803,74 @@
       }
     }
   },
-  "cc9508fb3eb85d031169a390ff64c371b934dbb1c5ad394df0afcd72679eeabc": {
+  "5ad717635ed53472b4ea5598be1d3afd32f22a342d0b13d647467b5d92d187ea": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.35,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9090909090909092,
+        "probabilities": {
+          "0": 0.045454545454545456,
+          "1": 0.11363636363636363,
+          "2": 0.7272727272727273,
+          "3": 0.11363636363636363
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5dd1847bb3e050b02794e5ad43be5ad0b18dfbfdbbf09ccf61b435f97e79518c": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -2210,476 +937,7 @@
       }
     }
   },
-  "d1c63d9b4479641ce34d28b316ab5361fd7cfde13b1127fcd49d822b2868410e": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.06,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.86,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.86,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 2.5714285714285716,
-        "probabilities": {
-          "0": 0.05714285714285714,
-          "1": 0.05714285714285714,
-          "2": 0.14285714285714285,
-          "3": 0.7428571428571429
-        },
-        "confidence": 0.5714285714285714,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "d1f61f5905f20a24635ebdd0a67e42646a73e64dfb05dbfff8220e0bbafef12c": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.86,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.15,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.1,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.95,
-        "probabilities": {
-          "0": 0.05,
-          "1": 0.1,
-          "2": 0.7,
-          "3": 0.15
-        },
-        "confidence": 0.65,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "de1670cb24efc132c7ffc3e113f6f308382673c407381bedf232e885c1793c3e": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.15,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.9183673469387754,
-        "probabilities": {
-          "0": 0.04081632653061224,
-          "1": 0.10204081632653061,
-          "2": 0.7551020408163265,
-          "3": 0.10204081632653061
-        },
-        "confidence": 0.7142857142857143,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "de64f2fc60b5c4a1ce29798f54fff5a38cec499c5d348138a95656364065df74": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.86,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.86,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.47,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.8947368421052633,
-        "probabilities": {
-          "0": 0.05263157894736842,
-          "1": 0.13157894736842105,
-          "2": 0.6842105263157895,
-          "3": 0.13157894736842105
-        },
-        "confidence": 0.631578947368421,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "e2dc0623a0760e3f9349a76fd8d4adc7ce77295e20b4cdd28f5a60e2a0ba9414": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.12,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.09,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.9,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 1.9183673469387754,
-        "probabilities": {
-          "0": 0.04081632653061224,
-          "1": 0.10204081632653061,
-          "2": 0.7551020408163265,
-          "3": 0.10204081632653061
-        },
-        "confidence": 0.7142857142857143,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "ea14b0cfc2cc81601bda34151566d6e3c48d5c4d35a70f54c65bd222968bbdd9": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.1,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.06,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.09,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 2.6511627906976742,
-        "probabilities": {
-          "0": 0.046511627906976744,
-          "1": 0.046511627906976744,
-          "2": 0.11627906976744186,
-          "3": 0.7906976744186046
-        },
-        "confidence": 0.6511627906976745,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "edb35e4a029f2d87ebf0e9fbf7b48c358d9e72494fb9648b470b0556f457504c": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "scratch": {
-        "type": "noul",
-        "noul": 0.81,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "dent": {
-        "type": "noul",
-        "noul": 0.04,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "missing_component": {
-        "type": "noul",
-        "noul": 0.1,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "incorrect_assembly": {
-        "type": "noul",
-        "noul": 0.06,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      },
-      "severity": {
-        "type": "score",
-        "score": 0.39473684210526316,
-        "probabilities": {
-          "0": 0.7631578947368421,
-          "1": 0.13157894736842105,
-          "2": 0.05263157894736842,
-          "3": 0.05263157894736842
-        },
-        "confidence": 0.6052631578947368,
-        "legend": {
-          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
-          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
-          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
-          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
-        },
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "f2cabdd20ef4ea25b6fc23040e6a73c5eac1c0ec1beeb971d9dd1f43f926ad99": {
+  "6a7f9bd0658840d4597356706562c67df1be8b393e14c28483b4d5e58946214b": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -2746,7 +1004,7 @@
       }
     }
   },
-  "fb59a7b93ec2fdf7ee588575d52cfa56a4b41ccc8343db22a9f18f05c1e45b2a": {
+  "6edacb26841a4eb1f9f2e9fb6456af85f491a7c508cdcc32e2ef2e9b39667218": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -2755,7 +1013,7 @@
     "answers": {
       "scratch": {
         "type": "noul",
-        "noul": 0.04,
+        "noul": 0.88,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -2764,7 +1022,7 @@
       },
       "dent": {
         "type": "noul",
-        "noul": 0.81,
+        "noul": 0.04,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -2773,7 +1031,7 @@
       },
       "missing_component": {
         "type": "noul",
-        "noul": 0.06,
+        "noul": 0.88,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -2782,7 +1040,342 @@
       },
       "incorrect_assembly": {
         "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6511627906976742,
+        "probabilities": {
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6f6397e99ea7d8a13fd4bf6deb049d17d76e68e4f3f60156a4a0a66b3b23c347": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.1052631578947367,
+        "probabilities": {
+          "0": 0.13157894736842105,
+          "1": 0.6842105263157895,
+          "2": 0.13157894736842105,
+          "3": 0.05263157894736842
+        },
+        "confidence": 0.631578947368421,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "732bd2e0b61fed5a63f8761385ba893d5e10ead47445959d61a338ba0f695e2f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.66,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6511627906976742,
+        "probabilities": {
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
+        },
+        "confidence": 0.6511627906976745,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7dcc2a896036b0d430b3fbb58fac11a540cccdf8950f91c47c1729512b329cb3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
         "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.4782608695652173,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.4782608695652174,
+          "2": 0.43478260869565216,
+          "3": 0.043478260869565216
+        },
+        "confidence": 0.4347826086956522,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "82b8ed038e1ee4639a9a9cdc6dfd501ef9ffcc4324a41fe1b0640e7c9e975c49": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.58,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9130434782608694,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.10869565217391304,
+          "2": 0.7391304347826086,
+          "3": 0.10869565217391304
+        },
+        "confidence": 0.6956521739130435,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "85f3b6fe85a31858b670cd49296783094afe63330d1a3ebec7fd2ab2fc190a0c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.1,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -2813,7 +1406,208 @@
       }
     }
   },
-  "feb85c81ba1e68e97e437ead6d5c002c481b040adea9c008b8b779e7e4884ef7": {
+  "873cd458890d3aeb11354920154adde2be04346ed9748708ba6c09fa1dc3192f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.8947368421052633,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.13157894736842105,
+          "2": 0.6842105263157895,
+          "3": 0.13157894736842105
+        },
+        "confidence": 0.631578947368421,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8d2074168bcd27003a56e37754f5ce1c678edadc49db33b522a5b8bf9b970755": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.39473684210526316,
+        "probabilities": {
+          "0": 0.7631578947368421,
+          "1": 0.13157894736842105,
+          "2": 0.05263157894736842,
+          "3": 0.05263157894736842
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "914134569e06e746c7ea448e94e3d05e3090d459e4be950fe8f1fd39528b548b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9183673469387754,
+        "probabilities": {
+          "0": 0.04081632653061224,
+          "1": 0.10204081632653061,
+          "2": 0.7551020408163265,
+          "3": 0.10204081632653061
+        },
+        "confidence": 0.7142857142857143,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "957f29e21c8ffb66012d73c68153a89fba75cef89f75465f88c70bbdcbf8ebe2": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -2866,6 +1660,1212 @@
           "3": 0.043478260869565216
         },
         "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a3864b4533685a02f127cfc8b8ea2e1120b3ae0271dc1ae0984504b871366639": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.36585365853658536,
+        "probabilities": {
+          "0": 0.7804878048780488,
+          "1": 0.12195121951219512,
+          "2": 0.04878048780487805,
+          "3": 0.04878048780487805
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a3eaa45dd106a832ad642d9624605839fde5851ed305074b64690fb6df7aee61": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.5714285714285716,
+        "probabilities": {
+          "0": 0.05714285714285714,
+          "1": 0.05714285714285714,
+          "2": 0.14285714285714285,
+          "3": 0.7428571428571429
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ad7c0a905408a79d6eaf8006b4501ca1378f73098fd3d0904355b4594656a23e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.4583333333333335,
+        "probabilities": {
+          "0": 0.041666666666666664,
+          "1": 0.5,
+          "2": 0.4166666666666667,
+          "3": 0.041666666666666664
+        },
+        "confidence": 0.45833333333333337,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b575dd9f1a83fd63eddfc396eb3595ae1745540b4cb10146736d074a49cbda8e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.62,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.42857142857142855,
+        "probabilities": {
+          "0": 0.7428571428571429,
+          "1": 0.14285714285714285,
+          "2": 0.05714285714285714,
+          "3": 0.05714285714285714
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b93dec0631d576f64e3b59a8e59cdd9242dc24a8d7c6e13186bf41277267a846": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.47,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.8947368421052633,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.13157894736842105,
+          "2": 0.6842105263157895,
+          "3": 0.13157894736842105
+        },
+        "confidence": 0.631578947368421,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "bac62c47f26eebd7ec35d3b9598467d2a3bc039e19eae184f6b9ad23cb3e84d2": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.48,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.605263157894737,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.05263157894736842,
+          "2": 0.13157894736842105,
+          "3": 0.7631578947368421
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "be374a9a9d9cab8516ffda3a89de58eb632816d5c78d6c20da235876f408b0c3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.71,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.39473684210526316,
+        "probabilities": {
+          "0": 0.7631578947368421,
+          "1": 0.13157894736842105,
+          "2": 0.05263157894736842,
+          "3": 0.05263157894736842
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c250cce193a74c11880b2f47738806ff1b295098d2930bfc74b7291a28433677": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.95,
+        "probabilities": {
+          "0": 0.05,
+          "1": 0.1,
+          "2": 0.7,
+          "3": 0.15
+        },
+        "confidence": 0.65,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d1140aaba7ecb58a9a3bb780826aa198e9e2aff91da2b967d76ecd4251927512": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9130434782608694,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.10869565217391304,
+          "2": 0.7391304347826086,
+          "3": 0.10869565217391304
+        },
+        "confidence": 0.6956521739130435,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d2a2275005a9a6e2b1c758bddde27e7da7a3e0801fae9a3ade65005e338c055c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.3,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6341463414634148,
+        "probabilities": {
+          "0": 0.04878048780487805,
+          "1": 0.04878048780487805,
+          "2": 0.12195121951219512,
+          "3": 0.7804878048780488
+        },
+        "confidence": 0.6341463414634146,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d2ea921bd002e4314f1c52f016b40e167a7796a8104ca60d5faee487afa3cca5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.42857142857142855,
+        "probabilities": {
+          "0": 0.7428571428571429,
+          "1": 0.14285714285714285,
+          "2": 0.05714285714285714,
+          "3": 0.05714285714285714
+        },
+        "confidence": 0.5714285714285714,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d83c3db333c59d731e4f019b3d844470192955aad365af24a980ce744bfb7411": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9130434782608694,
+        "probabilities": {
+          "0": 0.043478260869565216,
+          "1": 0.10869565217391304,
+          "2": 0.7391304347826086,
+          "3": 0.10869565217391304
+        },
+        "confidence": 0.6956521739130435,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "dd0f03a3ddc4329224b0db5a9bf845746e6554370263e4c2ac60f8e415941c1f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.8800000000000001,
+        "probabilities": {
+          "0": 0.04,
+          "1": 0.3,
+          "2": 0.4,
+          "3": 0.26
+        },
+        "confidence": 0.36,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "deb081086191f2dc4bf10786b2c1a6cffc1a93c0eff4177f18f05bb52198a8eb": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.44,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 0.32608695652173914,
+        "probabilities": {
+          "0": 0.8043478260869565,
+          "1": 0.10869565217391304,
+          "2": 0.043478260869565216,
+          "3": 0.043478260869565216
+        },
+        "confidence": 0.6739130434782609,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ec53ed40968a913d784ad7f028c250a7c4d32c8f5c2600a96f329d57233a0121": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.605263157894737,
+        "probabilities": {
+          "0": 0.05263157894736842,
+          "1": 0.05263157894736842,
+          "2": 0.13157894736842105,
+          "3": 0.7631578947368421
+        },
+        "confidence": 0.6052631578947368,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ed9267b0f90c3a706ffddd26707d60e8fc0fa2088b9733c10d04ea6c1c917274": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.9090909090909092,
+        "probabilities": {
+          "0": 0.045454545454545456,
+          "1": 0.11363636363636363,
+          "2": 0.7272727272727273,
+          "3": 0.11363636363636363
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f7a1f43cfc770e0de688d7a58a65216b87377a7f31aad581749d8c862ebad7fc": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 1.0909090909090908,
+        "probabilities": {
+          "0": 0.11363636363636363,
+          "1": 0.7272727272727273,
+          "2": 0.11363636363636363,
+          "3": 0.045454545454545456
+        },
+        "confidence": 0.6818181818181819,
+        "legend": {
+          "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
+          "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",
+          "2": "The unit cannot be shipped, but it can still be connected: a scratch or dent longer than three screw heads side by side, a screw that is missing, or the cover fitted the wrong way round, while the connector is present and fitted the right way.",
+          "3": "The unit cannot be connected or used: the connector is missing or is fitted the wrong way round."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ffdd2749c997c8c85f93e3d14ccd726362e5258215419b6d1e4a06eab45ccb36": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "scratch": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "dent": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "missing_component": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "incorrect_assembly": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "severity": {
+        "type": "score",
+        "score": 2.6511627906976742,
+        "probabilities": {
+          "0": 0.046511627906976744,
+          "1": 0.046511627906976744,
+          "2": 0.11627906976744186,
+          "3": 0.7906976744186046
+        },
+        "confidence": 0.6511627906976745,
         "legend": {
           "0": "No defect, or only surface marks that are hard to notice at arm's length: every scratch or dent is no longer and no wider than one screw head, and every screw, the cover and the connector are present and fitted the right way.",
           "1": "A scratch or dent plain to see at arm's length, longer or wider than one screw head but no longer than three screw heads side by side, on a unit whose screws, cover and connector are all present and fitted the right way, so it works and is sealed but does not look new.",

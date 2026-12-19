@@ -98,10 +98,20 @@ def gold_label(defects: Iterable[str]) -> dict[str, Any]:
     at most one defect per kind, so a kind's severity is that defect's level. An unlisted defect,
     or two defects of one kind, raises: a drawing nobody has labelled must not receive a default
     label.
+
+    A connector cannot be both absent and fitted in reverse, so ``connector_missing`` together
+    with ``connector_reversed``, in either order, raises ``ValueError``: there is no connector
+    whose key tab could be seen the wrong way round. The other pairs stay legal, among them
+    ``connector_missing`` with ``cover_reversed`` and ``screw_missing`` with
+    ``connector_reversed``. ``defects`` is read once, so a one-shot iterable works.
     """
     label: dict[str, Any] = dict.fromkeys(KINDS, False)
     severity: dict[str, int] = {}
+    seen: set[str] = set()
     for name in defects:
+        seen.add(name)
+        if {"connector_missing", "connector_reversed"} <= seen:
+            raise ValueError("connector_missing and connector_reversed cannot both be on one unit")
         if name not in DEFECTS:
             raise ValueError(f"{name!r} is not one of {sorted(DEFECTS)}")
         kind, level = DEFECTS[name]
@@ -177,9 +187,17 @@ STATEMENTS = {
     MISSING: "A component of the unit is missing: a screw or the connector is not there.",
     ASSEMBLY: (
         "A component of the unit is fitted the wrong way round: the cover's arrow does not point "
-        "up, or the connector's key tab is not at its top-left corner."
+        "up, or the connector is there and its key tab is not at its top-left corner. A missing "
+        "connector alone does not make this true, and a cover with its arrow pointing down makes "
+        "it true whether or not the connector is there."
     ),
 }
+# The kinds whose every entry in DEFECTS has a gold level of MAJOR or above. A detected one
+# contradicts a trusted severity below the cutoff, and ``decide`` sends that conflict to review.
+CONFLICT_KINDS = (MISSING, ASSEMBLY)
+# The review reason of that conflict. It names the disagreement and says nothing of confidence,
+# because the severity was trusted: the reason for the review is what the severity contradicts.
+CONFLICT_REASON = "a detected missing or wrongly fitted part, severity below the cutoff"
 # The name of the Score question.
 SEVERITY = "severity"
 
@@ -331,10 +349,19 @@ def decide(unit: str, result: Mapping[str, Any], policy: Policy) -> Disposition:
     """Compose the five answers about one unit into a disposition.
 
     A kind counts as detected when its ``noul`` is at least its frozen threshold. No detected
-    defect is an accept, and the severity is not read. Otherwise the severity is trusted when its
-    confidence is at least the gate: a trusted severity at or above the cutoff rejects the unit,
-    a trusted one below it accepts the unit, and an untrusted one sends the unit to review. A NaN
-    confidence fails every comparison, so it is never trusted.
+    defect is an accept, and the severity is not read. Otherwise the rule applies these steps in
+    order:
+
+    1. With no validated gate (``None``) every unit with a detected defect is a review, reason
+       ``no validated threshold``.
+    2. The severity is trusted when its confidence is at least the gate. An untrusted one is a
+       review, reason ``confidence below the threshold``. A NaN confidence fails the comparison,
+       so it is never trusted. A gate of 0 trusts every severity, so it removes only this step.
+    3. A trusted severity at or above the cutoff rejects the unit, whatever was detected.
+    4. A trusted severity below the cutoff with a missing or wrongly fitted part detected
+       (``CONFLICT_KINDS``) is a review, reason ``CONFLICT_REASON``. Every such defect is rated
+       ``MAJOR`` or above, so the two answers contradict each other and Python does not pick one.
+    5. Any other trusted severity below the cutoff accepts the unit.
     """
     if policy.gate is not None and not 0.0 <= policy.gate <= 1.0:
         raise ValueError(f"the gate must be between 0 and 1, got {policy.gate!r}")
@@ -352,6 +379,8 @@ def decide(unit: str, result: Mapping[str, Any], policy: Policy) -> Disposition:
     if read[2] >= policy.cutoff:
         reason = "a confident severity at or above the cutoff"
         return Disposition(unit, REJECT, reason, *read, result)
+    if any(kind in CONFLICT_KINDS for kind in found):
+        return Disposition(unit, REVIEW, CONFLICT_REASON, *read, result)
     return Disposition(unit, ACCEPT, "a confident severity below the cutoff", *read, result)
 
 
@@ -360,7 +389,9 @@ def queue_reviews(queue: ReviewQueue, dispositions: Iterable[Disposition]) -> Ro
 
     An accept or a reject writes nothing: no log entry, no message, no stock movement and no
     change to any system. The queued item keeps the unit identifier, the detected defect kinds
-    and the most probable severity level.
+    and the most probable severity level. Each review carries its own reason, so the queue shows
+    whether a missing gate, a low confidence or a conflict between detection and severity sent
+    the unit there, and the stored answer is the whole result, both the detections and the Score.
     """
     return fill_review_queue(
         queue,

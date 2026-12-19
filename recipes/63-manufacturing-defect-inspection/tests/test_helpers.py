@@ -11,9 +11,17 @@ from pathlib import Path
 
 import pytest
 
-from jev_cookbook import NoulAnswer, Provenance, ScoreAnswer, get_backend, load_helpers, replay_key
+from jev_cookbook import (
+    DecisionResult,
+    NoulAnswer,
+    Provenance,
+    ScoreAnswer,
+    get_backend,
+    load_helpers,
+    replay_key,
+)
 from jev_cookbook import synthetic_images as si
-from jev_cookbook.evaluation import select_confidence_threshold
+from jev_cookbook.evaluation import evaluate_outcomes, select_confidence_threshold
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
 from jev_cookbook.simulation import ReviewQueue
 
@@ -36,9 +44,20 @@ def score(*weights):
     )
 
 
-LOW = score(80, 10, 5, 5)  # most probable level 0, position about 0.12, confidence 0.80
-MAJOR_SURE = score(4, 6, 80, 10)  # most probable level 2, position about 0.65, confidence 0.80
-MAJOR_UNSURE = score(4, 40, 44, 12)  # most probable level 2, position about 0.55, confidence 0.44
+LOW = score(80, 10, 5, 5)  # most probable level 0
+MAJOR_SURE = score(4, 6, 80, 10)  # most probable level 2
+MAJOR_UNSURE = score(4, 40, 44, 12)  # most probable level 2
+# Most probable level 0. Where each answer's position and confidence sit against the cutoff and
+# the gate of POLICY is asserted in the tests, not stated here.
+LOW_UNSURE = score(44, 40, 12, 4)
+
+# The two kinds whose every gold level is major or above, and the two surface kinds.
+FAULTS = ("missing_component", "incorrect_assembly")
+SURFACE = ("scratch", "dent")
+NO_GATE = "no validated threshold"
+LOW_CONFIDENCE = "confidence below the threshold"
+ABOVE = "a confident severity at or above the cutoff"
+BELOW = "a confident severity below the cutoff"
 
 
 def answers(**overrides):
@@ -72,6 +91,30 @@ def frozen_policy(target_accuracy=1.0):
         results, golds, thresholds, cutoff, target_accuracy=target_accuracy
     )
     return helpers.Policy(thresholds, cutoff, gate)
+
+
+def dispositions_of(split, policy):
+    """``{id: (disposition, gold disposition)}`` for every unit of ``split`` under ``policy``."""
+    examples, results, golds = all_results(split)
+    return {
+        e.id: (helpers.decide(e.fields["unit"], r, policy), helpers.gold_disposition(g))
+        for e, r, g in zip(examples, results, golds, strict=True)
+    }
+
+
+def coverage_and_risk(rows):
+    """``(delivered ids, wrong ids, coverage, risk)`` counted by hand, then checked against
+    ``evaluate_outcomes``, so the direction of a change is not read from one calculation alone."""
+    delivered = [i for i, (d, _gold) in rows.items() if d.kind != "review"]
+    wrong = [i for i in delivered if rows[i][0].kind != rows[i][1]]
+    coverage, risk = len(delivered) / len(rows), len(wrong) / len(delivered)
+    report = evaluate_outcomes(
+        [d.kind != "review" for d, _gold in rows.values()],
+        [d.kind == gold for d, gold in rows.values()],
+    )
+    assert (report.n_total, report.n_answered) == (len(rows), len(delivered))
+    assert math.isclose(report.coverage, coverage) and math.isclose(report.risk, risk)
+    return delivered, wrong, coverage, risk
 
 
 def load_generator():
@@ -185,6 +228,22 @@ def test_the_gold_label_is_read_from_the_defects_drawn():
         helpers.gold_label(["scratch_fine", "scratch_long"])
 
 
+def test_an_absent_connector_cannot_also_be_reversed():
+    pair = ("connector_missing", "connector_reversed")
+    for order in (pair, pair[::-1]):
+        with pytest.raises(ValueError, match="cannot both be on one unit"):
+            helpers.gold_label(order)
+        with pytest.raises(ValueError, match="cannot both be on one unit"):
+            helpers.gold_label(iter(["scratch_fine", *order]))  # a one-shot iterable
+    # The other pairs are legal, and each keeps its own severity.
+    missing_cover = helpers.gold_label(["connector_missing", "cover_reversed"])
+    assert missing_cover["severity"] == {"missing_component": 3, "incorrect_assembly": 2}
+    screw_reversed = helpers.gold_label(iter(["screw_missing", "connector_reversed"]))
+    assert screw_reversed["severity"] == {"missing_component": 2, "incorrect_assembly": 3}
+    assert helpers.gold_label(["connector_missing"])["severity"] == {"missing_component": 3}
+    assert helpers.gold_label(["connector_reversed"])["severity"] == {"incorrect_assembly": 3}
+
+
 def test_the_marks_measure_what_the_catalogue_says_against_one_screw_head():
     # The sizes the notebook's hard-case prose states, from the generator's own geometry: the
     # boundary scratch is 68 pixels, just under three screw heads (72), and labelled minor; the
@@ -265,6 +324,188 @@ def test_a_confident_severity_below_the_cutoff_accepts():
     )
 
 
+def test_the_test_answers_are_as_the_next_tests_assume():
+    # The facts the tests below rely on, stated once so a change to them fails here by name.
+    assert LOW_UNSURE.confidence < POLICY.gate <= LOW.confidence
+    assert MAJOR_UNSURE.confidence < POLICY.gate <= MAJOR_SURE.confidence
+    assert helpers.severity_position(LOW) < POLICY.cutoff
+    assert helpers.severity_position(LOW_UNSURE) < POLICY.cutoff
+    assert helpers.severity_position(MAJOR_SURE) >= POLICY.cutoff
+    assert helpers.severity_position(MAJOR_UNSURE) >= POLICY.cutoff
+    assert "confidence" not in helpers.CONFLICT_REASON
+    assert helpers.CONFLICT_REASON not in (NO_GATE, LOW_CONFIDENCE, ABOVE, BELOW)
+
+
+def test_the_conflict_kinds_are_the_kinds_the_catalogue_rates_major_or_above():
+    # The rule sends a detected missing or wrongly fitted part with a low severity to review
+    # because the gold table never rates such a defect below major. A surface kind has levels
+    # below it, so the same contradiction cannot arise there.
+    assert set(helpers.CONFLICT_KINDS) == set(FAULTS)
+    for name, (kind, level) in helpers.DEFECTS.items():
+        if kind in FAULTS:
+            assert level >= helpers.MAJOR, name
+    for kind in SURFACE:
+        assert any(level < helpers.MAJOR for k, level in helpers.DEFECTS.values() if k == kind), (
+            kind
+        )
+
+
+@pytest.mark.parametrize("surface", SURFACE)
+def test_an_ordinary_surface_mark_with_a_trusted_low_severity_still_accepts(surface):
+    disposition = helpers.decide("U-1", answers(**{surface: noul(0.9)}), POLICY)
+    assert (disposition.kind, disposition.reason) == ("accept", BELOW)
+    assert disposition.found == (surface,)
+
+
+@pytest.mark.parametrize("fault", FAULTS)
+def test_a_detected_fault_with_a_trusted_severity_below_the_cutoff_goes_to_review(fault):
+    # The accept this replaces is the defect: a reversed or missing part is at least major, so
+    # a trusted severity below the cutoff contradicts it and Python does not choose between them.
+    disposition = helpers.decide("U-1", answers(**{fault: noul(0.9)}), POLICY)
+    assert (disposition.kind, disposition.reason) == ("review", helpers.CONFLICT_REASON)
+    assert disposition.found == (fault,)
+    assert disposition.level == 0 and disposition.confidence == LOW.confidence
+    assert disposition.position == helpers.severity_position(LOW) < POLICY.cutoff
+
+
+@pytest.mark.parametrize("fault", FAULTS)
+def test_the_conflict_boundaries_are_at_or_above_for_every_setting(fault):
+    thresholds = dict.fromkeys(KINDS, 0.5)
+    position, confidence = helpers.severity_position(LOW), LOW.confidence
+
+    def run(*, cutoff=0.5, gate=0.6, probability=0.9):
+        answered = answers(**{fault: noul(probability)})
+        return helpers.decide("U-1", answered, helpers.Policy(thresholds, cutoff, gate))
+
+    # The cutoff: a position exactly at it rejects, one step above it is a conflict.
+    assert run(cutoff=position).kind == "reject"
+    assert run(cutoff=math.nextafter(position, 1.0)).reason == helpers.CONFLICT_REASON
+    # The gate: a confidence exactly at it is trusted, one step above it is not.
+    assert run(gate=confidence).reason == helpers.CONFLICT_REASON
+    assert run(gate=math.nextafter(confidence, 1.0)).reason == LOW_CONFIDENCE
+    # The business threshold: a probability exactly at it detects the fault, one step below
+    # does not, and nothing detected is an accept whose severity is never read.
+    assert run(probability=0.5).reason == helpers.CONFLICT_REASON
+    below = run(probability=math.nextafter(0.5, 0.0))
+    assert (below.kind, below.reason, below.level) == ("accept", "no defect detected", None)
+
+
+@pytest.mark.parametrize("fault", FAULTS)
+def test_the_priorities_hold_with_a_detected_fault(fault):
+    thresholds = dict.fromkeys(KINDS, 0.5)
+    for severity, gate, expected in (
+        # No validated gate comes first, whatever the severity says.
+        (LOW, None, ("review", NO_GATE)),
+        (MAJOR_SURE, None, ("review", NO_GATE)),
+        # An untrusted severity is a confidence review, never the conflict.
+        (LOW_UNSURE, 0.6, ("review", LOW_CONFIDENCE)),
+        (MAJOR_UNSURE, 0.6, ("review", LOW_CONFIDENCE)),
+        # A trusted severity at or above the cutoff rejects, with the fault detected.
+        (MAJOR_SURE, 0.6, ("reject", ABOVE)),
+        # A trusted severity below the cutoff is the conflict.
+        (LOW, 0.6, ("review", helpers.CONFLICT_REASON)),
+    ):
+        result = answers(**{fault: noul(0.9)}, severity=severity)
+        disposition = helpers.decide("U-1", result, helpers.Policy(thresholds, 0.5, gate))
+        assert (disposition.kind, disposition.reason) == expected, (severity, gate)
+    # With nothing detected the severity is not read, so an unsure one changes nothing.
+    nothing = helpers.decide("U-1", answers(severity=LOW_UNSURE), POLICY)
+    assert (nothing.kind, nothing.reason) == ("accept", "no defect detected")
+
+
+@pytest.mark.parametrize("fault", FAULTS)
+def test_mixed_signals_with_a_detected_fault(fault):
+    # A surface mark beside the fault does not hide the conflict, and both are listed.
+    both = answers(scratch=noul(0.7), dent=noul(0.7), **{fault: noul(0.9)})
+    disposition = helpers.decide("U-1", both, POLICY)
+    assert (disposition.kind, disposition.reason) == ("review", helpers.CONFLICT_REASON)
+    assert disposition.found == ("scratch", "dent", fault)
+    # Both faults together are one conflict review that names both.
+    twin = answers(missing_component=noul(0.9), incorrect_assembly=noul(0.9))
+    assert helpers.decide("U-1", twin, POLICY).found == FAULTS
+    assert helpers.decide("U-1", twin, POLICY).reason == helpers.CONFLICT_REASON
+    # A fault that stays under its threshold beside a surface mark is only a surface mark.
+    quiet = answers(scratch=noul(0.7), **{fault: noul(0.4)})
+    disposition = helpers.decide("U-1", quiet, POLICY)
+    assert (disposition.kind, disposition.reason, disposition.found) == (
+        "accept",
+        BELOW,
+        ("scratch",),
+    )
+    # The same mixed answers with a severity at or above the cutoff reject.
+    sure = answers(scratch=noul(0.7), **{fault: noul(0.9)}, severity=MAJOR_SURE)
+    assert helpers.decide("U-1", sure, POLICY).kind == "reject"
+
+
+@pytest.mark.parametrize("fault", FAULTS)
+def test_a_zero_gate_removes_only_the_confidence_reviews(fault):
+    zero = helpers.Policy(dict.fromkeys(KINDS, 0.5), 0.5, 0.0)
+    unsure = answers(**{fault: noul(0.9)}, severity=LOW_UNSURE)
+    disposition = helpers.decide("U-1", unsure, zero)
+    assert (disposition.kind, disposition.reason) == ("review", helpers.CONFLICT_REASON)
+    sure_enough = answers(**{fault: noul(0.9)}, severity=MAJOR_UNSURE)
+    assert helpers.decide("U-1", sure_enough, zero).kind == "reject"
+    surface = helpers.decide("U-1", answers(scratch=noul(0.9), severity=LOW_UNSURE), zero)
+    assert (surface.kind, surface.reason) == ("accept", BELOW)
+
+
+@pytest.mark.parametrize("fault", FAULTS)
+def test_the_queue_keeps_each_reviews_own_reason_and_the_answers_behind_it(fault):
+    policy = POLICY
+    cases = {
+        "conflict": answers(**{fault: noul(0.9)}),
+        "unsure": answers(**{fault: noul(0.9)}, severity=LOW_UNSURE),
+        "reject": answers(**{fault: noul(0.9)}, severity=MAJOR_SURE),
+        "surface": answers(scratch=noul(0.9)),
+    }
+    results = {unit: DecisionResult(result, "synthetic") for unit, result in cases.items()}
+    dispositions = [helpers.decide(unit, result, policy) for unit, result in results.items()]
+    queue = ReviewQueue()
+    helpers.queue_reviews(queue, dispositions)
+    pending = {entry.item["unit"]: entry for entry in queue.pending()}
+    assert list(pending) == ["conflict", "unsure"]
+    assert pending["conflict"].reason == helpers.CONFLICT_REASON
+    assert pending["unsure"].reason == LOW_CONFIDENCE
+    for unit in pending:
+        assert pending[unit].item == {"unit": unit, "found": [fault], "severity": "cosmetic"}
+    # The stored answer is the whole result, so a reviewer sees the detection and the severity.
+    stored = pending["conflict"].answer["answers"]
+    assert stored[fault]["noul"] == 0.9 and stored["severity"]["type"] == "score"
+
+
+def test_the_assembly_proposition_is_read_clause_by_clause():
+    # An independent reading of the statement: the cover's arrow pointing down is true whether or
+    # not the connector is there, and the key tab counts only on a connector that is there. The
+    # reading uses what the generator draws, not the gold table, and must agree with every label.
+    statement = helpers.STATEMENTS["incorrect_assembly"]
+    assert "the connector is there and its key tab is not at its top-left corner" in statement
+    assert "A missing connector alone does not make this true" in statement
+    assert "whether or not the connector is there" in statement
+    assert "or the connector's key tab is not" not in statement
+
+    def literal(drawn):
+        arrow_down = "cover_reversed" in drawn
+        connector_there = "connector_missing" not in drawn
+        return arrow_down or (connector_there and "connector_reversed" in drawn)
+
+    generator = load_generator()
+    labels = load_labels(RECIPE)
+    missing_alone, missing_with_cover = [], []
+    for ident, _split, _unit, _base, drawn, _answers in generator.ROWS:
+        if ident == "d01":
+            continue  # the demo unit carries no label
+        assert labels[ident]["incorrect_assembly"] == literal(drawn), ident
+        assert labels[ident]["missing_component"] == (
+            "connector_missing" in drawn or "screw_missing" in drawn
+        ), ident
+        assert not {"connector_missing", "connector_reversed"} <= set(drawn), ident
+        if "connector_missing" in drawn:
+            (missing_with_cover if "cover_reversed" in drawn else missing_alone).append(ident)
+    # Both readings are exercised in the fixtures: an absent connector alone, and an absent
+    # connector beside a reversed cover.
+    assert missing_alone and missing_with_cover
+
+
 def test_with_no_validated_gate_every_detected_defect_is_a_review():
     policy = helpers.Policy(dict.fromkeys(KINDS, 0.5), 0.5, None)
     result = answers(incorrect_assembly=noul(0.9), severity=MAJOR_SURE)
@@ -282,7 +523,7 @@ def test_a_setting_outside_zero_to_one_is_an_error():
 def test_the_rule_holds_over_a_grid_of_answers():
     # Every combination of three probabilities of yes for each of two kinds (the other two held
     # at a clear no) and three severities: the disposition follows the rule whatever the
-    # answers are.
+    # answers are. A detected missing component under a trusted low severity is a conflict.
     for p_scratch, p_missing, severity in itertools.product(
         (0.1, 0.5, 0.9), (0.1, 0.5, 0.9), (LOW, MAJOR_SURE, MAJOR_UNSURE)
     ):
@@ -295,8 +536,60 @@ def test_the_rule_holds_over_a_grid_of_answers():
             assert disposition.kind == "reject"
         elif severity is MAJOR_UNSURE:
             assert disposition.kind == "review"
+            assert disposition.reason == LOW_CONFIDENCE
+        elif p_missing >= 0.5:
+            assert (disposition.kind, disposition.reason) == ("review", helpers.CONFLICT_REASON)
         else:
             assert disposition.kind == "accept"
+
+
+def expected_disposition(result, policy):
+    """The rule written out again from its description, without calling ``decide``."""
+    found = [kind for kind in KINDS if result[kind].noul >= policy.thresholds[kind]]
+    if not found:
+        return "accept", "no defect detected"
+    if policy.gate is None:
+        return "review", NO_GATE
+    severity = result["severity"]
+    if severity.confidence < policy.gate:
+        return "review", LOW_CONFIDENCE
+    if severity.score / (len(helpers.LEVELS) - 1) >= policy.cutoff:
+        return "reject", ABOVE
+    if "missing_component" in found or "incorrect_assembly" in found:
+        return "review", helpers.CONFLICT_REASON
+    return "accept", BELOW
+
+
+def test_the_rule_holds_over_every_combination_of_the_four_kinds_and_the_gate_settings():
+    # Three probabilities of yes for each of the four kinds, four severities and three gates
+    # (none, zero and the usual one): the reason and the disposition follow the written rule,
+    # a zero gate never gives a confidence reason, and every reason of the rule is reached.
+    reached = set()
+    for ps, pd, pm, pa, severity, gate in itertools.product(
+        *[(0.1, 0.5, 0.9)] * 4, (LOW, LOW_UNSURE, MAJOR_SURE, MAJOR_UNSURE), (None, 0.0, 0.6)
+    ):
+        result = answers(
+            scratch=noul(ps),
+            dent=noul(pd),
+            missing_component=noul(pm),
+            incorrect_assembly=noul(pa),
+            severity=severity,
+        )
+        policy = helpers.Policy(dict.fromkeys(KINDS, 0.5), 0.5, gate)
+        disposition = helpers.decide("grid", result, policy)
+        expected = expected_disposition(result, policy)
+        assert (disposition.kind, disposition.reason) == expected
+        if gate == 0.0:
+            assert disposition.reason != LOW_CONFIDENCE
+        reached.add(expected)
+    assert {reason for _kind, reason in reached} == {
+        "no defect detected",
+        NO_GATE,
+        LOW_CONFIDENCE,
+        ABOVE,
+        helpers.CONFLICT_REASON,
+        BELOW,
+    }
 
 
 def test_the_gate_is_none_when_no_cutoff_reaches_the_target():
@@ -425,27 +718,66 @@ def test_the_selections_use_the_f1_objective_and_the_target_accuracy():
     assert "min_coverage" not in source
 
 
-def test_the_next_steps_exercise_turns_a_test_review_into_a_wrong_accept():
-    # Next steps: target_accuracy 1.0 -> 0.95 lowers the gate. On test, t18's review becomes a
-    # verdict, coverage rises and so does the risk among delivered dispositions (t18 is
-    # accepted against a gold reject); t13 stays a review.
-    examples, test_results, test_golds = all_results("test")
-    gold = {e.id: helpers.gold_disposition(g) for e, g in zip(examples, test_golds, strict=True)}
+def test_the_next_steps_exercise_at_a_target_accuracy_of_0_95():
+    # Next steps: target_accuracy 1.0 -> 0.95 lowers the gate and nothing else is retuned.
+    strict, relaxed = frozen_policy(1.0), frozen_policy(0.95)
+    assert relaxed.gate < strict.gate
+    assert (relaxed.thresholds, relaxed.cutoff) == (strict.thresholds, strict.cutoff)
 
-    def run(target):
-        policy = frozen_policy(target)
-        kinds = {
-            e.id: helpers.decide(e.fields["unit"], r, policy).kind
-            for e, r in zip(examples, test_results, strict=True)
-        }
-        delivered = [i for i, kind in kinds.items() if kind != "review"]
-        wrong = sum(kinds[i] != gold[i] for i in delivered)
-        return policy.gate, kinds, len(delivered), wrong
+    # validation: the lower gate lets v06 through and the boundary scratch is rejected against a
+    # gold accept, the one wrong delivery. v18 passes the gate with it and is rejected rightly.
+    val_1, val_95 = dispositions_of("validation", strict), dispositions_of("validation", relaxed)
+    assert (val_1["v06"][0].kind, val_1["v06"][0].reason) == ("review", LOW_CONFIDENCE)
+    assert (val_95["v06"][0].kind, val_95["v06"][1]) == ("reject", "accept")
+    assert (val_95["v18"][0].kind, val_95["v18"][1]) == ("reject", "reject")
+    delivered_1, wrong_1, coverage_1, risk_1 = coverage_and_risk(val_1)
+    delivered_95, wrong_95, coverage_95, risk_95 = coverage_and_risk(val_95)
+    assert wrong_1 == [] and wrong_95 == ["v06"]
+    assert set(delivered_95) - set(delivered_1) == {"v06", "v18"}
+    assert set(delivered_1) <= set(delivered_95)
+    # Both measures rise: two more units are delivered and one of them is wrong. The values come
+    # from the hand count in coverage_and_risk, which also agrees with evaluate_outcomes.
+    assert coverage_95 > coverage_1 and risk_95 > risk_1 == 0.0
+    assert coverage_95 == len(delivered_95) / len(val_95)
+    assert risk_95 == 1 / len(delivered_95)
 
-    gate_1, kinds_1, delivered_1, wrong_1 = run(1.0)
-    gate_95, kinds_95, delivered_95, wrong_95 = run(0.95)
-    assert gate_95 < gate_1
-    assert [i for i, kind in kinds_1.items() if kind == "review"] == ["t13", "t18"]
-    assert (kinds_95["t13"], kinds_95["t18"]) == ("review", "accept")
-    assert delivered_95 > delivered_1
-    assert wrong_95 / delivered_95 > wrong_1 / delivered_1
+    # test: t13 stays a confidence review, and t18 passes the lower gate. Its severity sits just
+    # under the cutoff while a reversed cover is detected, so the earlier rule accepted it against
+    # a gold reject. It is now reviewed at both targets, with a different reason.
+    test_1, test_95 = dispositions_of("test", strict), dispositions_of("test", relaxed)
+    for ident in ("t13", "t18"):
+        assert test_1[ident][1] == test_95[ident][1] == "reject"
+        assert test_1[ident][0].kind == test_95[ident][0].kind == "review"
+    assert test_1["t13"][0].reason == test_95["t13"][0].reason == LOW_CONFIDENCE
+    assert test_1["t18"][0].reason == LOW_CONFIDENCE
+    assert test_95["t18"][0].reason == helpers.CONFLICT_REASON
+    t18 = test_95["t18"][0]
+    assert "incorrect_assembly" in t18.found
+    assert strict.gate > t18.confidence >= relaxed.gate
+    assert t18.position < relaxed.cutoff
+    assert [i for i, (d, _gold) in test_1.items() if d.kind == "review"] == ["t13", "t18"]
+    assert [i for i, (d, _gold) in test_95.items() if d.kind == "review"] == ["t13", "t18"]
+    # Every test disposition is the same at both targets, so coverage and risk do not move.
+    assert [d.kind for d, _gold in test_1.values()] == [d.kind for d, _gold in test_95.values()]
+    assert coverage_and_risk(test_1) == coverage_and_risk(test_95)
+
+
+def test_a_zero_gate_on_test_reviews_only_the_conflict_and_changes_one_outcome():
+    # The no-gate comparison: t18 is a conflict review with no gate and a confidence review with
+    # the frozen gate, a changed reason with an unchanged outcome. t13 is the one changed outcome.
+    frozen = frozen_policy()
+    gated = dispositions_of("test", frozen)
+    ungated = dispositions_of("test", helpers.Policy(frozen.thresholds, frozen.cutoff, 0.0))
+    reviews = {i: d.reason for i, (d, _gold) in ungated.items() if d.kind == "review"}
+    assert reviews == {"t18": helpers.CONFLICT_REASON}
+    outcome_changes = [i for i in gated if gated[i][0].kind != ungated[i][0].kind]
+    reason_changes = [
+        i
+        for i in gated
+        if gated[i][0].kind == ungated[i][0].kind and gated[i][0].reason != ungated[i][0].reason
+    ]
+    assert outcome_changes == ["t13"] and reason_changes == ["t18"]
+    assert (ungated["t13"][0].kind, ungated["t13"][1]) == ("reject", "reject")
+    assert gated["t18"][0].reason == LOW_CONFIDENCE
+    # A gate of 0 trusts every severity, but a conflict still reviews, so coverage is below 1.
+    assert coverage_and_risk(ungated)[2] < 1.0
