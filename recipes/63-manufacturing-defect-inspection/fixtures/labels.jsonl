@@ -1,0 +1,42 @@
+{"id": "v01", "label": {"scratch": false, "dent": false, "missing_component": false, "incorrect_assembly": false, "severity": {}}}
+{"id": "v02", "label": {"scratch": false, "dent": false, "missing_component": false, "incorrect_assembly": false, "severity": {}}}
+{"id": "v03", "label": {"scratch": false, "dent": false, "missing_component": false, "incorrect_assembly": false, "severity": {}}}
+{"id": "v04", "label": {"scratch": true, "dent": false, "missing_component": false, "incorrect_assembly": false, "severity": {"scratch": 0}}}
+{"id": "v05", "label": {"scratch": true, "dent": false, "missing_component": false, "incorrect_assembly": false, "severity": {"scratch": 2}}}
+{"id": "v06", "label": {"scratch": true, "dent": false, "missing_component": false, "incorrect_assembly": false, "severity": {"scratch": 1}}}
+{"id": "v07", "label": {"scratch": false, "dent": true, "missing_component": false, "incorrect_assembly": false, "severity": {"dent": 2}}}
+{"id": "v08", "label": {"scratch": false, "dent": true, "missing_component": false, "incorrect_assembly": false, "severity": {"dent": 0}}}
+{"id": "v09", "label": {"scratch": false, "dent": false, "missing_component": true, "incorrect_assembly": false, "severity": {"missing_component": 2}}}
+{"id": "v10", "label": {"scratch": false, "dent": false, "missing_component": false, "incorrect_assembly": true, "severity": {"incorrect_assembly": 2}}}
+{"id": "v11", "label": {"scratch": true, "dent": true, "missing_component": false, "incorrect_assembly": false, "severity": {"scratch": 1, "dent": 0}}}
+{"id": "v12", "label": {"scratch": true, "dent": false, "missing_component": true, "incorrect_assembly": false, "severity": {"scratch": 0, "missing_component": 2}}}
+{"id": "v13", "label": {"scratch": true, "dent": false, "missing_component": false, "incorrect_assembly": true, "severity": {"scratch": 1, "incorrect_assembly": 2}}}
+{"id": "v14", "label": {"scratch": false, "dent": true, "missing_component": true, "incorrect_assembly": false, "severity": {"dent": 1, "missing_component": 3}}}
+{"id": "v15", "label": {"scratch": false, "dent": true, "missing_component": false, "incorrect_assembly": true, "severity": {"dent": 0, "incorrect_assembly": 3}}}
+{"id": "v16", "label": {"scratch": false, "dent": false, "missing_component": true, "incorrect_assembly": true, "severity": {"missing_component": 2, "incorrect_assembly": 2}}}
+{"id": "v17", "label": {"scratch": true, "dent": true, "missing_component": true, "incorrect_assembly": false, "severity": {"scratch": 0, "dent": 1, "missing_component": 2}}}
+{"id": "v18", "label": {"scratch": true, "dent": true, "missing_component": false, "incorrect_assembly": true, "severity": {"scratch": 1, "dent": 0, "incorrect_assembly": 2}}}
+{"id": "v19", "label": {"scratch": true, "dent": false, "missing_component": true, "incorrect_assembly": true, "severity": {"scratch": 1, "missing_component": 3, "incorrect_assembly": 2}}}
+{"id": "v20", "label": {"scratch": false, "dent": true, "missing_component": true, "incorrect_assembly": true, "severity": {"dent": 0, "missing_component": 2, "incorrect_assembly": 3}}}
+{"id": "v21", "label": {"scratch": true, "dent": true, "missing_component": true, "incorrect_assembly": true, "severity": {"scratch": 0, "dent": 1, "missing_component": 2, "incorrect_assembly": 2}}}
+{"id": "t01", "label": {"scratch": false, "dent": false, "missing_component": false, "incorrect_assembly": false, "severity": {}}}
+{"id": "t02", "label": {"scratch": false, "dent": false, "missing_component": false, "incorrect_assembly": false, "severity": {}}}
+{"id": "t03", "label": {"scratch": false, "dent": false, "missing_component": false, "incorrect_assembly": false, "severity": {}}}
+{"id": "t04", "label": {"scratch": true, "dent": false, "missing_component": false, "incorrect_assembly": false, "severity": {"scratch": 1}}}
+{"id": "t05", "label": {"scratch": true, "dent": false, "missing_component": false, "incorrect_assembly": false, "severity": {"scratch": 2}}}
+{"id": "t06", "label": {"scratch": true, "dent": false, "missing_component": false, "incorrect_assembly": false, "severity": {"scratch": 1}}}
+{"id": "t07", "label": {"scratch": false, "dent": true, "missing_component": false, "incorrect_assembly": false, "severity": {"dent": 1}}}
+{"id": "t08", "label": {"scratch": false, "dent": true, "missing_component": false, "incorrect_assembly": false, "severity": {"dent": 2}}}
+{"id": "t09", "label": {"scratch": false, "dent": false, "missing_component": true, "incorrect_assembly": false, "severity": {"missing_component": 3}}}
+{"id": "t10", "label": {"scratch": false, "dent": false, "missing_component": false, "incorrect_assembly": true, "severity": {"incorrect_assembly": 3}}}
+{"id": "t11", "label": {"scratch": true, "dent": true, "missing_component": false, "incorrect_assembly": false, "severity": {"scratch": 0, "dent": 1}}}
+{"id": "t12", "label": {"scratch": true, "dent": false, "missing_component": true, "incorrect_assembly": false, "severity": {"scratch": 2, "missing_component": 2}}}
+{"id": "t13", "label": {"scratch": true, "dent": false, "missing_component": false, "incorrect_assembly": true, "severity": {"scratch": 0, "incorrect_assembly": 3}}}
+{"id": "t14", "label": {"scratch": false, "dent": true, "missing_component": true, "incorrect_assembly": false, "severity": {"dent": 0, "missing_component": 2}}}
+{"id": "t15", "label": {"scratch": false, "dent": true, "missing_component": false, "incorrect_assembly": true, "severity": {"dent": 1, "incorrect_assembly": 2}}}
+{"id": "t16", "label": {"scratch": false, "dent": false, "missing_component": true, "incorrect_assembly": true, "severity": {"missing_component": 3, "incorrect_assembly": 2}}}
+{"id": "t17", "label": {"scratch": true, "dent": true, "missing_component": true, "incorrect_assembly": false, "severity": {"scratch": 1, "dent": 0, "missing_component": 3}}}
+{"id": "t18", "label": {"scratch": true, "dent": true, "missing_component": false, "incorrect_assembly": true, "severity": {"scratch": 0, "dent": 2, "incorrect_assembly": 2}}}
+{"id": "t19", "label": {"scratch": true, "dent": false, "missing_component": true, "incorrect_assembly": true, "severity": {"scratch": 1, "missing_component": 2, "incorrect_assembly": 3}}}
+{"id": "t20", "label": {"scratch": false, "dent": true, "missing_component": true, "incorrect_assembly": true, "severity": {"dent": 1, "missing_component": 2, "incorrect_assembly": 2}}}
+{"id": "t21", "label": {"scratch": true, "dent": true, "missing_component": true, "incorrect_assembly": true, "severity": {"scratch": 1, "dent": 0, "missing_component": 3, "incorrect_assembly": 2}}}
