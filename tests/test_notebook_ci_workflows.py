@@ -45,8 +45,8 @@ def lines_after(text, marker, limit=20):
 
 
 def test_scope_reruns_when_the_description_is_edited():
-    match = re.search(r"pull_request_target:\n\s+types: \[([^\]]*)\]", code(SCOPE))
-    assert match, "scope.yml must list its pull_request_target types"
+    match = re.search(r"pull_request:\n\s+types: \[([^\]]*)\]", code(SCOPE))
+    assert match, "scope.yml must list its pull_request types"
     assert {t.strip() for t in match.group(1).split(",")} == {
         "opened",
         "synchronize",
@@ -55,11 +55,13 @@ def test_scope_reruns_when_the_description_is_edited():
     }
 
 
-def test_scope_runs_from_the_base_so_a_pull_request_cannot_edit_the_rule_that_judges_it():
+def test_scope_judges_with_the_base_script():
     body = code(SCOPE)
-    # `pull_request` would run the pull request's own copy of this file.
-    assert not re.search(r"^\s*pull_request:", body, re.MULTILINE)
-    assert re.search(r"^on:\n  pull_request_target:", body, re.MULTILINE)
+    # `pull_request_target` is blocked by default in public repositories since 2026-12-02 unless
+    # an Actions event policy allows it, so the workflow runs on `pull_request`. That runs the pull
+    # request's own copy of this file; the script that judges is still the base commit's.
+    assert "pull_request_target" not in body
+    assert re.search(r"^on:\n  pull_request:", body, re.MULTILINE)
     assert "    name: Scope (recipe pull requests)\n" in SCOPE
     # The only checkout is of the base commit, and the tool is the one in it.
     assert body.count("actions/checkout@") == 1
