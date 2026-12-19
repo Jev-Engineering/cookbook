@@ -137,8 +137,14 @@ COVERED = {
 # Assigned catalog slugs (with a positive integer issue) of multi-label recipes whose notebook is
 # not published yet. Unlike COVERED, a pending slug may be unpublished; once published it must be
 # detected. Moving it to COVERED is a follow-up step for the next foundation worker, not
-# automatic. Empty here: unpublished recipes are declared here, never in COVERED.
-PENDING: set[str] = set()
+# automatic; #840 tracks the promotion of each entry immediately after its publication.
+# Declared here: 72 (#420, PR #760), 79 (#426, PR #759) and 81 (#427, PR #764). Unpublished
+# recipes are declared here, never in COVERED.
+PENDING: set[str] = {
+    "72-board-game-piece-recognition",
+    "79-engineering-diagram-component-locator",
+    "81-defect-localization",
+}
 
 
 def _label_vocabulary(helpers_source: str) -> tuple[set[str], set[str]]:
