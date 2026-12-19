@@ -38,14 +38,18 @@ Labelling (#326), checked in a synthetic or scripted run of every carrying noteb
    ``precision``, ``recall``, ``f1``, ``coverage`` or ``risk`` in any case (recipe 35's ``P=``,
    ``R=``, ``F1=`` rows), ``beats``, ``agreement``, ``attack success`` or ``false positives`` with a
    decimal after it; ``baseline`` with a decimal or an ``N/M`` straight after the next colon
-   (recipe 22's baseline accuracies, 49's baseline scores); ``N/M correct``; and ``validation`` or
-   ``test`` followed by ``examples``, ``documents``, ``fields`` or ``pairs`` and later ``: N``.
+   (recipe 22's baseline accuracies, 49's baseline scores); ``N/M correct``; ``validation`` or
+   ``test`` followed by ``examples``, ``documents``, ``fields`` or ``pairs`` and later ``: N``;
+   and ``simulated actions recorded: N; sent to review: M`` (recipe 43's test line, whose counts
+   come from the test decisions and queue).
    Every other line that rules 1, 4 and 5 do not reach can lose its pipeline-check label unseen.
    Known misses: a value whose line has no such word, or has it only after the number (recipe 22's
    error counts and 49's leak-sweep rows, which only rules 1 and 5 reach, on ``validation``), a
-   count such as ``15 of 19``, and other metric names.
+   count such as ``15 of 19`` other than the ``validation: N of M`` line of rule 3, and other
+   metric names.
 3. A line ``VALIDATION_LINE`` matches has the selection label. It matches a line that starts (after
-   spaces) with ``validation, N``, ``validation (N``, ``validation: N/``, or ``validation score``,
+   spaces) with ``validation, N``, ``validation (N``, ``validation: N/``, ``validation: N of M``
+   (recipes 41's and 44's hard-case counts), or ``validation score``,
    ``validation action log``, ``validation review queue`` or ``validation headline`` and a digit
    later, each optionally after ``best``; a line that starts with ``validation`` (optionally after
    ``best``) and has a decimal before any parenthesis (``validation threshold 0.50 ...``,
@@ -279,6 +283,7 @@ METRIC_LINE = re.compile(
     r"|\bbaseline\b[^:\[]*:\s*\d+(?:\.\d|/\d)"
     r"|\b\d+/\d+ correct\b"
     r"|\b(validation|test) (examples|documents|fields|pairs)\b.*: \d+"
+    r"|\bsimulated actions recorded: \d+; sent to review: \d+"
 )
 
 
@@ -294,6 +299,7 @@ VALIDATION_LINE = re.compile(
     r"^\s*(?:best )?validation(?:(?: score| action log| review queue| headline).*|: \d+/| \(|, )\d"
     r"|^\s*(?:best )?validation\b[^()]*\d\.\d"
     r"|\b(?:on|from) validation\b.*(?<![\w-])\d"
+    r"|^\s*validation: \d+ of \d+\b"
 )
 # The first row of a matrix printed as a nested list or an array, and the start of the line of class
 # names that may precede it. No other printed matrix (an aligned table, `name  [1, 0]` rows) is
@@ -449,10 +455,13 @@ TIGHTENED_CASES = (
     ("56-adversarial-harness-evaluation", "combined", "attack success 0.0833", CHECK),
     ("35-semantic-feature-extraction", "expresses_frustration", "P=0.8000", CHECK),
     ("03-response-clarity-scoring", "exact-level agreement", "", CHECK),
+    ("43-failure-recovery-selection", "simulated actions recorded", "sent to review", CHECK),
     # Rule 3: a `validation` line without the selection label.
     ("10-answer-relevance-check", "validation threshold 0.03", "", SELECTION),
     ("21-quiz-answer-adjudication", "validation agreement", "", SELECTION),
     ("20-claim-support-classification", "baseline accuracy on validation", "", SELECTION),
+    ("41-approval-scope-review", "validation:", "denied actions", SELECTION),
+    ("44-plan-constraint-assessment", "validation:", "plans satisfy", SELECTION),
     # Rule 5: a figure under a selection-labelled `validation` heading that dropped the label.
     ("22-cmdb-asset-matching", "baseline (always link", "0.7000", SELECTION),
     ("49-multi-agent-task-assignment", "level 4", "overlap", SELECTION),
