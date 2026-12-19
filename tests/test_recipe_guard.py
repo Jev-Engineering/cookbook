@@ -222,9 +222,9 @@ check id                              rule -> detection
                                        ``print`` of the words (in the cell, or bound to a name
                                        in any cell). A recipe with no gate fails unless it is
                                        a named gate-free design (``GATE_FREE_DESIGNS``), which
-                                       is not applicable; the eight published recipes that
-                                       show no such review are skipped with a recorded reason
-                                       (``REASON_NOT_IN_COMMITTED_OUTPUT``, #342).
+                                       is not applicable. There is no skip for a missing
+                                       review in the output (#342 cleared and removed that
+                                       list).
 ``confidence_gate_from_shared_helper``
                                        #282: a recipe whose executable code gates on
                                        confidence freezes the gate through a used call to
@@ -489,14 +489,14 @@ Scope decisions (see the pull request body for the full reasoning):
   controls that branch. The two checks share ONE applicability predicate
   (``_live_gate_locations``). The glossary's rule is conditional (it words a confidence-gated
   review; it does not require one), so a recipe with no gate is not applicable and a recipe may
-  not satisfy the check by a comment. Two closed, named lists record what the published set
+  not satisfy the check by a comment. One closed, named list records what the published set
   looked like when this landed: ``GATE_FREE_DESIGNS`` (recipe 28, by design; not applicable to
-  either check, in the style of ``NAMED_DOMAIN_OUTCOME_EXEMPTIONS``) and
-  ``REASON_NOT_IN_COMMITTED_OUTPUT`` (eight recipes whose live gate no committed output shows
-  producing a review: recorded drift owned by #342, in the ``see #NNN`` convention of
-  ``tests/recipe_guard_known_failures.py``, but reported as a SKIP after the static half has held
-  in full, which a strict xfail would not do). Both are strict, so a stale entry fails. A recipe
-  pull request cannot edit this file, so neither list grows from a recipe.
+  either check, in the style of ``NAMED_DOMAIN_OUTCOME_EXEMPTIONS``). It is strict, so a stale
+  entry fails, and a recipe pull request cannot edit this file, so it does not grow from a
+  recipe. A second list, ``REASON_NOT_IN_COMMITTED_OUTPUT``, once recorded published recipes
+  whose live gate no committed output showed producing a review; #342 made every one of them
+  show one and removed the list, so every published recipe with a live gate is held to the
+  committed-output half.
   The checks that skip on "no resolvable ``select_confidence_threshold(`` call"
   (``threshold_objective_pin`` and ``stored_answers_strong_form``) are unchanged:
   ``confidence_gate_from_shared_helper`` is what makes the skip mean "no gate" rather than "a gate the finder cannot see".
@@ -5178,40 +5178,6 @@ GATE_FREE_DESIGNS = {
     ),
 }
 
-# Published recipes whose rule has a live confidence-gated review branch but whose committed
-# notebook output never shows a review produced by it: RECORDED DRIFT, not a justification, so
-# the convention is tests/recipe_guard_known_failures.py's -- every reason ends ``see #NNN``, the
-# issue whose work list owns clearing the entry (#342). It is a list here, and not xfail(strict)
-# entries there, because a strict xfail is satisfied by ANY failure and would stop holding these
-# recipes to the static half (a live branch, a controlling comparison, wording, reachability).
-# Here the static half runs first, in full, and only the committed-output half is reported as a
-# skip carrying the recorded reason. The list is closed (a recipe pull request cannot add to it)
-# and strict both ways: a recipe on it whose output starts showing a rule-produced review fails
-# until the entry is removed, and a recipe off it must show one.
-_NO_REVIEW_IN_OUTPUT = (
-    "the live confidence-gated review branch is reachable from the notebook, but no committed "
-    "output shows a review whose reason it produced; see #342"
-)
-REASON_NOT_IN_COMMITTED_OUTPUT = {
-    slug: _NO_REVIEW_IN_OUTPUT
-    for slug in (
-        "42-outbound-disclosure-screening",
-        "43-failure-recovery-selection",
-        "45-memory-reconciliation",
-        "46-semantic-context-paging",
-        "48-document-revision-consistency",
-        "49-multi-agent-task-assignment",
-        "50-model-comparison-and-calibration",
-    )
-} | {
-    "36-card-game-action-selection": (
-        "the live confidence-gated review branch is reachable from the notebook, and the "
-        "evaluation cell prints how many turns the gate sends to review, but labels the count "
-        "with helpers.REASON_LOW_CONFIDENCE and takes it from evaluate_selective, which re-applies "
-        "the gate, rather than from a review the rule returned; see #342"
-    ),
-}
-
 _ORDERING_OPS = (ast.Lt, ast.LtE, ast.Gt, ast.GtE)
 _LEAVES_THE_BLOCK = (ast.Return, ast.Raise, ast.Continue, ast.Break)
 _FUNCTION_NODES = (ast.FunctionDef, ast.AsyncFunctionDef)
@@ -5632,8 +5598,7 @@ def _reason_string_verdict(recipe_dir_: Path, slug: str) -> tuple[str, str]:
     """``("ok" | "skip" | "fail", message)`` for one recipe directory: the whole
     ``review_reason_string`` verdict, factored out so the mutation and table tests below run the
     SAME code path CI runs on a throwaway recipe. ``skip`` is a named exception reported with its
-    reason (``GATE_FREE_DESIGNS``, or ``REASON_NOT_IN_COMMITTED_OUTPUT`` after the static half
-    held in full)."""
+    reason (``GATE_FREE_DESIGNS``)."""
     try:
         helpers_tree = ast.parse((recipe_dir_ / "helpers.py").read_text("utf-8"))
     except (OSError, SyntaxError) as error:
@@ -5697,13 +5662,6 @@ def _reason_string_verdict(recipe_dir_: Path, slug: str) -> tuple[str, str]:
             "never runs is the dead branch the reason string was meant to prove is absent"
         )
     shown = _cells_showing_the_reason(notebook, _reason_constant_names(helpers_tree))
-    if slug in REASON_NOT_IN_COMMITTED_OUTPUT:
-        if shown:
-            return "fail", (
-                f"{slug}: listed in REASON_NOT_IN_COMMITTED_OUTPUT but cell(s) {shown} now show a "
-                "review produced by the rule; remove the entry so the output is held to this check"
-            )
-        return "skip", f"{slug}: {REASON_NOT_IN_COMMITTED_OUTPUT[slug]}"
     if not shown:
         return "fail", (
             f"{slug}: no committed notebook output shows a review whose reason the rule produced "
@@ -5731,10 +5689,9 @@ def test_the_confidence_gate_reason_string_is_exact(recipe):
     * a committed notebook output shows a review whose reason the rule produced: the words in the
       output of a cell whose own code does not write them (``_cells_showing_the_reason``), so a
       literal-only ``print`` is not evidence, in the cell or carried into it from another cell
-      by a name (``_names_carrying_the_reason``). The eight published recipes whose output shows
-      no such review are named in ``REASON_NOT_IN_COMMITTED_OUTPUT`` as recorded drift (#342),
-      strictly, and are SKIPPED with that reason once the rest of the check has held (see its
-      comment);
+      by a name (``_names_carrying_the_reason``). There is no recorded-drift skip for this half:
+      #342 made every published recipe with a live gate show such a review and removed the list
+      that used to skip them;
     * no executable string words a confidence review differently (a near miss is a failure).
 
     A recipe whose rule has no confidence-gated review at all is not applicable
@@ -6159,19 +6116,15 @@ def test_a_named_gate_free_design_is_not_applicable_and_a_stale_exemption_fails(
     assert status == "fail" and "remove the entry" in message
 
 
-def test_a_recipe_listed_as_not_showing_the_reason_is_held_to_it_both_ways(tmp_path):
+def test_a_live_gate_whose_output_shows_no_review_fails_for_every_slug(tmp_path):
+    # #342 removed the recorded-drift list, so no slug, published or new, is skipped for an
+    # output that never shows a review the rule produced; the static half still runs first.
     hidden = _gate_recipe(
         tmp_path / "hidden", _GATE_HELPERS, [("print(helpers.route(answer, 0.5))\n", "")]
     )
-    status, message = _reason_string_verdict(hidden, "49-multi-agent-task-assignment")
-    # recorded drift: the static half held in full, and the skip carries the recorded reason
-    assert status == "skip" and "see #342" in message
-    status, message = _reason_string_verdict(hidden, "some-new-recipe")
-    assert status == "fail" and "no committed notebook output shows a review" in message
-    shown = _gate_recipe(tmp_path / "shown")
-    status, message = _reason_string_verdict(shown, "49-multi-agent-task-assignment")
-    assert status == "fail" and "remove the entry" in message
-    # the static half is not waived by being listed
+    for slug in ("49-multi-agent-task-assignment", "some-new-recipe"):
+        status, message = _reason_string_verdict(hidden, slug)
+        assert status == "fail" and "no committed notebook output shows a review" in message
     dead = _gate_recipe(tmp_path / "dead", "def route(a, g):\n    return a, g\n", [("1\n", "")])
     status, message = _reason_string_verdict(dead, "49-multi-agent-task-assignment")
     assert status == "fail" and "no executable branch" in message
@@ -6180,15 +6133,11 @@ def test_a_recipe_listed_as_not_showing_the_reason_is_held_to_it_both_ways(tmp_p
 def test_every_exemption_names_a_published_recipe_and_gate_free_ones_have_no_live_gate():
     published = PUBLISHED_SLUGS
     assert set(GATE_FREE_DESIGNS) <= published
-    assert set(REASON_NOT_IN_COMMITTED_OUTPUT) <= published
-    assert not set(GATE_FREE_DESIGNS) & set(REASON_NOT_IN_COMMITTED_OUTPUT)
     for slug in GATE_FREE_DESIGNS:
         folder = RECIPES_DIR / slug
         notebook, _ = _notebook_code_trees(folder)
         helpers_tree = ast.parse((folder / "helpers.py").read_text("utf-8"))
         assert _live_gate_locations(helpers_tree, notebook) == [], slug
-    for reason in REASON_NOT_IN_COMMITTED_OUTPUT.values():
-        assert reason.endswith("see #342")
 
 
 def test_a_module_docstring_holding_the_words_is_neither_a_binding_nor_a_crash(tmp_path):
@@ -11991,7 +11940,7 @@ SIDE_EFFECT_INVENTORY: dict[str, dict] = {
     "48-document-revision-consistency": _sites(
         {"Store.put": 1, "Store.rollback": 1, "helpers.decide": 3}
     ),
-    "49-multi-agent-task-assignment": _sites({"helpers.assign": 6}),
+    "49-multi-agent-task-assignment": _sites({"helpers.assign": 7}),
     "50-model-comparison-and-calibration": _none(
         _NO_SINKS,
         not_side_effects={
