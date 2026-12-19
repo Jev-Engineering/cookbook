@@ -11,9 +11,9 @@ What this checks. It reads each published recipe's committed ``notebook.ipynb`` 
 ``.submit(...)`` call. It fails when that expression indexes by, or calls ``.get`` with, one of
 the recipe's own labels written as a fixed value, by index, ``.get``, ``.pop`` or
 ``.__getitem__``: the label's string (``["redirect"]``), its module constant (``[REDIRECT]``,
-``[helpers.REDIRECT]``) or a constant position in the vocabulary (``[helpers.LABELS[0]]``). A label chosen per item (the
-``gating`` name from a recipe's ``helpers.gating_label``, or a loop variable over the labels)
-passes.
+``[helpers.REDIRECT]``) or a constant position in the vocabulary (``[helpers.LABELS[0]]``). A
+label chosen per item (the ``gating`` name from a recipe's ``helpers.gating_label``, or a loop
+variable over the labels) passes.
 
 Which false positives are avoided. The approach chosen is to scope the check to multi-label
 recipes and to the recipe's own labels: only a recipe whose ``helpers.py`` defines a
@@ -24,7 +24,20 @@ recipe is out of scope because it has no other proposition to confuse. The vocab
 module-level ``LABELS``, ``DOMAINS``, ``RULES``, ``CONSTRAINTS``, ``FEATURES``, ``FIELDS``,
 ``CONSISTENCY_LABELS``, ``ATTRIBUTES`` or ``NOUL_NAMES`` (first one present), or a declared one, read as a
 tuple, a list or the keys of a dict. The set of recipes this covers is pinned exactly in
-``COVERED``. In a notebook cell only, a whole line that starts with ``%`` or ``!``, is a lone
+``COVERED``, unconditionally (each must be published and detected); ``PENDING`` separately
+declares catalog recipes not published yet. Each needs a positive integer ``issue`` in the
+catalog and is required to be detected as soon as it is published. Promotion from ``PENDING`` to
+``COVERED`` is not automatic: it is a follow-up step for the next foundation worker.
+
+A ``PENDING`` entry whose recipe directory exists must have ``notebook.ipynb`` as a file there.
+A missing, renamed or directory-shaped notebook in an existing folder fails, even though the
+recipe is then neither published nor detected and the coverage comparison alone would pass. A
+completely absent folder is normal pre-publication and passes. What this snapshot cannot do is
+tell a completely absent folder (the whole recipe deleted) from a recipe not published yet, so
+the next foundation promotion from ``PENDING`` to ``COVERED`` must happen immediately after
+publication (#840); only ``COVERED`` pins the recipe permanently.
+
+In a notebook cell only, a whole line that starts with ``%`` or ``!``, is a lone
 ``name?`` help line, or assigns from ``= !`` / ``= %`` is replaced by ``pass`` at the same
 indentation before parsing, so a cell with magics is still read, except that a line magic
 followed by a statement that parses (``%time queue.submit(...)``) is read as that statement; ``helpers.py`` is never
@@ -121,6 +134,11 @@ COVERED = {
     "78-signature-and-stamp-localization",
     "82-reference-guided-object-search",
 }
+# Assigned catalog slugs (with a positive integer issue) of multi-label recipes whose notebook is
+# not published yet. Unlike COVERED, a pending slug may be unpublished; once published it must be
+# detected. Moving it to COVERED is a follow-up step for the next foundation worker, not
+# automatic. Empty here: unpublished recipes are declared here, never in COVERED.
+PENDING: set[str] = set()
 
 
 def _label_vocabulary(helpers_source: str) -> tuple[set[str], set[str]]:
@@ -288,12 +306,163 @@ def test_no_queue_records_an_answer_fixed_to_one_label(slug):
     )
 
 
-def test_the_sweep_covers_the_multi_label_recipes():
-    covered = {slug for slug in PUBLISHED if any(_recipe_vocabulary(slug))}
-    assert covered == COVERED, (
-        f"newly covered {sorted(covered - COVERED)}, no longer covered {sorted(COVERED - covered)}"
-        "; add a new multi-label recipe's vocabulary name to VOCABULARY_NAMES and this set"
+def _coverage_problems(detected, published, covered, pending):
+    """Why ``detected`` (the published recipes with a vocabulary) is not what is expected: every
+    COVERED recipe must be published and detected, unconditionally; a pending recipe must be
+    detected once published; nothing else may be detected."""
+    expected = covered | (pending & published)
+    problems = []
+    lost_notebook = covered - published
+    if lost_notebook:
+        problems.append(
+            f"lost notebook: COVERED recipes {sorted(lost_notebook)} are not published (no "
+            "notebook.ipynb file). Restore the notebook; COVERED stays mandatory."
+        )
+    lost_detection = expected - detected - lost_notebook
+    if lost_detection:
+        problems.append(
+            f"lost detection: published recipes {sorted(lost_detection)} are required in "
+            "COVERED or PENDING but no vocabulary is detected. Restore the module-level "
+            "vocabulary in helpers.py, or fix its name in VOCABULARY_NAMES or "
+            "DECLARED_VOCABULARY."
+        )
+    undeclared = detected - expected
+    if undeclared:
+        problems.append(
+            f"newly detected, undeclared: {sorted(undeclared)}. Declare the recipe in PENDING "
+            "(a catalog slug with a positive issue) before it is published, or in COVERED once "
+            "it is published and detected."
+        )
+    return problems
+
+
+def _pending_notebook_problems(pending, recipes_dir):
+    """A pending recipe whose directory exists must have ``notebook.ipynb`` as a file there. An
+    absent directory is normal pre-publication and passes. A directory without the notebook (lost
+    or renamed) is neither published nor detected, so the coverage comparison cannot see it."""
+    problems = []
+    for slug in sorted(pending):
+        folder = Path(recipes_dir) / slug
+        if folder.exists() and not (folder / "notebook.ipynb").is_file():
+            problems.append(
+                f"lost notebook: PENDING recipe {slug} has a folder but no notebook.ipynb file. "
+                "Restore or rename it back to notebook.ipynb; remove the whole folder only if "
+                "the recipe is withdrawn, and then remove it from PENDING."
+            )
+    return problems
+
+
+def _catalog_issues(recipes):
+    """``{slug: issue}``; a recipe without an ``issue`` key maps to ``None``."""
+    return {recipe["slug"]: recipe.get("issue") for recipe in recipes}
+
+
+def _pending_problems(pending, covered, issues, out_of_scope):
+    """Pending slugs must be catalog slugs with a positive, non-bool integer issue, and not
+    already covered or out of scope."""
+    problems = []
+    if pending - set(issues):
+        problems.append(f"not a catalog recipe: {sorted(pending - set(issues))}")
+    unassigned = sorted(
+        slug for slug in pending & set(issues) if type(issues[slug]) is not int or issues[slug] <= 0
     )
+    if unassigned:
+        problems.append(f"no positive integer issue: {unassigned}")
+    if pending & covered:
+        problems.append(f"also in COVERED: {sorted(pending & covered)}")
+    if pending & set(out_of_scope):
+        problems.append(f"also out of scope: {sorted(pending & set(out_of_scope))}")
+    return problems
+
+
+def test_the_sweep_covers_the_multi_label_recipes():
+    detected = {slug for slug in PUBLISHED if any(_recipe_vocabulary(slug))}
+    problems = _coverage_problems(detected, set(PUBLISHED), COVERED, PENDING)
+    assert not problems, "\n".join(problems)
+
+
+def test_the_pending_recipes_are_assigned_catalog_slugs():
+    issues = _catalog_issues(CATALOG["recipes"])
+    assert not _pending_problems(PENDING, COVERED, issues, OUT_OF_SCOPE)
+
+
+def test_a_pending_recipe_folder_keeps_its_notebook():
+    problems = _pending_notebook_problems(PENDING, RECIPES_DIR)
+    assert not problems, "\n".join(problems)
+
+
+def test_a_pending_folder_must_hold_a_notebook_from_absent_to_valid_to_renamed_or_deleted(
+    tmp_path,
+):
+    slug = "99-scratch"
+    folder = tmp_path / slug
+    notebook = folder / "notebook.ipynb"
+    # absent: normal pre-publication, not required and not published
+    assert not _pending_notebook_problems({slug}, tmp_path)
+    assert not _coverage_problems(set(), set(), set(), {slug})
+    # an existing folder with no notebook yet is rejected
+    folder.mkdir()
+    assert _pending_notebook_problems({slug}, tmp_path)
+    # a valid notebook: accepted, and once published it must be detected
+    notebook.write_text('{"cells": []}', "utf-8")
+    assert not _pending_notebook_problems({slug}, tmp_path)
+    assert not _coverage_problems({slug}, {slug}, set(), {slug})
+    lost_detection = _coverage_problems(set(), {slug}, set(), {slug})
+    assert lost_detection
+    assert "lost detection" in lost_detection[0]
+    # renamed: neither published nor detected, so only the folder check can catch it
+    renamed = folder / "notebook-old.ipynb"
+    notebook.rename(renamed)
+    assert not _coverage_problems(set(), set(), set(), {slug})
+    lost = _pending_notebook_problems({slug}, tmp_path)
+    assert len(lost) == 1
+    assert "lost notebook" in lost[0] and slug in lost[0]
+    # restored, then deleted outright
+    renamed.rename(notebook)
+    assert not _pending_notebook_problems({slug}, tmp_path)
+    notebook.unlink()
+    assert _pending_notebook_problems({slug}, tmp_path)
+    # a directory named notebook.ipynb is not a file
+    notebook.mkdir()
+    assert _pending_notebook_problems({slug}, tmp_path)
+
+
+def test_the_coverage_hints_tell_the_three_failures_apart():
+    lost_notebook = _coverage_problems(set(), set(), {"a"}, set())
+    assert len(lost_notebook) == 1 and lost_notebook[0].startswith("lost notebook")
+    lost_detection = _coverage_problems(set(), {"a"}, {"a"}, set())
+    assert len(lost_detection) == 1 and lost_detection[0].startswith("lost detection")
+    undeclared = _coverage_problems({"a"}, {"a"}, set(), set())
+    assert len(undeclared) == 1 and undeclared[0].startswith("newly detected, undeclared")
+    assert not any("this set" in text for text in lost_notebook + lost_detection + undeclared)
+
+
+def test_a_covered_recipe_can_never_disappear_silently():
+    covered = {"a", "b"}
+    assert not _coverage_problems({"a", "b"}, {"a", "b", "c"}, covered, set())
+    # b is no longer detected, b is unpublished, or an unlisted recipe appears: all fail
+    assert _coverage_problems({"a"}, {"a", "b"}, covered, set())
+    assert _coverage_problems({"a"}, {"a"}, covered, set())
+    assert _coverage_problems({"a", "b", "c"}, {"a", "b", "c"}, covered, set())
+
+
+def test_a_pending_recipe_is_required_once_published_and_may_wait_before():
+    assert not _coverage_problems({"a"}, {"a"}, {"a"}, {"p"})  # unpublished: not required
+    assert not _coverage_problems({"a", "p"}, {"a", "p"}, {"a"}, {"p"})  # published, detected
+    assert _coverage_problems({"a"}, {"a", "p"}, {"a"}, {"p"})  # published, not detected
+    assert _coverage_problems({"a", "p"}, {"a", "p"}, {"a"}, set())  # not declared at all
+
+
+def test_pending_slugs_need_a_catalog_entry_with_a_positive_integer_issue():
+    recipes = [{"slug": "a", "issue": 1}, {"slug": "p", "issue": 7}, {"slug": "q", "issue": 8}]
+    issues = _catalog_issues(recipes)
+    assert not _pending_problems({"p", "q"}, {"a"}, issues, {})
+    assert _pending_problems({"typo"}, {"a"}, issues, {})
+    assert _pending_problems({"a"}, {"a"}, issues, {})
+    assert _pending_problems({"q"}, {"a"}, issues, {"q": "reason"})
+    for bad in (None, 0, -3, True, False, 1.0, "7"):
+        assert _pending_problems({"p"}, set(), _catalog_issues([{"slug": "p", "issue": bad}]), {})
+    assert _pending_problems({"p"}, set(), _catalog_issues([{"slug": "p"}]), {})  # key missing
 
 
 def test_a_declared_vocabulary_names_strings_the_recipe_still_uses():
