@@ -29,6 +29,14 @@ declares catalog recipes not published yet. Each needs a positive integer ``issu
 catalog and is required to be detected as soon as it is published. Promotion from ``PENDING`` to
 ``COVERED`` is not automatic: it is a follow-up step for the next foundation worker.
 
+A ``PENDING`` entry whose recipe directory exists must have ``notebook.ipynb`` as a file there.
+A missing, renamed or directory-shaped notebook in an existing folder fails, even though the
+recipe is then neither published nor detected and the coverage comparison alone would pass. A
+completely absent folder is normal pre-publication and passes. What this snapshot cannot do is
+tell a completely absent folder (the whole recipe deleted) from a recipe not published yet, so
+the next foundation promotion from ``PENDING`` to ``COVERED`` must happen immediately after
+publication (#840); only ``COVERED`` pins the recipe permanently.
+
 In a notebook cell only, a whole line that starts with ``%`` or ``!``, is a lone
 ``name?`` help line, or assigns from ``= !`` / ``= %`` is replaced by ``pass`` at the same
 indentation before parsing, so a cell with magics is still read, except that a line magic
@@ -304,13 +312,43 @@ def _coverage_problems(detected, published, covered, pending):
     detected once published; nothing else may be detected."""
     expected = covered | (pending & published)
     problems = []
-    if covered - published:
-        problems.append(f"covered but not published: {sorted(covered - published)}")
-    if detected != expected:
+    lost_notebook = covered - published
+    if lost_notebook:
         problems.append(
-            f"newly covered {sorted(detected - expected)}, "
-            f"no longer covered {sorted(expected - detected)}"
+            f"lost notebook: COVERED recipes {sorted(lost_notebook)} are not published (no "
+            "notebook.ipynb file). Restore the notebook; COVERED stays mandatory."
         )
+    lost_detection = expected - detected - lost_notebook
+    if lost_detection:
+        problems.append(
+            f"lost detection: published recipes {sorted(lost_detection)} are required in "
+            "COVERED or PENDING but no vocabulary is detected. Restore the module-level "
+            "vocabulary in helpers.py, or fix its name in VOCABULARY_NAMES or "
+            "DECLARED_VOCABULARY."
+        )
+    undeclared = detected - expected
+    if undeclared:
+        problems.append(
+            f"newly detected, undeclared: {sorted(undeclared)}. Declare the recipe in PENDING "
+            "(a catalog slug with a positive issue) before it is published, or in COVERED once "
+            "it is published and detected."
+        )
+    return problems
+
+
+def _pending_notebook_problems(pending, recipes_dir):
+    """A pending recipe whose directory exists must have ``notebook.ipynb`` as a file there. An
+    absent directory is normal pre-publication and passes. A directory without the notebook (lost
+    or renamed) is neither published nor detected, so the coverage comparison cannot see it."""
+    problems = []
+    for slug in sorted(pending):
+        folder = Path(recipes_dir) / slug
+        if folder.exists() and not (folder / "notebook.ipynb").is_file():
+            problems.append(
+                f"lost notebook: PENDING recipe {slug} has a folder but no notebook.ipynb file. "
+                "Restore or rename it back to notebook.ipynb; remove the whole folder only if "
+                "the recipe is withdrawn, and then remove it from PENDING."
+            )
     return problems
 
 
@@ -340,15 +378,63 @@ def _pending_problems(pending, covered, issues, out_of_scope):
 def test_the_sweep_covers_the_multi_label_recipes():
     detected = {slug for slug in PUBLISHED if any(_recipe_vocabulary(slug))}
     problems = _coverage_problems(detected, set(PUBLISHED), COVERED, PENDING)
-    assert not problems, (
-        f"{problems}; add a new multi-label recipe's vocabulary name to VOCABULARY_NAMES and "
-        "this set"
-    )
+    assert not problems, "\n".join(problems)
 
 
 def test_the_pending_recipes_are_assigned_catalog_slugs():
     issues = _catalog_issues(CATALOG["recipes"])
     assert not _pending_problems(PENDING, COVERED, issues, OUT_OF_SCOPE)
+
+
+def test_a_pending_recipe_folder_keeps_its_notebook():
+    problems = _pending_notebook_problems(PENDING, RECIPES_DIR)
+    assert not problems, "\n".join(problems)
+
+
+def test_a_pending_folder_must_hold_a_notebook_from_absent_to_valid_to_renamed_or_deleted(
+    tmp_path,
+):
+    slug = "99-scratch"
+    folder = tmp_path / slug
+    notebook = folder / "notebook.ipynb"
+    # absent: normal pre-publication, not required and not published
+    assert not _pending_notebook_problems({slug}, tmp_path)
+    assert not _coverage_problems(set(), set(), set(), {slug})
+    # an existing folder with no notebook yet is rejected
+    folder.mkdir()
+    assert _pending_notebook_problems({slug}, tmp_path)
+    # a valid notebook: accepted, and once published it must be detected
+    notebook.write_text('{"cells": []}', "utf-8")
+    assert not _pending_notebook_problems({slug}, tmp_path)
+    assert not _coverage_problems({slug}, {slug}, set(), {slug})
+    lost_detection = _coverage_problems(set(), {slug}, set(), {slug})
+    assert lost_detection
+    assert "lost detection" in lost_detection[0]
+    # renamed: neither published nor detected, so only the folder check can catch it
+    renamed = folder / "notebook-old.ipynb"
+    notebook.rename(renamed)
+    assert not _coverage_problems(set(), set(), set(), {slug})
+    lost = _pending_notebook_problems({slug}, tmp_path)
+    assert len(lost) == 1
+    assert "lost notebook" in lost[0] and slug in lost[0]
+    # restored, then deleted outright
+    renamed.rename(notebook)
+    assert not _pending_notebook_problems({slug}, tmp_path)
+    notebook.unlink()
+    assert _pending_notebook_problems({slug}, tmp_path)
+    # a directory named notebook.ipynb is not a file
+    notebook.mkdir()
+    assert _pending_notebook_problems({slug}, tmp_path)
+
+
+def test_the_coverage_hints_tell_the_three_failures_apart():
+    lost_notebook = _coverage_problems(set(), set(), {"a"}, set())
+    assert len(lost_notebook) == 1 and lost_notebook[0].startswith("lost notebook")
+    lost_detection = _coverage_problems(set(), {"a"}, {"a"}, set())
+    assert len(lost_detection) == 1 and lost_detection[0].startswith("lost detection")
+    undeclared = _coverage_problems({"a"}, {"a"}, set(), set())
+    assert len(undeclared) == 1 and undeclared[0].startswith("newly detected, undeclared")
+    assert not any("this set" in text for text in lost_notebook + lost_detection + undeclared)
 
 
 def test_a_covered_recipe_can_never_disappear_silently():
