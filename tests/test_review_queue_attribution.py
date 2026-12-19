@@ -11,9 +11,9 @@ What this checks. It reads each published recipe's committed ``notebook.ipynb`` 
 ``.submit(...)`` call. It fails when that expression indexes by, or calls ``.get`` with, one of
 the recipe's own labels written as a fixed value, by index, ``.get``, ``.pop`` or
 ``.__getitem__``: the label's string (``["redirect"]``), its module constant (``[REDIRECT]``,
-``[helpers.REDIRECT]``) or a constant position in the vocabulary (``[helpers.LABELS[0]]``). A label chosen per item (the
-``gating`` name from a recipe's ``helpers.gating_label``, or a loop variable over the labels)
-passes.
+``[helpers.REDIRECT]``) or a constant position in the vocabulary (``[helpers.LABELS[0]]``). A
+label chosen per item (the ``gating`` name from a recipe's ``helpers.gating_label``, or a loop
+variable over the labels) passes.
 
 Which false positives are avoided. The approach chosen is to scope the check to multi-label
 recipes and to the recipe's own labels: only a recipe whose ``helpers.py`` defines a
@@ -23,11 +23,14 @@ other literal, such as ``row["answer"]`` or an id string, is not flagged, and a 
 recipe is out of scope because it has no other proposition to confuse. The vocabulary is the
 module-level ``LABELS``, ``DOMAINS``, ``RULES``, ``CONSTRAINTS``, ``FEATURES``, ``FIELDS``,
 ``CONSISTENCY_LABELS``, ``ATTRIBUTES`` or ``NOUL_NAMES`` (first one present), or a declared one, read as a
-tuple, a list or the keys of a dict. The set of published recipes this covers is pinned exactly
-in ``COVERED``, which may also list a catalog recipe whose notebook is not published yet; that
-recipe is required once its notebook is published. In a notebook cell only, a whole line that
-starts with ``%`` or ``!``, is a lone ``name?`` help line, or assigns from ``= !`` / ``= %`` is
-replaced by ``pass`` at the same
+tuple, a list or the keys of a dict. The set of recipes this covers is pinned exactly in
+``COVERED``, unconditionally (each must be published and detected); ``PENDING`` separately
+declares catalog recipes not published yet. Each needs a positive integer ``issue`` in the
+catalog and is required to be detected as soon as it is published. Promotion from ``PENDING`` to
+``COVERED`` is not automatic: it is a follow-up step for the next foundation worker.
+
+In a notebook cell only, a whole line that starts with ``%`` or ``!``, is a lone
+``name?`` help line, or assigns from ``= !`` / ``= %`` is replaced by ``pass`` at the same
 indentation before parsing, so a cell with magics is still read, except that a line magic
 followed by a statement that parses (``%time queue.submit(...)``) is read as that statement; ``helpers.py`` is never
 touched. A source that still does not parse fails the test (``SyntaxError``).
@@ -104,8 +107,6 @@ OUT_OF_SCOPE = {
 # The recipes whose vocabulary is detected today, pinned exactly. A new multi-label recipe whose
 # vocabulary name is not detected is missing from both sides of the coverage test, so that test
 # does NOT catch it: add the name to VOCABULARY_NAMES and the recipe here when one is published.
-# A catalog recipe whose notebook is not published yet may be listed ahead of it, so this set can
-# land before the recipe's own pull request; the coverage test requires it once it is published.
 COVERED = {
     "06-multiple-topic-labels",
     "23-pairwise-answer-evaluation",
@@ -123,7 +124,13 @@ COVERED = {
     "69-visual-sku-recognition",
     "77-visual-browser-element-locator",
     "78-signature-and-stamp-localization",
+    "82-reference-guided-object-search",
 }
+# Assigned catalog slugs (with a positive integer issue) of multi-label recipes whose notebook is
+# not published yet. Unlike COVERED, a pending slug may be unpublished; once published it must be
+# detected. Moving it to COVERED is a follow-up step for the next foundation worker, not
+# automatic. Empty here: unpublished recipes are declared here, never in COVERED.
+PENDING: set[str] = set()
 
 
 def _label_vocabulary(helpers_source: str) -> tuple[set[str], set[str]]:
@@ -291,23 +298,85 @@ def test_no_queue_records_an_answer_fixed_to_one_label(slug):
     )
 
 
+def _coverage_problems(detected, published, covered, pending):
+    """Why ``detected`` (the published recipes with a vocabulary) is not what is expected: every
+    COVERED recipe must be published and detected, unconditionally; a pending recipe must be
+    detected once published; nothing else may be detected."""
+    expected = covered | (pending & published)
+    problems = []
+    if covered - published:
+        problems.append(f"covered but not published: {sorted(covered - published)}")
+    if detected != expected:
+        problems.append(
+            f"newly covered {sorted(detected - expected)}, "
+            f"no longer covered {sorted(expected - detected)}"
+        )
+    return problems
+
+
+def _catalog_issues(recipes):
+    """``{slug: issue}``; a recipe without an ``issue`` key maps to ``None``."""
+    return {recipe["slug"]: recipe.get("issue") for recipe in recipes}
+
+
+def _pending_problems(pending, covered, issues, out_of_scope):
+    """Pending slugs must be catalog slugs with a positive, non-bool integer issue, and not
+    already covered or out of scope."""
+    problems = []
+    if pending - set(issues):
+        problems.append(f"not a catalog recipe: {sorted(pending - set(issues))}")
+    unassigned = sorted(
+        slug for slug in pending & set(issues) if type(issues[slug]) is not int or issues[slug] <= 0
+    )
+    if unassigned:
+        problems.append(f"no positive integer issue: {unassigned}")
+    if pending & covered:
+        problems.append(f"also in COVERED: {sorted(pending & covered)}")
+    if pending & set(out_of_scope):
+        problems.append(f"also out of scope: {sorted(pending & set(out_of_scope))}")
+    return problems
+
+
 def test_the_sweep_covers_the_multi_label_recipes():
-    covered = {slug for slug in PUBLISHED if any(_recipe_vocabulary(slug))}
-    expected = COVERED & set(PUBLISHED)
-    assert covered == expected, (
-        f"newly covered {sorted(covered - expected)}, no longer covered {sorted(expected - covered)}"
-        "; add a new multi-label recipe's vocabulary name to VOCABULARY_NAMES and this set"
+    detected = {slug for slug in PUBLISHED if any(_recipe_vocabulary(slug))}
+    problems = _coverage_problems(detected, set(PUBLISHED), COVERED, PENDING)
+    assert not problems, (
+        f"{problems}; add a new multi-label recipe's vocabulary name to VOCABULARY_NAMES and "
+        "this set"
     )
 
 
-def test_a_covered_recipe_not_yet_published_is_a_catalog_recipe():
-    # a slug listed ahead of its notebook must still name a recipe of the catalog, so a typo or
-    # a removed recipe does not sit in COVERED unchecked
-    catalog_slugs = {recipe["slug"] for recipe in CATALOG["recipes"]}
-    pending = COVERED - set(PUBLISHED)
-    assert pending <= catalog_slugs, (
-        f"not in catalog/recipes.json: {sorted(pending - catalog_slugs)}"
-    )
+def test_the_pending_recipes_are_assigned_catalog_slugs():
+    issues = _catalog_issues(CATALOG["recipes"])
+    assert not _pending_problems(PENDING, COVERED, issues, OUT_OF_SCOPE)
+
+
+def test_a_covered_recipe_can_never_disappear_silently():
+    covered = {"a", "b"}
+    assert not _coverage_problems({"a", "b"}, {"a", "b", "c"}, covered, set())
+    # b is no longer detected, b is unpublished, or an unlisted recipe appears: all fail
+    assert _coverage_problems({"a"}, {"a", "b"}, covered, set())
+    assert _coverage_problems({"a"}, {"a"}, covered, set())
+    assert _coverage_problems({"a", "b", "c"}, {"a", "b", "c"}, covered, set())
+
+
+def test_a_pending_recipe_is_required_once_published_and_may_wait_before():
+    assert not _coverage_problems({"a"}, {"a"}, {"a"}, {"p"})  # unpublished: not required
+    assert not _coverage_problems({"a", "p"}, {"a", "p"}, {"a"}, {"p"})  # published, detected
+    assert _coverage_problems({"a"}, {"a", "p"}, {"a"}, {"p"})  # published, not detected
+    assert _coverage_problems({"a", "p"}, {"a", "p"}, {"a"}, set())  # not declared at all
+
+
+def test_pending_slugs_need_a_catalog_entry_with_a_positive_integer_issue():
+    recipes = [{"slug": "a", "issue": 1}, {"slug": "p", "issue": 7}, {"slug": "q", "issue": 8}]
+    issues = _catalog_issues(recipes)
+    assert not _pending_problems({"p", "q"}, {"a"}, issues, {})
+    assert _pending_problems({"typo"}, {"a"}, issues, {})
+    assert _pending_problems({"a"}, {"a"}, issues, {})
+    assert _pending_problems({"q"}, {"a"}, issues, {"q": "reason"})
+    for bad in (None, 0, -3, True, False, 1.0, "7"):
+        assert _pending_problems({"p"}, set(), _catalog_issues([{"slug": "p", "issue": bad}]), {})
+    assert _pending_problems({"p"}, set(), _catalog_issues([{"slug": "p"}]), {})  # key missing
 
 
 def test_a_declared_vocabulary_names_strings_the_recipe_still_uses():
