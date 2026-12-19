@@ -1,0 +1,1168 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/photo-d01.png",
+      "sha256": "9330ce3b7a4b8ca120f93192b490f616b47ecb9c739c39a9eddbdc85aa794bef",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "rust_patches",
+          "cable_loop"
+        ],
+        "unit": 4672,
+        "seed": 64044
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: rust_patches, cable_loop.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t01.png",
+      "sha256": "53fb5135062511fdd7a8a820d843e48f7d76a374f09ce23abfb5413fb3b96850",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [],
+        "unit": 4386,
+        "seed": 64022
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t02.png",
+      "sha256": "0218d9468c1c39470db6b44228083ab7b91934c5f02673084c9bcea121fe3634",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "rust_patches"
+        ],
+        "unit": 4399,
+        "seed": 64023
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: rust_patches.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t03.png",
+      "sha256": "2bb1a1d20f5ce13fbf00c33c045d07848da47f959137cccba117bf5d48c4156e",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "drip_puddle"
+        ],
+        "unit": 4412,
+        "seed": 64024
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: drip_puddle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t04.png",
+      "sha256": "57691694261c07f6c6a9981fbd95c5350c6db91ff4fb318376b64f82a02cae4b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "cable_unplugged"
+        ],
+        "unit": 4425,
+        "seed": 64025
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: cable_unplugged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t05.png",
+      "sha256": "023ffb18d7dc98eb0466af2a457175d3e2b139ccffb026e5796b8c0cf38f036b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_alarm",
+        "marks": [],
+        "unit": 4438,
+        "seed": 64026
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_alarm', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t06.png",
+      "sha256": "66312a2bfd18eaa2f3560613be927f72296fed614ce3577bc3d07724ba465d8b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_off",
+        "marks": [],
+        "unit": 4451,
+        "seed": 64027
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_off', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t07.png",
+      "sha256": "22da6164b56fc519214f47e9d791975f437c4dc6d5c91c0176227a6e100efd99",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_covered",
+        "marks": [],
+        "unit": 4464,
+        "seed": 64028
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_covered', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t08.png",
+      "sha256": "2340e194a26279c4fe900a50fa7593cc1ccb3a153af7f53c7e3e4c2f0e81b74d",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "photo_dark",
+        "marks": [],
+        "unit": 4477,
+        "seed": 64029,
+        "dark_percent": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'photo_dark', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t09.png",
+      "sha256": "ec776a1d9d1fe6933ebcd312debb965d4a0a845e12029bc540e52248eb0981fd",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "warning_label"
+        ],
+        "unit": 4490,
+        "seed": 64030
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: warning_label.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t10.png",
+      "sha256": "b70a9100a23d3cbbac2300e5691fc9e573b85d3954a34e896cdb2920d4b3c021",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "dry_stain"
+        ],
+        "unit": 4503,
+        "seed": 64031
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: dry_stain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t11.png",
+      "sha256": "0de548c9bfadb5318c09517508bf28eae23bc366c41770c98587e306f8dae05d",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "cable_loop"
+        ],
+        "unit": 4516,
+        "seed": 64032
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: cable_loop.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t12.png",
+      "sha256": "44eeacae2f501c5ead61af2209934116a96d356a8b4a1e3da1cd696b61dc9837",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "door_glare"
+        ],
+        "unit": 4529,
+        "seed": 64033
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: door_glare.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t13.png",
+      "sha256": "fc8836055cb215087cc9342d9b263d057b01f0d81156b568261a28b689934fa3",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_off",
+        "marks": [
+          "rust_patches",
+          "drip_puddle"
+        ],
+        "unit": 4542,
+        "seed": 64034
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_off', drawn with: rust_patches, drip_puddle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t14.png",
+      "sha256": "5ce5fee76e7f50acbe7a6ccd33ee8bee5855cf2d73dbd8a429b59a902224128b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_alarm",
+        "marks": [
+          "rust_patches",
+          "cable_unplugged"
+        ],
+        "unit": 4555,
+        "seed": 64035
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_alarm', drawn with: rust_patches, cable_unplugged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t15.png",
+      "sha256": "846c1086c6385759808e0539d6d0e43bc3f416d0ed95f25aeea3cac32a4a739b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "drip_puddle",
+          "cable_unplugged"
+        ],
+        "unit": 4568,
+        "seed": 64036
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: drip_puddle, cable_unplugged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t16.png",
+      "sha256": "ed233eec272a0d805a1b76004effe270e7d3341b5f568e7eae73b2b1fb078386",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_alarm",
+        "marks": [
+          "rust_patches",
+          "drip_puddle",
+          "cable_unplugged"
+        ],
+        "unit": 4581,
+        "seed": 64037
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_alarm', drawn with: rust_patches, drip_puddle, cable_unplugged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t17.png",
+      "sha256": "fc9019a490d0accb25305691c808849d8b053e8f66db4da75f426bb03c77c0ea",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_covered",
+        "marks": [
+          "drip_puddle"
+        ],
+        "unit": 4594,
+        "seed": 64038
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_covered', drawn with: drip_puddle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t18.png",
+      "sha256": "1db1250e5cc32a55e0db38c2ff0752b9835ba449e7799954b6a1df585d892faa",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_off",
+        "marks": [
+          "cable_unplugged",
+          "dry_stain"
+        ],
+        "unit": 4607,
+        "seed": 64039
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_off', drawn with: cable_unplugged, dry_stain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t19.png",
+      "sha256": "1d78dd6e18bf5a3c0c254c8cb842e974b681337e88168d97b3798544e19c3380",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_covered",
+        "marks": [
+          "cable_unplugged"
+        ],
+        "unit": 4620,
+        "seed": 64040
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_covered', drawn with: cable_unplugged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t20.png",
+      "sha256": "0addd383c44992e6c91257e70fdf4bae9a4384564caedba5e74db1bc5ff2b437",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "rust_patches",
+          "dry_stain"
+        ],
+        "unit": 4633,
+        "seed": 64041
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: rust_patches, dry_stain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t21.png",
+      "sha256": "34860d4746d5b111ec8a49d2a3abf4056a22b2ea4417f78712515024b1666b8b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_alarm",
+        "marks": [],
+        "unit": 4646,
+        "seed": 64042
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_alarm', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t22.png",
+      "sha256": "27b17812b2b6e7c430351fd703653dbf317f0479cb499c541d455bc8b3e9133e",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "door_glare",
+          "warning_label"
+        ],
+        "unit": 4659,
+        "seed": 64043
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: door_glare, warning_label.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v01.png",
+      "sha256": "4588e304e4c67aa638cfc0a65fef292f62b9230a461adf4a4a2e64dfbe634855",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [],
+        "unit": 4100,
+        "seed": 64000
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v02.png",
+      "sha256": "d0a86a47de5a26afb0ae4615f1fc2ab8cf6394fbbeda99f5a11588e224b18b00",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "rust_patches"
+        ],
+        "unit": 4113,
+        "seed": 64001
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: rust_patches.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v03.png",
+      "sha256": "703551a019bfbda58977833ecd0e14866311b13cbf7752b3122eac4cf61784f8",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "drip_puddle"
+        ],
+        "unit": 4126,
+        "seed": 64002
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: drip_puddle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v04.png",
+      "sha256": "79150d091d5620f7eae6a3bcf855b547af9200293048ba4caba72305239f2426",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "cable_unplugged"
+        ],
+        "unit": 4139,
+        "seed": 64003
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: cable_unplugged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v05.png",
+      "sha256": "4a7e0e8fdcef406d5d653b44a5338f255035fc5ce8dcc949c5a43796d766f6e2",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_alarm",
+        "marks": [],
+        "unit": 4152,
+        "seed": 64004
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_alarm', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v06.png",
+      "sha256": "d97576c2928c2963492d8fc2d650940d8c1806301e7d0172127e7b4b38f7b850",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_off",
+        "marks": [],
+        "unit": 4165,
+        "seed": 64005
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_off', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v07.png",
+      "sha256": "cd00ec876372c77ddda09bd84ffdb61a5c1f139da0583fa17ae3016b3d75ea9b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_covered",
+        "marks": [],
+        "unit": 4178,
+        "seed": 64006
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_covered', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v08.png",
+      "sha256": "8d1e7cddacfe081a1d934f4faba778b1e7b51949c5a1f701c66075aa97a4e0d5",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "photo_dark",
+        "marks": [],
+        "unit": 4191,
+        "seed": 64007,
+        "dark_percent": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'photo_dark', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v09.png",
+      "sha256": "ef969fb6933af115e36998f0c529fcb9347fa426d6db78bd68a3afc375db6bc5",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "warning_label"
+        ],
+        "unit": 4204,
+        "seed": 64008
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: warning_label.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v10.png",
+      "sha256": "0bf74e5d62afb5fa7b9f13da9d56d1440e9214cad615528a85b1bdca957a6683",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "dry_stain"
+        ],
+        "unit": 4217,
+        "seed": 64009
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: dry_stain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v11.png",
+      "sha256": "84b5c1554e0d832f467df7353daca8799cca296aab0b135fb24bc1f2bba804df",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "cable_loop"
+        ],
+        "unit": 4230,
+        "seed": 64010
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: cable_loop.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v12.png",
+      "sha256": "62a396bd74e326c546d6b57393db8d40d480023437cc991530db575329b02a55",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "door_glare"
+        ],
+        "unit": 4243,
+        "seed": 64011
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: door_glare.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v13.png",
+      "sha256": "f906b5f06eb989d06da38fe2b70ba70c63a4f6cd71920a788cc9115c35f22101",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_alarm",
+        "marks": [
+          "rust_patches",
+          "drip_puddle"
+        ],
+        "unit": 4256,
+        "seed": 64012
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_alarm', drawn with: rust_patches, drip_puddle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v14.png",
+      "sha256": "af1887b2c66b0a757cf19a89ecdb0387966d5f925af5376f372aa35f5308f18d",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_off",
+        "marks": [
+          "rust_patches",
+          "cable_unplugged"
+        ],
+        "unit": 4269,
+        "seed": 64013
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_off', drawn with: rust_patches, cable_unplugged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v15.png",
+      "sha256": "4c4cdc9ec1582f30ae321fbc85c39642adc1bf10f0a79c7e05248161b2a988d1",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "drip_puddle",
+          "cable_unplugged"
+        ],
+        "unit": 4282,
+        "seed": 64014
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: drip_puddle, cable_unplugged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v16.png",
+      "sha256": "81b2a6b9d768b85d919df3da5ac954b3242ee81b90e35359de8586f03630569d",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_covered",
+        "marks": [
+          "rust_patches",
+          "drip_puddle",
+          "cable_unplugged"
+        ],
+        "unit": 4295,
+        "seed": 64015
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_covered', drawn with: rust_patches, drip_puddle, cable_unplugged.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v17.png",
+      "sha256": "1dd4ce419d932b9d95ea3909c7c434f0b90577de2dff9ebc8c63a9ba1f3ae245",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_covered",
+        "marks": [
+          "rust_patches"
+        ],
+        "unit": 4308,
+        "seed": 64016
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_covered', drawn with: rust_patches.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v18.png",
+      "sha256": "8ad1ae3719885539b291bd82d5478812c5315b4e31df7d59b8f1b7eb49cf05f4",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_alarm",
+        "marks": [
+          "cable_unplugged",
+          "door_glare"
+        ],
+        "unit": 4321,
+        "seed": 64017
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_alarm', drawn with: cable_unplugged, door_glare.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v19.png",
+      "sha256": "b99f21dde24ca4e75411b1c0caaa20a121c9baf230756827a0097ae476dc051b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_off",
+        "marks": [
+          "drip_puddle",
+          "dry_stain"
+        ],
+        "unit": 4334,
+        "seed": 64018
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_off', drawn with: drip_puddle, dry_stain.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v20.png",
+      "sha256": "5a7202a8296a9cc7cde74fe8803ab6b019fc07c51eecc50e9e67e6a9e3d59588",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [
+          "rust_patches",
+          "warning_label"
+        ],
+        "unit": 4347,
+        "seed": 64019
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: rust_patches, warning_label.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v21.png",
+      "sha256": "97f37929133f19ce475db627b868c67a4b746dfd2c724a071f8848a9b2d8b229",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_alarm",
+        "marks": [],
+        "unit": 4360,
+        "seed": 64020
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_alarm', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v22.png",
+      "sha256": "00721b85a72ac8720ab18a7dcbefcb7e1679cbcadc45c6d5e8d88e71119b5a61",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:cabinet_photo",
+      "parameters": {
+        "panel": "panel_running",
+        "marks": [],
+        "unit": 4373,
+        "seed": 64021
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented outdoor equipment cabinet, status panel 'panel_running', drawn with: no mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
