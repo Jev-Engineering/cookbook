@@ -2193,9 +2193,17 @@ def encode_png(image: Image.Image) -> bytes:
     the API's limits (``vision.validate_image_asset``: a side under 280 pixels, say), for stray
     chunks, and for a file over ``MAX_ASSET_BYTES``.
     """
+    # Load first. A file opened lazily (``Image.open``) can report an empty ``info`` until its
+    # pixels are read: Pillow's PNG plugin fills in chunks after the image data (a trailing tEXt
+    # entry named ``transparency``, say) only while loading, and a save then acts on them. Every
+    # metadata and cache decision below must see that loaded state, not the state before it.
+    # Loading changes no pixel and no encoding; a save would load the image anyway.
+    image.load()
+    # Read before any conversion: ``convert`` returns a new image without the per-image options.
+    carries_encoderinfo = bool(getattr(image, "encoderinfo", None))
     if image.mode != "RGB":
         image = image.convert("RGB")
-    key = _png_cache_key(image)
+    key = None if carries_encoderinfo else _png_cache_key(image)
     cached = _DEFLATED.get(key) if key is not None else None
     data = cached if cached is not None else _save_png(image)
     # Every call validates the bytes it returns, a remembered hit included. A miss is remembered
@@ -2218,7 +2226,9 @@ def encode_png(image: Image.Image) -> bytes:
 # than once (to check that two pictures differ, then to write it). The encoder is deterministic, so
 # a picture with the same size and pixels under the same settings gets the bytes it got before;
 # only the deflate step is skipped, and encode_png still checks the chunks and the API limits on
-# every call, a remembered hit included. Bytes enter only after those checks pass. Bounded,
+# every call, a remembered hit included. An image carrying ``info`` or per-image ``encoderinfo``
+# is neither looked up nor stored, judged after the image is loaded (a lazily opened file reports
+# its ``info`` only then). Bytes enter only after those checks pass. Bounded,
 # oldest first out, so a long run cannot grow it without limit.
 _DEFLATED: dict[tuple[Any, ...], bytes] = {}
 _DEFLATED_MAX = 64
@@ -2231,6 +2241,11 @@ def _png_cache_key(image: Image.Image) -> tuple[Any, ...] | None:
         # chunk, for example), so the pixels alone do not determine the bytes. Such an image is
         # encoded fresh, never looked up and never stored: its bytes cannot answer for clean
         # pixels, and a clean entry cannot hide the stray chunks that encode_png must reject.
+        # The per-image ``encoderinfo`` that Pillow merges into every save (an ICC profile, a
+        # different compress_level) changes the bytes in the same way, so encode_png bypasses the
+        # cache for it too, before converting, which would drop the attribute. ``encode_png``
+        # loads the image before it asks, because a lazily opened file can have an empty ``info``
+        # until it is loaded, and ``image.tobytes()`` below would load it too late.
         return None
     return (
         image.size,

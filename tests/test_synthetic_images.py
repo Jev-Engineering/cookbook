@@ -9,6 +9,7 @@ unintended change to an example scene fail, and they say nothing about whether a
 
 from __future__ import annotations
 
+import base64
 import functools
 import hashlib
 import importlib.util
@@ -18,7 +19,9 @@ import os
 import re
 import stat
 import string
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 import PIL
@@ -983,6 +986,137 @@ def test_a_tagged_encoding_does_not_poison_a_later_clean_one(empty_deflate_cache
     assert si.encode_png(clean) == buffer.getvalue()
     with pytest.raises(ValueError, match="chunks"):
         si.encode_png(tagged)
+
+
+ENCODERINFO_CASES = {
+    "icc_profile": {"icc_profile": b"x" * 128},  # an iCCP chunk, if Pillow honours it
+    "compress_level_0": {"compress_level": 0},  # valid but different bytes for flat pixels
+}
+
+
+def _flat_image(encoderinfo=None):
+    """A fresh compressible RGB image, optionally carrying per-image ``encoderinfo``."""
+    image = Image.new("RGB", (300, 300), (9, 8, 7))
+    if encoderinfo:
+        image.encoderinfo = dict(encoderinfo)
+    return image
+
+
+def _pillow_save(image):
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", **si._PNG_SAVE)
+    return buffer.getvalue()
+
+
+def _accepted(data):
+    """Would encode_png let these bytes through? Decided here from independent Pillow bytes."""
+    try:
+        si._check_png(data)
+        si.validate_image_asset(
+            {"type": "image", "format": "png", "data_base64": base64.b64encode(data).decode()}
+        )
+    except ValueError:
+        return False
+    return True
+
+
+def _expect_encoding(image, expected):
+    """encode_png of ``image`` must give ``expected`` bytes, or be refused if they would be."""
+    if _accepted(expected):
+        assert si.encode_png(image) == expected
+    else:
+        with pytest.raises(ValueError, match="chunks"):
+            si.encode_png(image)
+
+
+@pytest.mark.parametrize("name", list(ENCODERINFO_CASES))
+def test_a_clean_encoding_does_not_answer_for_encoderinfo_on_identical_pixels(
+    name, empty_deflate_cache
+):
+    params = ENCODERINFO_CASES[name]
+    clean_expected = _pillow_save(_flat_image())
+    flagged_expected = _pillow_save(_flat_image(params))  # fresh image: save may keep state
+    assert si.encode_png(_flat_image()) == clean_expected
+    assert list(empty_deflate_cache.values()) == [clean_expected]
+    _expect_encoding(_flat_image(params), flagged_expected)
+    assert list(empty_deflate_cache.values()) == [clean_expected]  # nothing looked up or stored
+    assert si.encode_png(_flat_image()) == clean_expected
+
+
+@pytest.mark.parametrize("name", list(ENCODERINFO_CASES))
+def test_an_encoderinfo_encoding_does_not_poison_a_later_clean_one(name, empty_deflate_cache):
+    params = ENCODERINFO_CASES[name]
+    clean_expected = _pillow_save(_flat_image())
+    flagged_expected = _pillow_save(_flat_image(params))
+    _expect_encoding(_flat_image(params), flagged_expected)
+    assert not empty_deflate_cache  # never remembered, valid bytes included
+    assert si.encode_png(_flat_image()) == clean_expected
+    assert list(empty_deflate_cache.values()) == [clean_expected]
+    _expect_encoding(_flat_image(params), flagged_expected)
+    assert list(empty_deflate_cache.values()) == [clean_expected]
+
+
+def test_encoderinfo_left_on_an_image_by_a_pillow_save_is_never_cached(empty_deflate_cache):
+    # Whether save() leaves encoderinfo behind depends on the Pillow version, so a twin with the
+    # same history gives the expected bytes and the assertion follows what Pillow actually did.
+    image, twin = _flat_image(), _flat_image()
+    for each in (image, twin):
+        each.save(io.BytesIO(), "PNG", compress_level=0)
+    expected = _pillow_save(twin)
+    assert si.encode_png(image) == expected
+    if getattr(image, "encoderinfo", None):
+        assert not empty_deflate_cache
+    else:
+        assert list(empty_deflate_cache.values()) == [expected]
+
+
+def _lazy_png_with_trailing_text():
+    """A real PNG file, to open lazily: RGB 300x300 of (9, 8, 7) plus a tEXt chunk named
+    ``transparency`` just before IEND. Pillow can report empty ``info`` after ``Image.open`` and
+    set ``info["transparency"]`` only once the image is loaded."""
+    data = _pillow_save(_flat_image())
+    body = b"tEXt" + b"transparency\x00note"
+    chunk = struct.pack(">I", len(body) - 4) + body + struct.pack(">I", zlib.crc32(body))
+    assert data[-12:] == b"\x00\x00\x00\x00IEND\xaeB`\x82"
+    return data[:-12] + chunk + data[-12:]
+
+
+def _outcome(call):
+    """What ``call`` gives: its bytes, or the fact that it was refused with a ValueError."""
+    try:
+        return call()
+    except ValueError:
+        return ValueError
+
+
+def test_a_lazily_loaded_png_cannot_have_its_metadata_hidden_by_a_warm_cache(
+    empty_deflate_cache,
+):
+    file_bytes = _lazy_png_with_trailing_text()
+
+    def opened():
+        return Image.open(io.BytesIO(file_bytes))  # lazy: pixels and late chunks not read yet
+
+    # What a fresh, independent Pillow save does with the loaded image. On Pillow 12.3.0 this is
+    # a ValueError about transparency; on a Pillow that ignores the chunk it is the clean bytes.
+    # Either way it is decided here, not read back from encode_png.
+    expected = _outcome(lambda: _pillow_save(opened()))
+    clean_expected = _pillow_save(_flat_image())
+    assert expected is ValueError or expected == clean_expected  # the only two possibilities
+    cold = _outcome(lambda: si.encode_png(opened()))
+    assert cold == expected
+
+    # Warm the cache with the pixel-identical clean image, then ask again.
+    assert si.encode_png(_flat_image()) == clean_expected
+    assert list(empty_deflate_cache.values()) == [clean_expected]
+    warm = _outcome(lambda: si.encode_png(opened()))
+    assert warm == expected  # the warm cache must not change the outcome
+    if expected is ValueError:
+        assert list(empty_deflate_cache.values()) == [clean_expected]  # nothing stored
+    # and the other order: the lazy image first leaves nothing that answers for a clean one
+    empty_deflate_cache.clear()
+    assert _outcome(lambda: si.encode_png(opened())) == expected
+    assert si.encode_png(_flat_image()) == clean_expected
 
 
 def test_bytes_are_validated_before_the_cache_admits_them(monkeypatch, empty_deflate_cache):
