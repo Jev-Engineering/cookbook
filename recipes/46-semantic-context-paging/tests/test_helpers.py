@@ -132,15 +132,6 @@ def test_stored_answers_are_not_all_right():
 # classify_chunk: a policy rule has to hold whatever the model answers, not only on the
 # committed fixtures -- so this is a grid of synthesized Score answers across every rubric level
 # and a spread of confidences, independent of anything build_fixtures.py wrote.
-#
-# test_classify_chunk_rejects_a_gate_outside_zero_one is deliberately placed here, immediately
-# after the strong-form test above and before the first @pytest.mark.parametrize-decorated
-# function below: the recipe guard's own text-based function-body extraction
-# (tests/test_recipe_guard.py::_find_function_body) stops at the next line matching
-# r"\n(?:def |class )" and does not recognise a decorator line, so a strong-form test whose very
-# next function in the file is decorated has its decorators folded into the extracted body,
-# which fails to parse as Python. Keeping an undecorated def between them avoids that guard
-# limitation without touching shared test code.
 # --------------------------------------------------------------------------------------------
 
 
