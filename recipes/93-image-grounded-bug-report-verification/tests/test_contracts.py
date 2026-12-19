@@ -1,6 +1,7 @@
 """Current image, audit, composition and simulated-evidence contracts; offline only."""
 
 import copy
+import hashlib
 import importlib.util
 import io
 import itertools
@@ -14,6 +15,7 @@ from jev_cookbook import AuditedBackend, NoulAnswer, Provenance, get_backend, lo
 from jev_cookbook.accounting import load_budget, render_recipe_note
 from jev_cookbook.fixtures import load_inputs, load_labels
 from jev_cookbook.simulation import ActionLog, ReviewQueue
+from jev_cookbook.synthetic_images import bytes_are_canonical
 from jev_cookbook.vision import image_request_profile
 
 RECIPE = Path(__file__).resolve().parent.parent
@@ -70,18 +72,26 @@ def test_declared_manifest_reproduces_all_images_and_original_images_stay_distin
     module = builder()
     manifest = json.loads((RECIPE / "assets-manifest.json").read_text())
     examples = load_inputs(RECIPE)
-    assert {entry["path"] for entry in manifest["assets"]} == {
-        e.fields["screenshot"] for e in examples
+    listed = [entry["path"] for entry in manifest["assets"]]
+    assert len(set(listed)) == len(listed)
+    assert set(listed) == {e.fields["screenshot"] for e in examples}
+    assert set(listed) == {
+        p.relative_to(RECIPE).as_posix() for p in (RECIPE / "assets").rglob("*") if p.is_file()
     }
     pixels_by_split = {}
     for entry in manifest["assets"]:
+        committed = (RECIPE / entry["path"]).read_bytes()
+        assert hashlib.sha256(committed).hexdigest() == entry["sha256"]
         regenerated = module.draw_scene(**entry["parameters"])
-        buffer = io.BytesIO()
-        regenerated.save(buffer, format="PNG")
-        assert buffer.getvalue() == (RECIPE / entry["path"]).read_bytes()
         with Image.open(RECIPE / entry["path"]) as image:
-            assert image.size == (entry["width"], entry["height"])
+            assert image.format == "PNG" and image.mode == "RGB"
+            assert image.size == (entry["width"], entry["height"]) == regenerated.size
+            assert image.tobytes() == regenerated.tobytes()
             pixels_by_split[entry["path"]] = image.tobytes()
+        if bytes_are_canonical():
+            buffer = io.BytesIO()
+            regenerated.save(buffer, format="PNG")
+            assert buffer.getvalue() == committed
         assert entry["licence"] == "MIT"
         assert entry["attestations"] == {
             "synthetic": True,

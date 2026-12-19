@@ -29,7 +29,16 @@ a missing request fails clearly.
 
 The generator draws every PNG and records its hash, parameters, licence and synthetic-content
 attestations in `assets-manifest.json`. Fixture paths use the shared root-constrained loader.
-Existing screenshots must regenerate to the same bytes; accepting a changed screenshot requires
+Where the PNG encoder is the canonical one
+([byte stability](../../docs/synthetic-images.md#byte-stability-and-regeneration)), an existing
+screenshot must regenerate to the same bytes. Elsewhere the encoder may write other bytes for the
+same picture, so a committed PNG that passes the shared PNG checks (only IHDR, IDAT and IEND chunks,
+one complete image stream, no trailing bytes), is an 8-bit RGB PNG (bit depth 8 and colour type 2
+in its IHDR) and decodes to the same size and RGB pixels is kept without being written, and the
+manifest and replay keys hash the kept bytes. A missing screenshot is created. Any other
+difference is refused before anything is written. That includes a file that fails those checks and
+a valid file of another format, such as RGBA with alpha zero or 16-bit RGB, even when it converts
+to the same RGB bytes. The drawn picture must be 8-bit RGB too. Accepting a refused file requires
 `--overwrite-assets`. Recorded, malformed, unknown or mixed response evidence is preserved unless
 `--force` is explicit; combining asset replacement with such evidence requires both flags.
 Raw response objects are checked before typed coercion. Tests use disposable copies only.
