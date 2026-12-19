@@ -93,7 +93,7 @@ def _comparison_output(mechanism, n=6):
 
 
 def _line(lines, split, label):
-    (match,) = [ln for ln in lines if ln.startswith(f"  {split}:") and label in ln]
+    (match,) = [ln for ln in lines if ln.startswith(f"  {split} comparison:") and label in ln]
     return match
 
 
@@ -124,7 +124,9 @@ def test_a_test_best_word_that_beats_the_mechanism_is_reported():
         lines, "test", "best test word"
     )
     # The best-word reference exists on test only.
-    assert not any(ln.startswith("  validation:") and "best test word" in ln for ln in lines)
+    assert not any(
+        ln.startswith("  validation comparison:") and "best test word" in ln for ln in lines
+    )
 
 
 def test_every_comparison_line_keeps_its_mode_and_split_label():
@@ -132,11 +134,45 @@ def test_every_comparison_line_keeps_its_mode_and_split_label():
     assert lines
     for line in lines:
         assert line.endswith(CHECK)
-        if line.startswith("  validation:"):
+        if line.startswith("  validation comparison: mechanism "):
             assert line.endswith(SELECTION + CHECK)
         else:
-            assert line.startswith("  test:")
+            assert line.startswith("  test comparison: mechanism ")
             assert "selection step" not in line
+    # Both full distinct prefixes are present, and none is the split headline's prefix.
+    assert any(ln.startswith("  validation comparison: mechanism ") for ln in lines)
+    assert any(ln.startswith("  test comparison: mechanism ") for ln in lines)
+    assert not any(ln.startswith(("  validation: ", "  test:")) for ln in lines)
+
+
+def test_the_test_count_comes_before_the_validation_provenance():
+    _, lines = _comparison_output({"validation": 4, "test": 4})
+    line = _line(lines, "test", "swept word")
+    assert line == (
+        "  test comparison: mechanism 4/6 is behind swept word 'alpha' 6/6 "
+        "(word picked on validation)" + CHECK
+    )
+    assert line.index("6/6") < line.index("(word picked on validation)") < line.index(CHECK)
+    # No count sits after the word "validation" on a test line.
+    assert not re.search(r"validation\b.*\d", line)
+    assert "picked on validation 6/6" not in line
+    assert line.endswith("(word picked on validation)" + CHECK)
+    assert "selection step" not in line
+
+
+def test_no_test_line_reads_a_test_count_as_a_validation_count():
+    _, lines = _comparison_output({"validation": 6, "test": 6})
+    for line in lines:
+        if line.startswith("  test comparison: mechanism "):
+            assert not re.search(r"on validation\b.*\d", line)
+    # The validation line keeps its exact label and its own count.
+    assert "swept word 'alpha', picked on validation 6/6" + SELECTION + CHECK in _line(
+        lines, "validation", "swept word"
+    )
+    # The best test word keeps its own disclaimer.
+    assert "best test word, picked after seeing test 6/6" + CHECK in _line(
+        lines, "test", "best test word"
+    )
 
 
 def test_compare_counts_covers_the_three_verdicts():
