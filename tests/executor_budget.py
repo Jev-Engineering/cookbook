@@ -49,20 +49,31 @@ the file, not a copy of the number, and its failure message (``fit_problem``) na
 
 The same suite, guards included, also runs in the manual Windows soak
 (``.github/workflows/windows-soak.yml``, ``soak``), killed at its ``timeout-minutes`` (80, 4800 s).
-Its reserve, ``WINDOWS_SUITE_SECONDS``, is provisional. As a provisional allowance the manual job
-uses the same 4030 s reserve as the CI ``Tests`` job and holds it independently until Windows is
-measured. No Windows measurement supports it yet. ``WINDOWS_MEASURED_JOB_SECONDS`` is 1391 s,
-historical and from a smaller suite. It is ``Soak run 1``, job 142766718639 of run 46682278680 on
-``main`` c85c35b (2026-12-01), and it took 1391 s including setup with pytest itself at 1305 s.
-It ended with one failed test, so it ran everything, and the other nine jobs of that run were
-cancelled. On 2026-12-19 at ``main`` 26b2e1d, job 155945760173 in run 50540081877 selected 18287
-tests and hit the 2400 s job limit (``WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS``), with 92% the last
-reported percentage. That is a lower bound on its completion time. The job has no completed
-duration. The reserve is above that bound, so no guard may exceed what is left there, 770 s, and
-the largest (525) leaves 245 s. Once a complete current Windows result exists, replace both
-Windows figures together from it.
+That limit minus ``WINDOWS_SUITE_SECONDS`` is the allowance for one guard, 770 s. The provisional
+sum, the reserve plus the largest guard (525), is 4555 s and leaves 245 s of the job.
+``WINDOWS_SUITE_SECONDS`` is 4030 s and provisional. It was set on 2026-12-19 to the value
+``SUITE_SECONDS`` had that day, but it is tracked on its own, so a change to either does not
+require a change to the other and equality is not required. It is a planning allowance and no
+Windows measurement supports it yet.
+Two older records are kept out of the sum. ``WINDOWS_MEASURED_JOB_SECONDS`` is
+1391 s, a historical measurement of a smaller suite. It is ``Soak run 1``, job 142766718639 of run
+46682278680 on ``main`` c85c35b (2026-12-01), which took 1391 s including setup with pytest itself
+at 1305 s. It ended with one failed test, so it ran everything, and the other nine jobs of that run
+were cancelled. ``WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS`` is 2400 s and is no input to the sum above.
+On 2026-12-19 at ``main`` 26b2e1d, two jobs of run 50540081877 each selected 18287 tests and hit
+the 2400 s job limit, job 155945760173 with 92% the last reported percentage and job 155945760340
+with 93%, and the operator then cancelled the remaining jobs. Neither job completed, so the full
+duration is unknown. A complete job takes more than 2400 s.
+When a complete current Windows job has been measured (#849), replace
+``WINDOWS_MEASURED_JOB_SECONDS`` with its duration, set ``WINDOWS_SUITE_SECONDS`` from it, set
+``WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS`` to None and raise ``timeout-minutes`` if a guard no longer
+fits. The checks need the reserve to exceed the measurement and the bound, and to fit the job with
+the largest guard. They do not compare the measurement with the bound, so a measurement above 2400 s
+is allowed.
 ``test_every_hang_guard_fits_in_the_windows_soak_job`` in
-tests/test_executor_budget.py checks it (``windows_soak_fit_problem``), and
+tests/test_executor_budget.py checks the fit (``windows_soak_fit_problem``),
+``test_the_windows_figures_satisfy_the_budget_contract`` checks the figures
+(``windows_budget_problem``), and
 ``test_every_job_that_runs_the_suite_has_a_reserve`` fails for a workflow job that runs pytest
 without one (``SUITE_JOBS``).
 This models one guard firing in a job, with the rest of the suite covered by the reserve. It
@@ -95,7 +106,10 @@ SUITE_SECONDS = 4030  # MEASURED_JOB_SECONDS 3300 s, plus about 22%
 WINDOWS_SOAK_WORKFLOW = REPO / ".github" / "workflows" / "windows-soak.yml"
 WINDOWS_SOAK_JOB = "soak"
 WINDOWS_MEASURED_JOB_SECONDS = 1391  # historical, smaller suite, job 142766718639 (2026-12-01)
-WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS = 2400  # job 155945760173 hit this limit at 92%, a lower bound
+# Jobs 155945760173 (92%) and 155945760340 (93%) hit this limit before completing, so their full
+# duration is unknown.
+# Set to None once a complete measurement replaces WINDOWS_MEASURED_JOB_SECONDS.
+WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS: int | None = 2400
 WINDOWS_SUITE_SECONDS = 4030  # provisional allowance, independent of SUITE_SECONDS
 
 # Every workflow job that runs the suite, by workflow file name, with the reserve that covers it.
@@ -162,26 +176,53 @@ def fit_problem(user: str, guard: int, job_seconds: int | None = None) -> str | 
     )
 
 
-def fits_in_the_windows_soak_job(guard: int, job_seconds: int | None = None) -> bool:
+def fits_in_the_windows_soak_job(
+    guard: int, job_seconds: int | None = None, reserve: int | None = None
+) -> bool:
     """Whether a hang guard of ``guard`` seconds can fire before the Windows soak job is killed,
-    given that the rest of the suite (``WINDOWS_SUITE_SECONDS``) has run in the same job."""
-    return windows_soak_fit_problem("", guard, job_seconds) is None
+    given that the rest of the suite (``reserve``, by default ``WINDOWS_SUITE_SECONDS``) has run
+    in the same job."""
+    return windows_soak_fit_problem("", guard, job_seconds, reserve) is None
 
 
-def windows_soak_fit_problem(user: str, guard: int, job_seconds: int | None = None) -> str | None:
+def windows_soak_fit_problem(
+    user: str, guard: int, job_seconds: int | None = None, reserve: int | None = None
+) -> str | None:
     """None if the guard fits the Windows soak job; otherwise the failure message."""
     job = windows_soak_job_seconds() if job_seconds is None else job_seconds
     return _fit_problem(
         user,
         guard,
         job,
-        reserve=WINDOWS_SUITE_SECONDS,
+        reserve=WINDOWS_SUITE_SECONDS if reserve is None else reserve,
         reserve_name="WINDOWS_SUITE_SECONDS",
         where=f"the Windows soak {WINDOWS_SOAK_JOB!r} job's",
         measured="a complete Windows soak job",
-        names="WINDOWS_MEASURED_JOB_SECONDS and WINDOWS_SUITE_SECONDS",
+        names=(
+            "WINDOWS_MEASURED_JOB_SECONDS and WINDOWS_SUITE_SECONDS (and set "
+            "WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS to None once measured)"
+        ),
         workflow=WINDOWS_SOAK_WORKFLOW,
     )
+
+
+def windows_budget_problem(
+    *, measured: int, reserve: int, job: int, largest: int, lower_bound: int | None = None
+) -> str | None:
+    """None if the Windows figures are consistent, otherwise the failure message. The reserve must
+    exceed the measurement and, while one is recorded, the lower bound, and must fit the job with
+    ``largest``. The measurement is not compared with the bound, so a new one may be above it."""
+    if measured <= 0 or reserve <= measured:
+        return (
+            f"WINDOWS_SUITE_SECONDS {reserve} s must exceed a positive "
+            f"WINDOWS_MEASURED_JOB_SECONDS ({measured} s)."
+        )
+    if lower_bound is not None and reserve <= lower_bound:
+        return (
+            f"WINDOWS_SUITE_SECONDS {reserve} s must exceed "
+            f"WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS ({lower_bound} s) while it is recorded."
+        )
+    return windows_soak_fit_problem("Windows figures", largest, job, reserve)
 
 
 def _fit_problem(
