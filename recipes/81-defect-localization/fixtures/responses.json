@@ -1,0 +1,1262 @@
+{
+  "06ee3323e7290bd471bd5c17e2c069bc6e5241b8aa85c9bbcaed5578f8b97909": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.03,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.1388888888888889,
+          "bottom": 0.8333333333333334,
+          "left": 0.1875,
+          "right": 0.8125
+        },
+        "confidence": 0.7,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "07697a861e976a12bbbf28e59579ee05cf686596966dbc0cf4090c6a639e788b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.08,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.5333333333333333,
+          "bottom": 0.6555555555555556,
+          "left": 0.225,
+          "right": 0.31666666666666665
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1f5007e178a997446706a7d359d723e2c1b50b0be69d4b1d770a39d32b33665b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.96,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.3972222222222222,
+          "bottom": 0.55,
+          "left": 0.37083333333333335,
+          "right": 0.6354166666666666
+        },
+        "confidence": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1f5b20cc9496a600f6113a0e4fb7e989a320705f2ec0193fc24ac36851468884": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.92,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.3111111111111111,
+          "bottom": 0.6833333333333333,
+          "left": 0.2125,
+          "right": 0.3333333333333333
+        },
+        "confidence": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2507c52d521f798cf7fe02f410c821247dda3b4cce07a97c52c2c215c96b65ab": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.3611111111111111,
+          "bottom": 0.5833333333333334,
+          "left": 0.3541666666666667,
+          "right": 0.6458333333333334
+        },
+        "confidence": 0.6,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "37d5dc202667341b86cb3314bdfc803e3a6bf0af19e6842ed20dc83b9a4a92ea": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.62,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.6,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.4638888888888889,
+          "bottom": 0.4861111111111111,
+          "left": 0.36041666666666666,
+          "right": 0.6416666666666667
+        },
+        "confidence": 0.85,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3cfe266c6f8085edb2669c4ea7c8598c8320ec400b2369ba183ca2ad575b1a00": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.4083333333333333,
+          "bottom": 0.5361111111111111,
+          "left": 0.4479166666666667,
+          "right": 0.48125
+        },
+        "confidence": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "45643d7ec90bfb704fa91df24cd081b665ec93bf981dc679bb75d92928d9aa57": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.07,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.2972222222222222,
+          "bottom": 0.4388888888888889,
+          "left": 0.22291666666666668,
+          "right": 0.32916666666666666
+        },
+        "confidence": 0.75,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5d103808a68c5098a2339bb6c59c792dd2ce897aa0104b1444b6d9c3db2123c6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.97,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.4027777777777778,
+          "bottom": 0.5472222222222223,
+          "left": 0.37916666666666665,
+          "right": 0.625
+        },
+        "confidence": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "61a87b0a53b0503fc599f0cab815cef4bcf3ea544f1e17c09da55f3cd4d781d6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.5,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.5333333333333333,
+          "bottom": 0.6555555555555556,
+          "left": 0.225,
+          "right": 0.31666666666666665
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6c78bd612526c3345ad7f092d3cfeb3301db833ae5f026aaa59993fc478cf4e0": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.5333333333333333,
+          "bottom": 0.6611111111111111,
+          "left": 0.6791666666666667,
+          "right": 0.7791666666666667
+        },
+        "confidence": 0.91,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6f451de36bbd8d77f49f4bb61015a8ffbb29fad9185c051af17a53b6003c4d2d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.05,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.3888888888888889,
+          "bottom": 0.5555555555555556,
+          "left": 0.3770833333333333,
+          "right": 0.4270833333333333
+        },
+        "confidence": 0.8,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7124b75b9656fd0226590f3401c96471329bc3ec24a89926b5040a28bed15075": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.39444444444444443,
+          "bottom": 0.55,
+          "left": 0.37083333333333335,
+          "right": 0.6333333333333333
+        },
+        "confidence": null,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7876688b1f159197a4a5057389a5dbf47fa53817bab075de44df4ac622d3a90c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.3111111111111111,
+          "bottom": 0.6833333333333333,
+          "left": 0.2125,
+          "right": 0.3333333333333333
+        },
+        "confidence": 0.7,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8de367bb41d0800e4a2c6d5d37d807a79f13430ad86b8f737f3bb76c5b9a702c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.40555555555555556,
+          "bottom": 0.5388888888888889,
+          "left": 0.575,
+          "right": 0.6041666666666666
+        },
+        "confidence": 0.91,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "911b4ac1402be205f364f1fa8340150002b68e2799884b6bc460869c312405c4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.39444444444444443,
+          "bottom": 0.55,
+          "left": 0.37083333333333335,
+          "right": 0.6333333333333333
+        },
+        "confidence": 0.7,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "93c5cba48fda30d2e36659a2443fa098c08bdb3f6e660d509a44d31a75e2c758": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.91,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.4666666666666667,
+          "bottom": 0.48333333333333334,
+          "left": 0.36041666666666666,
+          "right": 0.6416666666666667
+        },
+        "confidence": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "983d64090442ec4897bb97b0ce91fadb47924f6363384628b95e19cd81d26d80": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.2,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.5361111111111111,
+          "bottom": 0.6777777777777778,
+          "left": 0.20625,
+          "right": 0.3125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "9a04ccf5f5fc5dee6af1c04b06147018ee6656160fb47d5c985af088926e0c94": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.3,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.2,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.3888888888888889,
+          "bottom": 0.5555555555555556,
+          "left": 0.5645833333333333,
+          "right": 0.6145833333333334
+        },
+        "confidence": 0.75,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "9a86937bb15489d06204c986022babfcb179a3b0ae8ea9efda2e63c983f6736f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.08,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.07,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.7111111111111111,
+          "bottom": 0.7777777777777778,
+          "left": 0.7208333333333333,
+          "right": 0.7708333333333334
+        },
+        "confidence": 0.8,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ac9fa40b2e4f7d4c1db3eeabe7f7b03408a417bd114b7267999e069dfee7e189": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.40555555555555556,
+          "bottom": 0.5416666666666666,
+          "left": 0.3729166666666667,
+          "right": 0.6333333333333333
+        },
+        "confidence": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "affe1b66f008c7064a5cd682eb659874913b6602437119c1165ae67fa4119789": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.2,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.2,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.40555555555555556,
+          "bottom": 0.5388888888888889,
+          "left": 0.45,
+          "right": 0.4791666666666667
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b45bb869f1b70b11ed627dfb45d4a1462f26fe60060591021b6181fc5d801747": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.95,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.38333333333333336,
+          "bottom": 0.5222222222222223,
+          "left": 0.38333333333333336,
+          "right": 0.6208333333333333
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "bd0b854969fd9fadeeff98bfa2db8b31ee0508b91f895be80256278a547c0db3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.3111111111111111,
+          "bottom": 0.44166666666666665,
+          "left": 0.22291666666666668,
+          "right": 0.33958333333333335
+        },
+        "confidence": 0.92,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ce40fc78396d42868852d1b8b27050f0cfa63da3d10d0ea8e3588b4947ba38e6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.7111111111111111,
+          "bottom": 0.7777777777777778,
+          "left": 0.7208333333333333,
+          "right": 0.7708333333333334
+        },
+        "confidence": 0.85,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d0d00689a38a0b1d4b394e7b8dd0abeed689a36c9c2aabb24a420835d16a5271": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.3111111111111111,
+          "bottom": 0.4527777777777778,
+          "left": 0.6604166666666667,
+          "right": 0.7666666666666667
+        },
+        "confidence": 0.6,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e0e8fee2441c2018cf73fb4b1437884455b31033122c270e15c1ab01b27c92ab": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.40555555555555556,
+          "bottom": 0.5388888888888889,
+          "left": 0.575,
+          "right": 0.6041666666666666
+        },
+        "confidence": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e36f7f923b4b848291288e8a431827559a9018e9c68d80c6e776388203b1288f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.45,
+          "bottom": 0.5583333333333333,
+          "left": 0.3729166666666667,
+          "right": 0.6291666666666667
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f557478bf600f0d43e618a9aee3008dc200598d072e31066aa1533183202bc16": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.32222222222222224,
+          "bottom": 0.4444444444444444,
+          "left": 0.225,
+          "right": 0.31666666666666665
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f8b32987db16068aeaf514e962b4d1a8d08611667c001afa9d8e2333e0a7d896": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "present": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "unique": {
+        "type": "noul",
+        "noul": 0.92,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "defect_box": {
+        "type": "box",
+        "box": {
+          "top": 0.32222222222222224,
+          "bottom": 0.48055555555555557,
+          "left": 0.21458333333333332,
+          "right": 0.3125
+        },
+        "confidence": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}
