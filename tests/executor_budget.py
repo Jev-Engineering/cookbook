@@ -48,14 +48,20 @@ legitimately take.
 the file, not a copy of the number, and its failure message (``fit_problem``) names both numbers.
 
 The same suite, guards included, also runs in the manual Windows soak
-(``.github/workflows/windows-soak.yml``, ``soak``), killed at its ``timeout-minutes`` (40, 2400 s).
-Its reserve, ``WINDOWS_SUITE_SECONDS``, comes from the one soak job that has run the whole suite:
-run 46682278680 on ``main`` c85c35b (2026-12-01), ``Soak run 1``, job 142766718639, which
-took 1391 s (``WINDOWS_MEASURED_JOB_SECONDS``) with pytest itself at 1305 s; it ended with one
-failed test, so it ran everything, and the other nine jobs of that run were cancelled. The
-reserve is that plus about 22%, 1700 s, so no guard may exceed what is left there, 700 s; the
-largest (525) leaves 175 s. One run is a thin measurement: re-measure from a complete soak and
-update both numbers together. ``test_every_hang_guard_fits_in_the_windows_soak_job`` in
+(``.github/workflows/windows-soak.yml``, ``soak``), killed at its ``timeout-minutes`` (80, 4800 s).
+Its reserve, ``WINDOWS_SUITE_SECONDS``, is provisional. As a provisional allowance the manual job
+uses the same 4030 s reserve as the CI ``Tests`` job and holds it independently until Windows is
+measured. No Windows measurement supports it yet. ``WINDOWS_MEASURED_JOB_SECONDS`` is 1391 s,
+historical and from a smaller suite. It is ``Soak run 1``, job 142766718639 of run 46682278680 on
+``main`` c85c35b (2026-12-01), and it took 1391 s including setup with pytest itself at 1305 s.
+It ended with one failed test, so it ran everything, and the other nine jobs of that run were
+cancelled. On 2026-12-19 at ``main`` 26b2e1d, job 155945760173 in run 50540081877 selected 18287
+tests and hit the 2400 s job limit (``WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS``), with 92% the last
+reported percentage. That is a lower bound on its completion time. The job has no completed
+duration. The reserve is above that bound, so no guard may exceed what is left there, 770 s, and
+the largest (525) leaves 245 s. Once a complete current Windows result exists, replace both
+Windows figures together from it.
+``test_every_hang_guard_fits_in_the_windows_soak_job`` in
 tests/test_executor_budget.py checks it (``windows_soak_fit_problem``), and
 ``test_every_job_that_runs_the_suite_has_a_reserve`` fails for a workflow job that runs pytest
 without one (``SUITE_JOBS``).
@@ -88,8 +94,9 @@ SUITE_SECONDS = 4030  # MEASURED_JOB_SECONDS 3300 s, plus about 22%
 
 WINDOWS_SOAK_WORKFLOW = REPO / ".github" / "workflows" / "windows-soak.yml"
 WINDOWS_SOAK_JOB = "soak"
-WINDOWS_MEASURED_JOB_SECONDS = 1391  # the one complete soak job above (142766718639)
-WINDOWS_SUITE_SECONDS = 1700  # WINDOWS_MEASURED_JOB_SECONDS 1391 s, plus about 22%
+WINDOWS_MEASURED_JOB_SECONDS = 1391  # historical, smaller suite, job 142766718639 (2026-12-01)
+WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS = 2400  # job 155945760173 hit this limit at 92%, a lower bound
+WINDOWS_SUITE_SECONDS = 4030  # provisional allowance, independent of SUITE_SECONDS
 
 # Every workflow job that runs the suite, by workflow file name, with the reserve that covers it.
 SUITE_JOBS = {"ci.yml": CI_TEST_JOB, "windows-soak.yml": WINDOWS_SOAK_JOB}

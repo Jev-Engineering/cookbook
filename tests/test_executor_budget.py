@@ -108,18 +108,108 @@ def test_the_fit_message_uses_the_current_module_and_workflow_paths(tmp_path, mo
     assert ".github/workflows/ci.yml" not in message
 
 
-def test_the_docstring_figures_are_the_ones_the_numbers_give():
-    # every figure the module docstring derives is recomputed here, so changing the reserve, the
-    # job timeout or a guard without updating the prose fails
-    doc = " ".join(executor_budget.__doc__.split())
+# The Linux and Windows budgets have equal figures, so each is checked only in its own part of the
+# docstring. The Windows part starts at this marker, which occurs once.
+WINDOWS_SECTION = "also runs in the manual Windows soak"
+
+
+def split_budget_doc(doc: str) -> tuple[str, str]:
+    """The normalized docstring ``doc`` as (Linux part, Windows part), split at the one marker."""
+    assert doc.count(WINDOWS_SECTION) == 1
+    linux, windows = doc.split(WINDOWS_SECTION)
+    return linux, WINDOWS_SECTION + windows
+
+
+def the_budget_doc_parts() -> tuple[str, str]:
+    return split_budget_doc(" ".join(executor_budget.__doc__.split()))
+
+
+def assert_linux_figures(linux: str) -> None:
     job = executor_budget.ci_test_job_seconds()
     reserve = executor_budget.SUITE_SECONDS
     largest = max(executor_budget.every_guard(execute_notebook).values())
     margin = round((reserve / executor_budget.MEASURED_JOB_SECONDS - 1) * 100)
-    assert f"plus about {margin}%, {reserve} s" in doc
-    assert f"({job // 60}, {job} s)" in doc
-    assert f"what is left, {job - reserve} s" in doc
-    assert f"the largest ({largest}) leaves {job - reserve - largest} s" in doc
+    assert f"plus about {margin}%, {reserve} s" in linux
+    assert f"({job // 60}, {job} s)" in linux
+    assert f"what is left, {job - reserve} s" in linux
+    assert f"the largest ({largest}) leaves {job - reserve - largest} s" in linux
+
+
+def assert_windows_figures(windows: str) -> None:
+    measured = executor_budget.WINDOWS_MEASURED_JOB_SECONDS
+    bound = executor_budget.WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS
+    reserve = executor_budget.WINDOWS_SUITE_SECONDS
+    job = executor_budget.windows_soak_job_seconds()
+    largest = max(executor_budget.every_guard(execute_notebook).values())
+    assert f"``timeout-minutes`` ({job // 60}, {job} s). Its reserve" in windows
+    assert "``WINDOWS_SUITE_SECONDS``, is provisional" in windows
+    assert f"uses the same {reserve} s reserve as the CI ``Tests`` job" in windows
+    assert "holds it independently until Windows is measured" in windows
+    assert f"``WINDOWS_MEASURED_JOB_SECONDS`` is {measured} s, historical" in windows
+    assert "job 142766718639 of run 46682278680" in windows
+    assert f"it took {measured} s including setup with pytest itself at 1305 s" in windows
+    assert "job 155945760173 in run 50540081877 selected 18287 tests" in windows
+    assert f"hit the {bound} s job limit (``WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS``)" in windows
+    assert "92% the last reported percentage" in windows
+    assert "a lower bound on its completion time" in windows
+    assert "The job has no completed duration" in windows
+    assert f"what is left there, {job - reserve} s" in windows
+    assert f"the largest ({largest}) leaves {job - reserve - largest} s" in windows
+    assert "replace both Windows figures together" in windows
+
+
+def test_the_docstring_figures_are_the_ones_the_numbers_give():
+    # every figure the module docstring derives is recomputed here, so changing the reserve, the
+    # job timeout or a guard without updating the prose fails
+    linux, _ = the_budget_doc_parts()
+    assert_linux_figures(linux)
+
+
+def test_a_wrong_figure_on_one_platform_fails_that_platforms_check_only():
+    """The Linux and Windows budgets are equal, so a figure that is right for one must not hide
+    one that is wrong for the other. Each side is corrupted alone and the other stays correct."""
+    linux, windows = the_budget_doc_parts()
+    assert_linux_figures(linux)
+    assert_windows_figures(windows)
+    job = executor_budget.ci_test_job_seconds()
+    windows_job = executor_budget.windows_soak_job_seconds()
+    largest = max(executor_budget.every_guard(execute_notebook).values())
+    left = job - executor_budget.SUITE_SECONDS - largest
+    windows_left = windows_job - executor_budget.WINDOWS_SUITE_SECONDS - largest
+    for old, new in (
+        (f"({job // 60}, {job} s)", f"({job // 60 + 1}, {job + 60} s)"),
+        (
+            f"the largest ({largest}) leaves {left} s",
+            f"the largest ({largest}) leaves {left + 1} s",
+        ),
+    ):
+        assert old in linux
+        with pytest.raises(AssertionError):
+            assert_linux_figures(linux.replace(old, new))
+        assert_windows_figures(windows)
+    for old, new in (
+        (
+            f"``timeout-minutes`` ({windows_job // 60}, {windows_job} s). Its reserve",
+            f"``timeout-minutes`` ({windows_job // 60 + 1}, {windows_job + 60} s). Its reserve",
+        ),
+        (
+            f"the largest ({largest}) leaves {windows_left} s",
+            f"the largest ({largest}) leaves {windows_left + 1} s",
+        ),
+    ):
+        assert old in windows
+        with pytest.raises(AssertionError):
+            assert_windows_figures(windows.replace(old, new))
+        assert_linux_figures(linux)
+
+
+def test_the_budget_docstring_has_one_windows_section_marker():
+    doc = " ".join(executor_budget.__doc__.split())
+    assert doc.count(WINDOWS_SECTION) == 1
+    with pytest.raises(AssertionError):
+        split_budget_doc(doc.replace(WINDOWS_SECTION, "something else"))
+    with pytest.raises(AssertionError):
+        split_budget_doc(doc + " " + WINDOWS_SECTION)
 
 
 def test_the_constant_reader_refuses_a_missing_or_non_literal_constant(tmp_path):
@@ -164,8 +254,9 @@ def test_every_hang_guard_fits_in_the_windows_soak_job():
     assert not executor_budget.fits_in_the_windows_soak_job(room + 1, job)
 
 
-def test_the_windows_soak_check_fails_at_the_timeout_this_replaced():
-    """Not vacuous: at the soak job's previous 30 minutes, the largest guard does not fit."""
+def test_the_windows_soak_check_fails_at_a_shorter_30_minute_limit():
+    """A negative control. At a 30 minute limit, shorter than the 40 minute limit that timed out,
+    the largest guard does not fit, so the check is not vacuous."""
     largest = max(executor_budget.every_guard(execute_notebook).values())
     assert not executor_budget.fits_in_the_windows_soak_job(largest, 30 * 60)
 
@@ -181,19 +272,45 @@ def test_the_windows_fit_message_names_the_windows_reserve_and_workflow():
     assert ".github/workflows/ci.yml" not in message
 
 
-def test_the_windows_reserve_covers_its_measurement_and_the_docstring_figures_match():
-    doc = " ".join(executor_budget.__doc__.split())
-    measured = executor_budget.WINDOWS_MEASURED_JOB_SECONDS
+def test_the_windows_soak_check_fails_at_the_40_minutes_that_timed_out():
+    """Job 155945760173 in run 50540081877 (#328) hit its 40 minute job limit. The run went on
+    with job 2. At that limit even the smallest guard does not fit the reserve, let alone the
+    largest, so the check is not vacuous."""
+    guards = executor_budget.every_guard(execute_notebook)
+    limit = 40 * 60
+    assert limit == executor_budget.WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS
+    assert executor_budget.windows_soak_job_seconds() > limit
+    for user, guard in guards.items():
+        assert not executor_budget.fits_in_the_windows_soak_job(guard, limit), user
+        assert executor_budget.windows_soak_fit_problem(user, guard, limit) is not None
+    assert not executor_budget.fits_in_the_windows_soak_job(0, limit)
+
+
+def test_the_windows_reserve_and_job_exceed_the_observed_lower_bound():
+    """The timed-out job needed more than its 2400 s limit, a lower bound and not a duration. The
+    reserve is a provisional planning amount above it, and the job leaves room for it plus the
+    largest guard. Neither is a measurement."""
+    bound = executor_budget.WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS
     reserve = executor_budget.WINDOWS_SUITE_SECONDS
     job = executor_budget.windows_soak_job_seconds()
     largest = max(executor_budget.every_guard(execute_notebook).values())
-    margin = round((reserve / measured - 1) * 100)
-    assert reserve >= measured
-    assert f"took {measured} s (``WINDOWS_MEASURED_JOB_SECONDS``)" in doc
-    assert f"that plus about {margin}%, {reserve} s" in doc
-    assert f"``timeout-minutes`` ({job // 60}, {job} s). Its reserve" in doc
-    assert f"what is left there, {job - reserve} s" in doc
-    assert f"largest ({largest}) leaves {job - reserve - largest} s. One run" in doc
+    assert reserve > bound
+    assert job > bound
+    assert bound + largest < job
+    assert reserve + largest <= job
+    # the provisional allowance is pinned at 4030 s, 1630 s above the 2400 s lower bound, and the
+    # historical measurement of the smaller suite is below that bound
+    assert reserve == 4030
+    assert executor_budget.WINDOWS_MEASURED_JOB_SECONDS == 1391
+    assert executor_budget.WINDOWS_MEASURED_JOB_SECONDS < bound
+    assert job == 80 * 60
+
+
+def test_the_windows_figures_and_the_docstring_agree():
+    _, windows = the_budget_doc_parts()
+    measured = executor_budget.WINDOWS_MEASURED_JOB_SECONDS
+    assert executor_budget.WINDOWS_SUITE_SECONDS >= measured
+    assert_windows_figures(windows)
 
 
 def test_every_job_that_runs_the_suite_has_a_reserve():
