@@ -123,11 +123,11 @@ jobs:
       # The core dependencies and the `ml` extra (scikit-learn, for recipes that train a baseline),
       # with the plotting stack pinned by .github/constraints-notebooks.txt. Installation is the
       # last thing that may use the network. --no-compile makes pip skip its eager bytecode step
-      # (#841). The packages are then not compiled to disk at install time. Once the tree is locked
-      # down below, the unprivileged kernel user cannot write caches into it, so third-party
-      # imports are not persisted in site-packages. Each Python process that imports them (the
-      # executor and the kernel) may compile them again in memory. Job timing therefore has to
-      # include that work and not only the Install step.
+      # (#841), so packages are not compiled to disk at install time. Once the tree is locked down
+      # below, the unprivileged kernel user cannot persist bytecode in site-packages. The executor,
+      # the font cache warm-up child (warm_font_cache in tools/execute_notebook.py) and the kernel
+      # are separate Python processes, and each may recompile its imports in memory. Time whole
+      # jobs, imports and execution included, and not only the Install step.
       - name: Install
         run: pip install -e ".[ml]" -c .github/constraints-notebooks.txt --no-compile
       # setup-python's toolcache (`$pythonLocation`) is installed world-writable, so a notebook
@@ -135,9 +135,8 @@ jobs:
       # interpreter binary itself, and have every later `python` run it, including the checks. The
       # final dependency install above runs before this lockdown, so it still works. It is not the
       # last write to the tree. During execution the unprivileged nbrunner cannot write caches
-      # there. Later runner steps run after the kernel and its process namespace are gone, so they
-      # may populate their own bytecode caches under the runner's normal permissions (umask).
-      # That is not a guarantee and nothing here relies on it.
+      # there. Runner steps after the kernel and its namespace have ended may write caches there
+      # under runner permissions (umask). Nothing depends on those writes.
       - name: Make the interpreter and its site-packages unwritable by anyone but the runner
         run: sudo chmod -R o-w "$pythonLocation"
       # Fix round 3 tried to protect the checks by copying them (and the committed notebook) out of
@@ -299,9 +298,12 @@ jobs:
       # #108 fix round 5, A5 suggestion: an appended `$GITHUB_PATH` line would put an
       # attacker-controlled `python` ahead of the real one for every later step, the checks
       # included) — and must be able to write only its own recipe copy.
+      # The site-packages lookup below is a runner-side command before notebook execution, so it
+      # uses `python -B` and writes no import bytecode. That differs from the runner checks after
+      # the kernel has ended. The other preflight Python probes run as nbrunner.
       - name: Prove the uid boundary - nbrunner can write only its own recipe copy
         run: |
-          SITE_PACKAGES=$(python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
+          SITE_PACKAGES=$(python -B -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
           cat > /srv/nbrun/uid_boundary_probe.sh <<'SH'
           set -u
           fail=0

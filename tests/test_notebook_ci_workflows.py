@@ -423,6 +423,11 @@ def test_uid_boundary_is_proved_before_execution_not_assumed():
     assert probe, "no uid-boundary self-test"
     text = probe.group(1)
     assert "sysconfig.get_paths()['purelib']" in text  # site-packages, resolved, not guessed
+    # The runner-side lookup runs before execution with -B, so it writes no import bytecode.
+    assert (
+        'SITE_PACKAGES=$(python -B -c "import sysconfig; print(sysconfig.get_paths()'
+        "['purelib'])\")" in text
+    )
     for_line = next((line for line in text.splitlines() if "for path in" in line), None)
     assert for_line, "no `for path in ...` line in the probe script"
     assert re.findall(r'"\$([A-Z_]+)(?:/[^"]*)?"', for_line) == [
