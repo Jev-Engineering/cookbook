@@ -30,9 +30,11 @@ The workflow also runs everything whenever ``github.event.forced`` is true.
 every notebook instead of failing; a pull request does not use it, so there an unreadable diff
 stays an error.
 
-``fixtures`` validates every folder directly under ``recipes/`` with
-``python -m jev_cookbook.fixtures validate`` and fails a recipe with no ``fixtures/`` folder,
-which ``validate --all`` would skip without a word.
+``fixtures`` validates every folder directly under ``recipes/`` in this one process, calling
+``jev_cookbook.fixtures.validate_recipe`` for each (imported only by this command) and printing
+what ``python -m jev_cookbook.fixtures validate recipes/<folder>`` prints. It fails a recipe with
+no ``fixtures/`` folder, which ``validate --all`` would skip without a word, and a recipe whose
+validation raises, with the traceback as its diagnostic. Every recipe is still checked.
 
 Exit status: 0 success, 1 a gate failed, 2 a usage or environment error.
 """
@@ -41,9 +43,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -236,29 +240,51 @@ def command_matrix(args: argparse.Namespace) -> int:
     return 0
 
 
+def _validate_folder(folder: Path, prefix: str = "") -> tuple[bool, str]:
+    """``(failed, text)`` for one recipe, the text ``python -m jev_cookbook.fixtures validate``
+    prints (standard output, then standard error). An exception, including a failed import of
+    the package, fails the recipe with its traceback as the text, so one broken recipe never
+    stops the others. A leading ``prefix`` (the absolute root) is removed once from the start of
+    each problem, never from later text."""
+    name = f"recipes/{folder.name}"
+    try:
+        # Lazy: only this command needs the package, so matrix discovery stays standard library.
+        # After the first import, Python reuses the installed module.
+        from jev_cookbook.fixtures import validate_recipe
+
+        report = validate_recipe(folder)
+    except Exception:
+        return True, traceback.format_exc()
+    if not report:
+        return False, f"{name}: fixtures valid (mode {report.mode})"
+    lines = [f"{name}: mode {report.mode}"] if report.mode else []
+    for problem in report:
+        text = str(problem)
+        lines.append(text[len(prefix) :] if prefix and text.startswith(prefix) else text)
+    lines.append(f"{len(report)} problem(s) in 1 recipe(s)")
+    return True, "\n".join(lines)
+
+
 def command_fixtures(args: argparse.Namespace) -> int:
     failures = 0
     folders = recipe_dirs(args.root)
     if not folders:
         print("no recipe folder under recipes/: nothing to validate", file=sys.stderr)
         return 1
+    prefix = Path(os.path.abspath(args.root)).as_posix().rstrip("/") + "/"
     for folder in folders:
         if not (folder / "fixtures").is_dir():
             print(f"{folder.name}: no fixtures/ folder (every recipe needs one)")
-            failures += 1
-            continue
-        result = subprocess.run(
-            [sys.executable, "-m", "jev_cookbook.fixtures", "validate", f"recipes/{folder.name}"],
-            capture_output=True,
-            text=True,
-            check=False,
-            cwd=args.root,
-        )
-        output = (result.stdout + result.stderr).strip()
-        print(f"{folder.name}: {'valid' if result.returncode == 0 else 'INVALID'}")
-        if output:
-            print("\n".join(f"    {line}" for line in output.splitlines()))
-        if result.returncode != 0:
+            failed_here = True
+        else:
+            # An absolute path, so the process working directory is never changed.
+            failed_here, output = _validate_folder(Path(os.path.abspath(folder)), prefix)
+            # Diagnostics name the recipe-relative path, as `validate recipes/<folder>` did.
+            output = output.strip()
+            print(f"{folder.name}: {'INVALID' if failed_here else 'valid'}")
+            if output:
+                print("\n".join(f"    {line}" for line in output.splitlines()))
+        if failed_here:
             failures += 1
     print(f"{len(folders)} recipe folders, {failures} failed")
     return 1 if failures else 0

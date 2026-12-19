@@ -553,9 +553,13 @@ When the check fails, run `python tools/execute_notebook.py recipes/NN-slug` and
 
 ## Fixture validation
 
-`python tools/notebook_ci.py fixtures` runs `python -m jev_cookbook.fixtures validate
-recipes/<folder>` for every folder directly under `recipes/` and prints the mode (`replay` or
-`scripted`) the validator reports. A folder with no `fixtures/` folder fails: the validator's own
+`python tools/notebook_ci.py fixtures` calls `jev_cookbook.fixtures.validate_recipe` for every
+folder directly under `recipes/`, in sorted order and in one Python process (no interpreter per
+recipe, and no change of working directory, so `--root` works as before). It prints the same text as
+`python -m jev_cookbook.fixtures validate recipes/<folder>`, including the mode (`replay` or
+`scripted`) and recipe-relative paths. The package is imported only by this command, so `matrix`
+needs nothing installed. A validator exception fails that recipe, prints its traceback and does
+not stop the other recipes. A folder with no `fixtures/` folder fails: the validator's own
 `validate --all` skips such a recipe without a word. An empty `recipes/` directory fails too. A
 scripted recipe, with empty `replay_keys` and no `responses.json`, validates as `scripted`, and
 malformed or drifted responses files fail as the validator defines ([fixtures.md](fixtures.md)).
