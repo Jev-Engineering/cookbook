@@ -390,6 +390,25 @@ def test_the_report_looks_up_no_label_outside_validation(monkeypatch, capsys):
     assert set(guard.looked_up) == validation_ids
 
 
+def test_the_printed_table_group_heading_columns_and_rows_are_aligned(capsys):
+    assert study.main(["--examples", "2"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    start = lines.index(study.GROUPS)
+    assert lines[start + 1] == study.HEADER
+    rows = lines[start + 2 : start + 2 + 62]
+    assert len(rows) == 62 and all(" | " in r or r.count("|") == 4 for r in rows)
+    table = [lines[start], lines[start + 1], *rows]
+    bars = [i for i, ch in enumerate(study.HEADER) if ch == "|"]
+    assert len(bars) == 4
+    for line in table:
+        assert [i for i, ch in enumerate(line) if ch == "|"] == bars
+    # The group names are centred in widths of 8, 8, 17 and 16 between the bars.
+    segments = study.GROUPS.split("|")[1:]
+    assert [len(s) for s in segments] == [8, 8, 17, 16]
+    assert [s.strip() for s in segments] == ["gate", "control", "low confidence", "other changes"]
+    assert "low-confidence reviews" not in study.GROUPS
+
+
 def test_each_fold_gets_a_fresh_budget():
     holdout = {"s2-api-implementation"}
     assert study.run_fold(holdout, SCORES, GOLD) == study.run_fold(holdout, SCORES, GOLD)

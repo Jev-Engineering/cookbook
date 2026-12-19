@@ -81,19 +81,21 @@ every nonempty proper subset of the six validation subtasks (62 folds in all, wi
 subtasks held out) it does the following.
 
 1. Withholds the held-out subtasks' pairs and picks a threshold from the remaining training
-   pairs with `select_confidence_threshold` and `min_coverage=0.9`. That selection checks each
-   training pair's score against its [gold label](../../docs/glossary.md#gold-label), the
-   stored correct suitability level for that pair.
+   pairs with `select_confidence_threshold` and `min_coverage=0.9`. That selection compares
+   each training pair's most probable rubric level (from `score_level`) with its
+   [gold label](../../docs/glossary.md#gold-label), the stored correct suitability level for
+   that pair. This differs from the numerical `.score` the scheduler uses to rank candidates.
 2. Runs the real scheduler in `helpers.py` over the whole six-subtask dependency graph with a
    fresh budget, once with that threshold and once with the confidence check switched off.
 3. Scores the held-out subtasks after scheduling. A subtask is gold-correct when it is assigned
-   the capable agent with the highest gold label.
+   the capable agent with the highest gold label, and the lowest agent id breaks a tie.
 
 Each fold therefore uses its training pairs' labels for selection. The held-out pairs' labels in
 that fold only score the decisions afterwards. The primary gate uses all 36 validation labels.
 The shared `load_labels` helper parses the whole labels file, test labels included. Neither
-selection nor scoring in this script looks up a test label, and the test split is scheduled
-from stored answers alone.
+selection nor scoring in this script looks up a test label. The scheduler ranks candidates by
+score and compares the winner's confidence with the threshold, and it is given no gold labels.
+The separate primary check schedules the stored test answers without consulting gold labels.
 
 The run with the check off is a control that assigns whenever an agent is eligible. The script
 prints every fold and then totals, separating direct reviews (reason `confidence below the

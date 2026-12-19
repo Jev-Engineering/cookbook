@@ -134,7 +134,9 @@ def run_fold(holdout, scores, gold_levels):
     agents, subtasks = helpers.VALIDATION_AGENTS, helpers.VALIDATION_SUBTASKS
     train = [k for k in scores if k[1] not in holdout]
     threshold = select_threshold(scores, gold_levels, train)
-    # Scheduling sees confidences only. Gold is read below, after both runs, for held-out ids.
+    # Scheduling ranks eligible candidates by each answer's score and then compares the
+    # winner's confidence with the threshold. It is given no gold labels at all. Gold levels
+    # are looked up below, after both runs, for the held-out subtasks only.
     gated = helpers.assign(agents, subtasks, scores, threshold).by_id()
     control = helpers.assign(agents, subtasks, scores, NO_GATE).by_id()
     items = tuple(
@@ -163,7 +165,10 @@ def primary_check(scores, gold_levels):
     """Run the primary gate on both scored scenarios and count deferrals of any kind.
 
     The threshold uses every validation pair, as the notebook does. The test scenario is then
-    scheduled from its stored confidences alone, with no label read.
+    scheduled from its stored answers, which the scheduler ranks by score and checks by the
+    winner's confidence. ``load_validation`` parsed the full label file but retained only
+    validation keys. ``primary_check`` gets no gold test labels and passes none to the
+    scheduler. Its extra test read disables label loading via ``with_labels=False``.
     """
     threshold = select_threshold(scores, gold_levels, list(scores))
     test_scores, _ = _stored_answers("test", with_labels=False)
@@ -229,7 +234,7 @@ HEADER = (
     f" |{'low':>4}{'ok':>4}{'bad':>4}{'rev':>4} |{'dep':>4}{'agt':>4}{'new':>4}{'oth':>4}"
 )
 GROUPS = (
-    f"{'':<17}{'':>2}{'':>6}{'':>7} |{'gate':^7}|{'control':^7}|{'low-confidence reviews':^16}"
+    f"{'':<17}{'':>2}{'':>6}{'':>7} |{'gate':^8}|{'control':^8}|{'low confidence':^17}"
     f"|{'other changes':^16}"
 )
 LEGEND = (
