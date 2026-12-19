@@ -36,8 +36,6 @@ from ._canonical import string_values as _string_values
 from ._paths import AssetPathError, resolve_asset_path
 from .answers import DecisionResult
 from .backends import _check_request
-from .evaluation import sum_usage
-from .style import INK, PAPER, PINK
 
 if TYPE_CHECKING:
     from .live import LedgerLatency
@@ -199,6 +197,11 @@ def image_asset(path: str | Path, *, root: str | Path | None = None) -> dict[str
     path raises :class:`AssetPathError` instead of being opened. Without ``root`` the path is
     trusted as written (for literal paths in your own code).
     """
+    return _asset(*_read_image(path, root))
+
+
+def _read_image(path: str | Path, root: str | Path | None) -> tuple[bytes, str]:
+    """Read a local file once and fully verify its encoded bytes. Return them with the format."""
     if root is None:
         if "://" in str(path) or str(path).startswith("data:"):
             raise ValueError("image_asset requires a local file path, not a URL")
@@ -206,8 +209,16 @@ def image_asset(path: str | Path, *, root: str | Path | None = None) -> dict[str
         path = resolve_asset_path(path, root=root)
     with Path(path).open("rb") as source:
         data = source.read(_MAX_IMAGE_BYTES + 1)
-    fmt = _image_format(data)
+    return data, _image_format(data)
+
+
+def _asset(data: bytes, fmt: str) -> dict[str, str]:
     return {"type": "image", "format": fmt, "data_base64": base64.b64encode(data).decode("ascii")}
+
+
+def _reference(data: bytes) -> str:
+    """The reference of bytes that are already validated."""
+    return "image:sha256:" + hashlib.sha256(data).hexdigest()
 
 
 def image_reference(asset: Mapping[str, Any]) -> str:
@@ -218,7 +229,7 @@ def image_reference(asset: Mapping[str, Any]) -> str:
     Colons delimit the hexadecimal digest from its descriptive prefix so fixture
     hygiene recognizes a content hash rather than a combined high-entropy token.
     """
-    return "image:sha256:" + hashlib.sha256(validate_image_asset(asset)).hexdigest()
+    return _reference(validate_image_asset(asset))
 
 
 def image_assets(
@@ -1008,6 +1019,8 @@ def prepare_image(
 
 def draw_boxes(image: Image.Image, boxes: Mapping[str, Any]) -> Image.Image:
     """Draw labeled pink rectangles on a new RGB image using the cookbook palette."""
+    from .style import INK, PAPER, PINK  # the plotting stack loads only when drawing
+
     output = image.convert("RGB")
     draw = ImageDraw.Draw(output)
     for label, box in boxes.items():
@@ -1327,9 +1340,9 @@ def load_frames(
     state = []
     assets = {}
     for timestamp, path in prepared:
-        asset = image_asset(path, root=root)
-        reference = image_reference(asset)
-        assets[reference] = asset
+        data, fmt = _read_image(path, root)
+        reference = _reference(data)
+        assets[reference] = _asset(data, fmt)
         state.append({"timestamp_seconds": timestamp, "image": reference})
     return state, assets
 
@@ -1453,6 +1466,8 @@ def run_record(
                 f"capture_date {extra['capture_date']} contradicts the result's recorded answers, "
                 f"dated {sorted(dates)}"
             )
+    from .evaluation import sum_usage  # numpy loads only for recorded accounting
+
     usage = sum_usage([getattr(result, "usage", None)])
     row.update(
         model=model,
