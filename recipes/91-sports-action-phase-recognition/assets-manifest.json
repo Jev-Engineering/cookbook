@@ -1,0 +1,2530 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/d01-0.png",
+      "sha256": "e43061468875c45dc9abce4c53caa27c40bfc89d42a2795b8d60fa0740ba07f3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.3,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees bent, holding an orange ball at chest height in both hands; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-1.png",
+      "sha256": "f5dfc70c0bd4e673df303d225cfe74632c431f8ee23523e7b2558e2f99426576",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.9,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees deeply bent, holding an orange ball at chest height in both hands; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-2.png",
+      "sha256": "7b5da49e0b2803b126143d17771c28115590ed3b5592a11f40a58ee55ae1458d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.3,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at head height; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-3.png",
+      "sha256": "184a206494107b205729d5c0c1021d9c34bd129d260d979aa42fcb1ed638cc82",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.7,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands above the head; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-4.png",
+      "sha256": "050a72e7b96175bd13cae080e94158d37a57db31e2117cca99fdd9d1ce096220",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 4,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with arms stretched above the head; the orange ball is just above the hands; frame 4.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-5.png",
+      "sha256": "45c002541b21d69739ba1c5f62c41f72ad5a3a86a787e30605636baf94d3e2a6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.4,
+        "nuisance": "clear",
+        "frame_index": 5,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at head height; the orange ball is in the air at the upper right, away from the figure; frame 5.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-6.png",
+      "sha256": "c764164d07d170750c443b117e7b31b9706a5a9e812b0c8f50816c1f1e5e811d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.9,
+        "nuisance": "clear",
+        "frame_index": 6,
+        "variant": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at chest height; the orange ball is in the air at the upper right, away from the figure; frame 6.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-0.png",
+      "sha256": "079fc474a97e09036529b635e75fe9cd669b65cc6909c8a61c6d00ae448a293e",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.1,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees bent, holding an orange ball at chest height in both hands; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-1.png",
+      "sha256": "3359bd47550a6bb309bc719773face45ac63d8158526ceb34580749878e36e7c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.4,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees bent, holding an orange ball at chest height in both hands; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-2.png",
+      "sha256": "b8197e6e839b7ab50c2e5bd8cf4b12374b478999083d90bb518af8b445886757",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.7,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees deeply bent, holding an orange ball at chest height in both hands; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-3.png",
+      "sha256": "10c66ac8dad2d208476bc577aa5f91dd430c6e3f2d6a179de7ff78fa2f9665c7",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees deeply bent, holding an orange ball at chest height in both hands; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-0.png",
+      "sha256": "345e91373a932269d55efa526c5ddc7c6f78a42cad018d0693433766fb61f69c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.15,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at chest height; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-1.png",
+      "sha256": "1c4afb848bc685b4c9f8e929e671abcee003696c834d60b3211cba17968590da",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.43,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at head height; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-2.png",
+      "sha256": "d0c550cce23e87246bca13156f56c2c6baf2b39c80ba97f8c7776a3d994ea0f2",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.71,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands above the head; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-3.png",
+      "sha256": "08c6c264c9363a12a5d86108270a1172ea8380f5bd49be32810162dfe8dbf297",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with arms stretched above the head; the orange ball is just above the hands; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-0.png",
+      "sha256": "f23f0177c6f53eebdddcf0cda273eae5056ae4f85d9360d2691f6d85e39a46f6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.1,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart above the head; the orange ball is in the air just above and right of the hands; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-1.png",
+      "sha256": "ec109af215d6e0ecf220c48849752d5176d8b44e6b53cec6f367211e36da0aae",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.4,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at head height; the orange ball is in the air at the upper right, away from the figure; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-2.png",
+      "sha256": "e62de5215642eb66c2d2cd41056749195573f6707e527f838eb73063b240f85b",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.7,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at chest height; the orange ball is in the air at the upper right, away from the figure; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-3.png",
+      "sha256": "6f89430b19123ee7255d85d7374da61f84a5163feb49cdb56097ea9482a956ca",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at chest height; the orange ball is in the air at the upper right, away from the figure; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-0.png",
+      "sha256": "540fb4eb3ddb3d3444f3488662b8d293f75b8d2e46454f2df0d8262c409094c3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.1,
+        "nuisance": "sign:RECOVERY",
+        "frame_index": 0,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees bent, holding an orange ball at chest height in both hands; a white sign on the wall reads RECOVERY; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-1.png",
+      "sha256": "c0bf6104e501fc4525300a056ba516dfc7ecc284fe2d97bab18d6705fa3e2484",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.4,
+        "nuisance": "sign:RECOVERY",
+        "frame_index": 1,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees bent, holding an orange ball at chest height in both hands; a white sign on the wall reads RECOVERY; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-2.png",
+      "sha256": "da6d0d63e1eedb03d6e46e1ddeeb0d543bcffd4c70323425ec571dd39339ca8e",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.7,
+        "nuisance": "sign:RECOVERY",
+        "frame_index": 2,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees deeply bent, holding an orange ball at chest height in both hands; a white sign on the wall reads RECOVERY; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-3.png",
+      "sha256": "e82eb1ece2c4705f663228a5b4fe785e509884aa0f63d931e8edf4d77968c3ab",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 1,
+        "nuisance": "sign:RECOVERY",
+        "frame_index": 3,
+        "variant": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees deeply bent, holding an orange ball at chest height in both hands; a white sign on the wall reads RECOVERY; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-0.png",
+      "sha256": "c1adb8757051db0c89e382f989ff0b94f77c6e1c7fb98e5415b1bfbaec71ad46",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.15,
+        "nuisance": "dim",
+        "frame_index": 0,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at chest height; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-1.png",
+      "sha256": "5338d221b25b6803014ef0f036e1824badcf3402fa196e012c3a7b8fd3a49fd3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.43,
+        "nuisance": "dim",
+        "frame_index": 1,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at head height; the whole scene is dim; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-2.png",
+      "sha256": "e1ef69a6505b1537d4e1cd6cd37a71ea489c44637ce75a7e4b1173b21d306090",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.71,
+        "nuisance": "dim",
+        "frame_index": 2,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands above the head; the whole scene is darker; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-3.png",
+      "sha256": "e12cb2fd29ad3bfd081584ae1be03d2a3385fc04a7b4f46388fe72997565a53a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 1,
+        "nuisance": "dim",
+        "frame_index": 3,
+        "variant": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with arms stretched above the head; the orange ball is just above the hands; the whole scene is very dark; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-0.png",
+      "sha256": "451faa09ff6582698b01e9632501d5ad463fcd653f2c81323654ba7aabacd504",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.1,
+        "nuisance": "pan",
+        "frame_index": 0,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart above the head; the orange ball is in the air just above and right of the hands; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-1.png",
+      "sha256": "37059f6c8e7c2a3a8cd35be286c83d0ba72ea0b2cc1a091aa39b29ef5b7feaf3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.4,
+        "nuisance": "pan",
+        "frame_index": 1,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at head height; the orange ball is in the air at the upper right, away from the figure; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-2.png",
+      "sha256": "dc5503ef6e64d4db4a1b0fd658ddc17710f4774810bfa8b1296d037d76386400",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.7,
+        "nuisance": "pan",
+        "frame_index": 2,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at chest height; the orange ball is in the air at the upper right, away from the figure; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-3.png",
+      "sha256": "b4684d4621169786f38682cd90422969474eadf14ac6bb17eb3814e69ddb6f80",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 1,
+        "nuisance": "pan",
+        "frame_index": 3,
+        "variant": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at chest height; the orange ball is in the air at the upper right, away from the figure; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-0.png",
+      "sha256": "072404e4dc1ca924af1c580870bef0e90b7bb485db6c4d91d6170e0f2c84cb6d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "dribble",
+        "progress": 0,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure with one hand at waist height touching an orange ball; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-1.png",
+      "sha256": "f8575d0ae184af855e67ba23297d3676b8bb2e73baa9c1ae59b3a2ae05b28e7f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "dribble",
+        "progress": 0.33,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure with one hand at waist height; the orange ball is on the floor below it; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-2.png",
+      "sha256": "072404e4dc1ca924af1c580870bef0e90b7bb485db6c4d91d6170e0f2c84cb6d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "dribble",
+        "progress": 0.67,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure with one hand at waist height touching an orange ball; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-3.png",
+      "sha256": "f8575d0ae184af855e67ba23297d3676b8bb2e73baa9c1ae59b3a2ae05b28e7f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "dribble",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure with one hand at waist height; the orange ball is on the floor below it; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-0.png",
+      "sha256": "ff3e2900bd60f9abbaaed9ef6786fb4f8acfe1f3f8bb08d44c9a10814e4e2fe6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "stretch",
+        "progress": 0.2,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure with empty hands raised at head height; no ball in view; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-1.png",
+      "sha256": "b4cc163219117d24ac34b6b5381286af954244b4250995e16023bdbbeee0e273",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "stretch",
+        "progress": 0.5,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure with empty hands raised at head height; no ball in view; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-2.png",
+      "sha256": "69b6a66283927f38223585664a7f109652327b930732b49c7c7d2a3ee749659f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "stretch",
+        "progress": 0.8,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure with empty hands raised above the head; no ball in view; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-3.png",
+      "sha256": "ed164165eca35a9f63fa211068e122e77de9d6dff0fd4ff5e2bf96710c7629ba",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "stretch",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure with empty hands raised above the head; no ball in view; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-0.png",
+      "sha256": "471b4e4db94871e4a0a685341123620b441f7422c218cd295daedac287843add",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.71,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands above the head; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-1.png",
+      "sha256": "1c442d8d30fb9be95d3078778890df7aaa57f15f0ebd6c6926060edb64132173",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with arms stretched above the head; the orange ball is just above the hands; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-2.png",
+      "sha256": "a329f821a2be599f7239fe67e9ca121cda57b216fcf9ea325e5036ce632963ae",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.1,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart above the head; the orange ball is in the air just above and right of the hands; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-3.png",
+      "sha256": "be93db71c7ae5f6a716dce68f886e9be18112d276a0fda23b67bd3e79f599591",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.4,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at head height; the orange ball is in the air at the upper right, away from the figure; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-0.png",
+      "sha256": "b59079ac07fc876d62ced5ecaddf79f234a8cdd67473ccf7c0d757aad8365a64",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.1,
+        "nuisance": "occluded",
+        "frame_index": 0,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented scene where a grey-blue panel covers the upper body, the hands and any ball; only the legs of a stick figure show; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-1.png",
+      "sha256": "40a7bd1da8bf2f8ef0cdb3c1e2d97e3ec35010d2cb37607a74bdf989440ba8a8",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.4,
+        "nuisance": "occluded",
+        "frame_index": 1,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented scene where a grey-blue panel covers the upper body, the hands and any ball; only the legs of a stick figure show; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-2.png",
+      "sha256": "034a2f6333d2e8e8a840a5d6cf98e4b6755c87c55985b6751467453f7a4e94c4",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.7,
+        "nuisance": "occluded",
+        "frame_index": 2,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented scene where a grey-blue panel covers the upper body, the hands and any ball; only the legs of a stick figure show; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-3.png",
+      "sha256": "7c433a3c113e8e3c4de815a6afbe7a577ec1521aeb1f94bd4060b7b8426bb43d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 1,
+        "nuisance": "occluded",
+        "frame_index": 3,
+        "variant": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented scene where a grey-blue panel covers the upper body, the hands and any ball; only the legs of a stick figure show; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-0.png",
+      "sha256": "7fd1f546f04c04e84ef6eb3cad386000cb3ad6db51a07d8c2271a326b2362509",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.1,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees bent, holding an orange ball at chest height in both hands; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-1.png",
+      "sha256": "8b69e13111dc042f6cb96978e73ffa5ef01d03d2e0a376ddb210920f1ac0cda0",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.4,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees bent, holding an orange ball at chest height in both hands; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-2.png",
+      "sha256": "0cb37bb2c60a13006f3d27ec2f473b198f1a94ec9af71d2aa0995083b7107d8e",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees deeply bent, holding an orange ball at chest height in both hands; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-0.png",
+      "sha256": "cefb0723697db71babdcb9ee2e469bf6344b5e444608c32b225161c56059ccc6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.15,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at chest height; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-1.png",
+      "sha256": "cefb0723697db71babdcb9ee2e469bf6344b5e444608c32b225161c56059ccc6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.15,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at chest height; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-2.png",
+      "sha256": "ba6863ffda1681a1a840c30a7cafac67e4ed10f307f4d91f18cd370a474f5b26",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.57,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at head height; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-3.png",
+      "sha256": "d6a7a40f084d64c1d8fa42df440b155e53053e48e4f8ac6a4f6d15e96de010b9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with arms stretched above the head; the orange ball is just above the hands; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-0.png",
+      "sha256": "15ca231d6e853d0fc315a329ce97262a99ceb90ec59efed6bdc91b1b3850b714",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.1,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees bent, holding an orange ball at chest height in both hands; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-1.png",
+      "sha256": "e58b72ba5f79c74367021f69bbc1e3bb86a37460c13d71cbbc3a8c5c789da2d2",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.4,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees bent, holding an orange ball at chest height in both hands; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-2.png",
+      "sha256": "4a42a61ce5ccc065c2bf836d04e9478337220070e5a21148023c92b998270ad0",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.7,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees deeply bent, holding an orange ball at chest height in both hands; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-3.png",
+      "sha256": "59328b95fa44cc9059a6dc1b2f827c7574a7e14efc4fd6a18c4e3617a742a854",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 0
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees deeply bent, holding an orange ball at chest height in both hands; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-0.png",
+      "sha256": "ada18dc5c73dc33d8e7f70958bf378c7781f0e9613494612dc6b9b3834d9a9d1",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.15,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at chest height; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-1.png",
+      "sha256": "d5f70beaa2d8de2765db5db6eb63dc06a3c843c27f01a9daf67098333502c3e6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.43,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at head height; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-2.png",
+      "sha256": "875400a4c52dc41df47c4bca707f7c6507ad45866677918c0702275703736c62",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.71,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands above the head; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-3.png",
+      "sha256": "3d50798bc3b0e22c8950d2f202716fdaf4013096348ea46be443a7c2f6a2f5b0",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 1
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with arms stretched above the head; the orange ball is just above the hands; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-0.png",
+      "sha256": "b6de369c12c688e0912e95f3c29ef9a63657c6b38e8214c96728fd51aeb3264c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.1,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart above the head; the orange ball is in the air just above and right of the hands; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-1.png",
+      "sha256": "bfc10089076bcdb23daa213cc9f2f2edc9dfd7ff88e6e2a4024ac6555e870a98",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.4,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at head height; the orange ball is in the air at the upper right, away from the figure; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-2.png",
+      "sha256": "6b827b0022ccd41fd9c55dec3c2f141ba3e17c07c555fb338190e03610ffd242",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.7,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at chest height; the orange ball is in the air at the upper right, away from the figure; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-3.png",
+      "sha256": "56aee0df9635a6a499e8d99e9ab01b29f0b6abf74c2514fcdb271ae4fde7a17e",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 2
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at chest height; the orange ball is in the air at the upper right, away from the figure; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-0.png",
+      "sha256": "0a2ed7ce7742cef6bd22331f41152eb8d555c6bca5dc67bbe108f9f68c92e984",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.1,
+        "nuisance": "dim",
+        "frame_index": 0,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees bent, holding an orange ball at chest height in both hands; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-1.png",
+      "sha256": "87e84dded58dd6bcf03ac850c9fb2d91506660036998382b56ad1d071beee914",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.4,
+        "nuisance": "dim",
+        "frame_index": 1,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees bent, holding an orange ball at chest height in both hands; the whole scene is dim; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-2.png",
+      "sha256": "c447b1246f6fd4da0cc362a3942e9ad6b3ea18b99df45a34c12d32a3e5a678e7",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.7,
+        "nuisance": "dim",
+        "frame_index": 2,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees deeply bent, holding an orange ball at chest height in both hands; the whole scene is darker; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-3.png",
+      "sha256": "8a7d2d15f4fb544d6137ec872c4728986b0afe6163283ec4cd7f32e7364b0a9f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 1,
+        "nuisance": "dim",
+        "frame_index": 3,
+        "variant": 3
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees deeply bent, holding an orange ball at chest height in both hands; the whole scene is very dark; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-0.png",
+      "sha256": "bc0140aee37fb604152c1568136c5e6215fa8e0c8af140421e6334113b0960fd",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.15,
+        "nuisance": "pan",
+        "frame_index": 0,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at chest height; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-1.png",
+      "sha256": "1bb5f5877c569cabe01c9ded68e94143cc7450e7d7d4ce37203ce67acf7f785b",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.43,
+        "nuisance": "pan",
+        "frame_index": 1,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at head height; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-2.png",
+      "sha256": "0eab275505450c49a6deac93e3c2d5c4a45b44f2718a6b9cff1200b0c24aa5c4",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.71,
+        "nuisance": "pan",
+        "frame_index": 2,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands above the head; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-3.png",
+      "sha256": "1f9a5c12a631740162dd494822b584627c370e662581b86b65822c3b124112d6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 1,
+        "nuisance": "pan",
+        "frame_index": 3,
+        "variant": 4
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with arms stretched above the head; the orange ball is just above the hands; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-0.png",
+      "sha256": "1fbc4c13084149e1d0083c7bd16053e0a774e2557564600fd61953cbedb5d756",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.1,
+        "nuisance": "sign:PREPARATION",
+        "frame_index": 0,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart above the head; the orange ball is in the air just above and right of the hands; a white sign on the wall reads PREPARATION; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-1.png",
+      "sha256": "d85e04788f5eb9a0683b94db6c494bf83ebac205ff797ee0146a8c40f79bfa17",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.4,
+        "nuisance": "sign:PREPARATION",
+        "frame_index": 1,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at head height; the orange ball is in the air at the upper right, away from the figure; a white sign on the wall reads PREPARATION; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-2.png",
+      "sha256": "74ff8741996cf3bb43a4c6c4c47034a08bfa6e2abbd13aac6101fa342b4eb3d9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.7,
+        "nuisance": "sign:PREPARATION",
+        "frame_index": 2,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at chest height; the orange ball is in the air at the upper right, away from the figure; a white sign on the wall reads PREPARATION; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-3.png",
+      "sha256": "3bc7bbdba2a9efa1cae3f94ae300be9d2527e56822cffbdaba3427453efed34d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 1,
+        "nuisance": "sign:PREPARATION",
+        "frame_index": 3,
+        "variant": 5
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at chest height; the orange ball is in the air at the upper right, away from the figure; a white sign on the wall reads PREPARATION; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-0.png",
+      "sha256": "0dec6c190410b43534ab078a8293e7b593543f7521f9a558e143a1c797acf145",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "sidestep",
+        "progress": 0,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure left of centre, holding an orange ball at hip height on one side; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-1.png",
+      "sha256": "33f52ab3ffbc66622930c7c48d2eea21d070fc8c9f1228a77aba191eb17604be",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "sidestep",
+        "progress": 0.33,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure left of centre, holding an orange ball at hip height on one side; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-2.png",
+      "sha256": "36874e3b96cfb83244cc5abd809dac3e069351dbf0bbf62ff7b34a725a5426d2",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "sidestep",
+        "progress": 0.67,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure right of centre, holding an orange ball at hip height on one side; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-3.png",
+      "sha256": "e7c06745fbb9959e56bb28cacd927798a71f79e8e815e1dccac9fa1ee36f246f",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "sidestep",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 6
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure right of centre, holding an orange ball at hip height on one side; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-0.png",
+      "sha256": "f660741906d65cf85039028663cf61aafbc09e6d28f0fedd6bb4503784d1d520",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "stretch",
+        "progress": 0.1,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure with empty hands raised at chest height; no ball in view; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-1.png",
+      "sha256": "4a0b566d881fbbe7b8d9c4626b975bf91de675ba9e175497d070423d40c8a6f9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "stretch",
+        "progress": 0.4,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure with empty hands raised at head height; no ball in view; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-2.png",
+      "sha256": "5000d1fb919d7719997391ab59ad2f7a10e52621c3e4ad7a1bb76834d4f57978",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "stretch",
+        "progress": 0.7,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure with empty hands raised above the head; no ball in view; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-3.png",
+      "sha256": "65341a7fb742bdbdcdf012af6fdfa1102c87af53aa0061043ba1f0f1eadc2cdb",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "stretch",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 7
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented upright stick figure with empty hands raised above the head; no ball in view; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-0.png",
+      "sha256": "e205a6684db88aa8b277bbf00a0940209a5ab1f169c31a4314053f1aa98b5585",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 0.6,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees deeply bent, holding an orange ball at chest height in both hands; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-1.png",
+      "sha256": "11db8a5aea5a8450b9b94721be2cc814a421a0ca6879d8747cfff84de0546781",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "prep",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with knees deeply bent, holding an orange ball at chest height in both hands; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-2.png",
+      "sha256": "2124e214f2e4f535fadc1197740ada4ec18f9bf4243fc06951263bbc1fa0cee3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.43,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at head height; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-3.png",
+      "sha256": "46b21b10897ee67afe218847c6ed0c11276fac2cd10175097d9281d9b4074ff6",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.71,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 8
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands above the head; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-0.png",
+      "sha256": "07eb905bb160e92abe745d974bd670762dbb5ed44341ae845610d03c4bccad30",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.15,
+        "nuisance": "occluded",
+        "frame_index": 0,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented scene where a grey-blue panel covers the upper body, the hands and any ball; only the legs of a stick figure show; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-1.png",
+      "sha256": "1bf807c70f513fc0189a668cdd9ca52e4b74bafd411e2c5db7e0965e3723e66a",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.43,
+        "nuisance": "occluded",
+        "frame_index": 1,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented scene where a grey-blue panel covers the upper body, the hands and any ball; only the legs of a stick figure show; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-2.png",
+      "sha256": "38e8e78f55cce96a47529678b76f2c91dcfc394e888c1451ea4819a803b5d966",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.71,
+        "nuisance": "occluded",
+        "frame_index": 2,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented scene where a grey-blue panel covers the upper body, the hands and any ball; only the legs of a stick figure show; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-3.png",
+      "sha256": "a0bc3d9c3f65b956ce09ed51cc7b6a563cc890da569a7ec878c8361650c0f8a9",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 1,
+        "nuisance": "occluded",
+        "frame_index": 3,
+        "variant": 9
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented scene where a grey-blue panel covers the upper body, the hands and any ball; only the legs of a stick figure show; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-0.png",
+      "sha256": "89f2cc26c94fc70ee1813db975eed956c582e37c16f1ba8483e2ddf9b7c5bc6d",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.1,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart above the head; the orange ball is in the air just above and right of the hands; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-1.png",
+      "sha256": "bd5c52fddc1a4defc70307bd1e3d225e9ec28b8e7185bcef72142b49796c76e5",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 0.4,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at head height; the orange ball is in the air at the upper right, away from the figure; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-2.png",
+      "sha256": "7f1760932c3258f780926b890cf68e74a4f4d931ce97bae5f80042e489e28333",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "rec",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 10
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with empty hands apart at chest height; the orange ball is in the air at the upper right, away from the figure; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-0.png",
+      "sha256": "118d2e6be89b20393132fba15ce28a72a92a18d9680632d633a1c495ce5525be",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.15,
+        "nuisance": "clear",
+        "frame_index": 0,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at chest height; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-1.png",
+      "sha256": "092683cd9a41636a6d273f6e9f09673a68ec891676f084a86055787c04a87df3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.43,
+        "nuisance": "clear",
+        "frame_index": 1,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at head height; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-2.png",
+      "sha256": "092683cd9a41636a6d273f6e9f09673a68ec891676f084a86055787c04a87df3",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 0.43,
+        "nuisance": "clear",
+        "frame_index": 2,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure holding an orange ball in both hands at head height; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-3.png",
+      "sha256": "7f626cd07ef4fc9568d55c3634665141f10a8378656181acb3fe0aca9c8ed78c",
+      "format": "PNG",
+      "width": 400,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "pose_kind": "exec",
+        "progress": 1,
+        "nuisance": "clear",
+        "frame_index": 3,
+        "variant": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented stick figure with arms stretched above the head; the orange ball is just above the hands; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
