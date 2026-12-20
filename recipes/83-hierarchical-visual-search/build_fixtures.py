@@ -31,8 +31,14 @@ alone (``helpers.derived_path``), with provenance that ``draw_tile`` or ``draw_c
 from the board's seed and target and the cut's geometry. Every planned image is checked before any
 file is saved, with the stricter selection ``helpers.derived_asset`` applies at run time. The
 notebook and the tests then find a saved file's bytes by its pixels, so the replay keys hold on
-an encoder that writes other bytes for the same pixels. A file under ``assets/derived/`` that no
-plan names any more is not removed, so delete it by hand.
+an encoder that writes other bytes for the same pixels.
+
+A file under ``assets/derived/`` that the complete plan does not name (an old PNG after a change
+to a scripted crop, or any other entry) makes this script refuse before it writes anything, with
+or without ``--overwrite-assets`` or ``--force``. It lists the unlisted paths in sorted order and
+neither removes nor changes them. To recover, move them aside outside the recipe folder, keeping
+them as evidence, then run this script again. The folder is read once per run, without following
+a link or junction. A missing folder is a clean rebuild, and a link in its place is refused.
 
 What is saved is the bytes for the tiles and close-ups of the current scripted searches only. The
 plan comes from ROWS, not from responses.json or from any live request. A recorded answer can
@@ -54,6 +60,7 @@ or unsupported answer provenance require --force too.
 import argparse
 import json
 import math
+import os
 import stat
 from pathlib import Path
 
@@ -421,14 +428,81 @@ def preflight(images, overwrite, folder):
             raise si.RegenerationMismatch(f"{path}: the saved evidence is not a regular file")
 
 
+class UnlistedDerivedAssets(si.RegenerationMismatch):
+    """Files under ``assets/derived/`` that the complete plan does not name. ``paths`` holds them
+    as sorted recipe-relative names with forward slashes."""
+
+    def __init__(self, paths):
+        self.paths = tuple(paths)
+        listing = "\n".join(f"  {path}" for path in self.paths)
+        super().__init__(
+            f"The following paths are not in the plan\n{listing}\nNothing was written, removed "
+            "or changed. Move them aside outside the recipe folder, then run python "
+            "build_fixtures.py again. --overwrite-assets and --force do not remove them."
+        )
+
+
+def _is_linked(info):
+    """Is this ``lstat`` result a symbolic link or, on Windows, any reparse point (a junction
+    included)? ``st_file_attributes`` exists on Windows only."""
+    reparse = getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    return stat.S_ISLNK(info.st_mode) or bool(reparse)
+
+
+def unlisted_derived(images, folder):
+    """The entries of ``assets/derived/`` under ``folder`` that no planned path names, as sorted
+    recipe-relative paths. The folder is listed once, flat, and nothing in it is opened, so a
+    subdirectory is named and never entered. A missing ``assets`` or ``assets/derived`` is a
+    clean rebuild. A link or reparse point (never followed, its target is not examined) or a
+    file on the way is refused, because the folder cannot be checked without following it.
+    Nothing is created or changed."""
+    planned = {path for _canvas, path, _description in images}
+    parts = helpers.DERIVED_FOLDER.split("/")
+    current = Path(folder)
+    for depth, part in enumerate(parts, 1):
+        current = current / part
+        name = "/".join(parts[:depth])
+        try:
+            info = current.lstat()
+        except FileNotFoundError:
+            return []
+        except OSError as error:
+            raise si.RegenerationMismatch(f"{name}: the saved evidence cannot be read") from error
+        if _is_linked(info):
+            raise si.RegenerationMismatch(
+                f"{name}: is a link, whether or not its target is missing, so the files under "
+                f"{helpers.DERIVED_FOLDER}/ cannot be checked without following it"
+            )
+        if not stat.S_ISDIR(info.st_mode):
+            raise si.RegenerationMismatch(
+                f"{name}: is a file, not a folder, so the files under "
+                f"{helpers.DERIVED_FOLDER}/ cannot be checked"
+            )
+    try:
+        with os.scandir(current) as entries:
+            found = [f"{helpers.DERIVED_FOLDER}/{entry.name}" for entry in entries]
+    except OSError as error:
+        raise si.RegenerationMismatch(
+            f"{helpers.DERIVED_FOLDER}: the saved evidence cannot be read"
+        ) from error
+    return sorted(path for path in found if path not in planned)
+
+
 def write_plan(images, overwrite, *, folder=None):
     """Validate every planned image and its provenance before saving any; return manifest
     entries by path.
 
     A validation error or ``si.RegenerationMismatch`` on any image, a late tile or close-up
-    included, leaves all destination PNGs unchanged. Installation is atomic per file, not a
-    rollback transaction for later I/O failures."""
+    included, leaves all destination PNGs unchanged. So does ``UnlistedDerivedAssets``, raised
+    in both modes when ``assets/derived/`` holds an entry the plan does not name, which is
+    neither removed nor changed. Installation is atomic per file, not a rollback transaction
+    for later I/O failures."""
     root = HERE if folder is None else folder
+    # The listing comes first. It refuses a linked folder before any PNG behind it is opened, and
+    # it names unlisted files before preflight can advise an overwrite for a corrupt tile.
+    unlisted = unlisted_derived(images, root)
+    if unlisted:
+        raise UnlistedDerivedAssets(unlisted)
     preflight(images, overwrite, root)
     written = si.write_assets(images, root, overwrite=overwrite)
     for (_canvas, path, _description), (status, _entry) in zip(images, written, strict=True):
@@ -709,6 +783,8 @@ def main() -> None:
     canvases = []
     try:
         entries = write_images(ROWS, args.overwrite_assets, canvases=canvases)
+    except UnlistedDerivedAssets as error:
+        raise SystemExit(f"refused: {error}") from None
     except si.RegenerationMismatch as error:
         raise SystemExit(
             f"refused: {error}\nnothing else was written; to accept the redrawn or replaced "
