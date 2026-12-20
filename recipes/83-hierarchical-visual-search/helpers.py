@@ -620,7 +620,8 @@ def correct_options(label: Any, tiles: list[Tile]) -> frozenset[str]:
     """The tile options that are right for ``label``, derived from the gold box, never stored.
 
     ``no_match`` alone for an absent target; otherwise every tile that shows the whole gold box
-    (``visible_fraction`` exactly 1). Two tiles are right for a target inside their overlap.
+    (``visible_fraction`` exactly 1). Two tiles are right for a target inside the overlap of a
+    pair, and all four for one inside the central square where the four tiles overlap.
     With an 80 pixel overlap and a target under 80 pixels wide and tall, at least one is."""
     box = gold_box(label)
     if box is None:
