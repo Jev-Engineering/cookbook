@@ -16,6 +16,7 @@ import importlib.util
 import io
 import json
 import os
+import random
 import re
 import stat
 import string
@@ -26,7 +27,7 @@ from pathlib import Path
 
 import PIL
 import pytest
-from PIL import Image, ImageChops, features
+from PIL import Image, ImageChops, ImageFile, features
 
 from jev_cookbook import synthetic_images as si
 from jev_cookbook import vision
@@ -1068,6 +1069,27 @@ def test_encoderinfo_left_on_an_image_by_a_pillow_save_is_never_cached(empty_def
         assert not empty_deflate_cache
     else:
         assert list(empty_deflate_cache.values()) == [expected]
+
+
+@pytest.mark.parametrize("order", [(65536, 16384), (16384, 65536)])
+def test_a_remembered_encoding_does_not_answer_for_another_maxblock(
+    order, monkeypatch, empty_deflate_cache
+):
+    # Pillow's mutable ImageFile.MAXBLOCK sets the IDAT chunk boundaries, so the bytes differ.
+    def fresh():
+        return Image.frombytes("RGB", (300, 300), random.Random(814).randbytes(300 * 300 * 3))
+
+    original = ImageFile.MAXBLOCK
+    expected = {}
+    with monkeypatch.context() as scope:
+        for block in order:
+            scope.setattr(ImageFile, "MAXBLOCK", block)
+            expected[block] = _pillow_save(fresh())
+        assert expected[65536] != expected[16384]  # the control encodings really differ
+        for block in order:
+            scope.setattr(ImageFile, "MAXBLOCK", block)
+            assert si.encode_png(fresh()) == expected[block]  # a warm cache must not answer
+    assert ImageFile.MAXBLOCK == original
 
 
 def _lazy_png_with_trailing_text():

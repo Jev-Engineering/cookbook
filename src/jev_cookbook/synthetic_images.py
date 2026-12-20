@@ -38,7 +38,7 @@ from pathlib import Path
 from typing import Any
 
 import PIL
-from PIL import Image, ImageChops, ImageDraw, ImageMath, features
+from PIL import Image, ImageChops, ImageDraw, ImageFile, ImageMath, features
 
 from ._generator_refs import GENERATOR, package_generator_problem, source_mentions
 from .vision import IMAGE_LIMITS, resolve_asset_path, validate_image_asset
@@ -2259,6 +2259,9 @@ def _png_cache_key(image: Image.Image) -> tuple[Any, ...] | None:
         image.size,
         hashlib.sha256(image.tobytes()).digest(),
         tuple(sorted(_PNG_SAVE.items())),
+        # Pillow's mutable buffer size decides where the IDAT chunk boundaries fall, so it
+        # changes the bytes even though the pixels and the save options are the same.
+        ImageFile.MAXBLOCK,
         PIL.__version__,
         features.version("zlib"),
     )
