@@ -488,6 +488,2833 @@
         "real_person": false,
         "third_party_content": false
       }
+    },
+    {
+      "path": "assets/derived/img-280x280.b0eebfb81b372b42335692e7d7aba177e54206b8a9583925d9f8a8dae18fb91f.png",
+      "sha256": "ff98d37c6170ca219b5e0b8919c0c7e6df7c54af20b8a34f7bd89adb6767ddaf",
+      "format": "PNG",
+      "width": 280,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_closeup",
+      "parameters": {
+        "seed": 204,
+        "target": null,
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ],
+        "crop": [
+          421,
+          178,
+          538,
+          295
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An enlarged close-up of the part (421, 178, 538, 295) of the tile at (560, 0, 1200, 480) of the invented board of seed 204, cut and scaled by the recipe's helpers.cut_closeup for the last request of a search. Rebuilt from the board's parameters, the tile's bounds and that part.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-285x280.6e3f6b8bf27222706360476daceff0e764c8dfe28c20a39b2be83f218fbc97a9.png",
+      "sha256": "19133357bb73ea54b4dd4e5fdae555041f5484adf847d779d0b36f892834bb9b",
+      "format": "PNG",
+      "width": 285,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_closeup",
+      "parameters": {
+        "seed": 102,
+        "target": [
+          590,
+          300,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ],
+        "crop": [
+          0,
+          262,
+          110,
+          370
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An enlarged close-up of the part (0, 262, 110, 370) of the tile at (560, 0, 1200, 480) of the invented board of seed 102, cut and scaled by the recipe's helpers.cut_closeup for the last request of a search. Rebuilt from the board's parameters, the tile's bounds and that part.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-285x280.e52dcade602067589dbd3257ba0841bbaf83d31b29458edd5934e283efd3312d.png",
+      "sha256": "6e5bde0a56ee4da4eec26760c0ceb953a08e75aaecf63bf3fc0c58ce50e33a5f",
+      "format": "PNG",
+      "width": 285,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_closeup",
+      "parameters": {
+        "seed": 104,
+        "target": null,
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ],
+        "crop": [
+          90,
+          160,
+          215,
+          283
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An enlarged close-up of the part (90, 160, 215, 283) of the tile at (0, 400, 640, 880) of the invented board of seed 104, cut and scaled by the recipe's helpers.cut_closeup for the last request of a search. Rebuilt from the board's parameters, the tile's bounds and that part.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-307x280.cf13a86abe026fa51f3818253a1c0d2b4136ddd4d8723de00ccb91040e5c7e8f.png",
+      "sha256": "f5a2944005bcb0c407ba58302469f1ec2e8f4ddfd09029cd9ada5e0768e6b5be",
+      "format": "PNG",
+      "width": 307,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_closeup",
+      "parameters": {
+        "seed": 301,
+        "target": [
+          700,
+          600,
+          24,
+          22
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ],
+        "crop": [
+          107,
+          170,
+          197,
+          252
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An enlarged close-up of the part (107, 170, 197, 252) of the tile at (560, 400, 1200, 880) of the invented board of seed 301, cut and scaled by the recipe's helpers.cut_closeup for the last request of a search. Rebuilt from the board's parameters, the tile's bounds and that part.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-309x280.445f62c65522966d41e1654e0baa07676ec41acc02718c62cd373e5897f72861.png",
+      "sha256": "433de4fb2aa524d8ff58aeab4cb0ab1707c13a685071a3e53ebfdf8253311257",
+      "format": "PNG",
+      "width": 309,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_closeup",
+      "parameters": {
+        "seed": 107,
+        "target": [
+          300,
+          700,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ],
+        "crop": [
+          254,
+          260,
+          380,
+          374
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An enlarged close-up of the part (254, 260, 380, 374) of the tile at (0, 400, 640, 880) of the invented board of seed 107, cut and scaled by the recipe's helpers.cut_closeup for the last request of a search. Rebuilt from the board's parameters, the tile's bounds and that part.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-318x280.073d432466e6fd1467449b424313fdf372a97dad880b74547b386d1476fae1b8.png",
+      "sha256": "085f96fb1fee1746e20b83b44418dc2586430456b283b3148f989420255adb4d",
+      "format": "PNG",
+      "width": 318,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_closeup",
+      "parameters": {
+        "seed": 201,
+        "target": [
+          150,
+          550,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ],
+        "crop": [
+          105,
+          111,
+          231,
+          222
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An enlarged close-up of the part (105, 111, 231, 222) of the tile at (0, 400, 640, 880) of the invented board of seed 201, cut and scaled by the recipe's helpers.cut_closeup for the last request of a search. Rebuilt from the board's parameters, the tile's bounds and that part.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-320x280.2b1a034c943a9046b8f63d0b769301aaa1ab9f43eec93ee83e06426329885710.png",
+      "sha256": "5325d783dd8f0c78847f611c86a847fd3868fa5645d2143398d1e626c62a04d0",
+      "format": "PNG",
+      "width": 320,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_closeup",
+      "parameters": {
+        "seed": 208,
+        "target": [
+          350,
+          250,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ],
+        "crop": [
+          308,
+          214,
+          428,
+          319
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An enlarged close-up of the part (308, 214, 428, 319) of the tile at (0, 0, 640, 480) of the invented board of seed 208, cut and scaled by the recipe's helpers.cut_closeup for the last request of a search. Rebuilt from the board's parameters, the tile's bounds and that part.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-329x280.ce7e6889bc58c994b6a672ad2e9bf0b2cb3621d65d03d0cdbd4e5b1c24da0a44.png",
+      "sha256": "ba32f9a521229edda9cfa44559bde8744dd15703f15c528842e6b43b9434880e",
+      "format": "PNG",
+      "width": 329,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_closeup",
+      "parameters": {
+        "seed": 105,
+        "target": [
+          548,
+          180,
+          16,
+          14
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ],
+        "crop": [
+          526,
+          162,
+          586,
+          213
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An enlarged close-up of the part (526, 162, 586, 213) of the tile at (0, 0, 640, 480) of the invented board of seed 105, cut and scaled by the recipe's helpers.cut_closeup for the last request of a search. Rebuilt from the board's parameters, the tile's bounds and that part.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-334x280.97135d51b9ed221630127dffdfbdc3b468a2c5c24d90a20bddb72dabafac0d5d.png",
+      "sha256": "29aa371d0337cd08e6d83bf55c701b1ead2cc0b0c085cd7aa7d1a26e10c89574",
+      "format": "PNG",
+      "width": 334,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_closeup",
+      "parameters": {
+        "seed": 101,
+        "target": [
+          200,
+          150,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ],
+        "crop": [
+          154,
+          113,
+          283,
+          221
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An enlarged close-up of the part (154, 113, 283, 221) of the tile at (0, 0, 640, 480) of the invented board of seed 101, cut and scaled by the recipe's helpers.cut_closeup for the last request of a search. Rebuilt from the board's parameters, the tile's bounds and that part.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-345x280.d9bff6db5ab29e3a0191115babf380416cea7c37a83677b656a5bcda3b318d5f.png",
+      "sha256": "374bc34e3d6192c01da8021d883c15500fbc4cee4e3f16716b7669de8dd31d83",
+      "format": "PNG",
+      "width": 345,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_closeup",
+      "parameters": {
+        "seed": 209,
+        "target": [
+          600,
+          430,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ],
+        "crop": [
+          0,
+          0,
+          122,
+          99
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An enlarged close-up of the part (0, 0, 122, 99) of the tile at (560, 400, 1200, 880) of the invented board of seed 209, cut and scaled by the recipe's helpers.cut_closeup for the last request of a search. Rebuilt from the board's parameters, the tile's bounds and that part.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-365x280.25186f3bd171ec00040b293504864ff2940596c01e9e95fa2c447e45f5ab475f.png",
+      "sha256": "33dd5c2bf8998c7a33e088c7ecd530dd88d368eeb6ba8c2af2885c8c572123bb",
+      "format": "PNG",
+      "width": 365,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_closeup",
+      "parameters": {
+        "seed": 205,
+        "target": [
+          470,
+          452,
+          16,
+          14
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ],
+        "crop": [
+          448,
+          434,
+          508,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An enlarged close-up of the part (448, 434, 508, 480) of the tile at (0, 0, 640, 480) of the invented board of seed 205, cut and scaled by the recipe's helpers.cut_closeup for the last request of a search. Rebuilt from the board's parameters, the tile's bounds and that part.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.00694a1bca9255153f31e1dc3f9f93d7b22ba294821c9c2c22b130e76b637e7d.png",
+      "sha256": "f684821a7ba0eb7401e79d9cad46b7fca1db5b71a8d952913602dad95cd50559",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 108,
+        "target": [
+          1000,
+          200,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 108, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.02015800299b9d0f8be2f0421fbb98dc25a43db8ac42bbcb0a41173ccd23d2cc.png",
+      "sha256": "27b50f4ee8f0e8b42c3485aae1d225e8e934c7267a59c8eebb56dbb187c28fd1",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 102,
+        "target": [
+          590,
+          300,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 102, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.045e980eff585c6708fac87bd17aea0564d8de780114c223542be8dd38db10fe.png",
+      "sha256": "48562f25a8955583777ef78cb8796848ec1f9823a648bf19b45802f8db65bb6e",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 108,
+        "target": [
+          1000,
+          200,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 108, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.070cc7cabbc1c453124a695b4398bc765ce13683d0d3c3dd854ac9ccab53d85e.png",
+      "sha256": "adfd6d47e430187a3ed4e59285700906542d9a612f45f70f72a8377ba9d4dab2",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 201,
+        "target": [
+          150,
+          550,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 201, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.0ac8db4d56102394ec39803e271de3d4df784c07ebb1592b239e8c2667b62728.png",
+      "sha256": "c3733166c50a192beeab7153e5d264505c5a7457efbbd5651b8831c31bb4a9cc",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 105,
+        "target": [
+          548,
+          180,
+          16,
+          14
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 105, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.0cfc18f804c1bca106641c96961b740abeccd1da761d3f799ed3ee3a151ecb30.png",
+      "sha256": "09f8cb117abd2ee4e1587a180f81054c5d164523bcdf31c16d77d00bd543e2bb",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 107,
+        "target": [
+          300,
+          700,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 107, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.0f441494cc6350226d2310e510f9d8f45eb8e903579f5f18a511f052277cf69e.png",
+      "sha256": "227d6dd6e67cf037ebc761b9b554c10622a7bc1a3fb0049c3c34f9f773fa1c18",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 210,
+        "target": null,
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 210, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.18c7765ea1b921f564d0b4cd8cacb6437d2bc523cac6e27c443beffa7d4d2159.png",
+      "sha256": "d637dd85b5c1e09e6b3d4387516eebad1f888525355c3e3a2471d0f2c2768e28",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 206,
+        "target": [
+          900,
+          150,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 206, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.1cbe83e17042bd05a3c479eb66b45e80136034e49fc602facd206fbf77e4c374.png",
+      "sha256": "397a2fd00374622b7f5e79d97b34378535890ecabd775face196109b824fa674",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 101,
+        "target": [
+          200,
+          150,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 101, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.1ddc9a4c4cc70947e502b2170272b066ee8a40273ff01f6bb70bb1c7242bce36.png",
+      "sha256": "aff69e730992a872fcccebcb2bcdabe3b4077e3f3554b69ed409e76f802e2ba6",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 209,
+        "target": [
+          600,
+          430,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 209, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.2213d2b2af9c111367f00956eeaad3c5b6100465d8075f9a790218d48375ccf6.png",
+      "sha256": "c6d2febaf9bb30daddba1480915d377ce73f08b1fde638afd63f13899bb6b923",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 207,
+        "target": [
+          800,
+          700,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 207, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.22cb84ed2fb75d8e34d23b60d5dfbdb0454b1873ff76cdf43d844e4bdb095e8a.png",
+      "sha256": "a3cdf9b88f40a24d9418e402d8bab1d9d7916b8bc1f67a28f77b6d3b30b3475a",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 202,
+        "target": [
+          628,
+          250,
+          30,
+          28
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 202, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.24be10291d5eade6079a1c3a0e43db866ccd578bcf69ed3d927c711e2921dec2.png",
+      "sha256": "651f05db2306e007197ab6522bbce76afaddbda313b292e90d60a642c7c4b702",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 206,
+        "target": [
+          900,
+          150,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 206, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.2ed77e5a2e44cdd34959fd14fc38159412c40fb980d5d690293d4e6cf8cef218.png",
+      "sha256": "72a889d83bbfab6e1d3b621b210a89dd2d52c40fa77dcc4444698a1023144757",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 206,
+        "target": [
+          900,
+          150,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 206, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.2f991eb26c3f6f43a1484d6e33c9017a7b025b0eabba2613d2dc70ea89a0d7ed.png",
+      "sha256": "2fbd88c7025fd06d8058b58194c97e1b354340939ced6ce45d190f511c698ffd",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 208,
+        "target": [
+          350,
+          250,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 208, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.3057302628efced4d74b0e3b5ddd94c6299a709bc78ff2bd1013c1f12fa4847c.png",
+      "sha256": "2ed097a21947204fe202101fa25a2a748de13723a450082cc7a246f03644c305",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 207,
+        "target": [
+          800,
+          700,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 207, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.40bc2562efe32b197718a94387d70332580968239d1ec5bcaec6cd35894ba3c4.png",
+      "sha256": "90550397039ec21514fd672ade804e042cd2f892618a7e4aeef25948b91e7e39",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 102,
+        "target": [
+          590,
+          300,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 102, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.4321e98c0a41ba7c49d2c92d204ca7f3054b219f398f2bc06a128038cb8e53cf.png",
+      "sha256": "ba3e5101f8727bfd91d52d23ed74dc76e49a9e80a12f1c8a7bb5a52fb9db0254",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 102,
+        "target": [
+          590,
+          300,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 102, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.43a1b39b76760719bfa17406b8248a4b894f42a790bee71c8cd79d4549b81ee0.png",
+      "sha256": "8a17322f4935797b8206b241c64ca251c19c8ba6d6cccb7e3b72edf4901054f1",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 207,
+        "target": [
+          800,
+          700,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 207, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.4786de09afecabcd5d130944b3990efec25f360146fd30f44f1252843050da38.png",
+      "sha256": "440bca78ea3f933c18a56fdbc65c8e1ff61745d2e31f490401f9c78596886651",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 203,
+        "target": null,
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 203, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.4ed9d7350a461a1e806bc3aa1cd5e9f4d280ca007be69b6f28cd6249e09bf42c.png",
+      "sha256": "87882346839d1ffb35c59b70073be9604bd9ac269fe8c1b396b5e8a6fac06aef",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 210,
+        "target": null,
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 210, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.5448f55cf380575b93071d83bd8522619b8a06e831917f5b4f33927b08ca2548.png",
+      "sha256": "9a963da9b537a32f01806f6dcb07e79f12d0a32c9b63debb73312fc5b5f6fd88",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 206,
+        "target": [
+          900,
+          150,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 206, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.54afb3568ac7110bf52b6db7625915916e0c0231fd8ce574054cdff8be3810ab.png",
+      "sha256": "71772bff43926111d4c323d91f5670954db59b1d1b9b4337bdb3bd20b891468e",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 201,
+        "target": [
+          150,
+          550,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 201, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.55aadfe1f73ad3699c8edea05581663787e0c582b6b8a9ed0eebaf352b8caab5.png",
+      "sha256": "f56ce1a7724f775af714dfe0ca083be5e662a48f9bcbe6bee4e2b18620d054f9",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 208,
+        "target": [
+          350,
+          250,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 208, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.5d203d1c06977716cf4a39edefc0f561bd147a59d7f05418391065a5b16ec2e6.png",
+      "sha256": "76b5949ceef793f0ee8e79f75086bc32f7f95142062868dc4cf9748f917f258f",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 103,
+        "target": null,
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 103, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.61d2c4eccafe4d2d3ed53fb7ffacffa72b5d1c7c3fb913c2643f34f99cce5d06.png",
+      "sha256": "75040f260b796607bfc1aec969b77d0c5fb42c274d1d7002f592b0f64d1e019f",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 101,
+        "target": [
+          200,
+          150,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 101, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.62bbdb5d10f05755d5f136cbbfe05faeb9f7525c694b7a7b3a5bbf4bbc40446e.png",
+      "sha256": "819a9f16e37c4d2b97006bbb460446a34bb2654e283d8617be12d960db8251fb",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 203,
+        "target": null,
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 203, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.6597bcee2d6ea684ff66a3c03b231087d1a90c6a5efb167edf8029f5246398b2.png",
+      "sha256": "5605608ba31b41758d52ee98795ba2dcfd633a1c878453eca3518c5bfc21b444",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 205,
+        "target": [
+          470,
+          452,
+          16,
+          14
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 205, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.6675f3168a8042cd576357869a94fd66c74af1cfac9c15c734dc3cc72a78051c.png",
+      "sha256": "d1f2d3ae31683025e3e9c78815700b29d4474f97750a2a8d71b37496db140454",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 208,
+        "target": [
+          350,
+          250,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 208, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.6c62eac3a004124a4fd92dedd7d3a5afea31082d1952e583f610d3bc0467100d.png",
+      "sha256": "b10c0cca181868ec90c86b018c0c0d3d072a592ec131418b99454a5b12dab771",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 209,
+        "target": [
+          600,
+          430,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 209, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.6fa818393d9828f82cfda44dae4feaea40734074a0d9038b2e0073236e676197.png",
+      "sha256": "fec0b00633eb3fe58417eaee4628c418185cf6514d47f5b35db2967aafdc9c10",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 301,
+        "target": [
+          700,
+          600,
+          24,
+          22
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 301, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.70aac6f203d45382f9dc324eeeb15f8b1ef4a58e2c794bc37c76d2447b91932f.png",
+      "sha256": "6ac1f2a98e5765a1f0c9eb5bfc7293073df2a5217ed8a8d06a7f656c9d478543",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 204,
+        "target": null,
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 204, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.748b7907529a7045491b16a965a7ca1c3791f313fc8d678d0602a9b7324cacfe.png",
+      "sha256": "7972b0949e6b93606d4b026a3d9ad3707ac6d4b0ee1313c995030ad1ffda7f11",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 210,
+        "target": null,
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 210, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.7769ff7365874c9c4ba6a3564f6a42c69b4f637b6290a32843d731911c2cefa5.png",
+      "sha256": "75f76d5987963301908f372048edc8ff0686d6b448f9ecd49f16cf80038e66d1",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 202,
+        "target": [
+          628,
+          250,
+          30,
+          28
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 202, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.7ec4fb777d97fedb15525e7ca547b449e3f39b61c45d647b2d8f3adcea23efc2.png",
+      "sha256": "f4fb0fe55faf52b5fabaddba9daee72bc3bfdf71605f738e2f4f21f3d6c5567f",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 104,
+        "target": null,
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 104, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.835574b0193ecdf9c76d77074b7419025b2e07f2a2094e3cb98959dca714acea.png",
+      "sha256": "7962903d4db19d45372b67652e0daa36ec74b9df3c6abd90e2298efeb3476ad4",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 107,
+        "target": [
+          300,
+          700,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 107, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.86315985ebe8b8b3773f517fc40c963bdf12675e47d7a93c6038848251b52809.png",
+      "sha256": "e7c186bb0a0aee89511bbd21c951baa90726c55f0987678c4447112d82c5af7d",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 207,
+        "target": [
+          800,
+          700,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 207, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.8b15d9369629aae266f8f0d3e4919e1417503fdc6398da104c60d555bddf7779.png",
+      "sha256": "49f0f4930ec87fadc64d3c6333ecbd5f2f88eed8f5cd908cc4c331edb5b8da03",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 104,
+        "target": null,
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 104, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.8d080c181993d156c94e6cdfde7b9958fe71c2e06da33cf29c555acab895cb83.png",
+      "sha256": "e16cad094e39e8c06a3f2af0d3935264f3b0a783b48f6ac98a2761a0300d6d42",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 103,
+        "target": null,
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 103, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.913687c8c59d34ddc9a30bef9564d1e2a342f13c1b473c32ee654d603400dd0e.png",
+      "sha256": "c33764268a9dc9a4151f678f7244a6aa53a6bd3a6ef836c668e64f49ef09a333",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 106,
+        "target": [
+          900,
+          650,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 106, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.9182c62af0ae792d68dc57fbd2547070f0cb445c5ea65f41fa9e6087d53e76a1.png",
+      "sha256": "9eafd4a89c084f06c77ce9b8fc978bb599369e8624399215a957a557557c5394",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 204,
+        "target": null,
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 204, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.93888e438db1073f89d2aabdb26740ae9658e3d4b8221ac230c327c10c0c7d75.png",
+      "sha256": "36044b097829d47ad8a847f61fb59f6208f503087de31c847324abccc11adbf9",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 201,
+        "target": [
+          150,
+          550,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 201, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.9cbcad8982344a23eb1e3bc111bb252d443af60ec11cdc9d7abe6c5fef1598ab.png",
+      "sha256": "c0c5cbb6b930654eb2f07095e6c85a0401b9f77d086d0105322c2c36c132371c",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 202,
+        "target": [
+          628,
+          250,
+          30,
+          28
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 202, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.a055324b02b4c09f2984769751d9a3ec0a5ccb485ef69eba8a6cb15b71d305a2.png",
+      "sha256": "4af12f0c549a5e11728305b1838a64321d72f8eb8af0d72b606b64c9aca8394f",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 203,
+        "target": null,
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 203, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.a3806381f6bc4729f1964e570638b301f910c3071e0d2cd964880bd845833081.png",
+      "sha256": "6f9dc2cc03eb1b91afce0c7a2772820452a03b874d31a01c9267672a450f16ad",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 301,
+        "target": [
+          700,
+          600,
+          24,
+          22
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 301, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.a429d54610d926fb629855a644a5d4d2eee13b88432f9f2357b465f8e87f3c17.png",
+      "sha256": "ca2cbbd36dd9cdeeecd8f2d072168750fbba4b286198c9626a49d3bfa6b835bb",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 201,
+        "target": [
+          150,
+          550,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 201, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.a523848b3c2793bf890b2e442ff0b17938d904b826a2ed1d43a9c38354ca7773.png",
+      "sha256": "065e85eeabc4d8d97592dffc0d55244dfd0ddd19c60ba9987c2e8fdc247705a9",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 101,
+        "target": [
+          200,
+          150,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 101, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.a5597163bbc952f2972ad75bd1c87914dd83687a5782844935072b163f2a8d6c.png",
+      "sha256": "c74d41f856b30db13a10421a940761d52507a69eb0b48bb462afe7d4a6cd3f99",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 101,
+        "target": [
+          200,
+          150,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 101, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.a89fd49a346045ae99c83e2bce17b9bad1b42ed625e0049ccc17a8e94de79651.png",
+      "sha256": "d4738a9746c306f6912cdaafcce83cd6e9d782ad346a1017c61ef1263f27d768",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 209,
+        "target": [
+          600,
+          430,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 209, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.aaaca2f5c53d7aba7f3c5c147ee2493c6cabfa80f00631ed72f6b65cc94c5c19.png",
+      "sha256": "7c452ac712c664207641ebfab5ea53eddecc6cdc0b7a5bf82b44673b077c1c5e",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 204,
+        "target": null,
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 204, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.adc144be05faf11642ba8fbea977f431d5171f56c29bf097e9b947f213a04fdf.png",
+      "sha256": "13d0f79383bb3e9f1aad4fc0621e5c018ba9d1fc8327fa32c63c640cdb506096",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 105,
+        "target": [
+          548,
+          180,
+          16,
+          14
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 105, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.ae19a98824a8ee06dd779b02691885f9dcce8308bb42987a5aef136dfc78ccba.png",
+      "sha256": "247ca8b696b2d691f3f79aa38e78a27f685d605bbed5789c60c0ef1c833c7ae5",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 106,
+        "target": [
+          900,
+          650,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 106, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.b0f60fb43a10dc985f54695bba4cbefe221b50f1f164d66dba2e1b84d5103bb7.png",
+      "sha256": "c8ce8c989141b49e15c5a352c1193f516ade844121932a3386822eeee481e5e9",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 208,
+        "target": [
+          350,
+          250,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 208, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.bb570ff45f866c90ae3276ff147f4784924e804f550e6d8b107e0932d414490f.png",
+      "sha256": "500956a5fb6fdf42159cec883d9d30a649f11da6b25a8795fc950e8440cd74b9",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 210,
+        "target": null,
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 210, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.bd4b5a6820d31f71c71fd3add3bc28adfe1c3184767be3d5dcfea20394445805.png",
+      "sha256": "272ef314473067dda49eb0ef0bc788dc3a74157c343c205332a24fcb5e939691",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 108,
+        "target": [
+          1000,
+          200,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 108, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.c001a34a56e0a8eaf71700ea1bdb7599bf20ef194ad266c906b4975374324ff2.png",
+      "sha256": "9c9b78d1953be19bdcbbd92d688b27aac5f3d2996b618822b122b253c0dbe645",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 105,
+        "target": [
+          548,
+          180,
+          16,
+          14
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 105, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.c3d3ba89ed27bb28519263036b7b9325add6efc59448e6eaf40c07cd80d28790.png",
+      "sha256": "7de7ef65b64354e3d5d3ed3044053addb6c3fc15cdc7751510256f3bacae8726",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 102,
+        "target": [
+          590,
+          300,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 102, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.cdeeaac0ee2a931cb5c50a9e7fe743615889b034404c939c75f6c0c74f63b013.png",
+      "sha256": "5be1272b6e1b9cfa712da492bfbb135cef39cb0a5aa882961c1905137d1a9ade",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 106,
+        "target": [
+          900,
+          650,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 106, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.ce1a454926daa449d092886dd7b5d79d31396a4df614f85e0fbfdb8e6177fcf7.png",
+      "sha256": "4079cb63a06769444e372580a0be364ee1faca9487cef7a9f4efbbe94ae2cc8b",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 205,
+        "target": [
+          470,
+          452,
+          16,
+          14
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 205, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.d2b3409a7a6a3e3f8aa598d229c5c720da31c9832c0041444a1339eadd0d6618.png",
+      "sha256": "33ef20db860971b846490753bb2d5c55d003d5b52c8e586c10eb346c39002755",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 202,
+        "target": [
+          628,
+          250,
+          30,
+          28
+        ],
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 202, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.d82b4238eed50a3965e98450565cd6c6c42f3513994e0f886fafd13b9505339f.png",
+      "sha256": "867d0fa73a47b580dd1cd5f5ec874ab6172b8e2ef491e7c610ecaffe2f720629",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 205,
+        "target": [
+          470,
+          452,
+          16,
+          14
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 205, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.e0ab67876fde8adf9797afc17907ff6a6faa46d40c606b565c4419f7d772ba06.png",
+      "sha256": "869f3db3374a13406f497717949f3149197c382ae42515bedc642a52c731f85e",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 301,
+        "target": [
+          700,
+          600,
+          24,
+          22
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 301, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.e23f6f9037accb6bcb0b73696a87e43b91a03b25836c2ee1a8aafe6f265d5d86.png",
+      "sha256": "5fc22e00466f09f58246550540c0fd992fd4e365b9e8d96186c7ca7c66fcb2d2",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 104,
+        "target": null,
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 104, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.e57c4295e0cb004bdb78b11a125520159e46934fb1a194da08697fe9b05ea61e.png",
+      "sha256": "8accaf9a77cba7b8940fa2365f6793886c5d3936554cbe85636190f0780687cc",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 204,
+        "target": null,
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 204, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.e7156ef875264f4a602fde3fed0552d95a2215290ba2b9d3790d1ccbd2691111.png",
+      "sha256": "9187478f5a421fdd9c2e070a01f2fc400e67c1c57651d3017116be9500832ad4",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 106,
+        "target": [
+          900,
+          650,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 106, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.e8535e4b657441380eba3c3b92cea3e481a6735f243dc93117068df5c3334a41.png",
+      "sha256": "17ded101e890eb3d94af7a31e75c97c11e716a5356c3576c17b6fc5277ec2276",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 205,
+        "target": [
+          470,
+          452,
+          16,
+          14
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 205, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.e980ed7f6ec9b9d838e069f8b29ba55f2da2e90de79a0425a3693e79a3b580d6.png",
+      "sha256": "dc0f79ba8f885af68561b6a4bb05fd565047e2430795e07aa13d12b0f7de356d",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 107,
+        "target": [
+          300,
+          700,
+          36,
+          32
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 107, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.eaa44b062737f107c8ab31695a16185c8c09df721c2fe14557ee2a27cafe745a.png",
+      "sha256": "e60c8cb44376bdf399d16f96ce2593b446fcb450542d024111fd230a66459ae9",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 203,
+        "target": null,
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 203, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.ef2a6f7b48c8961b51e4843ebd0e6e3a3540ebc585e116f9640522cf32f0891e.png",
+      "sha256": "40d5f4eaea8f3f9983dab99cffabd631b1a9de58169ff99ca6a1fa70dd6360a8",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 103,
+        "target": null,
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 103, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.ef86df5a4334f0ee635f96079c7716e0fa0805b198cbdedeb08ec61f6bbfdb3b.png",
+      "sha256": "0ebd084b3cf826cb8372e403af21695b1e48797e99a13119c2c8ff8de5e8abf5",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 105,
+        "target": [
+          548,
+          180,
+          16,
+          14
+        ],
+        "tile": [
+          0,
+          400,
+          640,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 105, the part at (0, 400, 640, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.f4cc3141f6f74e1717d56a50462b6d27e7c96c9d986ab947ab7e2c7e09f85806.png",
+      "sha256": "19950c39395b6ede760cf253af61b7c7ac61a7e34c531be9617cf408fecb7dfe",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 104,
+        "target": null,
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 104, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.f5269087698e3f394047276699e0de5ec4c51503e0a6335442449a406d8dcafd.png",
+      "sha256": "9eb13399f40b1cac4f36bd51ad1963e63d3245e718e6c5d39c696ed3c39ee291",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 209,
+        "target": [
+          600,
+          430,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 209, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.f86be7e559242709acfd0c480502edd42cce3e74ed6b24a33fcd6b9f521330ca.png",
+      "sha256": "ee186f3d29b7876a28df5c915d315206fe684bb60851a670d722bc3665f7840d",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 107,
+        "target": [
+          300,
+          700,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 107, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.fc778d20c12362723e30fdba6886f7d9d6671e4201cf079596611f525bd128c4.png",
+      "sha256": "64435d1abe6d438a1441a39d418bc717fdad4310922634142aeddd932047d025",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 301,
+        "target": [
+          700,
+          600,
+          24,
+          22
+        ],
+        "tile": [
+          560,
+          400,
+          1200,
+          880
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 301, the part at (560, 400, 1200, 880), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.fd51c6bd9f5efc108f1c57dea298e83bd04e71847711ee8e501bcdbcfa265513.png",
+      "sha256": "9922f72d15f4269cc2c7a215440ec359d8a2c769d4ad35accf7583180354ad65",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 103,
+        "target": null,
+        "tile": [
+          0,
+          0,
+          640,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 103, the part at (0, 0, 640, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/derived/img-640x480.fe6ba50a75e46693f31772586219ac03d4660b1925b00bb96316bd15564cbc43.png",
+      "sha256": "418e30359ec08f84452f3566f91dc265be06107799d50b496dacab35637b53df",
+      "format": "PNG",
+      "width": 640,
+      "height": 480,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_tile",
+      "parameters": {
+        "seed": 108,
+        "target": [
+          1000,
+          200,
+          36,
+          32
+        ],
+        "tile": [
+          560,
+          0,
+          1200,
+          480
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A tile of the invented board of seed 108, the part at (560, 0, 1200, 480), cut by the recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's parameters and those bounds.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
     }
   ]
 }
