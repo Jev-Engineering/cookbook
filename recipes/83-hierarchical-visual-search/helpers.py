@@ -14,9 +14,16 @@ The search runs in up to three requests, each one built from the answer before i
 Python then maps the final rectangle through the close-up's preparation, the close-up crop and
 the tile crop back to the full picture with one ``ImageTransform`` chain, and scores it there.
 
-Python cuts every tile and close-up at run time. The tiles and close-ups the committed requests
-carry are also saved under ``assets/derived/``, and ``derived_asset`` keeps a saved file's bytes
-for the same pixels, so a replay key does not depend on the PNG encoder of the machine.
+Python cuts every tile and close-up at run time. Two PNG encoders can write different bytes for the
+same pixels, which changes the replay key. The tiles and close-ups that the current scripted
+searches cut are also saved under ``assets/derived/``. ``derived_asset`` sends a saved file's
+bytes for the same pixels, so those replay keys do not depend on the PNG encoder of the machine.
+
+That covers only those scripted searches. A different answer, such as a recorded or live one, can
+lead to a close-up that was never cut and has no saved file. It is encoded fresh by the local
+encoder and may carry other bytes on another encoder, so its replay key can miss. Reproducing
+those exact requests elsewhere needs the actual request PNGs kept when recording. Nothing here
+does that, and ``derived_asset`` writes no files while a notebook runs.
 """
 
 import base64
@@ -207,14 +214,40 @@ def derived_path(image: Image.Image) -> str:
     return f"{DERIVED_FOLDER}/img-{rgb.width}x{rgb.height}.{si.pixels_sha256(rgb)}.png"
 
 
+def _refuse_dangling_link(base: str | Path, path: str) -> None:
+    """For a ``path`` under ``base`` that is known to be missing, as ``saved_bytes`` and the
+    builder's ``preflight`` find it. Walk its names from ``base``
+    down and refuse a link whose target is missing, whether it is the file or a folder above it.
+    A link to something that exists is not refused here. The walk stops at the first name that
+    does not exist, since nothing below it can be a link. A name that cannot be examined raises
+    ``si.RegenerationMismatch``."""
+    current = Path(base)
+    for part in Path(path).parts:
+        current = current / part
+        is_link = False
+        try:
+            is_link = stat.S_ISLNK(current.lstat().st_mode)
+            if is_link:
+                current.stat()
+        except FileNotFoundError:
+            if is_link:
+                raise si.RegenerationMismatch(
+                    f"{path}: the saved evidence is behind a link to something that is missing"
+                ) from None
+            return
+        except OSError as error:
+            raise si.RegenerationMismatch(f"{path}: the saved evidence cannot be read") from error
+
+
 def saved_bytes(path: str, root: str | Path | None = None) -> bytes | None:
     """The saved bytes at ``path`` under ``root`` (the recipe by default), or ``None`` when
     there is no file.
 
     The path goes through ``resolve_asset_path``, so a link that leaves the folder is refused.
-    Only a file that is genuinely missing gives ``None``. A link at the evidence name whose
-    target is missing, and any other unreadable evidence, raises ``si.RegenerationMismatch``,
-    so it is never taken for a cut with no saved file. A file that is not a regular file, or is
+    Only a file that is genuinely missing gives ``None``. A link whose target is missing, at the
+    evidence name or on any folder above it inside the recipe, and any other unreadable
+    evidence, raises ``si.RegenerationMismatch``, so it is never taken for a cut with no saved
+    file. A file that is not a regular file, or is
     over the shared size cap, raises it too, before anything is read. At most one byte over the
     cap is read, so a file that grew meanwhile is still refused by the PNG check and never
     loaded whole. Nothing else is validated here and no manifest is needed."""
@@ -223,10 +256,7 @@ def saved_bytes(path: str, root: str | Path | None = None) -> bytes | None:
     try:
         info = target.stat()
     except FileNotFoundError:
-        if (Path(base) / path).is_symlink():
-            raise si.RegenerationMismatch(
-                f"{path}: the saved evidence is a link to a file that is missing"
-            ) from None
+        _refuse_dangling_link(base, path)
         return None
     except OSError as error:
         raise si.RegenerationMismatch(f"{path}: the saved evidence cannot be read") from error
@@ -256,8 +286,9 @@ def derived_asset(image: Image.Image) -> dict[str, str]:
     is identical or, where this environment's encoder is not the canonical one, differs only in
     compression. Changed pixels, a file that is not an 8-bit RGB PNG (transparent, 16-bit,
     truncated, corrupt, oversized) and, on the canonical encoder, any other bytes raise
-    ``si.RegenerationMismatch``. An image with no saved file, such as a cut a live answer leads
-    to, is encoded fresh and nothing is written."""
+    ``si.RegenerationMismatch``. An image with no saved file is encoded fresh and nothing is
+    written. That includes a close-up that a recorded or live answer leads to, when the current
+    scripted searches never cut it. Its bytes then come from the local encoder alone."""
     data = si.encode_png(image)
     if _PLANNED_PICTURES.get() is None:
         path = derived_path(image)

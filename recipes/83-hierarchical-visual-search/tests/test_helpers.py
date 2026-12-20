@@ -733,7 +733,26 @@ def test_an_unknown_closeup_of_a_committed_board_is_encoded_fresh_and_writes_not
     assert sorted((RECIPE / "assets").rglob("*")) == before
 
 
-def test_a_saved_file_that_leaves_the_recipe_is_refused(tmp_path, monkeypatch):
+def refuse_dangling_links_on_planned_destinations(planned, folder):
+    """Not a test itself: called by a test that has already seen symbolic links work here."""
+    module, canvases, cuts = planned
+    images = module.plan_images(module.ROWS, canvases, cuts)
+    board, piece = images[0], images[len(module.ROWS)]
+    for overwrite in (False, True):
+        root = folder / f"overwrite-{overwrite}"
+        (root / "assets").mkdir(parents=True)
+        missing_folder, missing_file = root / "missing-derived", root / "missing-board.png"
+        (root / helpers.DERIVED_FOLDER).symlink_to(missing_folder, target_is_directory=True)
+        (root / board[1]).symlink_to(missing_file)
+        before = sorted(root.rglob("*"))
+        for planned_image in ([piece], [board]):  # a cut under a dangling folder, a dangling board
+            with pytest.raises(si.RegenerationMismatch, match="missing"):
+                module.write_plan(planned_image, overwrite, folder=root)
+            assert not missing_folder.exists() and not missing_file.exists()
+            assert sorted(root.rglob("*")) == before
+
+
+def test_a_saved_file_that_leaves_the_recipe_is_refused(tmp_path, monkeypatch, planned):
     recipe, outside = tmp_path / "recipe", tmp_path / "outside.png"
     recipe.mkdir()
     image = sample_piece("tile")
@@ -760,6 +779,57 @@ def test_a_saved_file_that_leaves_the_recipe_is_refused(tmp_path, monkeypatch):
     with pytest.raises(si.RegenerationMismatch):
         helpers.derived_asset(image)
     assert link.is_symlink() and not link.exists()  # the lookup repairs nothing
+    # A link on a folder above the file, to a folder that is not there, is refused the same way.
+    path = helpers.derived_path(image)
+    link.unlink()
+    link.parent.rmdir()
+    link.parent.symlink_to(recipe / "missing-dir", target_is_directory=True)
+    before = sorted(recipe.rglob("*"))
+    with pytest.raises(si.RegenerationMismatch, match="missing"):
+        helpers.saved_bytes(path)
+    with pytest.raises(si.RegenerationMismatch, match="missing"):
+        helpers.derived_asset(image)
+    assert link.parent.is_symlink() and not (recipe / "missing-dir").exists()
+    assert sorted(recipe.rglob("*")) == before  # nothing was written and nothing fell back
+    # So is a link on the assets folder itself.
+    link.parent.unlink()
+    (recipe / "assets").rmdir()
+    (recipe / "assets").symlink_to(recipe / "missing-assets", target_is_directory=True)
+    with pytest.raises(si.RegenerationMismatch, match="missing"):
+        helpers.saved_bytes(path)
+    with pytest.raises(si.RegenerationMismatch, match="missing"):
+        helpers.derived_asset(image)
+    assert not (recipe / "missing-assets").exists()
+    # A folder that is truly absent is still just a cut with no saved file.
+    (recipe / "assets").unlink()
+    assert helpers.saved_bytes(path) is None
+    assert list(recipe.iterdir()) == []
+    # A link to a folder that exists is not a dangling link.
+    (recipe / "real").mkdir()
+    (recipe / "assets").symlink_to(recipe / "real", target_is_directory=True)
+    assert helpers.saved_bytes("assets/derived/none.png") is None
+    assert helpers.saved_bytes("assets/none.png") is None
+    # The builder's plan refuses a dangling link on a planned destination, creating nothing.
+    refuse_dangling_links_on_planned_destinations(planned, tmp_path / "plans")
+
+
+def test_a_name_on_the_way_to_missing_evidence_that_cannot_be_examined_is_refused(
+    tmp_path, monkeypatch
+):
+    recipe = tmp_path / "recipe"
+    (recipe / "assets").mkdir(parents=True)
+    monkeypatch.setattr(helpers, "ROOT", recipe)
+    real_lstat, denied = Path.lstat, PermissionError("denied")
+
+    def lstat_or_deny(self, *args, **kwargs):
+        if self == recipe / "assets":
+            raise denied
+        return real_lstat(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "lstat", lstat_or_deny)
+    with pytest.raises(si.RegenerationMismatch, match="cannot be read") as caught:
+        helpers.saved_bytes("assets/derived/none.png")
+    assert caught.value.__cause__ is denied
 
 
 def test_saved_evidence_that_cannot_be_opened_after_a_successful_stat_is_refused(
@@ -965,6 +1035,22 @@ def test_the_plan_is_checked_as_strictly_as_the_run_before_anything_is_saved(
     assert [p for p in tmp_path.rglob("*") if p.is_file()] == [target]
     assert target.read_bytes() == before
     module.preflight(images, True, tmp_path)  # an explicit overwrite has nothing to check
+
+
+@pytest.mark.parametrize("overwrite", [False, True])
+def test_a_folder_in_place_of_the_last_png_fails_before_an_earlier_png_is_installed(
+    planned, tmp_path, overwrite
+):
+    module, canvases, cuts = planned
+    shutil.copyfile(RECIPE / "build_fixtures.py", tmp_path / "build_fixtures.py")
+    images = module.plan_images(module.ROWS, canvases, cuts)
+    blocker = tmp_path / images[-1][1]
+    blocker.mkdir(parents=True)
+    before = sorted(tmp_path.rglob("*"))
+    with pytest.raises(si.RegenerationMismatch):
+        module.write_plan(images, overwrite, folder=tmp_path)
+    assert sorted(tmp_path.rglob("*")) == before  # no earlier missing PNG was installed
+    assert blocker.is_dir()
 
 
 def test_the_committed_pieces_are_the_planned_ones_with_provenance_that_rebuilds_them(planned):

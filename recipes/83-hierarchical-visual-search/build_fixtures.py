@@ -34,6 +34,14 @@ notebook and the tests then find a saved file's bytes by its pixels, so the repl
 an encoder that writes other bytes for the same pixels. A file under ``assets/derived/`` that no
 plan names any more is not removed, so delete it by hand.
 
+What is saved is the bytes for the tiles and close-ups of the current scripted searches only. The
+plan comes from ROWS, not from responses.json or from any live request. A recorded answer can
+lead to a close-up that no scripted search cuts. That cut has no saved file, so the local encoder
+writes its bytes and a replay key made on another encoder can miss. This script does not cut
+those close-ups or rebuild their bytes from responses.json, which holds answers and keys but no
+images. It also refuses to replace a recording. To keep such a close-up portable, save the
+original request PNGs separately when recording. Nothing here does that.
+
 Generating inputs and labels is kept separate from generating responses, on purpose: once
 responses.json holds even one recorded answer (provenance "recorded", captured from a real Jev
 call), running this script again must not silently replace it with a synthetic probability.
@@ -46,6 +54,7 @@ or unsupported answer provenance require --force too.
 import argparse
 import json
 import math
+import stat
 from pathlib import Path
 
 from jev_cookbook import (
@@ -326,6 +335,9 @@ def tile_description(row, tile):
 
 
 def closeup_description(row, tile, closeup):
+    # A search cuts these pixels with helpers.cut_closeup, from a coarse rectangle. The saved
+    # file is rebuilt by draw_closeup with helpers.closeup_at, from the stored part. Both give the
+    # same pixels, and the text below names cut_closeup because a search is what cut them.
     return (
         f"An enlarged close-up of the part {closeup.crop} of the tile at {tile.bounds} of the "
         f"invented board of seed {row[2]}, cut and scaled by the recipe's helpers.cut_closeup for "
@@ -386,14 +398,27 @@ def preflight(images, overwrite, folder):
     canonical one, whatever its format. ``si.select_png_bytes``, which ``derived_asset`` applies,
     also requires 8-bit RGB, so it refuses a transparent or 16-bit file. Applying it here to
     every planned tile and close-up means no late refusal can follow a write. ``overwrite``
-    replaces the files, so there is nothing to check."""
-    if overwrite:
-        return
+    replaces an existing regular file, so no saved PNG is read or checked then.
+
+    In both modes, every planned destination, board or cut, that is missing is checked for a link
+    whose target is missing, on the file or on a folder above it inside the recipe. Saving would
+    otherwise create that target. A link to something that exists is fine. An existing
+    destination that cannot be examined or is not a regular file is refused in both modes."""
     for canvas, path, _description in images:
-        if path.startswith(helpers.DERIVED_FOLDER + "/"):
-            saved = helpers.saved_bytes(path, folder)
+        if not overwrite and path.startswith(helpers.DERIVED_FOLDER + "/"):
+            saved = helpers.saved_bytes(path, folder)  # also refuses a dangling link
             if saved is not None:
                 si.select_png_bytes(si.encode_png(canvas.image), saved, label=path)
+            continue
+        try:
+            info = helpers.resolve_asset_path(path, root=folder).stat()
+        except FileNotFoundError:
+            helpers._refuse_dangling_link(folder, path)
+            continue
+        except OSError as error:
+            raise si.RegenerationMismatch(f"{path}: the saved evidence cannot be read") from error
+        if not stat.S_ISREG(info.st_mode):
+            raise si.RegenerationMismatch(f"{path}: the saved evidence is not a regular file")
 
 
 def write_plan(images, overwrite, *, folder=None):
@@ -689,7 +714,8 @@ def main() -> None:
             f"refused: {error}\nnothing else was written; to accept the redrawn or replaced "
             "image, run python build_fixtures.py --overwrite-assets (if fixtures/responses.json "
             "holds a recorded response, that is refused too unless you pass --force as well: "
-            "python build_fixtures.py --overwrite-assets --force)"
+            "python build_fixtures.py --overwrite-assets --force); a broken link or a folder "
+            "where an image belongs cannot be repaired that way, so fix it separately first"
         ) from None
     # Later steps index canvases[index] by row, so write_images must add one per row, in order.
     assert len(canvases) == len(ROWS), "write_images must add exactly one canvas per row, in order"
