@@ -51,7 +51,7 @@ In live mode this notebook makes exactly **25** requests, each decided once. Set
 - **Model, capture date:** not applicable while every answer is synthetic.
 - **N:** 11 `validation` and 12 held-out `test` scenes; the 2 `demo` scenes are not scored.
 
-The offline run replays synthetic answers written for this recipe, about images drawn for it, so its numbers check that the pipeline works. The scenes are invented shelves with six invented products; how well a model tells a product from a one-feature look-alike in real photographs, and Jev's latency, token use and cost, are unmeasured.
+The offline run replays synthetic answers written for this recipe, about images drawn for it, so its numbers check that the pipeline works. The scenes are invented shelves. The catalog contains eight invented products. Each request asks for one of six target products. The other two, BRIBUX and TIRIZEX, appear only as shelf clutter. How well a model tells a product from a one-feature look-alike in real photographs, and Jev's latency, token use and cost, are unmeasured.
 
 ## Next steps
 
