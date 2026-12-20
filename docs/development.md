@@ -156,8 +156,10 @@ when you target the test by node ID.
 ### Test shards
 
 Each `Tests` leg runs as three shards in parallel on `ubuntu-latest`. A shard installs what its leg
-installs, as described above, and runs `pytest -n auto --dist=worksteal` with its own index and a
-count of 3. The `test` job is a matrix of interpreter and shard, and each shard's check is named
+installs, as described above, and runs
+`python -m pytest -n logical --maxprocesses=4 --dist=worksteal` with its own index and a count of 3.
+That starts up to four logical CPU workers, and the actual count may vary with the runner. The
+`test` job is a matrix of interpreter and shard, and each shard's check is named
 `Tests shard N (pyX.Y)`, with N from 1 to 3.
 
 A hosted comparison needs two measures. *Aggregate runner time* is the sum of every job's whole
@@ -180,8 +182,8 @@ no job, install, permission, token or network use and does not change which test
 `tests/test_ci_shard.py` runs the step's script offline with controlled lookups.
 
 `tools/ci_shard.py` is the pytest plugin that picks each shard's tests. It exists only when
-`-p ci_shard` is given, so a plain `pytest` is unchanged. After `-k`, `-m` and `--deselect` have
-chosen the tests, it keeps those whose node ID hashes to the shard and reports the rest as
+`-p tools.ci_shard` is given, so a plain `pytest` is unchanged. After `-k`, `-m` and `--deselect`
+have chosen the tests, it keeps those whose node ID hashes to the shard and reports the rest as
 deselected. A test's shard depends only on its own node ID, so adding or removing tests moves no
 other test. The plugin partitions by test count and does not guarantee equal durations, so shard
 sizes are close but not equal and run times can differ. Fixtures and the optional SDK are
@@ -198,10 +200,11 @@ interpreter that failed. The aggregate step is a small `shell: python` script th
 on every platform. It prints a summary line such as `Shards (py3.10): success` and fails on any
 result other than `success`, including `failure`, `cancelled`, `skipped` and an empty result.
 
-To run one shard locally, put `tools` on `PYTHONPATH` and name the plugin in this command.
+To run one shard locally, run this command from the repository root. The `tools` directory is a
+namespace package there, so the module path `tools.ci_shard` needs no `PYTHONPATH`.
 
 ```bash
-PYTHONPATH=tools pytest -p ci_shard --ci-shard-index=1 --ci-shard-count=3
+python -m pytest -p tools.ci_shard --ci-shard-index=1 --ci-shard-count=3
 ```
 
 Add `--collect-only -q` to list a shard's tests. Running it for every index gives lists that do not

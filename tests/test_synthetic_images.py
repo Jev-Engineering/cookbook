@@ -2179,10 +2179,12 @@ def test_example_scene_pixels_are_pinned_on_every_python_and_pillow(name):
 
 @pytest.mark.parametrize("name", sorted(GOLDEN))
 def test_example_scene_bytes_are_pinned_under_the_canonical_encoder(name):
-    # Which CI leg runs these: Pillow 13 needs Python 3.11 or later, so the unpinned
-    # `Tests (py3.10)` job resolves the canonical Pillow 12.3.0 and runs them, while
-    # `Tests (py3.14)` resolves a newer Pillow and skips them (the pixel pins above still run).
-    # No job installs with the notebook constraints. Run them anywhere with:
+    # Which CI jobs run these: Pillow 13 needs Python 3.11 or later, so the three unpinned
+    # `Tests shard N (py3.10)` jobs resolve the canonical Pillow 12.3.0 and each runs its share of
+    # them, while the three `Tests shard N (py3.14)` jobs resolve a newer Pillow and skip them (the
+    # pixel pins above still run). Each 3.10 shard's environment check requires the canonical
+    # encoder before pytest starts. The `Tests (py3.10)` and `Tests (py3.14)` aggregates run no
+    # tests. No job installs with the notebook constraints. Run them anywhere with:
     #   pip install -e ".[dev]" -c .github/constraints-notebooks.txt
     if not si.bytes_are_canonical():
         pytest.skip(
@@ -2659,10 +2661,12 @@ def test_the_ci_leg_that_runs_the_byte_pins_still_runs_them():
         os.environ, sys.version_info, si.bytes_are_canonical(), python_floor()
     )
     assert reason is None, (
-        f"{reason}. The unpinned floor-Python CI leg (Tests (py3.10)) is the only one that checks "
-        "the PNG byte pins. A Pillow release that this leg now resolves, or a zlib change, turns "
-        "them off silently. Either pin that leg to the canonical Pillow, or re-record "
-        "CANONICAL_PILLOW and the GOLDEN digests per docs/synthetic-images.md."
+        f"{reason}. The unpinned floor-Python CI shards (Tests shard N (py3.10)) are the only jobs "
+        "that check the PNG byte pins, and this guard test runs on one of the three. A Pillow "
+        "release that a shard now resolves, or a zlib change, turns them off silently. Each shard's "
+        "environment check (Verify the interpreter, the encoder and the SDK) fails that shard too. "
+        "Either pin the floor shards to the canonical Pillow, or re-record CANONICAL_PILLOW and "
+        "the GOLDEN digests per docs/synthetic-images.md."
     )
 
 
@@ -2670,26 +2674,128 @@ def test_the_floor_is_python_3_10():
     assert python_floor() == (3, 10)
 
 
-def test_the_ci_matrix_keeps_the_job_name_template_and_the_floor_entry():
-    text = (REPO / ".github" / "workflows" / "ci.yml").read_text("utf-8")
-    assert "Tests (py${{ matrix.python-version }})" in text
-    assert re.search(r'python-version:\s*\[[^\]]*"3\.10"', text)
+# The jobs that run the byte pins are the `test` job's shards. The `tests-complete` job only carries
+# the old aggregate status names and runs no tests, so each is checked on its own: a change to the
+# shard template, its floor entry or its environment check must fail whatever the aggregate says.
+CI_WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
+SHARD_NAME = "Tests shard ${{ matrix.shard }} (py${{ matrix.python-version }})"
+AGGREGATE_NAME = "Tests (py${{ matrix.python-version }})"
+ENVIRONMENT_STEP = "Verify the interpreter, the encoder and the SDK"
 
 
-# -- the docs name the job that runs the byte pins ----------------------------------------------------
+def ci_job(text: str, job: str) -> str:
+    """The lines of one ci.yml job without comment lines, or an empty string if it is missing."""
+    code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+    found = re.search(rf"^  {re.escape(job)}:\n(.*?)(?=^  [\w-]+:\n|\Z)", code, re.S | re.M)
+    return found.group(1) if found else ""
+
+
+def shard_job_problems(text: str) -> list[str]:
+    """What is missing from the `test` job that runs the byte pins, judged on that job alone."""
+    block = ci_job(text, "test")
+    if not block:
+        return ["ci.yml has no `test` job"]
+    floor = ".".join(map(str, python_floor()))
+    problems = []
+    if f"    name: {SHARD_NAME}\n" not in block:
+        problems.append("the shard name template")
+    if f"    name: {AGGREGATE_NAME}\n" in block:
+        problems.append("the aggregate name on the test job")
+    floor_entry = rf'^        python-version: \[[^\]\n]*"{re.escape(floor)}"[^\]\n]*\]$'
+    if not re.search(floor_entry, block, re.M):
+        problems.append(f"the floor entry {floor} in the matrix")
+    start = block.find(f"      - name: {ENVIRONMENT_STEP}\n")
+    end = block.find("      - name: pytest\n")
+    if not 0 <= start < end:
+        return [*problems, "the environment check step before the pytest step"]
+    # the step's script, with the ten spaces of YAML indentation removed from each line
+    step = block[start:end].replace("\n          ", "\n")
+    lines = (
+        "EXPECTED_PYTHON: ${{ matrix.python-version }}",
+        f'if expected == "{floor}":',
+        "from jev_cookbook.synthetic_images import bytes_are_canonical",
+        "canonical = bytes_are_canonical()",
+        "if canonical is not True:",
+        "if problems:\n    sys.exit(1)",
+    )
+    positions = [step.find(line) for line in lines]
+    if -1 in positions:
+        problems.append("a line of the environment check")
+    elif positions[1:5] != sorted(positions[1:5]):
+        problems.append("the order of the floor branch and the encoder check")
+    return problems
+
+
+def aggregate_problems(text: str) -> list[str]:
+    """What is missing from the `tests-complete` job that carries the old check names."""
+    block = ci_job(text, "tests-complete")
+    problems = []
+    if f"    name: {AGGREGATE_NAME}\n" not in block:
+        problems.append("the aggregate name template")
+    if "    needs: test\n" not in block:
+        problems.append("needs: test")
+    versions = re.search(r"^        python-version: (\[[^\]\n]*\])$", block, re.M)
+    if not versions or re.findall(r'"([^"]+)"', versions.group(1)) != ["3.10", "3.14"]:
+        problems.append("the interpreters 3.10 and 3.14, which make the two old names")
+    return problems
+
+
+def test_the_ci_test_job_keeps_the_shard_name_the_floor_entry_and_the_environment_check():
+    assert shard_job_problems(CI_WORKFLOW.read_text("utf-8")) == []
+
+
+def test_the_aggregate_job_keeps_the_two_old_check_names():
+    assert aggregate_problems(CI_WORKFLOW.read_text("utf-8")) == []
+
+
+SHARD_JOB_CHANGES = {
+    "shard template": (f"name: {SHARD_NAME}", f"name: {AGGREGATE_NAME}"),
+    "floor entry": ('python-version: ["3.10", "3.14"]', 'python-version: ["3.11", "3.14"]'),
+    "floor branch of the check": ('if expected == "3.10":', 'if expected == "3.11":'),
+    "encoder test of the check": ("if canonical is not True:", "if canonical is None:"),
+    "check step name": (f"- name: {ENVIRONMENT_STEP}", "- name: Another step"),
+    "check removed": ("canonical = bytes_are_canonical()", "canonical = True"),
+}
+
+
+@pytest.mark.parametrize("change", sorted(SHARD_JOB_CHANGES))
+def test_a_change_to_only_the_shard_job_fails_even_when_the_aggregate_keeps_the_old_names(change):
+    old, new = SHARD_JOB_CHANGES[change]
+    text = CI_WORKFLOW.read_text("utf-8")
+    assert text.count(old) >= 1, change
+    changed = text.replace(old, new, 1)  # the test job comes before the aggregate job
+    assert changed != text
+    assert aggregate_problems(changed) == []  # both old status names are still there
+    assert shard_job_problems(changed) != [], change
+
+
+def test_a_change_to_only_the_aggregate_job_fails_its_own_check():
+    text = CI_WORKFLOW.read_text("utf-8")
+    changed = text.replace(f"name: {AGGREGATE_NAME}", "name: Tests complete", 1)
+    assert changed != text
+    assert aggregate_problems(changed) != []
+    assert shard_job_problems(changed) == []
+
+
+# -- the docs name the jobs that run the byte pins ------------------------------------------------------
 
 
 def byte_pin_ci_section() -> str:
     text = DOC.read_text("utf-8")
-    start = text.index("Which CI job runs the byte pins")
+    start = text.index("Which CI jobs run the byte pins")
     return text[start : text.index("\n## ", start)]
 
 
-def test_the_docs_name_the_job_that_runs_the_byte_pins_and_point_at_the_guard_test():
-    section = byte_pin_ci_section()
-    assert "Tests (py3.10)" in section
-    assert "Tests (py3.14)" in section
-    assert "the guard test" in section
+def test_the_docs_name_the_jobs_that_run_the_byte_pins_and_point_at_the_guard_test():
+    flat = " ".join(byte_pin_ci_section().split())
+    assert "`Tests shard 1 (py3.10)` to `Tests shard 3 (py3.10)`" in flat
+    assert "three Python 3.14 shard jobs" in flat
+    assert f"`{ENVIRONMENT_STEP}`" in flat
+    assert "the guard test" in flat and "The guard test runs on one shard only" in flat
+    # both aggregate status names stay documented, as jobs that run no tests
+    assert "`Tests (py3.10)` and `Tests (py3.14)` install nothing and run no tests" in flat
+    for stale in ("Today that is `Tests (py3.10)`", "fails that leg", "leg-aware"):
+        assert stale not in flat, stale
 
 
 # -- Cyrillic and Greek letters ---------------------------------------------------------------------

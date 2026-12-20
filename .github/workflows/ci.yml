@@ -163,10 +163,12 @@ jobs:
           if problems:
               sys.exit(1)
           print("The environment matches the matrix")
+      # `python -m pytest` runs from the repository root, where `tools` is a namespace package, so
+      # `-p tools.ci_shard` loads the plugin with no PYTHONPATH and no subprocess sees `tools` as a
+      # source of top-level modules. `-n logical --maxprocesses=4` starts up to four logical CPU
+      # workers, and the actual count may vary with the runner.
       - name: pytest
-        env:
-          PYTHONPATH: ${{ github.workspace }}/tools
-        run: pytest -n auto --dist=worksteal -p ci_shard --ci-shard-index=${{ matrix.shard }} --ci-shard-count=3
+        run: python -m pytest -n logical --maxprocesses=4 --dist=worksteal -p tools.ci_shard --ci-shard-index=${{ matrix.shard }} --ci-shard-count=3
 
   # Fail closed: this runs even when a shard failed, was skipped or was cancelled, and passes only
   # when every shard of every interpreter succeeded. Its names are the exact names the required

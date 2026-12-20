@@ -1,10 +1,11 @@
 """Opt-in pytest plugin that runs one deterministic shard of the selected tests (#816).
 
-CI loads it by name, with this directory on ``PYTHONPATH``::
+CI loads it by module path from the repository root, where ``tools`` is a namespace package, so
+no ``PYTHONPATH`` is needed and no subprocess inherits ``tools`` as a source of top-level modules::
 
-    PYTHONPATH=tools pytest -p ci_shard --ci-shard-index=2 --ci-shard-count=3
+    python -m pytest -p tools.ci_shard --ci-shard-index=2 --ci-shard-count=3
 
-Nothing is registered unless ``-p ci_shard`` is given, so a plain ``pytest`` is unchanged.
+Nothing is registered unless ``-p tools.ci_shard`` is given, so a plain ``pytest`` is unchanged.
 
 Each test belongs to exactly one shard, chosen from a SHA-256 of its node id. The choice does not
 depend on the other tests, on collection order, on the process or on ``PYTHONHASHSEED``, so every
@@ -46,7 +47,9 @@ def _positive_integer(option: str, value: object) -> int:
 def parse_shard(index: object, count: object) -> tuple[int, int]:
     """The 1-based ``(index, count)`` from the option strings; ``ValueError`` if either is bad."""
     if index is None or count is None:
-        raise ValueError(f"{INDEX_OPTION} and {COUNT_OPTION} are both required with -p ci_shard")
+        raise ValueError(
+            f"{INDEX_OPTION} and {COUNT_OPTION} are both required with -p tools.ci_shard"
+        )
     shard = _positive_integer(INDEX_OPTION, index)
     total = _positive_integer(COUNT_OPTION, count)
     if total > MAX_SHARDS:
@@ -79,7 +82,7 @@ def _shard(config: Any) -> tuple[int, int]:
 
 
 def pytest_addoption(parser: Any) -> None:
-    group = parser.getgroup("ci_shard", "CI sharding (loaded only with -p ci_shard)")
+    group = parser.getgroup("ci_shard", "CI sharding (loaded only with -p tools.ci_shard)")
     group.addoption(INDEX_OPTION, dest="ci_shard_index", default=None, metavar="N")
     group.addoption(COUNT_OPTION, dest="ci_shard_count", default=None, metavar="M")
 

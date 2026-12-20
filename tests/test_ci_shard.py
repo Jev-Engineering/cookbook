@@ -224,7 +224,9 @@ def run(project, name, *args):
     """Run pytest on the project; return the process and the node ids the tests recorded."""
     log = project / f"{name}.log"
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "PYTHONPATH"))}
-    env.update(PYTHONPATH=str(TOOLS), SHARD_LOG=str(log))
+    # The project is a temporary directory, so unlike CI (which runs from the repository root) the
+    # root must be put on sys.path for the plugin's module path to resolve.
+    env.update(PYTHONPATH=str(REPO), SHARD_LOG=str(log))
     command = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-q", *args]
     done = subprocess.run(
         command, cwd=project, env=env, capture_output=True, text=True, timeout=300
@@ -233,8 +235,11 @@ def run(project, name, *args):
     return done, ran
 
 
+PLUGIN = "tools.ci_shard"  # the name the workflow and the guide load the plugin by
+
+
 def shard_args(index, count):
-    return ["-p", "ci_shard", f"--ci-shard-index={index}", f"--ci-shard-count={count}"]
+    return ["-p", PLUGIN, f"--ci-shard-index={index}", f"--ci-shard-count={count}"]
 
 
 def output(done):
@@ -275,12 +280,25 @@ def test_the_options_exist_only_when_the_plugin_is_loaded(project):
     assert "ci-shard-index" in output(done)
 
 
+def test_the_plugin_loads_by_module_path_from_the_repository_root_without_pythonpath():
+    # `tools` has no __init__.py, so from the repository root it is a namespace package.
+    assert not (TOOLS / "__init__.py").exists()
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "PYTHONPATH"))}
+    assert "PYTHONPATH" not in env
+    # The plugin fails closed without its parameters, even for --help, so supply valid ones.
+    command = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider"]
+    command += [*shard_args(1, 3), "--help"]
+    done = subprocess.run(command, cwd=REPO, env=env, capture_output=True, text=True, timeout=300)
+    assert done.returncode == 0, output(done)
+    assert "--ci-shard-index" in done.stdout and "--ci-shard-count" in done.stdout
+
+
 def test_a_missing_invalid_or_empty_configuration_fails_the_run(project):
     used = {ci_shard.shard_of(n, 64) for n in EVERYTHING}
     empty = next(i for i in range(1, 65) if i not in used)
     cases = {
-        "no_options": ["-p", "ci_shard"],
-        "no_count": ["-p", "ci_shard", "--ci-shard-index=1"],
+        "no_options": ["-p", PLUGIN],
+        "no_count": ["-p", PLUGIN, "--ci-shard-index=1"],
         "index_zero": shard_args(0, 4),
         "index_above_count": shard_args(5, 4),
         "not_a_number": shard_args("a", 4),
@@ -537,16 +555,35 @@ def test_the_environment_check_reports_every_problem_it_finds(monkeypatch, capsy
     assert "SDK modules found:" in out  # what the probe saw is printed for the log
 
 
+PYTEST_STEP = (
+    "      - name: pytest\n"
+    "        run: python -m pytest -n logical --maxprocesses=4 --dist=worksteal"
+    f" -p {PLUGIN} --ci-shard-index=${{{{ matrix.shard }}}} --ci-shard-count=3\n"
+)
+
+
 def test_every_shard_runs_the_pytest_command_with_its_own_index_and_the_matrix_count():
     block = jobs()["test"]
-    assert block.count("run: pytest") == 1
-    assert (
-        "        env:\n          PYTHONPATH: ${{ github.workspace }}/tools\n"
-        "        run: pytest -n auto --dist=worksteal -p ci_shard"
-        " --ci-shard-index=${{ matrix.shard }} --ci-shard-count=3\n"
-    ) in block
+    assert block.count("run: python -m pytest") == 1
+    assert block.count("pytest -") == 1
+    assert PYTEST_STEP in block
+    assert block.rstrip("\n").endswith(PYTEST_STEP.rstrip("\n"))  # the last step of the job
     assert matrix_list(block, "shard") == [1, 2, 3]  # the count in the command above
     assert block.count("ci-shard-count") == 1
+    assert block.count("--maxprocesses=4") == 1 and block.count("--dist=worksteal") == 1
+    for stale in ("-n auto", "-p ci_shard", "run: pytest"):
+        assert stale not in block, stale
+
+
+def test_the_pytest_step_has_no_environment_and_the_workflow_never_sets_pythonpath():
+    # With no env block, nothing in this step can put `tools` on the path of the test processes
+    # or of their subprocesses; the plugin is found as `tools.ci_shard` from the root alone.
+    block = jobs()["test"]
+    step = block.split("      - name: pytest\n", 1)[1]
+    assert step.startswith("        run: python -m pytest ")
+    assert "env:" not in step and "PYTHONPATH" not in step
+    assert "PYTHONPATH" not in code(CI)
+    assert "working-directory" not in code(CI)  # so the step runs from the repository root
 
 
 def test_the_check_names_are_unique_and_the_old_names_come_from_the_aggregate():
@@ -617,7 +654,11 @@ def test_the_development_docs_explain_the_shards():
         "`tests-complete`",
         "`Tests (py3.10)` and `Tests (py3.14)`",
         "`tools/ci_shard.py`",
-        "PYTHONPATH=tools pytest -p ci_shard --ci-shard-index=1 --ci-shard-count=3",
+        "python -m pytest -p tools.ci_shard --ci-shard-index=1 --ci-shard-count=3",
+        "`python -m pytest -n logical --maxprocesses=4 --dist=worksteal`",
+        "up to four logical CPU workers, and the actual count may vary",
+        "namespace package there, so the module path `tools.ci_shard` needs no `PYTHONPATH`",
+        "`-p tools.ci_shard` is given",
         "one `pip install --no-compile` command",
         "defer bytecode compilation at install time",
         "Python still writes bytecode in the normal way when it imports a module",
@@ -633,11 +674,13 @@ def test_the_development_docs_explain_the_shards():
     for stale in (
         *("four shards", "a count of 4", "--ci-shard-count=4", "shard 4", "One of four"),
         *("no measured hosted result", "Job time", "speedup"),
+        *("PYTHONPATH=tools", "-p ci_shard", "-n auto"),
     ):
         assert stale not in flat, stale
 
 
 def test_the_shard_module_example_uses_three_shards():
     example = (TOOLS / "ci_shard.py").read_text(encoding="utf-8").split('"""', 2)[1]
-    assert "pytest -p ci_shard --ci-shard-index=2 --ci-shard-count=3" in example
+    assert "python -m pytest -p tools.ci_shard --ci-shard-index=2 --ci-shard-count=3" in example
     assert "--ci-shard-count=4" not in example
+    assert "PYTHONPATH=" not in example and "-p ci_shard" not in example
