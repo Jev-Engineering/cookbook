@@ -18,6 +18,7 @@ from jev_cookbook import (
     load_helpers,
     replay_key,
 )
+from jev_cookbook.synthetic_images import RegenerationMismatch, select_png_bytes
 
 HERE = Path(__file__).resolve().parent
 helpers = load_helpers(HERE)
@@ -217,15 +218,33 @@ def image_bytes(ident):
     return buffer.getvalue()
 
 
+def select_bytes(target, data, overwrite):
+    """The bytes to keep for one picture under the shared byte policy. Writes nothing.
+
+    Equal bytes, or another valid 8-bit RGB encoding of the same pixels where the encoder is not
+    the canonical one, keep the committed file. A changed, invalid or non-8-bit-RGB file is
+    refused unless ``overwrite`` is set (docs/synthetic-images.md, "Byte stability and
+    regeneration").
+    """
+    existing = target.read_bytes() if target.exists() else None
+    try:
+        return select_png_bytes(data, existing, overwrite=overwrite, label=target.name)
+    except RegenerationMismatch as error:
+        raise ValueError(f"image changed; pass --overwrite-assets explicitly ({error})") from error
+
+
+def store(path, data):
+    """Write one picture unless the file already holds exactly these bytes."""
+    if not path.exists() or path.read_bytes() != data:
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(data)
+
+
 def render(row, fields, destination, *, overwrite=False):
     """Save only unchanged or explicitly accepted bytes, preserving existing image evidence."""
     if fields != fields_for(row):
         raise ValueError("render fields do not match the generator row")
-    data = image_bytes(row[0])
-    if destination.exists() and destination.read_bytes() != data and not overwrite:
-        raise ValueError("image changed; pass --overwrite-assets explicitly")
-    destination.parent.mkdir(exist_ok=True)
-    destination.write_bytes(data)
+    store(destination, select_bytes(destination, image_bytes(row[0]), overwrite))
 
 
 def scene_description(picture):
@@ -243,20 +262,16 @@ def scene_description(picture):
 
 
 def build_assets(rows, *, overwrite=False):
-    # Check every image before any output is written. An encoder/pixel change is a
-    # deliberate new replay identity, even if the changed image sorts last.
+    # Check every image before any output is written. A pixel change is a deliberate new
+    # replay identity, even if the changed image sorts last.
     planned = []
     for row in rows:
         fields = fields_for(row)
         path = HERE / fields["screenshot"]
-        data = image_bytes(row[0])
-        if path.exists() and path.read_bytes() != data and not overwrite:
-            raise ValueError("image changed; pass --overwrite-assets explicitly")
-        planned.append((row, fields, path, data))
+        planned.append((row, fields, path, select_bytes(path, image_bytes(row[0]), overwrite)))
     entries = []
     for row, fields, path, data in planned:
-        path.parent.mkdir(exist_ok=True)
-        path.write_bytes(data)
+        store(path, data)
         entries.append(
             {
                 "path": fields["screenshot"],
