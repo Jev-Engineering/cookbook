@@ -8,8 +8,10 @@ constraints, a forced push runs everything, `continue-on-error` is pinned absent
 
 import re
 import sys
+import textwrap
 from pathlib import Path
 
+import pytest
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
@@ -156,28 +158,65 @@ def test_notebook_job_installs_the_ml_extra_under_the_constraints():
 
 
 def ci_test_job():
-    """The ``test`` job of ci.yml without comment lines (the one the ``Tests (py...)`` checks are)."""
+    """The ``test`` job of ci.yml without comment lines (the one the shard checks are)."""
     job = re.search(r"^  test:\n(.*?)(?=^  \S|\Z)", code(CI), re.DOTALL | re.MULTILINE)
     assert job, "ci.yml has no `test` job"
     return job.group(1)
 
 
-def ci_test_extras(version):
-    """The extras the ``Tests`` job installs on ``version``, the matrix expression evaluated.
+INSTALL_PREFIX = "pip install --no-compile pytest-xdist -e "
+CONDITIONAL = "${{ matrix.python-version == '3.14' && ',live' || '' }}"
 
+
+def install_extras(job, version):
+    """The extras the one install line of ``job`` gives ``version``, the matrix expression evaluated.
+
+    The line must be exactly ``run: pip install --no-compile pytest-xdist -e "<spec>"``, with
+    nothing after the quoted spec (no constraints, no further packages) and no other pip command.
     The only expression allowed is the SDK on 3.14 (``${{ matrix.python-version == '3.14' && ',live'
-    || '' }}``); anything else fails here rather than being guessed at."""
-    install = re.search(r'pip install -e "\.\[([^\]]*)\]"([^\n]*)', ci_test_job())
-    assert install, 'the Tests job has no `pip install -e ".[...]"` step'
-    extras, rest = install.groups()
-    conditional = "${{ matrix.python-version == '3.14' && ',live' || '' }}"
-    plain = extras.replace(conditional, "")
+    || '' }}``), unmodified; anything else fails here rather than being guessed at."""
+    assert len(re.findall(r"\bpip\b[ \t]+install", job)) == 1, "the job must have one pip install"
+    lines = [line for line in job.splitlines() if line.strip().startswith("run: pip install")]
+    assert len(lines) == 1, lines
+    line = lines[0].strip()
+    spec = re.fullmatch("run: " + re.escape(INSTALL_PREFIX) + r'"\.\[([^\]"]*)\]"', line)
+    assert spec, f'the install must be `run: {INSTALL_PREFIX}".[...]"` and nothing else: {line}'
+    extras = spec.group(1)
+    plain = extras.replace(CONDITIONAL, "")
     assert "${{" not in plain, extras
+    assert extras.count(CONDITIONAL) <= 1, extras
     names = plain.split(",")
-    if conditional in extras and version == "3.14":
+    if CONDITIONAL in extras and version == "3.14":
         names.append("live")
-    assert not rest.strip(), rest  # nothing after the quoted spec: no `-c constraints` either
     return names
+
+
+def ci_test_extras(version):
+    """The extras the ``Tests`` job installs on ``version`` (see ``install_extras``)."""
+    return install_extras(ci_test_job(), version)
+
+
+def test_the_extras_parser_accepts_only_the_exact_install_form():
+    good = f'        run: {INSTALL_PREFIX}".[dev,ml{CONDITIONAL}]"\n'
+    assert install_extras(good, "3.10") == ["dev", "ml"]
+    assert install_extras(good, "3.14") == ["dev", "ml", "live"]
+    spec = f'".[dev,ml{CONDITIONAL}]"'
+    bad = {
+        "argument after the spec": good.rstrip() + " pytest-xdist\n",
+        "constraints": good.rstrip() + " -c .github/constraints-notebooks.txt\n",
+        "old order": f"        run: pip install --no-compile -e {spec} pytest-xdist\n",
+        "no xdist": f"        run: pip install --no-compile -e {spec}\n",
+        "bytecode flag missing": f"        run: pip install pytest-xdist -e {spec}\n",
+        "second install": good + good,
+        "extra install": good + "        run: pip install pytest-cov\n",
+        "separate xdist install": good + "      - run: pip install pytest-xdist\n",
+        "modified expression": good.replace("'3.14'", "'3.13'"),
+        "other expression": good.replace(CONDITIONAL, "${{ matrix.shard }}"),
+        "no install": "        run: pytest\n",
+    }
+    for text in bad.values():
+        with pytest.raises(AssertionError):
+            install_extras(text, "3.14")
 
 
 def test_tests_jobs_install_the_ml_extra_on_both_legs():
@@ -216,11 +255,12 @@ def test_the_tests_check_names_are_unchanged():
 
 
 def test_development_docs_state_what_each_tests_job_installs():
+    flat = DEVELOPMENT.replace("\n", " ")
     for version in ("3.10", "3.14"):
         extras = ",".join(ci_test_extras(version))
-        assert f"`Tests (py{version})` installs `.[{extras}]`" in DEVELOPMENT.replace("\n", " "), (
-            version
-        )
+        jobs = f"`Tests shard 1 (py{version})` to `Tests shard 2 (py{version})`"
+        assert f"{jobs} install `.[{extras}]`" in flat, version
+        assert f"`Tests (py{version})` installs" not in flat, version  # it installs nothing
 
 
 def test_the_three_commands_install_what_the_tests_jobs_install():
@@ -421,6 +461,11 @@ def test_uid_boundary_is_proved_before_execution_not_assumed():
     assert probe, "no uid-boundary self-test"
     text = probe.group(1)
     assert "sysconfig.get_paths()['purelib']" in text  # site-packages, resolved, not guessed
+    # The runner-side lookup runs before execution with -B, so it writes no import bytecode.
+    assert (
+        'SITE_PACKAGES=$(python -B -c "import sysconfig; print(sysconfig.get_paths()'
+        "['purelib'])\")" in text
+    )
     for_line = next((line for line in text.splitlines() if "for path in" in line), None)
     assert for_line, "no `for path in ...` line in the probe script"
     assert re.findall(r'"\$([A-Z_]+)(?:/[^"]*)?"', for_line) == [
@@ -990,3 +1035,109 @@ def test_the_ci_comment_describes_the_bounded_ml_extra():
     flat = " ".join(line.lstrip(" #") for line in CI.splitlines()).replace("`", "")
     assert "nothing holds it there" not in flat
     assert f"within the ml extra's <{upper.major} bound" in flat
+
+
+def ci_lint_job():
+    """The ``lint`` job of ci.yml without comment lines (the one ``Lint (ruff)`` is)."""
+    job = re.search(r"^  lint:\n(.*?)(?=^  \S|\Z)", code(CI), re.DOTALL | re.MULTILINE)
+    assert job, "ci.yml has no `lint` job"
+    return job.group(1)
+
+
+def run_ruff_pin_selector(pyproject, monkeypatch, tmp_path, capsys):
+    """Run the lint job's own pin selector on ``pyproject`` text and return what it printed.
+
+    A rejected pin ends in SystemExit, or in the KeyError of a missing table. Python 3.10 has no
+    tomllib, so there the name is bound to tomli, which pytest already requires on 3.10."""
+    script = re.search(r"python - <<'PY'\n(.*?)\n\s*PY\n", ci_lint_job(), re.DOTALL)
+    assert script, "the lint job must read the Ruff pin with an inline `python - <<'PY'` script"
+    try:
+        import tomllib
+    except ModuleNotFoundError:
+        import tomli as tomllib
+    monkeypatch.setitem(sys.modules, "tomllib", tomllib)
+    (tmp_path / "pyproject.toml").write_text(pyproject, encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    capsys.readouterr()
+    source = textwrap.dedent(script.group(1))
+    exec(compile(source, "<ci.yml lint step>", "exec"), {"__name__": "__main__"})
+    return capsys.readouterr().out.strip()
+
+
+def dev_extra(*requirements):
+    quoted = ", ".join(f'"{r}"' for r in requirements)
+    return f'[project]\nname = "x"\n\n[project.optional-dependencies]\ndev = [{quoted}]\n'
+
+
+REAL_PYPROJECT = (REPO / "pyproject.toml").read_text(encoding="utf-8")
+# A missing literal leaves None, so only the "actual pyproject" case fails, not collection.
+REAL_RUFF_LITERAL = re.search(r'"ruff==([0-9.]+)"', REAL_PYPROJECT)
+REAL_RUFF_VERSION = REAL_RUFF_LITERAL.group(1) if REAL_RUFF_LITERAL else None
+
+
+@pytest.mark.parametrize(
+    ("pyproject", "expected"),
+    [
+        (REAL_PYPROJECT, REAL_RUFF_VERSION),
+        (dev_extra("pytest", "ruff-lsp>=1", "ruff==1.2.3", "markdown-it-py==4.3.0"), "1.2.3"),
+        (dev_extra("ruff==10.20.30"), "10.20.30"),
+    ],
+    ids=["actual pyproject", "among other requirements", "multi-digit"],
+)
+def test_ruff_pin_selector_accepts_one_exact_pin(
+    pyproject, expected, monkeypatch, tmp_path, capsys
+):
+    assert run_ruff_pin_selector(pyproject, monkeypatch, tmp_path, capsys) == expected
+
+
+@pytest.mark.parametrize(
+    ("pyproject", "error", "message"),
+    [
+        ('[project]\nname = "x"\n', KeyError, "optional-dependencies"),
+        (dev_extra("pytest"), SystemExit, "exactly once, found 0"),
+        (dev_extra("ruff==1.2.3", "ruff==1.2.3"), SystemExit, "exactly once, found 2"),
+        (dev_extra("ruff==1.2.3", "Ruff==1.2.4"), SystemExit, "exactly once, found 2"),
+        (dev_extra("ruff==1.2.3", " Ruff==1.2.4"), SystemExit, "exactly once, found 2"),
+        (dev_extra("ruff"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff>=1.2.3"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff~=1.2.3"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2.*"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff===1.2.3"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2.3rc1"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2.3,<2"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2.3; python_version>'3'"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff[extra]==1.2.3"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2.3\\n"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2.3$(id)"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==\u0661.2.3"), SystemExit, "ruff==X.Y.Z"),
+    ],
+)
+def test_ruff_pin_selector_rejects_missing_duplicate_and_non_exact_pins(
+    pyproject, error, message, monkeypatch, tmp_path, capsys
+):
+    with pytest.raises(error) as raised:
+        run_ruff_pin_selector(pyproject, monkeypatch, tmp_path, capsys)
+    assert message in str(raised.value.code if error is SystemExit else raised.value)
+
+
+def test_lint_job_installs_only_the_selected_ruff_and_runs_both_commands():
+    job = ci_lint_job()
+    assert 'python-version: "3.14"' in job
+    assert re.findall(r"^\s+pip install .*$", job, re.MULTILINE) == [
+        '          pip install "ruff==${version}"'
+    ]
+    assert re.findall(r"^\s+run: (ruff .*)$", job, re.MULTILINE) == [
+        "ruff check .",
+        "ruff format --check .",
+    ]
+    assert job.index("pip install") < job.index("run: ruff check .") < job.index("ruff format")
+
+
+def test_notebook_installs_defer_bytecode_compilation():
+    """#841: the notebook and fixtures installs keep their pins and add --no-compile."""
+    installs = re.findall(r"^\s+run: (pip install .*)$", code(NOTEBOOKS), re.MULTILINE)
+    assert installs == [
+        'pip install -e ".[ml]" -c .github/constraints-notebooks.txt --no-compile',
+        "pip install -e . --no-compile",
+    ]

@@ -8,6 +8,7 @@ The #489 support module supplies source discovery and author-TODO completion onl
 
 import importlib.util
 import json
+import runpy
 import shutil
 from pathlib import Path
 
@@ -22,6 +23,7 @@ MUTATIONS = ("usage", "whitespace")
 GUARD_NAME = "test_build_fixtures_separates_inputs_labels_from_responses"
 GUARD_FILE = "test_build_fixtures.py"
 MARKER = "force-501-before-mutation.bin"
+FIXTURE_FILES = ("inputs.jsonl", "labels.jsonl", "responses.json")
 
 
 @pytest.fixture(autouse=True)
@@ -158,6 +160,42 @@ def test_every_published_force_guard_checks_its_own_bytes(published, tmp_path, m
     else:
         _plant_force_only_mutation(source, mutation)
         _assert_real_test_rejects_mutation(source, tmp_path / "guard-work", mutation)
+
+
+@pytest.mark.parametrize("flags", ([], ["--force"]), ids=("default", "force"))
+@pytest.mark.parametrize(
+    "slug", ("85-door-state-transition-detection", "90-assembly-progression-recognition")
+)
+def test_generators_write_lf_bytes_when_the_platform_default_is_crlf(
+    slug, flags, tmp_path, monkeypatch
+):
+    """#850: a CRLF default for unspecified newlines must not reach any generated text file."""
+    original = Path.write_text
+
+    def crlf_unless_explicit(self, data, encoding=None, errors=None, newline=None):
+        return original(self, data, encoding, errors, "\r\n" if newline is None else newline)
+
+    monkeypatch.setattr(Path, "write_text", crlf_unless_explicit)
+    control = tmp_path / "control.txt"
+    control.write_text("a\n", encoding="utf-8")
+    assert control.read_bytes() == b"a\r\n", "control: the unspecified default is emulated CRLF"
+    control.write_text("a\n", encoding="utf-8", newline="\n")
+    assert control.read_bytes() == b"a\n", "control: an explicit LF is kept"
+
+    published = REPO / "recipes" / slug
+    source = _copy_source(published, tmp_path / slug)
+    monkeypatch.setattr("sys.argv", [str(source / "build_fixtures.py"), *flags])
+    runpy.run_path(str(source / "build_fixtures.py"), run_name="__main__")
+
+    folder = "fixtures/"
+    names = ("assets-manifest.json", *(folder + n for n in FIXTURE_FILES))
+    for name in names:
+        assert b"\r" not in (source / name).read_bytes(), f"{slug}: CR in regenerated {name}"
+        assert (source / name).read_bytes() == (published / name).read_bytes(), (
+            f"{slug} {flags}: regenerated {name} differs from the checked-in bytes"
+        )
+    for image in sorted((published / "assets").glob("*.png")):
+        assert (source / "assets" / image.name).read_bytes() == image.read_bytes()
 
 
 @pytest.mark.parametrize("mutation", (None, *MUTATIONS), ids=("unchanged", *MUTATIONS))
