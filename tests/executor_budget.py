@@ -46,6 +46,11 @@ longer fits, the job's ``timeout-minutes``: never shorten a guard below what the
 legitimately take.
 ``test_every_hang_guard_fits_in_the_ci_test_job`` in tests/test_new_recipe.py checks this against
 the file, not a copy of the number, and its failure message (``fit_problem``) names both numbers.
+Changing ``MEASURED_JOB_SECONDS``, ``SUITE_SECONDS``, the ``test`` job's ``timeout-minutes`` or the
+largest guard (for example through ``START_WAIT``) also means updating the literals and arithmetic
+that tests/test_executor_budget.py restates for Linux, and the Linux paragraph of
+docs/development.md. Take the figures from a fresh measurement of green jobs and never edit a test
+only to silence a failure.
 
 The same suite, guards included, also runs in the manual Windows soak
 (``.github/workflows/windows-soak.yml``, ``soak``), killed at its ``timeout-minutes`` (80, 4800 s).
@@ -74,6 +79,11 @@ explicit bound, which its tests exercise with a synthetic one.
 When the suite grows past the reserve, take a new batch of complete jobs, change
 ``WINDOWS_MEASURED_JOB_SECONDS`` and ``WINDOWS_SUITE_SECONDS`` together and raise
 ``timeout-minutes`` if a guard no longer fits.
+A new measurement, reserve, job limit or largest guard (for example through ``START_WAIT``) also
+means updating the literals and arithmetic that tests/test_executor_budget.py restates for Windows,
+the Windows passage of docs/development.md and the comments of the soak job in the workflow. The
+tests restate the figures on purpose, so that no constant, limit or guard changes unnoticed. Take
+the new figures from the new evidence and never edit a test only to silence a failure.
 ``test_every_hang_guard_fits_in_the_windows_soak_job`` in
 tests/test_executor_budget.py checks the fit (``windows_soak_fit_problem``),
 ``test_the_windows_figures_satisfy_the_budget_contract`` checks the figures
@@ -177,6 +187,7 @@ def fit_problem(user: str, guard: int, job_seconds: int | None = None) -> str | 
         measured="the Tests job duration",
         names="MEASURED_JOB_SECONDS and SUITE_SECONDS",
         workflow=CI_WORKFLOW,
+        stated_in="the Linux paragraph of docs/development.md",
     )
 
 
@@ -204,6 +215,10 @@ def windows_soak_fit_problem(
         measured="a complete Windows soak job",
         names="WINDOWS_MEASURED_JOB_SECONDS and WINDOWS_SUITE_SECONDS",
         workflow=WINDOWS_SOAK_WORKFLOW,
+        stated_in=(
+            "the Windows passage of docs/development.md and the comments of the soak job in "
+            f"{WINDOWS_SOAK_WORKFLOW.relative_to(REPO).as_posix()}"
+        ),
     )
 
 
@@ -236,12 +251,14 @@ def _fit_problem(
     measured: str,
     names: str,
     workflow: Path,
+    stated_in: str,
     reserve_name: str = "SUITE_SECONDS",
 ) -> str | None:
     total = guard + reserve
     if total <= job:
         return None
     budget_path = Path(__file__).resolve().relative_to(REPO).as_posix()
+    tests_path = Path(budget_path).with_name("test_executor_budget.py").as_posix()
     workflow_path = workflow.relative_to(REPO).as_posix()
     executor_path = EXECUTOR_TOOL.relative_to(REPO).as_posix()
     return (
@@ -250,7 +267,9 @@ def _fit_problem(
         f"({job} s). Re-measure {measured} and update {names} together "
         f"(and the measurement in the module docstring) in "
         f"{budget_path}, or raise timeout-minutes in {workflow_path}; do not "
-        f"shorten the guard below what {executor_path} may legitimately take."
+        f"shorten the guard below what {executor_path} may legitimately take. "
+        f"Then update the literals and arithmetic that {tests_path} checks and {stated_in}, "
+        f"from the new evidence, and do not edit a test only to silence this failure."
     )
 
 

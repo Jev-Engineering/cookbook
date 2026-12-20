@@ -87,14 +87,16 @@ A fourth workflow, `Windows soak` (`.github/workflows/windows-soak.yml`), is man
 `workflow_dispatch`, never on a push or pull request, and none of its jobs is a required check. It
 runs the full `pytest` suite on `windows-latest` `runs` times (default 10, at most 20), with one job
 at a time and a fresh runner for each job. Each job installs the `dev`, `ml` and `live` extras in
-editable mode and runs plain `pytest`. That is close to the py3.14 test shards but not identical,
-since those can also use `pytest-xdist` and other flags. Each job is stopped after 80 minutes
-(4800 s).
+editable mode and runs plain `pytest`. The py3.14 test shards of `ci.yml` install the same extras
+together with `pytest-xdist` in one `pip` command and run `pytest -n logical` with at most four
+workers on one of two shards, so this job is neither the same install nor the same command. Each
+job is stopped after 80 minutes (4800 s).
 
 The Windows figures are calibrated on their own and are independent of the Linux ones, so the two
-need not be equal. The slowest of ten consecutive complete successful jobs on `main` at
-`9454b17d268016a63983510c8928a5e28b50ac40` (2026-12-20, hosted `windows-latest`, Python 3.14.11)
-was [job 4](https://github.com/Jev-Engineering/cookbook/actions/runs/50594516904/job/156115503451).
+need not be equal. Run 50594516904 is the one batch of ten consecutive complete successful jobs
+that they use, on `main` at `9454b17d268016a63983510c8928a5e28b50ac40` (2026-12-20, hosted
+`windows-latest`, Python 3.14.11). The slowest was
+[job 4](https://github.com/Jev-Engineering/cookbook/actions/runs/50594516904/job/156115503451).
 It took 3553 s from job start to completion, and the ten took 2022 to 3553 s. That outer time
 includes setup, cleanup and reporting, and it is the only duration used. Jobs 155945760173 and
 155945760340 of run 50540081877 hit the 40-minute limit at 92% and 93% and never completed, so they
@@ -108,10 +110,19 @@ The reserve plus the largest guard of 525 s is 4439 s, so 361 s of the job stay 
 guard. `tests/executor_budget.py` has the figures, and `tests/test_executor_budget.py` checks them
 (#117, #328, #849).
 
+To recalibrate the Windows budget, take a new batch of complete jobs and change
+`WINDOWS_MEASURED_JOB_SECONDS` and `WINDOWS_SUITE_SECONDS` together, or raise `timeout-minutes` in
+the soak job. In the same change, update the literals and arithmetic that
+`tests/test_executor_budget.py` restates for Windows, the figures in this passage and the comments
+of the soak job. The tests restate them on purpose, so that no constant, limit or guard changes
+unnoticed. Use only the new evidence and never edit a test only to silence a failure.
+
 The Linux budget is independent. Its 80-minute timeout applies to each `test` shard that runs
 pytest. Its 3300 s measurement and 4030 s reserve are an existing conservative whole-suite estimate
 that each shard uses on its own, not a current shard timing. They leave 770 s for one guard and,
-with the largest guard of 525 s, a sum of 4555 s that leaves 245 s.
+with the largest guard of 525 s, a sum of 4555 s that leaves 245 s. A change to its measurement,
+reserve, timeout or largest guard needs a fresh measurement of green jobs and the matching literals
+and arithmetic in `tests/test_executor_budget.py`, and never an edit only to silence a failure.
 
 Each job summary records the commit, outcome, and pytest summary. Dispatch it with
 `gh workflow run windows-soak.yml --ref main` and record the run URL and the individual results

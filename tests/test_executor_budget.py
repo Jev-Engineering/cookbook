@@ -49,6 +49,19 @@ executor_budget = load_module_at(
 )
 
 
+# What every place that tells a maintainer what to change must also say, in its own words. This
+# file restates the figures as literals and arithmetic on purpose (see "Maintenance" below), so a
+# recalibration that stops at the constants and the workflow fails here.
+MAINTENANCE_FACTS = ("test_executor_budget.py", "literals", "arithmetic", "silence")
+
+
+def assert_maintenance_note(text: str, where: str) -> None:
+    """``text`` tells a maintainer to update this file's literals and arithmetic too, from the new
+    evidence, and not to edit a test only to silence a failure."""
+    for fact in MAINTENANCE_FACTS:
+        assert fact in text, (where, fact)
+
+
 def test_the_fit_message_names_the_reserve_and_the_job_timeout_to_update():
     message = executor_budget.fit_problem("tests/x.py", 900, job_seconds=1200)
     assert "tests/x.py" in message
@@ -57,6 +70,10 @@ def test_the_fit_message_names_the_reserve_and_the_job_timeout_to_update():
     assert f"{900 + executor_budget.SUITE_SECONDS} s exceeds" in message
     assert "(1200 s)" in message
     assert "tests/executor_budget.py" in message and ".github/workflows/ci.yml" in message
+    # the Linux instruction stays Linux only
+    assert "the literals and arithmetic that tests/test_executor_budget.py checks" in message
+    assert "the Linux paragraph of docs/development.md" in message
+    assert "WINDOWS" not in message and "windows-soak.yml" not in message
 
 
 def test_the_reserve_covers_the_recorded_measurement_constant():
@@ -106,6 +123,7 @@ def test_the_fit_message_uses_the_current_module_and_workflow_paths(tmp_path, mo
     assert "checks/reserve.py" in message
     assert "workflows/checks.yml" in message
     assert "tools/runner.py" in message
+    assert "checks/test_executor_budget.py" in message
     assert "tests/executor_budget.py" not in message
     assert ".github/workflows/ci.yml" not in message
 
@@ -152,6 +170,7 @@ STALE_SENTENCES = (
     "A lower bound of 2400 s applies.",
     "The slowest job took 3550 s from job start to completion.",
     "The suite reserve is 4030 s.",
+    "The py3.14 test shards can also use `pytest-xdist` and other flags.",
 )
 
 
@@ -229,6 +248,16 @@ def replaced(text: str, old: str, new: str) -> str:
     return text.replace(old, new)
 
 
+# Maintenance. Some figures below are typed here and not derived, so that changing a constant, a
+# workflow limit or START_WAIT cannot pass by agreeing with itself. They are the literal pairs and
+# the largest guard in test_the_budget_figures_are_literals_and_the_windows_bound_is_retired, the
+# job limits, the largest guard and the allowance, sum and free-time triples in
+# test_each_budget_is_computed_from_the_timeout_of_its_own_job, and the job limit in
+# test_the_windows_figures_satisfy_the_budget_contract. After a fresh measurement (a new batch of
+# complete Windows jobs, or green Linux test shards), a new reserve, a new timeout-minutes or a
+# new largest guard, change the platform's constants and docstring in executor_budget.py, its
+# passage in docs/development.md, the workflow comment and these figures together, per platform
+# and only from the new evidence. Never edit a figure here only to silence a failure.
 def budget_numbers(job: int, reserve: int, measured: int) -> SimpleNamespace:
     """The figures that follow from one platform's job limit, reserve and measurement."""
     largest = max(executor_budget.every_guard(execute_notebook).values())
@@ -289,7 +318,7 @@ def assert_windows_text(text: str, claims, facts, n, *, module: bool) -> None:
     unexpected = set(SECONDS.findall(text)) - derived - set(uncounted)
     assert not unexpected, f"figures nothing derives: {sorted(unexpected)}"
     lower = text.lower()
-    for stale in ("provisional", "lower bound", "lower-bound"):
+    for stale in ("provisional", "lower bound", "lower-bound", "can also"):
         assert stale not in lower, stale
     assert text.count("LOWER_BOUND") == int(module)
 
@@ -507,12 +536,33 @@ def test_the_windows_fit_message_names_the_windows_reserve_and_constants_to_repl
     ) in message
     keep = "do not shorten the guard below what tools/execute_notebook.py may legitimately take"
     assert keep in message
+    # then the tests, the guide passage and the soak job's comments, which state the same figures
+    assert "the literals and arithmetic that tests/test_executor_budget.py checks" in message
+    assert (
+        "the Windows passage of docs/development.md and the comments of the soak job in "
+        ".github/workflows/windows-soak.yml"
+    ) in message
     # the retired bound has no instruction left, and the Linux names stay out of it
     for stale in ("LOWER_BOUND", "once measured", "None", "and set"):
         assert stale not in message, stale
     assert ".github/workflows/ci.yml" not in message
     linux = executor_budget.fit_problem("tests/x.py", 900, job_seconds=1200)
     assert "WINDOWS" not in linux
+
+
+def test_both_fit_messages_tell_a_maintainer_to_update_these_tests_too():
+    """Regression. The fit message once ended after naming the constants and the workflow, so a
+    maintainer who followed it left the literals and arithmetic of this file failing. Each message
+    now says to update them, from the new evidence, and the old text is rejected."""
+    problems = (executor_budget.fit_problem, executor_budget.windows_soak_fit_problem)
+    for problem in problems:
+        message = problem("tests/x.py", 900, job_seconds=1200)
+        assert_maintenance_note(message, problem.__name__)
+        assert "docs/development.md" in message and "new evidence" in message
+        incomplete = message.split(" Then update", 1)[0]
+        assert incomplete != message and incomplete.endswith("may legitimately take.")
+        with pytest.raises(AssertionError):
+            assert_maintenance_note(incomplete, problem.__name__)
 
 
 # The limit of the workflow before #848, which killed two jobs of run 50540081877 (#328). This is a
@@ -561,11 +611,13 @@ def test_the_windows_figures_satisfy_the_budget_contract():
     assert short is not None and "exceeds" in short
     assert "WINDOWS_MEASURED_JOB_SECONDS and WINDOWS_SUITE_SECONDS" in short
     assert f"{n.total} s exceeds" in short and f"({n.total - 1} s)" in short
+    assert_maintenance_note(short, "windows_budget_problem")
     # a reserve that does not exceed the measurement has no margin, one second more has
     no_margin = executor_budget.windows_budget_problem(**{**figures, "reserve": n.measured})
     assert no_margin is not None and "must exceed" in no_margin
     assert executor_budget.windows_budget_problem(**{**figures, "reserve": n.measured + 1}) is None
-    # the workflow's own limit, 80 minutes, is what the figures are checked against
+    # the workflow's own limit, 80 minutes, is what the figures are checked against. It is typed
+    # on purpose (see "Maintenance" above), so raising timeout-minutes means editing it here too.
     assert n.job == 80 * 60
     _, windows = the_budget_doc_parts()
     assert_windows_figures(windows, n)
@@ -644,10 +696,12 @@ def linux_guide_claims(n):
 
 GUIDE_FACTS = (
     *SHARED_FACTS,
+    "Run 50594516904 is the one batch of ten",
     f"[job 4]({SLOWEST_JOB_URL})",
     "only duration used",
     "editable mode",
-    "`pytest-xdist`",
+    "with `pytest-xdist` in one `pip` command",
+    "`pytest -n logical` with at most four workers on one of two shards",
 )
 LINUX_GUIDE_FACTS = (
     "applies to each `test` shard",
@@ -750,7 +804,8 @@ def test_the_budget_figures_are_literals_and_the_windows_bound_is_retired():
     )
     source_path = Path(executor_budget.__file__)
     literal = read_constants(source_path, names)
-    # each platform's pair is set on its own evidence, whatever the other's is
+    # each platform's pair is set on its own evidence, whatever the other's is. The pairs are typed
+    # on purpose (see "Maintenance" above) and change with a new measurement, from its evidence.
     assert (literal.MEASURED_JOB_SECONDS, literal.SUITE_SECONDS) == (3300, 4030)
     assert (literal.WINDOWS_MEASURED_JOB_SECONDS, literal.WINDOWS_SUITE_SECONDS) == (3553, 3914)
     assert literal.WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS is None
@@ -774,6 +829,8 @@ def test_each_budget_is_computed_from_the_timeout_of_its_own_job():
     soak = executor_budget.job_timeout_seconds(executor_budget.WINDOWS_SOAK_WORKFLOW, "soak")
     assert executor_budget.ci_test_job_seconds() == ci == 80 * 60
     assert executor_budget.windows_soak_job_seconds() == soak == 80 * 60
+    # the limits and figures here are typed on purpose, see "Maintenance" above, and each platform's
+    # change is made on its own
     linux, windows = linux_numbers(), windows_numbers()
     assert linux.largest == windows.largest == 525
     assert (linux.allowance, linux.total, linux.free) == (770, 4555, 245)
@@ -904,7 +961,9 @@ WORKFLOW_FACTS = (
     "no guarantee",
     "editable install of the dev, ml and live extras",
     "py3.14 `test` shards of ci.yml",
-    "not identical to that install, which can also add pytest-xdist",
+    "Those shards also install pytest-xdist in the same pip command",
+    "pytest -n logical with at most four workers on one of two shards",
+    "This job runs plain pytest",
 )
 
 
@@ -916,6 +975,7 @@ def assert_workflow_comment(comment: str, n) -> None:
     assert set(SECONDS.findall(comment)) <= allowed, comment
     assert "provisional" not in comment.lower()
     assert "the same install" not in comment.lower()
+    assert "can also" not in comment.lower()
 
 
 def test_the_windows_soak_comments_state_the_current_figures_and_the_unchanged_install():
@@ -924,3 +984,26 @@ def test_the_windows_soak_comments_state_the_current_figures_and_the_unchanged_i
     assert_rejected(assert_workflow_comment, wrong_texts(comment, workflow_comment_claims(n)), n)
     stale = (*STALE_SENTENCES, "The same install as the py3.14 leg of `Tests`.")
     assert_rejected(assert_workflow_comment, with_added(comment, stale), n)
+
+
+def test_every_place_that_says_what_to_recalibrate_also_names_these_tests():
+    """The module docstring (each platform's part), the development guide (each platform's
+    paragraph) and the soak job's comments all say that a recalibration also updates the literals
+    and arithmetic of this file, from new evidence. Dropping any of the words fails, and the Linux
+    instruction does not name the Windows budget."""
+    linux_doc, windows_doc = the_budget_doc_parts()
+    windows_guide, linux_guide = the_guide_parts()
+    places = {
+        "module, Linux part": linux_doc,
+        "module, Windows part": windows_doc,
+        "guide, Windows passage": windows_guide,
+        "guide, Linux paragraph": linux_guide,
+        "soak job comments": soak_job_comments(),
+    }
+    for where, text in places.items():
+        assert_maintenance_note(text, where)
+        for fact in MAINTENANCE_FACTS:
+            with pytest.raises(AssertionError):
+                assert_maintenance_note(text.replace(fact, ""), where)
+    for text in (linux_doc, linux_guide):
+        assert "WINDOWS_" not in text and "windows-soak" not in text
