@@ -86,20 +86,36 @@ Both are described below and in [notebook-ci.md](notebook-ci.md).
 A fourth workflow, `Windows soak` (`.github/workflows/windows-soak.yml`), is manual only. It runs on
 `workflow_dispatch`, never on a push or pull request, and none of its jobs is a required check. It
 runs the full `pytest` suite on `windows-latest` `runs` times (default 10, at most 20), with one job
-at a time and a fresh runner for each job. Each job is stopped after 80 minutes. The provisional
-suite reserve is 4030 s and the longest subprocess hang guard is 525 s, so the sum is 4555 s and
-leaves 245 s of the job. The reserve was set to the `Tests` job's value on 2026-12-19, but the two
-are tracked independently and need not stay equal. Two older records are kept out of the sum. The
-1391 s job (run 46682278680, 2026-12-01) ran a smaller suite and is historical. Jobs 155945760173
-and 155945760340 of run 50540081877 each selected 18287 tests and hit the 40-minute limit at 92%
-and 93%, before the remaining jobs were cancelled. Neither job completed, so the full duration is
-unknown. A complete job takes more than 2400 s, and that bound is no input to the sum. Once a complete Windows run is
-measured (#849), replace `WINDOWS_MEASURED_JOB_SECONDS` with it, set `WINDOWS_SUITE_SECONDS` from
-it, set `WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS` to `None` and raise the job timeout if a guard no
-longer fits. `tests/executor_budget.py` has the figures, and `tests/test_executor_budget.py` checks
-them (#117, #328). Each job summary records the
-commit, outcome, and pytest summary. Dispatch it with `gh workflow run windows-soak.yml --ref main`
-and record the run URL and the individual results on #328. The hosted soak measures repeated clean
+at a time and a fresh runner for each job. Each job installs the `dev`, `ml` and `live` extras in
+editable mode and runs plain `pytest`. That is close to the py3.14 test shards but not identical,
+since those can also use `pytest-xdist` and other flags. Each job is stopped after 80 minutes
+(4800 s).
+
+The Windows figures are calibrated on their own and are independent of the Linux ones, so the two
+need not be equal. The slowest of ten consecutive complete successful jobs on `main` at
+`9454b17d268016a63983510c8928a5e28b50ac40` (2026-12-20, hosted `windows-latest`, Python 3.14.11)
+was [job 4](https://github.com/Jev-Engineering/cookbook/actions/runs/50594516904/job/156115503451).
+It took 3553 s from job start to completion, and the ten took 2022 to 3553 s. That outer time
+includes setup, cleanup and reporting, and it is the only duration used. Jobs 155945760173 and
+155945760340 of run 50540081877 hit the 40-minute limit at 92% and 93% and never completed, so they
+are history and not measurements.
+
+The longest subprocess hang guard is 525 s, which leaves 4800 - 3553 - 525 = 722 s after the
+measurement. Half of it, 361 s, is ordinary variation added to the measurement, so the suite
+reserve is 3914 s. The other half stays free after the guard. This is a choice informed by ten
+runs, and a job may take longer. The job limit minus the reserve leaves 886 s for any one guard.
+The reserve plus the largest guard of 525 s is 4439 s, so 361 s of the job stay free after that
+guard. `tests/executor_budget.py` has the figures, and `tests/test_executor_budget.py` checks them
+(#117, #328, #849).
+
+The Linux budget is independent. Its 80-minute timeout applies to each `test` shard that runs
+pytest. Its 3300 s measurement and 4030 s reserve are an existing conservative whole-suite estimate
+that each shard uses on its own, not a current shard timing. They leave 770 s for one guard and,
+with the largest guard of 525 s, a sum of 4555 s that leaves 245 s.
+
+Each job summary records the commit, outcome, and pytest summary. Dispatch it with
+`gh workflow run windows-soak.yml --ref main` and record the run URL and the individual results
+on #328. The hosted soak measures repeated clean
 Windows starts. To reproduce the original Windows development-machine contention, run the full suite
 on that machine while the other suites are active and record that separately.
 

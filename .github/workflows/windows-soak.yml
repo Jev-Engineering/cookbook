@@ -38,9 +38,10 @@ jobs:
     name: Soak run ${{ matrix.run }}
     needs: plan
     runs-on: windows-latest
-    # Room for the provisional 4030 s suite reserve (WINDOWS_SUITE_SECONDS) plus the largest
-    # subprocess hang guard, so a hang is a named test failure and not a killed job. The figures
-    # and their evidence are in tests/executor_budget.py (#117, #328).
+    # Room for the 3914 s suite reserve (WINDOWS_SUITE_SECONDS) plus the largest subprocess hang
+    # guard, so a hang is a named test failure and not a killed job. The reserve is the slowest of
+    # ten complete jobs, 3553 s, plus 361 s for variation, a sizing choice and no guarantee. The
+    # figures and their evidence are in tests/executor_budget.py (#117, #328, #849).
     timeout-minutes: 80
     strategy:
       fail-fast: false
@@ -55,7 +56,9 @@ jobs:
           python-version: "3.14"
           cache: pip
           cache-dependency-path: pyproject.toml
-      # The same install as the py3.14 leg of `Tests` in ci.yml.
+      # An editable install of the dev, ml and live extras, the extras of the py3.14 `test` shards
+      # of ci.yml. It is not identical to that install, which can also add pytest-xdist and other
+      # flags.
       - name: Install
         run: pip install -e ".[dev,ml,live]"
       - name: pytest
