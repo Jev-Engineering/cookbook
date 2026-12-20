@@ -3,6 +3,7 @@
 short fragment of the committed text, never a whole sentence."""
 
 import copy
+import dataclasses
 import json
 from collections import Counter
 from pathlib import Path
@@ -10,8 +11,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from jev_cookbook import get_backend, load_helpers
+from jev_cookbook import ChoiceAnswer, get_backend, load_helpers
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
+from jev_cookbook.simulation import ActionLog, ReviewQueue
 
 RECIPE = Path(__file__).resolve().parent.parent
 helpers = load_helpers(RECIPE)
@@ -171,7 +173,12 @@ def _markdown(cell_id):
         ("setup-md", ["target sizes from 24,000 to 118,000 characters"], []),
         (
             "state-md",
-            ["`plan` raises an error", "`helpers.locate` catches it and returns a review"],
+            [
+                "`plan` raises an error",
+                "`helpers.locate` catches it and returns a review",
+                "When called on its own, `helpers.locate` catches it",
+                "the notebook's normal request cannot be prepared on that input",
+            ],
             ["the run goes to review before anything is sent"],
         ),
         (
@@ -221,3 +228,106 @@ def test_the_readme_states_the_early_exits_and_the_target_sizes():
     text = (RECIPE / "README.md").read_text("utf-8")
     assert "stops early in a fixed order" in text
     assert "target sizes from 24,000 to 118,000 characters" in text
+
+
+def _locate_and_dispatch(run, name, fields, answers, result):
+    """Locate, then dispatch into fresh simulated sinks the way the notebook does."""
+    decided = helpers.locate(name, fields, answers, run.threshold)
+    queue, log = ReviewQueue(), ActionLog()
+    helpers.dispatch(decided, result, fields, queue, log)
+    return decided, queue, log
+
+
+def test_dispatch_queues_the_early_review_for_a_missing_answer_though_it_has_no_flags(run):
+    t09 = run.examples["t09"]
+    whole = run.results["t09"]
+    # Locating the whole run finds the answers valid, so the early review below is the only
+    # difference: one answer is deleted in memory.
+    assert helpers.locate("t09", t09.fields, whole.answers, run.threshold).flags
+    kept = {name: answer for name, answer in whole.answers.items() if name != "c2_visible"}
+    assert len(kept) == len(helpers.QUESTION_NAMES) - 1
+    result = dataclasses.replace(whole, answers=kept)
+    decided, queue, log = _locate_and_dispatch(run, "t09", t09.fields, result.answers, result)
+    assert decided.outcome == "review" and decided.flags == {}
+    assert decided.reason == "invalid or missing answer"
+    assert len(queue) == 1 and len(log) == 0
+    (item,) = queue.to_dicts()
+    assert item["reason"] == "invalid or missing answer"
+    assert item["item"]["example"] == "t09" and item["item"]["outcome"] == "review"
+    assert item["item"]["flags"] == {} and item["item"]["candidate"] is None
+    assert item["status"] == "pending"
+    # The queue holds the result as supplied, with the answer still missing, and the payload's
+    # probabilities cover only the five answers that were supplied.
+    assert item["answer"] == result.to_dict()
+    assert "c2_visible" not in item["answer"]["answers"]
+    assert len(item["answer"]["answers"]) == len(helpers.QUESTION_NAMES) - 1
+    assert "c2_visible" not in item["item"]["answers"]
+    assert len(item["item"]["answers"]) == len(helpers.QUESTION_NAMES) - 1
+
+
+def test_dispatch_queues_the_early_review_for_an_invalid_probability(run):
+    t09 = run.examples["t09"]
+    whole = run.results["t09"]
+    invalid = dict(whole.answers)
+    invalid["c2_visible"] = SimpleNamespace(noul=1.5)
+    decided, queue, log = _locate_and_dispatch(run, "t09", t09.fields, invalid, whole)
+    assert decided.outcome == "review" and decided.flags == {}
+    assert decided.reason == "invalid or missing answer"
+    assert len(queue) == 1 and len(log) == 0
+    assert queue.to_dicts()[0]["reason"] == "invalid or missing answer"
+    assert queue.to_dicts()[0]["item"]["flags"] == {}
+
+
+def test_dispatch_queues_the_same_result_whose_answer_has_the_wrong_type(run):
+    t09 = run.examples["t09"]
+    whole = run.results["t09"]
+    # A synthetic result whose c2_visible is a Choice answer in place of a Noul answer. The replay
+    # backend would refuse a stored result like this with a FixtureError, so it only exists when
+    # code builds it directly. The same result goes to locate (through its answers) and dispatch.
+    wrong = ChoiceAnswer.from_probabilities(
+        {"yes": 0.7, "no": 0.3}, whole.answers["c2_visible"].provenance
+    )
+    result = dataclasses.replace(whole, answers={**whole.answers, "c2_visible": wrong})
+    assert result.answers["c2_visible"].type == "choice"
+    assert helpers.locate("t09", t09.fields, whole.answers, run.threshold).flags
+    decided, queue, log = _locate_and_dispatch(run, "t09", t09.fields, result.answers, result)
+    assert decided.outcome == "review" and decided.flags == {}
+    assert decided.reason == "invalid or missing answer"
+    assert len(queue) == 1 and len(log) == 0
+    (item,) = queue.to_dicts()
+    assert item["reason"] == "invalid or missing answer"
+    assert item["item"]["example"] == "t09" and item["item"]["outcome"] == "review"
+    assert item["item"]["flags"] == {} and item["item"]["candidate"] is None
+    assert item["item"]["answers"] is None
+    assert item["status"] == "pending"
+    # The serialized result is kept as supplied, wrong-typed answer included.
+    assert item["answer"] == result.to_dict()
+    assert item["answer"]["answers"]["c2_visible"]["type"] == "choice"
+
+
+def test_a_run_that_cannot_be_bracketed_records_nothing_because_dispatch_raises(run):
+    unbracketable = copy.deepcopy(run.examples["t09"].fields)
+    unbracketable["log"]["events"].clear()
+    whole = run.results["t09"]
+    decided = helpers.locate("t09", unbracketable, whole.answers, run.threshold)
+    assert decided.outcome == "review" and decided.flags == {}
+    assert decided.reason.startswith("cannot bracket the run")
+    queue, log = ReviewQueue(), ActionLog()
+    with pytest.raises((KeyError, TypeError, ValueError)):
+        helpers.dispatch(decided, whole, unbracketable, queue, log)
+    assert len(queue) == 0 and len(log) == 0
+
+
+@pytest.mark.parametrize("cell_id", ["python-md", None])
+def test_no_text_says_that_an_early_review_writes_to_no_queue(cell_id):
+    if cell_id is None:
+        text = (RECIPE / "README.md").read_text("utf-8")
+    else:
+        text = _markdown(cell_id)
+    assert "no queue" not in text
+    assert "returns directly" not in text and "returned directly" not in text
+    assert "`helpers.locate` itself writes nothing" in text
+    assert "`helpers.dispatch` still submits the early review" in text
+    # A missing or wrong-typed answer is not reachable by normal replay of a damaged fixture.
+    assert "raises a `FixtureError`" in text
+    assert "calls the helpers directly with a result it supplies" in text
