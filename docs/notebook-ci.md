@@ -553,12 +553,28 @@ When the check fails, run `python tools/execute_notebook.py recipes/NN-slug` and
 
 ## Fixture validation
 
-`python tools/notebook_ci.py fixtures` runs `python -m jev_cookbook.fixtures validate
-recipes/<folder>` for every folder directly under `recipes/` and prints the mode (`replay` or
-`scripted`) the validator reports. A folder with no `fixtures/` folder fails: the validator's own
-`validate --all` skips such a recipe without a word. An empty `recipes/` directory fails too. A
-scripted recipe, with empty `replay_keys` and no `responses.json`, validates as `scripted`, and
-malformed or drifted responses files fail as the validator defines ([fixtures.md](fixtures.md)).
+`python tools/notebook_ci.py fixtures` calls `jev_cookbook.fixtures.validate_recipe` for every
+folder directly under `recipes/`, in sorted order and in one Python process, with no interpreter
+per recipe and no change of working directory. `--root` selects the repository root whose
+`recipes/` folder is validated, and it defaults to the root of this checkout. The package is
+imported only by this command, so `matrix` needs nothing installed.
+
+For a valid recipe the message matches `python -m jev_cookbook.fixtures validate recipes/<folder>`,
+including the mode (`replay` or `scripted`). Each problem starts with its recipe-relative file
+path, because the absolute root is removed from the start of the problem text. A path inside an
+error message, such as a root embedded in an asset error, can stay absolute. The validator's
+warnings go to this process's stderr, outside the folder's block of output.
+
+An ordinary exception or `SystemExit` fails that recipe, and its diagnostic is this process's
+traceback. This covers a failed import of the package, the validator itself, and the formatting
+of its report, so a report that cannot be formatted fails the recipe in the same way. The
+remaining folders are still checked and counted. `KeyboardInterrupt` is never caught and ends
+the run.
+
+A folder with no `fixtures/` folder fails, although `validate --all` skips such a recipe without
+a word. An empty `recipes/` directory fails too. A scripted recipe, with empty `replay_keys` and
+no `responses.json`, validates as `scripted`. Malformed or drifted responses files fail as the
+validator defines ([fixtures.md](fixtures.md)).
 
 ## The scope check
 
@@ -664,10 +680,38 @@ file, run `python tools/execute_notebook.py recipes/<folder>` for each folder in
 with the new versions, commit the regenerated notebooks in the same pull request, and read the
 freshness check's output. A change to the file counts as "anything else", so it runs every notebook.
 
+## Installation choices (#841)
+
+`Lint (ruff)` runs on Python 3.14, reads the `ruff==X.Y.Z` pin from the `dev` extra in
+`pyproject.toml` with `tomllib` and installs just that Ruff version, so the job does not need the
+development environment. The `dev` extra must hold exactly one literal `ruff==X.Y.Z` entry,
+lowercase and without spaces. The job fails with `the dev extra must name ruff exactly once, found N`
+when the count is not one, and with `ruff must be pinned as ruff==X.Y.Z, found '<entry>'` when the
+entry is not that exact form. It still runs both `ruff check .` and `ruff format --check .` on the
+whole tree.
+
+The `Notebook (<recipe>)` and `Fixtures (validate)` installs pass `--no-compile`, so pip skips its
+eager bytecode step. The notebook job locks the tree down before execution, so the unprivileged
+kernel user cannot persist bytecode in site-packages. The executor, the font cache warm-up child
+(`warm_font_cache` in `tools/execute_notebook.py`) and the kernel are separate Python processes,
+and each may recompile its imports in memory. Time whole jobs, imports and execution included, and
+not only the Install step. Keep the flag only while whole-job time shows it helps.
+
+Runner steps after the kernel and its namespace have ended may write caches under runner
+permissions (umask). Nothing depends on those writes.
+
+The UID self-test finds site-packages with a runner-side `python -B -c` before notebook execution,
+so that lookup writes no import bytecode. This differs from the runner checks after the kernel has
+ended. The other preflight Python probes run as `nbrunner`.
+
+`tests/test_notebook_ci_workflows.py` runs the pin selector and checks these install commands and
+the `-B` lookup.
+
 ## Run time and scaling
 
-Jobs have timeouts, pip is cached, and a new push to a pull request cancels its older run. The
-execute step prints its own elapsed seconds to the job summary.
+Jobs have timeouts and a new push to a pull request cancels its older run. Pip is cached in the
+notebook and fixture jobs. `Lint (ruff)` installs just the pinned Ruff version and does not cache
+pip. The execute step prints its own elapsed seconds to the job summary.
 
 **One recipe, measured.** Per-job seconds, read from the API rather than estimated, for the
 `Notebooks` run at commit `1ab2cf4e93d552f1cf842b2902c4d022541aa277` — fix round 6's own code

@@ -13,10 +13,25 @@ The search runs in up to three requests, each one built from the answer before i
 
 Python then maps the final rectangle through the close-up's preparation, the close-up crop and
 the tile crop back to the full picture with one ``ImageTransform`` chain, and scores it there.
+
+Python cuts every tile and close-up at run time. Two PNG encoders can write different bytes for the
+same pixels, which changes the replay key. The tiles and close-ups that the current scripted
+searches cut are also saved under ``assets/derived/``. ``derived_asset`` sends a saved file's
+bytes for the same pixels, so those replay keys do not depend on the PNG encoder of the machine.
+
+That covers only those scripted searches. A different answer, such as a recorded or live one, can
+lead to a close-up that was never cut and has no saved file. It is encoded fresh by the local
+encoder and may carry other bytes on another encoder, so its replay key can miss. Reproducing
+those exact requests elsewhere needs the actual request PNGs kept when recording. Nothing here
+does that, and ``derived_asset`` writes no files while a notebook runs.
 """
 
 import base64
 import io
+import stat
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -136,8 +151,12 @@ def open_image(path: str) -> Image.Image:
 
 def load_picture(path: str) -> Image.Image:
     """The full picture of one example, checked with ``image_asset`` and for its size."""
-    image_asset(path, root=ROOT)  # the image-file contract, before any tile is cut
-    image = open_image(path)
+    planned = _PLANNED_PICTURES.get()
+    if planned is not None:  # the builder's dry pass: the boards are still in memory
+        image = planned[path]
+    else:
+        image_asset(path, root=ROOT)  # the image-file contract, before any tile is cut
+        image = open_image(path)
     if image.size != IMAGE_SIZE:
         raise ValueError(f"{path} is {image.size}, this recipe tiles {IMAGE_SIZE} pictures")
     return image
@@ -150,13 +169,132 @@ def png_bytes(image: Image.Image) -> bytes:
     return buffer.getvalue()
 
 
+# Python cuts every tile and close-up at run time, but the ones the committed requests carry are
+# also saved, once each, under this folder of the recipe and named from their pixels alone
+# (``derived_path``). Their bytes are the evidence a replay key was made from. A different PNG
+# encoder writes other bytes for the same pixels, and the bytes are part of the key
+# (docs/synthetic-images.md).
+DERIVED_FOLDER = "assets/derived"
+# Set only inside ``planning``, which the fixture builder's dry pass uses (see build_fixtures.py).
+# It belongs to the execution context that is planning, so another context never sees it and
+# nothing is assigned to a module global.
+_PLANNED_PICTURES: ContextVar[Mapping[str, Image.Image] | None] = ContextVar(
+    "recipe83_planned_pictures", default=None
+)
+
+
+@contextmanager
+def planning(pictures: Mapping[str, Image.Image]) -> Iterator[None]:
+    """Run ``search`` on boards that are not saved yet. ``pictures`` maps each asset path to its
+    image. Inside, the boards come from memory and no saved tile or close-up is looked up, so a
+    stale file cannot get in the way of regenerating. Nothing is read from or written to disk.
+    The builder uses it once, to learn which tiles and close-ups the searches cut, before any
+    file is written. The plan lives only in the calling execution context and is restored on
+    exit, even on error."""
+    if _PLANNED_PICTURES.get() is not None:
+        raise RuntimeError("planning cannot be nested")
+    token = _PLANNED_PICTURES.set(dict(pictures))
+    try:
+        yield
+    finally:
+        _PLANNED_PICTURES.reset(token)
+
+
+def derived_path(image: Image.Image) -> str:
+    """Where the saved PNG of a tile or close-up is, relative to the recipe (``DERIVED_FOLDER``,
+    then ``img-<w>x<h>.<digest>.png``).
+
+    The name comes from the decoded RGB pixels and the size alone (``si.pixels_sha256``) and never
+    from a picture id, a gold label or an answer. Two cuts with the same pixels share one file,
+    and a file is found again whatever encoder wrote its bytes. The size and the full digest are
+    separated by ``.``, not ``-``, so the digest stands alone as a hexadecimal run. Joined to
+    the size by ``-`` it would read to ``tools/check_hygiene.py`` as one long token, and the
+    entropy rule flags that for some digests."""
+    rgb = image.convert("RGB")
+    return f"{DERIVED_FOLDER}/img-{rgb.width}x{rgb.height}.{si.pixels_sha256(rgb)}.png"
+
+
+def _refuse_dangling_link(base: str | Path, path: str) -> None:
+    """For a ``path`` under ``base`` that is known to be missing, as ``saved_bytes`` and the
+    builder's ``preflight`` find it. Walk its names from ``base``
+    down and refuse a link whose target is missing, whether it is the file or a folder above it.
+    A link to something that exists is not refused here. The walk stops at the first name that
+    does not exist, since nothing below it can be a link. A name that cannot be examined raises
+    ``si.RegenerationMismatch``."""
+    current = Path(base)
+    for part in Path(path).parts:
+        current = current / part
+        is_link = False
+        try:
+            is_link = stat.S_ISLNK(current.lstat().st_mode)
+            if is_link:
+                current.stat()
+        except FileNotFoundError:
+            if is_link:
+                raise si.RegenerationMismatch(
+                    f"{path}: the saved evidence is behind a link to something that is missing"
+                ) from None
+            return
+        except OSError as error:
+            raise si.RegenerationMismatch(f"{path}: the saved evidence cannot be read") from error
+
+
+def saved_bytes(path: str, root: str | Path | None = None) -> bytes | None:
+    """The saved bytes at ``path`` under ``root`` (the recipe by default), or ``None`` when
+    there is no file.
+
+    The path goes through ``resolve_asset_path``, so a link that leaves the folder is refused.
+    Only a file that is genuinely missing gives ``None``. A link whose target is missing, at the
+    evidence name or on any folder above it inside the recipe, and any other unreadable
+    evidence, raises ``si.RegenerationMismatch``, so it is never taken for a cut with no saved
+    file. A file that is not a regular file, or is
+    over the shared size cap, raises it too, before anything is read. At most one byte over the
+    cap is read, so a file that grew meanwhile is still refused by the PNG check and never
+    loaded whole. Nothing else is validated here and no manifest is needed."""
+    base = ROOT if root is None else root
+    target = resolve_asset_path(path, root=base)
+    try:
+        info = target.stat()
+    except FileNotFoundError:
+        _refuse_dangling_link(base, path)
+        return None
+    except OSError as error:
+        raise si.RegenerationMismatch(f"{path}: the saved evidence cannot be read") from error
+    if not stat.S_ISREG(info.st_mode):
+        raise si.RegenerationMismatch(f"{path}: the saved evidence is not a regular file")
+    size = info.st_size
+    if size > si.MAX_ASSET_BYTES:
+        raise si.RegenerationMismatch(
+            f"{path}: the saved evidence is {size} bytes, over the {si.MAX_ASSET_BYTES} byte cap"
+        )
+    try:
+        with target.open("rb") as handle:
+            return handle.read(si.MAX_ASSET_BYTES + 1)
+    except OSError as error:
+        raise si.RegenerationMismatch(f"{path}: the saved evidence cannot be read") from error
+
+
 def derived_asset(image: Image.Image) -> dict[str, str]:
     """A tile or close-up Python cut, as a request asset.
 
     ``si.encode_png`` writes only the IHDR, IDAT and IEND chunks and checks the API's limits,
     and ``image_reference`` re-validates the bytes. Like a saved picture's, these bytes are part
-    of each request's replay key (docs/synthetic-images.md, byte policy)."""
+    of each request's replay key (docs/synthetic-images.md, byte policy).
+
+    When the recipe holds a saved file with the same pixels (``derived_path``), the bytes used
+    are the ones ``si.select_png_bytes`` keeps. That is the saved file, when the fresh encoding
+    is identical or, where this environment's encoder is not the canonical one, differs only in
+    compression. Changed pixels, a file that is not an 8-bit RGB PNG (transparent, 16-bit,
+    truncated, corrupt, oversized) and, on the canonical encoder, any other bytes raise
+    ``si.RegenerationMismatch``. An image with no saved file is encoded fresh and nothing is
+    written. That includes a close-up that a recorded or live answer leads to, when the current
+    scripted searches never cut it. Its bytes then come from the local encoder alone."""
     data = si.encode_png(image)
+    if _PLANNED_PICTURES.get() is None:
+        path = derived_path(image)
+        saved = saved_bytes(path)
+        if saved is not None:
+            data = si.select_png_bytes(data, saved, label=path)
     return {"type": "image", "format": "png", "data_base64": base64.b64encode(data).decode("ascii")}
 
 
@@ -209,6 +347,14 @@ def cut_closeup(tile: Tile, coarse: Any) -> Closeup:
     with ``prepare_image(upscale=True)``, keeping the transform of every step."""
     width, height = tile.image.size
     bounds = crop_bounds(normalized_box(coarse), width, height, expand=CLOSEUP_EXPAND)
+    return closeup_at(tile, bounds)
+
+
+def closeup_at(tile: Tile, bounds: tuple[int, int, int, int]) -> Closeup:
+    """The close-up of the pixel ``bounds`` inside ``tile``, scaled up with ``prepare_image``.
+    ``cut_closeup`` finds the bounds from a coarse rectangle. The fixture builder records them
+    and calls this to rebuild a saved close-up from its stored geometry."""
+    width, height = tile.image.size
     cropped = tile.image.crop(bounds)
     prepared, prepare_step = prepare_image(cropped, upscale=True)
     chain = tile.transform.then(ImageTransform.crop(bounds, width, height)).then(prepare_step)

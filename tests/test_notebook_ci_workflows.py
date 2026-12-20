@@ -8,8 +8,10 @@ constraints, a forced push runs everything, `continue-on-error` is pinned absent
 
 import re
 import sys
+import textwrap
 from pathlib import Path
 
+import pytest
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
@@ -421,6 +423,11 @@ def test_uid_boundary_is_proved_before_execution_not_assumed():
     assert probe, "no uid-boundary self-test"
     text = probe.group(1)
     assert "sysconfig.get_paths()['purelib']" in text  # site-packages, resolved, not guessed
+    # The runner-side lookup runs before execution with -B, so it writes no import bytecode.
+    assert (
+        'SITE_PACKAGES=$(python -B -c "import sysconfig; print(sysconfig.get_paths()'
+        "['purelib'])\")" in text
+    )
     for_line = next((line for line in text.splitlines() if "for path in" in line), None)
     assert for_line, "no `for path in ...` line in the probe script"
     assert re.findall(r'"\$([A-Z_]+)(?:/[^"]*)?"', for_line) == [
@@ -990,3 +997,109 @@ def test_the_ci_comment_describes_the_bounded_ml_extra():
     flat = " ".join(line.lstrip(" #") for line in CI.splitlines()).replace("`", "")
     assert "nothing holds it there" not in flat
     assert f"within the ml extra's <{upper.major} bound" in flat
+
+
+def ci_lint_job():
+    """The ``lint`` job of ci.yml without comment lines (the one ``Lint (ruff)`` is)."""
+    job = re.search(r"^  lint:\n(.*?)(?=^  \S|\Z)", code(CI), re.DOTALL | re.MULTILINE)
+    assert job, "ci.yml has no `lint` job"
+    return job.group(1)
+
+
+def run_ruff_pin_selector(pyproject, monkeypatch, tmp_path, capsys):
+    """Run the lint job's own pin selector on ``pyproject`` text and return what it printed.
+
+    A rejected pin ends in SystemExit, or in the KeyError of a missing table. Python 3.10 has no
+    tomllib, so there the name is bound to tomli, which pytest already requires on 3.10."""
+    script = re.search(r"python - <<'PY'\n(.*?)\n\s*PY\n", ci_lint_job(), re.DOTALL)
+    assert script, "the lint job must read the Ruff pin with an inline `python - <<'PY'` script"
+    try:
+        import tomllib
+    except ModuleNotFoundError:
+        import tomli as tomllib
+    monkeypatch.setitem(sys.modules, "tomllib", tomllib)
+    (tmp_path / "pyproject.toml").write_text(pyproject, encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    capsys.readouterr()
+    source = textwrap.dedent(script.group(1))
+    exec(compile(source, "<ci.yml lint step>", "exec"), {"__name__": "__main__"})
+    return capsys.readouterr().out.strip()
+
+
+def dev_extra(*requirements):
+    quoted = ", ".join(f'"{r}"' for r in requirements)
+    return f'[project]\nname = "x"\n\n[project.optional-dependencies]\ndev = [{quoted}]\n'
+
+
+REAL_PYPROJECT = (REPO / "pyproject.toml").read_text(encoding="utf-8")
+# A missing literal leaves None, so only the "actual pyproject" case fails, not collection.
+REAL_RUFF_LITERAL = re.search(r'"ruff==([0-9.]+)"', REAL_PYPROJECT)
+REAL_RUFF_VERSION = REAL_RUFF_LITERAL.group(1) if REAL_RUFF_LITERAL else None
+
+
+@pytest.mark.parametrize(
+    ("pyproject", "expected"),
+    [
+        (REAL_PYPROJECT, REAL_RUFF_VERSION),
+        (dev_extra("pytest", "ruff-lsp>=1", "ruff==1.2.3", "markdown-it-py==4.3.0"), "1.2.3"),
+        (dev_extra("ruff==10.20.30"), "10.20.30"),
+    ],
+    ids=["actual pyproject", "among other requirements", "multi-digit"],
+)
+def test_ruff_pin_selector_accepts_one_exact_pin(
+    pyproject, expected, monkeypatch, tmp_path, capsys
+):
+    assert run_ruff_pin_selector(pyproject, monkeypatch, tmp_path, capsys) == expected
+
+
+@pytest.mark.parametrize(
+    ("pyproject", "error", "message"),
+    [
+        ('[project]\nname = "x"\n', KeyError, "optional-dependencies"),
+        (dev_extra("pytest"), SystemExit, "exactly once, found 0"),
+        (dev_extra("ruff==1.2.3", "ruff==1.2.3"), SystemExit, "exactly once, found 2"),
+        (dev_extra("ruff==1.2.3", "Ruff==1.2.4"), SystemExit, "exactly once, found 2"),
+        (dev_extra("ruff==1.2.3", " Ruff==1.2.4"), SystemExit, "exactly once, found 2"),
+        (dev_extra("ruff"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff>=1.2.3"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff~=1.2.3"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2.*"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff===1.2.3"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2.3rc1"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2.3,<2"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2.3; python_version>'3'"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff[extra]==1.2.3"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2.3\\n"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==1.2.3$(id)"), SystemExit, "ruff==X.Y.Z"),
+        (dev_extra("ruff==\u0661.2.3"), SystemExit, "ruff==X.Y.Z"),
+    ],
+)
+def test_ruff_pin_selector_rejects_missing_duplicate_and_non_exact_pins(
+    pyproject, error, message, monkeypatch, tmp_path, capsys
+):
+    with pytest.raises(error) as raised:
+        run_ruff_pin_selector(pyproject, monkeypatch, tmp_path, capsys)
+    assert message in str(raised.value.code if error is SystemExit else raised.value)
+
+
+def test_lint_job_installs_only_the_selected_ruff_and_runs_both_commands():
+    job = ci_lint_job()
+    assert 'python-version: "3.14"' in job
+    assert re.findall(r"^\s+pip install .*$", job, re.MULTILINE) == [
+        '          pip install "ruff==${version}"'
+    ]
+    assert re.findall(r"^\s+run: (ruff .*)$", job, re.MULTILINE) == [
+        "ruff check .",
+        "ruff format --check .",
+    ]
+    assert job.index("pip install") < job.index("run: ruff check .") < job.index("ruff format")
+
+
+def test_notebook_installs_defer_bytecode_compilation():
+    """#841: the notebook and fixtures installs keep their pins and add --no-compile."""
+    installs = re.findall(r"^\s+run: (pip install .*)$", code(NOTEBOOKS), re.MULTILINE)
+    assert installs == [
+        'pip install -e ".[ml]" -c .github/constraints-notebooks.txt --no-compile',
+        "pip install -e . --no-compile",
+    ]

@@ -30,9 +30,13 @@ The workflow also runs everything whenever ``github.event.forced`` is true.
 every notebook instead of failing; a pull request does not use it, so there an unreadable diff
 stays an error.
 
-``fixtures`` validates every folder directly under ``recipes/`` with
-``python -m jev_cookbook.fixtures validate`` and fails a recipe with no ``fixtures/`` folder,
-which ``validate --all`` would skip without a word.
+``fixtures`` validates every folder directly under ``recipes/`` in this one process, calling
+``jev_cookbook.fixtures.validate_recipe`` for each (imported only by this command) and printing
+the messages of ``python -m jev_cookbook.fixtures validate recipes/<folder>`` (see
+``_validate_folder`` for where the text can differ). It fails a recipe with no ``fixtures/``
+folder, which ``validate --all`` would skip without a word, and a recipe whose validation raises
+an ordinary exception or ``SystemExit``, with the traceback as its diagnostic. Every recipe is
+still checked.
 
 Exit status: 0 success, 1 a gate failed, 2 a usage or environment error.
 """
@@ -41,9 +45,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -236,29 +242,59 @@ def command_matrix(args: argparse.Namespace) -> int:
     return 0
 
 
+def _validate_folder(folder: Path, prefix: str = "") -> tuple[bool, str]:
+    """``(failed, text)`` for one recipe, where ``text`` is the recipe's diagnostic output.
+
+    A valid recipe gets the message that ``python -m jev_cookbook.fixtures validate
+    recipes/<folder>`` prints. Each problem starts with its recipe-relative file path, because
+    ``prefix`` (the absolute root) is removed once from the start of the problem text and never
+    from later text. A path inside an error message, such as a root embedded in an asset error,
+    can stay absolute. The validator's warnings go to this process's stderr, outside the
+    folder's block.
+
+    An ordinary exception or ``SystemExit`` fails the recipe, and its text is this process's
+    traceback. That covers a failed import of the package, the validator itself, and the
+    formatting of its report (truthiness, ``mode``, iteration, ``str(problem)`` and ``len``).
+    The caller still checks the remaining folders. ``KeyboardInterrupt`` propagates. Printing
+    happens in the caller, outside this handler."""
+    name = f"recipes/{folder.name}"
+    try:
+        # Lazy: only this command needs the package, so matrix discovery stays standard library.
+        # After the first import, Python reuses the installed module.
+        from jev_cookbook.fixtures import validate_recipe
+
+        report = validate_recipe(folder)
+        if not report:
+            return False, f"{name}: fixtures valid (mode {report.mode})"
+        lines = [f"{name}: mode {report.mode}"] if report.mode else []
+        for problem in report:
+            text = str(problem)
+            lines.append(text[len(prefix) :] if prefix and text.startswith(prefix) else text)
+        lines.append(f"{len(report)} problem(s) in 1 recipe(s)")
+        return True, "\n".join(lines)
+    except (Exception, SystemExit):
+        return True, traceback.format_exc()
+
+
 def command_fixtures(args: argparse.Namespace) -> int:
     failures = 0
     folders = recipe_dirs(args.root)
     if not folders:
         print("no recipe folder under recipes/: nothing to validate", file=sys.stderr)
         return 1
+    prefix = Path(os.path.abspath(args.root)).as_posix().rstrip("/") + "/"
     for folder in folders:
         if not (folder / "fixtures").is_dir():
             print(f"{folder.name}: no fixtures/ folder (every recipe needs one)")
-            failures += 1
-            continue
-        result = subprocess.run(
-            [sys.executable, "-m", "jev_cookbook.fixtures", "validate", f"recipes/{folder.name}"],
-            capture_output=True,
-            text=True,
-            check=False,
-            cwd=args.root,
-        )
-        output = (result.stdout + result.stderr).strip()
-        print(f"{folder.name}: {'valid' if result.returncode == 0 else 'INVALID'}")
-        if output:
-            print("\n".join(f"    {line}" for line in output.splitlines()))
-        if result.returncode != 0:
+            failed_here = True
+        else:
+            # An absolute path, so the process working directory is never changed.
+            failed_here, output = _validate_folder(Path(os.path.abspath(folder)), prefix)
+            output = output.strip()
+            print(f"{folder.name}: {'INVALID' if failed_here else 'valid'}")
+            if output:
+                print("\n".join(f"    {line}" for line in output.splitlines()))
+        if failed_here:
             failures += 1
     print(f"{len(folders)} recipe folders, {failures} failed")
     return 1 if failures else 0

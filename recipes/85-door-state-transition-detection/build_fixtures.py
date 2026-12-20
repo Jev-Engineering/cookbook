@@ -392,14 +392,16 @@ def main() -> None:
     except ValueError as error:
         raise SystemExit(f"refused: {error}; nothing else was written") from None
     (HERE / "assets-manifest.json").write_text(
-        json.dumps({"schema": 1, "assets": entries}, indent=2) + "\n", encoding="utf-8"
+        json.dumps({"schema": 1, "assets": entries}, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     folder = HERE / "fixtures"
     folder.mkdir(exist_ok=True)
     inputs, labels = build_inputs_and_labels(ROWS)
     for name, rows in (("inputs.jsonl", inputs), ("labels.jsonl", labels)):
         (folder / name).write_text(
-            "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
+            "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8", newline="\n"
         )
     if not args.force:
         try:
@@ -410,7 +412,7 @@ def main() -> None:
                 "were regenerated under the default contract (use --preserve-all-on-refusal "
                 "for validation before any writes)"
             ) from None
-    responses_file.write_text(dump_responses(build_responses(ROWS)), encoding="utf-8")
+    responses_file.write_text(dump_responses(build_responses(ROWS)), encoding="utf-8", newline="\n")
     print(f"wrote {len(inputs)} examples, {len(labels)} labels, {len(entries)} synthetic images")
 
 
