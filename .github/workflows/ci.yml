@@ -79,7 +79,8 @@ jobs:
       matrix:
         # The package floor and the newest interpreter contributors use locally.
         python-version: ["3.10", "3.14"]
-        # tools/ci_shard.py splits the selected tests by node id; the count below must match.
+        # tools/pytest_plugins/cookbook_ci_shard.py splits the selected tests by node id, so the
+        # count in the pytest command below must match.
         shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -164,13 +165,13 @@ jobs:
           if problems:
               sys.exit(1)
           print("The environment matches the matrix")
-      # `python -m pytest` runs from the repository root, where `tools` is a namespace package, so
-      # `-p tools.ci_shard` loads the plugin with no PYTHONPATH and no subprocess sees `tools` as a
-      # source of top-level modules. A regular `tools` package installed by a dependency would take
-      # precedence, and the import would then fail and stop the run. `-n logical --maxprocesses=4`
-      # starts up to four logical CPU workers, and the actual count may vary with the runner.
+      # The plain `pytest` launcher keeps the repository root and `tools` off sys.path, as a local
+      # run does. The one `pythonpath` option adds only the directory that holds the single plugin
+      # file, and `-p` loads the plugin from it. No PYTHONPATH is set and nothing is written to the
+      # Python installation. The worker options start up to four logical CPU workers, and the
+      # actual count may vary with the runner.
       - name: pytest
-        run: python -m pytest -n logical --maxprocesses=4 --dist=worksteal -p tools.ci_shard --ci-shard-index=${{ matrix.shard }} --ci-shard-count=2
+        run: pytest -n logical --maxprocesses=4 --dist=worksteal -o pythonpath=tools/pytest_plugins -p cookbook_ci_shard --ci-shard-index=${{ matrix.shard }} --ci-shard-count=2
 
   # Fail closed: this runs even when a shard failed, was skipped or was cancelled, and passes only
   # when every shard of every interpreter succeeded. Its names are the exact names the required

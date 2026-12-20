@@ -1,20 +1,25 @@
-"""The CI test shards (#816): the partition plugin in tools/ci_shard.py and the ci.yml wiring.
+"""The CI test shards (#816): the partition plugin in tools/pytest_plugins and the ci.yml wiring.
 
 The plugin is checked three ways: its pure functions, its hooks with a stand-in config, and real
-``pytest`` subprocesses on a tiny project (serial, and with pytest-xdist when it is installed).
-The workflow cannot run locally, so its text is pinned the way tests/test_notebook_ci_workflows.py
-pins the others, and the aggregate job's script is run with each possible shard result.
+runs of the active interpreter's ``pytest`` launcher on a tiny project (serial, and with
+pytest-xdist when it is installed). Those runs also show that the controller, the workers and a
+test's own subprocess cannot import the project root or ``tools``. The workflow cannot run
+locally, so its text is pinned the way tests/test_notebook_ci_workflows.py pins the others, and the
+aggregate job's script is run with each possible shard result.
 """
 
 from __future__ import annotations
 
+import builtins
 import hashlib
 import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -24,9 +29,11 @@ from .module_loader import load_module_at
 
 REPO = Path(__file__).resolve().parent.parent
 TOOLS = REPO / "tools"
+PLUGIN_DIR = TOOLS / "pytest_plugins"
+PLUGIN_FILE = PLUGIN_DIR / "cookbook_ci_shard.py"
 CI = (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
 DEVELOPMENT = (REPO / "docs" / "development.md").read_text(encoding="utf-8")
-ci_shard = load_module_at(TOOLS / "ci_shard.py", "ci_shard_for_tests")
+ci_shard = load_module_at(PLUGIN_FILE, "ci_shard_for_tests")
 
 IDS = [
     f"tests/test_m{module}.py::test_t{test}[{param}]"
@@ -270,6 +277,74 @@ def test_configuring_the_plugin_with_a_bad_configuration_is_a_usage_error(index,
 
 # -- real pytest runs on a tiny project --------------------------------------------------------
 
+# The project mirrors the repository's layout. Its root holds a canary module and its `tools`
+# directory holds another, next to the one directory the plugin is loaded from. The canary names are
+# unique, so no installed package can share them. The conftest records, for the controller and for
+# each pytest-xdist worker, whether the resolved project root and its `tools` directory are on
+# sys.path, whether a canary imports, where the plugin was loaded from and what was inherited. A
+# test also starts a child interpreter and records the same for it. Nothing here depends on whether
+# some other package named `tools` happens to be installed.
+ROOT_CANARY = "cookbook_816_root_canary_a4c1e7"
+TOOLS_CANARY = "cookbook_816_tools_canary_a4c1e7"
+CONFTEST = '''\
+import contextlib
+import io
+import os
+import subprocess
+import sys
+
+import pytest
+
+PROBE = """
+import importlib.util, json, os, sys
+
+
+def resolved(path):
+    return os.path.normcase(os.path.realpath(path or os.getcwd()))
+
+
+def importable(name):
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, ValueError):
+        return False
+
+
+root = resolved(os.environ["PROBE_ROOT"])
+paths = [resolved(entry) for entry in sys.path]
+origin = getattr(sys.modules.get("cookbook_ci_shard"), "__file__", None)
+print(json.dumps({
+    "root_on_path": root in paths,
+    "tools_on_path": resolved(os.path.join(root, "tools")) in paths,
+    "plugin_dir_on_path": resolved(os.path.join(root, "tools", "pytest_plugins")) in paths,
+    "canaries": [n for n in ("@ROOT@", "@TOOLS@") if importable(n)],
+    "plugin_origin": resolved(origin) if origin else None,
+    "pythonpath": os.environ.get("PYTHONPATH"),
+    "executable": sys.executable,
+}))
+"""
+
+
+def write(role, text):
+    with open(os.environ["PROBE_LOG"], "a", encoding="utf-8") as log:
+        log.write(role + "\\t" + text + "\\n")
+
+
+def pytest_configure(config):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        exec(PROBE, {})
+    write("worker" if hasattr(config, "workerinput") else "controller", out.getvalue().strip())
+
+
+@pytest.fixture
+def child():
+    # -I leaves out the working directory and PYTHON* variables, so only a real change to what the
+    # child can import, and the PYTHONPATH it inherited, show up in what it prints.
+    done = subprocess.run([sys.executable, "-I", "-c", PROBE], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    write("child", done.stdout.strip())
+'''
 PROJECT = """\
 import os
 
@@ -288,27 +363,54 @@ def test_case(n, request):
 
 def test_other(request):
     record(request)
+
+
+def test_child(request, child):
+    record(request)
 """
 CASES = {f"test_project.py::test_case[{n}]" for n in range(30)}
-EVERYTHING = CASES | {"test_project.py::test_other"}
+CHILD_TEST = "test_project.py::test_child"
+EVERYTHING = CASES | {"test_project.py::test_other", CHILD_TEST}
 XDIST = ("-n", "2", "--dist=worksteal")
+WORKERS = 2
 
 
 @pytest.fixture
 def project(tmp_path):
-    (tmp_path / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
-    (tmp_path / "test_project.py").write_text(PROJECT, encoding="utf-8")
-    return tmp_path
+    root = tmp_path / "a project"  # a space, as in a checkout path that is not tidy
+    (root / "tools" / "pytest_plugins").mkdir(parents=True)
+    root = root.resolve()  # the explicit reference every process compares against
+    shutil.copy2(PLUGIN_FILE, root / "tools" / "pytest_plugins" / PLUGIN_FILE.name)
+    (root / "tools" / f"{TOOLS_CANARY}.py").write_text("", encoding="utf-8")
+    (root / f"{ROOT_CANARY}.py").write_text("", encoding="utf-8")
+    (root / "pytest.ini").write_text("[pytest]\naddopts = --import-mode=importlib\n", "utf-8")
+    conftest = CONFTEST.replace("@ROOT@", ROOT_CANARY).replace("@TOOLS@", TOOLS_CANARY)
+    (root / "conftest.py").write_text(conftest, encoding="utf-8")
+    (root / "test_project.py").write_text(PROJECT, encoding="utf-8")
+    return root
+
+
+def launcher():
+    """The `pytest` console script that belongs to the running interpreter, never one on PATH."""
+    # An explicit file, since an older Windows shutil.which can prepend the working directory.
+    path = Path(sysconfig.get_path("scripts")) / ("pytest.exe" if os.name == "nt" else "pytest")
+    assert path.is_file(), f"the active interpreter has no pytest launcher at {path}"
+    return str(path)
+
+
+def clean_environment(**extra):
+    """The environment without PYTEST_* and PYTHONPATH, so nothing injects a plugin or a path."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "PYTHONPATH"))}
+    return {**env, **extra}
 
 
 def run(project, name, *args):
     """Run pytest on the project; return the process and the node ids the tests recorded."""
     log = project / f"{name}.log"
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "PYTHONPATH"))}
-    # The project is a temporary directory, so unlike CI (which runs from the repository root) the
-    # root must be put on sys.path for the plugin's module path to resolve.
-    env.update(PYTHONPATH=str(REPO), SHARD_LOG=str(log))
-    command = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-q", *args]
+    env = clean_environment(
+        SHARD_LOG=str(log), PROBE_LOG=str(project / f"{name}.probe"), PROBE_ROOT=str(project)
+    )
+    command = [launcher(), "-p", "no:cacheprovider", "-q", *args]
     done = subprocess.run(
         command, cwd=project, env=env, capture_output=True, text=True, timeout=300
     )
@@ -316,15 +418,47 @@ def run(project, name, *args):
     return done, ran
 
 
-PLUGIN = "tools.ci_shard"  # the name the workflow and the guide load the plugin by
+PLUGIN = "cookbook_ci_shard"  # the module the workflow and the guide load the plugin by
+PLUGIN_PATH = "tools/pytest_plugins"  # the one directory they add to the import path
+LOAD = ["-o", f"pythonpath={PLUGIN_PATH}", "-p", PLUGIN]
 
 
 def shard_args(index, count):
-    return ["-p", PLUGIN, f"--ci-shard-index={index}", f"--ci-shard-count={count}"]
+    return [*LOAD, f"--ci-shard-index={index}", f"--ci-shard-count={count}"]
 
 
 def output(done):
     return done.stdout + done.stderr
+
+
+def check_isolation(project, name, ran, plugin_loaded, workers):
+    """The controller, the workers and the test's child saw no canary and no PYTHONPATH."""
+    records = [
+        (role, json.loads(text))
+        for role, text in (
+            line.split("\t", 1)
+            for line in (project / f"{name}.probe").read_text(encoding="utf-8").splitlines()
+        )
+    ]
+    roles = [role for role, _ in records]
+    assert roles.count("controller") == 1, (name, roles)
+    assert roles.count("worker") == workers, (name, roles)
+    assert roles.count("child") == (CHILD_TEST in ran), (name, roles)
+    copy = project / "tools" / "pytest_plugins" / PLUGIN_FILE.name
+    plugin = os.path.normcase(os.path.realpath(copy))
+    for role, seen in records:
+        # Only the plugin's directory is on the path of pytest itself, and only when it is loaded.
+        # Neither the project root nor `tools` is, no canary imports, and a child interpreter has
+        # nothing added. The plugin that loads is this project's own copy, from exactly that path.
+        loaded = plugin_loaded and role != "child"
+        assert seen["root_on_path"] is False, (name, role, seen)
+        assert seen["tools_on_path"] is False, (name, role, seen)
+        assert seen["canaries"] == [], (name, role, seen)
+        assert seen["plugin_dir_on_path"] is loaded, (name, role, seen)
+        assert seen["plugin_origin"] == (plugin if loaded else None), (name, role, seen)
+        assert seen["pythonpath"] is None, (name, role, seen)
+        # the launcher belongs to the interpreter running this test, not another installation
+        assert os.path.samefile(seen["executable"], sys.executable), (name, role, seen)
 
 
 @pytest.mark.parametrize("count", [2, 3], ids=["two-way", "three-way"])
@@ -332,14 +466,17 @@ def output(done):
 def test_real_runs_cover_every_test_exactly_once(project, extra, count):
     if extra:
         pytest.importorskip("xdist")
+    workers = WORKERS if extra else 0
     done, plain = run(project, "plain", *extra)
     assert done.returncode == 0, output(done)
     assert sorted(plain) == sorted(EVERYTHING)  # no plugin: nothing is removed
+    check_isolation(project, "plain", plain, False, workers)
     owned = []
     for index in range(1, count + 1):
         done, ran = run(project, f"shard{index}", *shard_args(index, count), *extra)
         assert done.returncode == 0, output(done)
         assert ran, index
+        check_isolation(project, f"shard{index}", ran, True, workers)
         # the same answer in another process (a different PYTHONHASHSEED) and on every worker
         assert all(ci_shard.shard_of(n, count) == index for n in ran), index
         assert len(ran) == len(set(ran)), index  # no test ran twice in one shard
@@ -363,25 +500,31 @@ def test_the_options_exist_only_when_the_plugin_is_loaded(project):
     assert "ci-shard-index" in output(done)
 
 
-def test_the_plugin_loads_by_module_path_from_the_repository_root_without_pythonpath():
-    # `tools` has no __init__.py, so from the repository root it is a namespace package.
+def test_the_plugin_directory_holds_only_the_plugin_and_nothing_else_importable():
+    names = sorted(path.name for path in PLUGIN_DIR.iterdir() if path.name != "__pycache__")
+    assert names == [PLUGIN_FILE.name]  # no __init__.py, no second module, no data to import
+    assert PLUGIN_FILE.stem == PLUGIN
     assert not (TOOLS / "__init__.py").exists()
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "PYTHONPATH"))}
+    assert not (TOOLS / "ci_shard.py").exists()  # the plugin was moved, not copied
+
+
+def test_the_plugin_loads_from_its_directory_and_prints_its_help_without_pythonpath():
+    env = clean_environment()
     assert "PYTHONPATH" not in env
     # The plugin fails closed without its parameters, even for --help, so supply valid ones.
-    command = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider"]
-    command += [*shard_args(1, 2), "--help"]
+    command = [launcher(), "-p", "no:cacheprovider", *shard_args(1, 2), "--help"]
     done = subprocess.run(command, cwd=REPO, env=env, capture_output=True, text=True, timeout=300)
     assert done.returncode == 0, output(done)
     assert "--ci-shard-index" in done.stdout and "--ci-shard-count" in done.stdout
+    assert f"CI sharding (loaded only with -p {PLUGIN})" in done.stdout
 
 
 def test_a_missing_invalid_or_empty_configuration_fails_the_run(project):
     used = {ci_shard.shard_of(n, 64) for n in EVERYTHING}
     empty = next(i for i in range(1, 65) if i not in used)
     cases = {
-        "no_options": ["-p", PLUGIN],
-        "no_count": ["-p", PLUGIN, "--ci-shard-index=1"],
+        "no_options": LOAD,
+        "no_count": [*LOAD, "--ci-shard-index=1"],
         "index_zero": shard_args(0, 4),
         "index_above_count": shard_args(5, 4),
         "not_a_number": shard_args("a", 4),
@@ -513,16 +656,63 @@ def test_the_environment_check_stays_offline_and_never_imports_the_sdk():
     assert script.count("os.environ") == 1  # the one variable the step's env block sets
 
 
-def run_probe(monkeypatch, capsys, expected, actual, found, canonical):
+SAMPLED_MODULES = ("importlib.util", "os", "sys", "jev_cookbook.synthetic_images", *SDK_MODULES)
+
+
+def process_state():
+    """What a leaked stand-in would change. Named modules are sampled, never all of sys.modules,
+    since other threads may add modules while a test runs. The lookup function is read from the
+    real ``importlib.util`` entry in ``sys.modules``, never through this module's own ``importlib``
+    name, so a facade bound to that name cannot hide or fake the interpreter's real function."""
+    return {
+        "version": sys.version_info,
+        "find_spec": sys.modules["importlib.util"].find_spec,
+        "import": builtins.__import__,
+        "environment": os.environ.get("EXPECTED_PYTHON"),
+        "modules": {name: sys.modules.get(name) for name in SAMPLED_MODULES},
+    }
+
+
+def changes_since(before):
+    """The names in ``process_state`` that differ from ``before``, by identity or value."""
+    now = process_state()
+    changed = [k for k in ("version", "find_spec", "import") if now[k] is not before[k]]
+    if now["environment"] != before["environment"]:
+        changed.append("environment")
+    changed += [f"module {n}" for n, m in now["modules"].items() if m is not before["modules"][n]]
+    return changed
+
+
+def unsupported_matrix_version():
+    """A version no supported run uses, different from the inherited EXPECTED_PYTHON by design."""
+    inherited = os.environ.get("EXPECTED_PYTHON")
+    for minor in (9, 8, 7):  # at most two are excluded below, so one always remains
+        if f"3.{minor}" != inherited and (3, minor) != tuple(sys.version_info[:2]):
+            return f"3.{minor}", (3, minor, 18)
+    raise AssertionError("unreachable")
+
+
+def run_probe(capsys, expected, actual, found, canonical, trace=None):
     """Run the workflow's environment check offline with everything it reads under control.
+
+    The script runs under ``exec`` with its own builtins, whose ``__import__`` is a hook that
+    answers exactly the script's four imports with stand-ins (``sys``, ``os``, ``importlib.util``
+    and ``jev_cookbook.synthetic_images``) and refuses any other import. Nothing process-wide is
+    patched, so ``sys``, ``os.environ``, ``importlib`` and ``sys.modules`` stay real, and the real
+    interpreter keeps its own version.
 
     ``found`` maps each SDK module to True, False or an exception its lookup raises. ``canonical``
     is what ``bytes_are_canonical`` returns, an exception it raises, or ``MISSING`` for a module that
-    cannot be imported. Returns the exit status, the printed text and the calls to the encoder."""
+    cannot be imported. Returns the exit status, the printed text and the calls to the encoder. A
+    ``trace`` list receives each import the script made and what the real process looked like at
+    each lookup."""
+    trace = [] if trace is None else trace
     calls = []
 
     def find_spec(name):
         state = found[name]
+        # no real lookup of the SDK here: a loaded stub with __spec__ = None can raise ValueError
+        trace.append({"lookup": name, "changed": changes_since(before)})
         if isinstance(state, Exception):
             raise state
         return object() if state else None
@@ -533,26 +723,38 @@ def run_probe(monkeypatch, capsys, expected, actual, found, canonical):
             raise canonical
         return canonical
 
-    if expected is None:
-        monkeypatch.delenv("EXPECTED_PYTHON", raising=False)
-    else:
-        monkeypatch.setenv("EXPECTED_PYTHON", expected)
-    stand_in = SimpleNamespace(bytes_are_canonical=bytes_are_canonical)
-    if canonical is MISSING:
-        stand_in = None  # an entry of None makes the import itself fail
-    monkeypatch.setitem(sys.modules, "jev_cookbook.synthetic_images", stand_in)
-    for name in SDK_MODULES:
-        monkeypatch.setitem(sys.modules, name, None)  # importing either one would raise
+    def stop(code=None):
+        raise SystemExit(code)
+
+    environ = {} if expected is None else {"EXPECTED_PYTHON": expected}
+    stand_ins = {
+        "importlib.util": SimpleNamespace(util=SimpleNamespace(find_spec=find_spec)),
+        "os": SimpleNamespace(environ=environ),
+        "sys": SimpleNamespace(version_info=actual, exit=stop),
+        "jev_cookbook.synthetic_images": SimpleNamespace(bytes_are_canonical=bytes_are_canonical),
+    }
+
+    def hook(name, globals=None, locals=None, fromlist=(), level=0):
+        trace.append({"import": name, "fromlist": tuple(fromlist or ())})
+        if level == 0 and name in ("importlib.util", "os", "sys") and not fromlist:
+            return stand_ins[name]
+        if name == "jev_cookbook.synthetic_images" and tuple(fromlist or ()) == (
+            "bytes_are_canonical",
+        ):
+            if canonical is MISSING:
+                raise ModuleNotFoundError(f"No module named {name!r}")
+            return stand_ins[name]
+        raise ImportError(f"the environment check imported {name!r}, which has no stand-in")
+
+    namespace = {"__name__": "probe", "__builtins__": {**vars(builtins), "__import__": hook}}
     program = compile(probe_script(), "<environment check>", "exec")
-    real_version, real_find_spec = sys.version_info, importlib.util.find_spec
     status = 0
-    sys.version_info, importlib.util.find_spec = actual, find_spec  # only while the script runs
+    before = process_state()  # the real identities and values, taken before the script runs
     try:
-        exec(program, {"__name__": "probe"})
-    except SystemExit as stop:
-        status = stop.code
-    finally:
-        sys.version_info, importlib.util.find_spec = real_version, real_find_spec
+        exec(program, namespace)
+    except SystemExit as exit_:
+        status = exit_.code
+    trace.append({"finished": True, "changed": changes_since(before)})
     return status, capsys.readouterr().out, calls
 
 
@@ -575,19 +777,103 @@ UNKNOWN_BESIDE_PRESENT = {"typesafe_sdk": True, "httpx2": ImportError("broken")}
     ids=["floor", "newest-with-another-encoder", "newest-with-the-canonical-encoder"],
 )
 def test_the_environment_check_passes_a_matching_environment(
-    monkeypatch, capsys, expected, actual, found, canonical
+    capsys, expected, actual, found, canonical
 ):
-    status, out, _ = run_probe(monkeypatch, capsys, expected, actual, found, canonical)
+    status, out, _ = run_probe(capsys, expected, actual, found, canonical)
     assert status == 0, out
     assert "FAIL" not in out
     assert out.rstrip().endswith("The environment matches the matrix")
 
 
-def test_the_encoder_is_asked_about_on_the_floor_only(monkeypatch, capsys):
-    _, _, calls = run_probe(monkeypatch, capsys, "3.14", (3, 14, 1), BOTH, False)
+def test_the_encoder_is_asked_about_on_the_floor_only(capsys):
+    _, _, calls = run_probe(capsys, "3.14", (3, 14, 1), BOTH, False)
     assert calls == []
-    _, _, calls = run_probe(monkeypatch, capsys, "3.10", (3, 10, 19), NEITHER, True)
+    _, _, calls = run_probe(capsys, "3.10", (3, 10, 19), NEITHER, True)
     assert calls == [1]
+
+
+def test_the_environment_check_imports_only_what_it_has_stand_ins_for(capsys):
+    trace = []
+    run_probe(capsys, "3.10", (3, 10, 19), NEITHER, True, trace)
+    imports = [(step["import"], step["fromlist"]) for step in trace if "import" in step]
+    assert imports == [
+        ("importlib.util", ()),
+        ("os", ()),
+        ("sys", ()),
+        ("jev_cookbook.synthetic_images", ("bytes_are_canonical",)),
+    ]
+    trace.clear()
+    run_probe(capsys, "3.14", (3, 14, 1), BOTH, False, trace)
+    assert [step["import"] for step in trace if "import" in step] == ["importlib.util", "os", "sys"]
+
+
+def test_the_stand_ins_never_leave_the_script_and_no_real_sdk_lookup_happens(capsys, monkeypatch):
+    real_find_spec = importlib.util.find_spec
+    looked_up = []
+
+    def spy(name, *args, **kwargs):
+        looked_up.append(name)
+        return real_find_spec(name, *args, **kwargs)
+
+    # A facade bound to this test module's own ``importlib`` name only. The real ``importlib`` and
+    # ``importlib.util`` modules are never touched, so only a lookup made through this module's
+    # name (by the helper) is seen, and ``process_state`` still samples the real function.
+    facade = SimpleNamespace(util=SimpleNamespace(find_spec=spy))
+    monkeypatch.setitem(globals(), "importlib", facade)
+    before = process_state()
+    assert before["find_spec"] is real_find_spec  # the real function, not the facade's spy
+    assert importlib.util.find_spec is spy  # the facade is what this module's name resolves to
+    version, actual = unsupported_matrix_version()
+    assert version != os.environ.get("EXPECTED_PYTHON")  # so a leaked environ would show
+    assert actual[:2] != tuple(sys.version_info[:2])  # and so would a leaked version
+    trace = []
+    status, out, _ = run_probe(capsys, version, actual, BOTH, True, trace)
+    assert status == 1  # the script ran, and judged the stand-in version, not the real one
+    assert f"Interpreter {actual[0]}.{actual[1]}.{actual[2]}, the matrix expects {version!r}" in out
+    lookups = [step for step in trace if "lookup" in step]
+    assert [step["lookup"] for step in lookups] == list(SDK_MODULES)
+    # while the script ran and after it, the real version, lookup, import hook, environment and the
+    # sampled module entries were the pre-call ones
+    assert [step["changed"] for step in trace if "changed" in step] == [[]] * (len(lookups) + 1)
+    assert looked_up == []  # the script's lookups went to the stand-in, never to the real one
+    assert changes_since(before) == []
+
+
+def test_the_isolation_check_notices_each_kind_of_leak():
+    # Nothing process-wide is changed here. Each control is a synthetic earlier observation of the
+    # process, an independent snapshot with one value different. The real, unchanged state is then
+    # compared with it, so the check must name exactly that field as having changed.
+    other_environment = f"{os.environ.get('EXPECTED_PYTHON', '')}-other"
+
+    def with_modules(name):
+        def change(previous):
+            previous["modules"][name] = object()  # no real entry can be this very object
+
+        return change
+
+    def with_value(key, value):
+        def change(previous):
+            previous[key] = value
+
+        return change
+
+    controls = {
+        "version": with_value("version", (3, 9, 18)),
+        "find_spec": with_value("find_spec", lambda name: None),
+        "import": with_value("import", lambda *args, **kwargs: None),
+        "environment": with_value("environment", other_environment),
+        "module typesafe_sdk": with_modules("typesafe_sdk"),
+        "module httpx2": with_modules("httpx2"),
+        "module jev_cookbook.synthetic_images": with_modules("jev_cookbook.synthetic_images"),
+    }
+    real = process_state()
+    assert changes_since(real) == []  # the unchanged control
+    for expected, change in controls.items():
+        previous = process_state()  # a fresh snapshot, with its own copy of the module map
+        assert previous["modules"] is not real["modules"] and previous["modules"] is not sys.modules
+        change(previous)
+        assert changes_since(previous) == [expected], expected
+        assert changes_since(real) == [], expected  # the real process was never altered
 
 
 FAILURES = [
@@ -620,16 +906,16 @@ FAILURES = [
 
 @pytest.mark.parametrize("expected, actual, found, canonical, message", FAILURES)
 def test_the_environment_check_fails_closed_and_says_why(
-    monkeypatch, capsys, expected, actual, found, canonical, message
+    capsys, expected, actual, found, canonical, message
 ):
-    status, out, _ = run_probe(monkeypatch, capsys, expected, actual, found, canonical)
+    status, out, _ = run_probe(capsys, expected, actual, found, canonical)
     assert status == 1, out
     assert f"FAIL: {message}" in out
     assert "matches the matrix" not in out
 
 
-def test_the_environment_check_reports_every_problem_it_finds(monkeypatch, capsys):
-    status, out, _ = run_probe(monkeypatch, capsys, "3.10", (3, 14, 0), BOTH, False)
+def test_the_environment_check_reports_every_problem_it_finds(capsys):
+    status, out, _ = run_probe(capsys, "3.10", (3, 14, 0), BOTH, False)
     assert status == 1
     assert out.count("FAIL: ") == 3, out
     assert "the interpreter is 3.14" in out
@@ -641,32 +927,36 @@ def test_the_environment_check_reports_every_problem_it_finds(monkeypatch, capsy
 SHARDS = [1, 2]  # the two shards of each interpreter, and the count in the command
 PYTEST_STEP = (
     "      - name: pytest\n"
-    "        run: python -m pytest -n logical --maxprocesses=4 --dist=worksteal"
-    f" -p {PLUGIN} --ci-shard-index=${{{{ matrix.shard }}}} --ci-shard-count={len(SHARDS)}\n"
+    "        run: pytest -n logical --maxprocesses=4 --dist=worksteal"
+    f" -o pythonpath={PLUGIN_PATH} -p {PLUGIN}"
+    f" --ci-shard-index=${{{{ matrix.shard }}}} --ci-shard-count={len(SHARDS)}\n"
 )
 
 
 def test_every_shard_runs_the_pytest_command_with_its_own_index_and_the_matrix_count():
     block = jobs()["test"]
-    assert block.count("run: python -m pytest") == 1
+    assert block.count("run: pytest") == 1  # the bare console launcher, once
     assert block.count("pytest -") == 1
     assert PYTEST_STEP in block
     assert block.rstrip("\n").endswith(PYTEST_STEP.rstrip("\n"))  # the last step of the job
     assert matrix_list(block, "shard") == SHARDS
     assert re.findall(r"--ci-shard-count=(\S+)", block) == ["2"]  # one count, the matrix's size
     assert block.count("ci-shard-count") == 1
-    assert block.count("--maxprocesses=4") == 1 and block.count("--dist=worksteal") == 1
-    for stale in ("-n auto", "-p ci_shard", "run: pytest"):
+    assert block.count("-n logical") == 1 and block.count("--maxprocesses=4") == 1
+    assert block.count("--dist=worksteal") == 1
+    for stale in ("-n auto", "-p ci_shard", "tools.ci_shard", "python -m pytest", "-m pytest"):
         assert stale not in block, stale
 
 
-def test_the_pytest_step_has_no_environment_and_the_workflow_never_sets_pythonpath():
-    # With no env block, nothing in this step can put `tools` on the path of the test processes
-    # or of their subprocesses; the plugin is found as `tools.ci_shard` from the root alone.
+def test_the_pytest_step_exposes_only_the_plugin_directory_and_never_sets_pythonpath():
+    # With no env block, nothing in this step can put the root or `tools` on the path of the test
+    # processes or of their subprocesses. The one path option names the dedicated plugin directory.
     block = jobs()["test"]
     step = block.split("      - name: pytest\n", 1)[1]
-    assert step.startswith("        run: python -m pytest ")
+    assert step.startswith("        run: pytest ")
     assert "env:" not in step and "PYTHONPATH" not in step
+    assert re.findall(r"\bpythonpath=(\S+)", step) == [PLUGIN_PATH]
+    assert re.findall(r"\bpythonpath\b", step) == ["pythonpath"]  # no second path option
     assert "PYTHONPATH" not in code(CI)
     assert "working-directory" not in code(CI)  # so the step runs from the repository root
 
@@ -752,6 +1042,12 @@ def wiring_problems(text):
         problems.append("the count in the command is not the size of the shard list")
     if PYTEST_STEP not in block:
         problems.append("the pytest command")
+    if "-m pytest" in block:
+        problems.append("the module launcher, which puts the working directory on sys.path")
+    if re.findall(r"\bpythonpath=(\S+)", block) != [PLUGIN_PATH]:
+        problems.append("the import path is not exactly the plugin directory")
+    if "PYTHONPATH" in block:
+        problems.append("PYTHONPATH in the shard job")
     if "--ci-shard-index=${{ matrix.shard }}" not in block:
         problems.append("the index is not the matrix shard")
     if versions != ["3.10", "3.14"]:
@@ -784,10 +1080,25 @@ WIRING_MUTATIONS = {
     "a shard the matrix lacks": ("--ci-shard-count=2", "--ci-shard-count=3"),
     "a count of one": ("--ci-shard-count=2", "--ci-shard-count=1"),
     "a fixed index": ("--ci-shard-index=${{ matrix.shard }}", "--ci-shard-index=1"),
-    "a mismatched plugin": (
-        "--dist=worksteal -p tools.ci_shard",
-        "--dist=worksteal -p ci_shard",
+    "a mismatched plugin": ("-p cookbook_ci_shard", "-p ci_shard"),
+    "the module launcher": ("run: pytest -n logical", "run: python -m pytest -n logical"),
+    "the root on the import path": ("-o pythonpath=tools/pytest_plugins", "-o pythonpath=."),
+    "tools on the import path": ("-o pythonpath=tools/pytest_plugins", "-o pythonpath=tools"),
+    "a second import path": (
+        "-o pythonpath=tools/pytest_plugins",
+        "-o pythonpath=tools/pytest_plugins -o pythonpath=tools",
     ),
+    "the old module path": (
+        "-o pythonpath=tools/pytest_plugins -p cookbook_ci_shard",
+        "-p tools.ci_shard",
+    ),
+    "a PYTHONPATH variable": (
+        "      - name: pytest\n",
+        "      - name: pytest\n        env:\n          PYTHONPATH: tools\n",
+    ),
+    "uncapped workers": ("--maxprocesses=4 ", ""),
+    "physical-core workers": ("-n logical", "-n auto"),
+    "another distribution": ("--dist=worksteal", "--dist=load"),
     "a renamed shard": (
         "name: Tests shard ${{ matrix.shard }}",
         "name: Tests part ${{ matrix.shard }}",
@@ -845,17 +1156,24 @@ def test_the_development_docs_explain_the_shards():
         "The matrix and the count in the command change together",
         "both 3.10 shards keep the floor coverage",
         "An incompatible encoder on 3.10 therefore fails both 3.10 shards",
-        "regular package named `tools` installed in the environment would take precedence",
         "`1 + value * count // 2**64`",
         "first eight bytes of the node ID's SHA-256 read as an unsigned integer",
-        "python -m pytest -p tools.ci_shard --ci-shard-index=1 --ci-shard-count=2",
+        "pytest -o pythonpath=tools/pytest_plugins -p cookbook_ci_shard --ci-shard-index=1 "
+        "--ci-shard-count=2",
         "`tests-complete`",
         "`Tests (py3.10)` and `Tests (py3.14)`",
-        "`tools/ci_shard.py`",
-        "`python -m pytest -n logical --maxprocesses=4 --dist=worksteal`",
+        "`tools/pytest_plugins/cookbook_ci_shard.py`",
+        "`pytest -n logical --maxprocesses=4 --dist=worksteal`",
         "up to four logical CPU workers, and the actual count may vary",
-        "namespace package there, so the module path `tools.ci_shard` needs no `PYTHONPATH`",
-        "`-p tools.ci_shard` is given",
+        "sits alone in `tools/pytest_plugins/`, a directory with no `__init__.py` and no other module",
+        "adds only that directory to the import path with `-o pythonpath=tools/pytest_plugins`",
+        "loads the plugin from it with `-p cookbook_ci_shard`",
+        "plain `pytest` launcher, which does not put the repository root or `tools` on `sys.path`",
+        "Neither the controller nor the pytest-xdist workers can import a root-level module",
+        "The command sets no `PYTHONPATH`, and it writes nothing to the Python installation",
+        "`-p cookbook_ci_shard` is given",
+        "real runs of the active interpreter's `pytest` launcher",
+        "canary modules",
         "one `pip install --no-compile` command",
         "defer bytecode compilation at install time",
         "Python still writes bytecode in the normal way when it imports a module",
@@ -873,14 +1191,23 @@ def test_the_development_docs_explain_the_shards():
         *("three shards", "a count of 3", "--ci-shard-count=3", "shard 3", "One of three"),
         *("no measured hosted result", "Job time", "speedup"),
         *("PYTHONPATH=tools", "-p ci_shard", "-n auto"),
+        *("tools.ci_shard", "python -m pytest", "namespace package", "regular package named"),
+        "tools/ci_shard.py",
     ):
         assert stale not in flat, stale
 
 
-def test_the_shard_module_example_uses_two_shards_and_names_the_namespace_risk():
-    example = (TOOLS / "ci_shard.py").read_text(encoding="utf-8").split('"""', 2)[1]
-    assert "python -m pytest -p tools.ci_shard --ci-shard-index=2 --ci-shard-count=2" in example
-    assert "--ci-shard-count=3" not in example and "--ci-shard-count=4" not in example
-    assert "``1 + value * count // 2**64``" in example
-    assert "regular top-level package named ``tools``" in " ".join(example.split())
-    assert "PYTHONPATH=" not in example and "-p ci_shard" not in example
+def test_the_shard_module_example_uses_two_shards_and_explains_the_isolated_path():
+    example = PLUGIN_FILE.read_text(encoding="utf-8").split('"""', 2)[1]
+    flat = " ".join(example.split())
+    command = "pytest -o pythonpath=tools/pytest_plugins -p cookbook_ci_shard"
+    assert f"{command} --ci-shard-index=2 --ci-shard-count=2" in flat
+    assert "--ci-shard-count=3" not in flat and "--ci-shard-count=4" not in flat
+    assert "``1 + value * count // 2**64``" in flat
+    assert "only module in its directory, which has no ``__init__.py``" in flat
+    assert "does not put the repository root or ``tools`` on ``sys.path``" in flat
+    assert "pytest-xdist workers or in test subprocesses" in flat
+    assert "No ``PYTHONPATH`` is set, and nothing is installed or registered globally" in flat
+    assert "``-p cookbook_ci_shard`` is given, so a plain ``pytest`` is unchanged" in flat
+    for stale in ("python -m pytest", "tools.ci_shard", "namespace", "PYTHONPATH=", "-p ci_shard"):
+        assert stale not in flat, stale

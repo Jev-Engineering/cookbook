@@ -1,13 +1,15 @@
 """Opt-in pytest plugin that runs one deterministic shard of the selected tests (#816).
 
-CI loads it by module path from the repository root, where ``tools`` is a namespace package, so
-no ``PYTHONPATH`` is needed and no subprocess inherits ``tools`` as a source of top-level modules::
+This file is the only module in its directory, which has no ``__init__.py``. CI runs the plain
+``pytest`` launcher from the repository root and adds just this directory to the import path::
 
-    python -m pytest -p tools.ci_shard --ci-shard-index=2 --ci-shard-count=2
+    pytest -o pythonpath=tools/pytest_plugins -p cookbook_ci_shard --ci-shard-index=2 --ci-shard-count=2
 
-Nothing is registered unless ``-p tools.ci_shard`` is given, so a plain ``pytest`` is unchanged.
-A regular top-level package named ``tools`` installed by a dependency would take precedence over
-the repository's namespace directory and the plugin would fail to import, which stops the run.
+The launcher does not put the repository root or ``tools`` on ``sys.path``, so no other module of
+the repository becomes importable by its bare name in the controller, in pytest-xdist workers or in
+test subprocesses. No ``PYTHONPATH`` is set, and nothing is installed or registered globally.
+
+Nothing is registered unless ``-p cookbook_ci_shard`` is given, so a plain ``pytest`` is unchanged.
 
 Each test belongs to exactly one shard, chosen from a SHA-256 of its node id. The first eight bytes
 of the digest are read as an unsigned integer ``value`` below 2**64, and the shard is
@@ -55,7 +57,7 @@ def parse_shard(index: object, count: object) -> tuple[int, int]:
     """The 1-based ``(index, count)`` from the option strings; ``ValueError`` if either is bad."""
     if index is None or count is None:
         raise ValueError(
-            f"{INDEX_OPTION} and {COUNT_OPTION} are both required with -p tools.ci_shard"
+            f"{INDEX_OPTION} and {COUNT_OPTION} are both required with -p cookbook_ci_shard"
         )
     shard = _positive_integer(INDEX_OPTION, index)
     total = _positive_integer(COUNT_OPTION, count)
@@ -94,7 +96,7 @@ def _shard(config: Any) -> tuple[int, int]:
 
 
 def pytest_addoption(parser: Any) -> None:
-    group = parser.getgroup("ci_shard", "CI sharding (loaded only with -p tools.ci_shard)")
+    group = parser.getgroup("ci_shard", "CI sharding (loaded only with -p cookbook_ci_shard)")
     group.addoption(INDEX_OPTION, dest="ci_shard_index", default=None, metavar="N")
     group.addoption(COUNT_OPTION, dest="ci_shard_count", default=None, metavar="M")
 

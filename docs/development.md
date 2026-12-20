@@ -157,7 +157,7 @@ when you target the test by node ID.
 
 Each `Tests` leg runs as two shards in parallel on `ubuntu-latest`. A shard installs what its leg
 installs, as described above, and runs
-`python -m pytest -n logical --maxprocesses=4 --dist=worksteal` with its own index and a count of 2.
+`pytest -n logical --maxprocesses=4 --dist=worksteal` with its own index and a count of 2.
 That starts up to four logical CPU workers, and the actual count may vary with the runner. The
 `test` job is a matrix of interpreter and shard, and each shard's check is named
 `Tests shard N (pyX.Y)`, with N from 1 to 2. The matrix and the count in the command change
@@ -184,10 +184,10 @@ both absent on 3.10, and it imports neither. It fails closed with a line for eac
 no job, install, permission, token or network use and does not change which tests pytest selects.
 `tests/test_ci_shard.py` runs the step's script offline with controlled lookups.
 
-`tools/ci_shard.py` is the pytest plugin that picks each shard's tests. It exists only when
-`-p tools.ci_shard` is given, so a plain `pytest` is unchanged. After `-k`, `-m` and `--deselect`
-have chosen the tests, it keeps those whose node ID hashes to the shard and reports the rest as
-deselected. The shard is `1 + value * count // 2**64`, where `value` is the first eight bytes of the
+`tools/pytest_plugins/cookbook_ci_shard.py` is the pytest plugin that picks each shard's tests. It
+exists only when `-p cookbook_ci_shard` is given, so a plain `pytest` is unchanged. After `-k`, `-m`
+and `--deselect` have chosen the tests, it keeps those whose node ID hashes to the shard and reports
+the rest as deselected. The shard is `1 + value * count // 2**64`, where `value` is the first eight bytes of the
 node ID's SHA-256 read as an unsigned integer. That cuts the range into equal-width parts using
 integers only. A test's shard depends only on its own node ID, so adding or removing tests moves no
 other test. The plugin partitions by test count and does not guarantee equal durations, so shard
@@ -205,19 +205,26 @@ interpreter that failed. The aggregate step is a small `shell: python` script th
 on every platform. It prints a summary line such as `Shards (py3.10): success` and fails on any
 result other than `success`, including `failure`, `cancelled`, `skipped` and an empty result.
 
-To run one shard locally, run this command from the repository root. The `tools` directory is a
-namespace package there, so the module path `tools.ci_shard` needs no `PYTHONPATH`. A regular
-package named `tools` installed in the environment would take precedence, and the plugin import
-would then fail and stop the run.
+The plugin sits alone in `tools/pytest_plugins/`, a directory with no `__init__.py` and no other
+module. The command adds only that directory to the import path with
+`-o pythonpath=tools/pytest_plugins` and loads the plugin from it with `-p cookbook_ci_shard`. It
+uses the plain `pytest` launcher, which does not put the repository root or `tools` on `sys.path`.
+Neither the controller nor the pytest-xdist workers can import a root-level module or another module
+of `tools` by its bare name. The command sets no `PYTHONPATH`, and it writes nothing to the Python
+installation or to the shipped package. The path is relative to the repository root.
+
+To run one shard locally, run this command from the repository root.
 
 ```bash
-python -m pytest -p tools.ci_shard --ci-shard-index=1 --ci-shard-count=2
+pytest -o pythonpath=tools/pytest_plugins -p cookbook_ci_shard --ci-shard-index=1 --ci-shard-count=2
 ```
 
 Add `--collect-only -q` to list a shard's tests. Running it for every index gives lists that do not
 overlap and together equal the plain `pytest --collect-only -q` list. `tests/test_ci_shard.py`
-checks that partition, the option errors, real pytest runs (serial, and with xdist when it is
-installed) and the workflow wiring. A shard's `live extra` summary line describes that shard only.
+checks that partition, the option errors, real runs of the active interpreter's `pytest` launcher
+(serial, and with xdist when it is installed) and the workflow wiring. Those runs use canary modules
+to show that the controller, the workers and a test's subprocess cannot import the project root or
+`tools`. A shard's `live extra` summary line describes that shard only.
 Without xdist its `deselected` figure also counts SDK-gated tests that belong to other shards.
 
 ### Wave close-out
