@@ -7,6 +7,7 @@ which checks that its bytes differ, so the cases also hold when the generator al
 at the level a test asks for.
 """
 
+import builtins
 import contextlib
 import hashlib
 import io
@@ -158,14 +159,95 @@ REFUSED = {
 }
 
 
+def _refuse_writing_opens(real):
+    """``real`` open function that raises before opening for a write-capable mode.
+
+    The file and mode are found the way ``open`` accepts them, positionally or by keyword.
+    """
+
+    def guarded(*args, **kwargs):
+        file = kwargs.get("file", args[0] if args else None)
+        mode = kwargs.get("mode", args[1] if len(args) > 1 else "r")
+        if set(mode) & set("wax+"):
+            raise AssertionError(f"unexpected write to {file}")
+        return real(*args, **kwargs)
+
+    return guarded
+
+
 @contextlib.contextmanager
 def no_writes(monkeypatch):
     def refuse(self, *args, **kwargs):
         raise AssertionError(f"unexpected write to {self}")
 
     with monkeypatch.context() as patch:
+        # Path.write_bytes always opens through Path.open, so it has its own trap too.
         patch.setattr(Path, "write_bytes", refuse)
+        # All three openers need the same guard. builtins.open and io.open are one function under
+        # two names, and patching one name leaves the other. Path.open does not look up io.open on
+        # every Python. Python 3.14 calls io.open, but 3.10 calls an accessor function that
+        # pathlib saved at import, so patching io.open never reaches it. Path.write_text opens
+        # through Path.open, so this covers it on both.
+        for owner in (builtins, io, Path):
+            patch.setattr(owner, "open", _refuse_writing_opens(owner.open))
         yield
+
+
+WRITE_MODES = ["w", "wb", "x", "a", "ab", "r+", "rb+", "w+", "a+"]
+
+
+@pytest.mark.parametrize("mode", WRITE_MODES)
+def test_no_writes_refuses_a_write_mode_before_opening(tmp_path, monkeypatch, mode):
+    kept, absent = tmp_path / "kept.bin", tmp_path / "absent.bin"
+    kept.write_bytes(b"kept")
+    with no_writes(monkeypatch):
+        # Looked up inside the patch. The unbound Path.open takes the path as its first argument.
+        for opener in (open, io.open, Path.open):
+            for path in (kept, absent):
+                for args, kwargs in (((mode,), {}), ((), {"mode": mode})):
+                    with pytest.raises(AssertionError, match="unexpected write"):
+                        opener(path, *args, **kwargs)
+    # Nothing was truncated, appended to or created, so each call failed before it opened.
+    assert kept.read_bytes() == b"kept"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["kept.bin"]
+
+
+@pytest.mark.parametrize("write", ["write_bytes", "write_text"])
+def test_no_writes_refuses_path_write_helpers(tmp_path, monkeypatch, write):
+    kept, absent = tmp_path / "kept.bin", tmp_path / "absent.bin"
+    kept.write_bytes(b"kept")
+    with no_writes(monkeypatch):
+        for path in (kept, absent):
+            with pytest.raises(AssertionError, match="unexpected write"):
+                getattr(path, write)(b"new" if write == "write_bytes" else "new")
+    assert kept.read_bytes() == b"kept"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["kept.bin"]
+
+
+def test_no_writes_allows_reads_and_restores_writing_afterwards(tmp_path, monkeypatch):
+    data, picture = tmp_path / "data.txt", tmp_path / "picture.png"
+    data.write_bytes(b"data")
+    picture.write_bytes(_save(Image.new("RGB", (2, 2), "white")))
+    with no_writes(monkeypatch):
+        for opener in (open, io.open, Path.open):
+            with opener(data, "rb") as handle:
+                assert handle.read() == b"data"
+            with opener(data, mode="r") as handle:
+                assert handle.read() == "data"
+            with opener(data) as handle:
+                assert handle.read() == "data"
+        for opener in (open, io.open):
+            with opener(file=data, mode="rb") as handle:
+                assert handle.read() == b"data"
+        assert data.read_bytes() == b"data" and data.read_text() == "data"
+        with Image.open(picture) as image:
+            assert image.size == (2, 2)
+    data.write_bytes(b"later")
+    for opener in (open, io.open, Path.open):
+        with opener(data, "ab") as handle:
+            handle.write(b"!")
+    data.write_text("text")
+    assert data.read_bytes() == b"text"
 
 
 def _canonical(monkeypatch, value):

@@ -83,6 +83,11 @@ def test_declared_manifest_reproduces_all_images_and_splits_use_distinct_images(
     for entry in manifest["assets"]:
         committed = (RECIPE / entry["path"]).read_bytes()
         assert hashlib.sha256(committed).hexdigest() == entry["sha256"]
+        # Read the format from the committed bytes. Pillow reports 16-bit RGB as mode "RGB" too,
+        # so the mode check below cannot tell it from 8-bit. IHDR holds the bit depth at byte 24
+        # and the colour type at byte 25, whichever encoder wrote the file.
+        assert committed[12:16] == b"IHDR"
+        assert (committed[24], committed[25]) == (8, 2)
         regenerated = module.draw_scene(**entry["parameters"])
         with Image.open(RECIPE / entry["path"]) as image:
             assert image.format == "PNG" and image.mode == "RGB"
