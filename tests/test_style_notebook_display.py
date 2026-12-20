@@ -1,7 +1,10 @@
 """A cell ending with a returned Figure renders a PNG in a plain ipykernel session."""
 
+import atexit
 import importlib.util
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -46,6 +49,24 @@ def kernel_name(tmp_path, monkeypatch):
     return "jevtest"
 
 
+_UNKNOWN = object()
+
+
+def _execute(client):
+    """Run ``client``. nbclient registers its exit-time cleanup before the kernel starts. When an
+    attempt fails after that cleanup already ran and cleared the client's manager, the hook can only
+    assert at interpreter exit, so it is dropped, for this client alone. A manager that is still
+    present, an unreadable manager or a missing hook leaves every registration as it is. The
+    original exception always propagates unchanged."""
+    try:
+        return client.execute()
+    except BaseException:
+        hook = getattr(client, "_cleanup_kernel", None)
+        if hook is not None and getattr(client, "km", _UNKNOWN) is None:
+            atexit.unregister(hook)
+        raise
+
+
 def _run(first_cell, second_cell, kernel_name, tmp_path):
     # Starting the kernel is retried (never a cell) by the executor's own helper, so this file has
     # the executor's budgets and cannot drift from them: under load a kernel can lose a TCP port
@@ -63,7 +84,7 @@ def _run(first_cell, second_cell, kernel_name, tmp_path):
             startup_timeout=executor.START_WAIT,
             resources={"metadata": {"path": str(tmp_path)}},
         )
-        client.execute()
+        _execute(client)
         return nb.cells[1].outputs
 
     return executor.retry_failed_starts(attempt, kernel_name)
@@ -97,6 +118,286 @@ def test_the_kernel_start_budgets_are_the_executors(message, kernel_name, tmp_pa
     monkeypatch.setattr(NotebookClient, "execute", fail_all_but_the_last)
     assert _run("1", "2", kernel_name, tmp_path) == []  # no kernel ran, so the cell has no output
     assert len(starts) == budget
+
+
+# --- a failed kernel start leaves no exit-time cleanup of its own behind ------------------------
+
+
+class _Client:
+    """A stand-in for a client whose attempt fails with ``error``, with the state given."""
+
+    def __init__(self, error, **state):
+        self.error = error
+        self.__dict__.update(state)
+
+    def execute(self):
+        raise self.error
+
+    def _cleanup_kernel(self):
+        raise AssertionError("never called: exit hooks are only recorded here")
+
+
+class _ClientWithoutHook:
+    def __init__(self, error, **state):
+        self.error = error
+        self.__dict__.update(state)
+
+    def execute(self):
+        raise self.error
+
+
+class _ExitHooks:
+    """The exit-time registrations of a test, kept apart from the real ones: ``live`` is what is
+    still registered, ``dropped`` is every hook ``atexit.unregister`` was asked to remove."""
+
+    def __init__(self):
+        self.live = []
+        self.dropped = []
+
+    def unregister(self, func):
+        self.dropped.append(func)
+        self.live[:] = [hook for hook in self.live if hook != func]
+
+
+@pytest.fixture
+def exit_hooks(monkeypatch):
+    hooks = _ExitHooks()
+    monkeypatch.setattr(atexit, "unregister", hooks.unregister)
+    return hooks
+
+
+def test_a_failed_client_with_a_cleared_manager_drops_only_its_own_exit_hook(exit_hooks):
+    error = RuntimeError("Kernel didn't respond to kernel_info")
+    other = _Client(RuntimeError("other"), km=executor.AsyncKernelManager())
+    failed = _Client(error, km=None)
+    exit_hooks.live = [other._cleanup_kernel, failed._cleanup_kernel]
+    with pytest.raises(RuntimeError) as raised:
+        _execute(failed)
+    assert raised.value is error
+    assert exit_hooks.dropped == [failed._cleanup_kernel]
+    assert exit_hooks.live == [other._cleanup_kernel]
+
+
+@pytest.mark.parametrize("state", ["live", "missing"])
+def test_a_failed_client_that_may_still_own_a_kernel_keeps_its_exit_hook(state, exit_hooks):
+    error = RuntimeError("Kernel didn't respond to kernel_info")
+    manager = {"km": executor.AsyncKernelManager()} if state == "live" else {}
+    failed = _Client(error, **manager)
+    exit_hooks.live = [failed._cleanup_kernel]
+    with pytest.raises(RuntimeError) as raised:
+        _execute(failed)
+    assert raised.value is error
+    assert exit_hooks.dropped == []
+    assert exit_hooks.live == [failed._cleanup_kernel]
+
+
+def test_a_missing_cleanup_hook_surfaces_the_original_exception(exit_hooks):
+    error = RuntimeError("Kernel died before replying to kernel_info")
+    bystander = _Client(RuntimeError("other"), km=None)
+    exit_hooks.live = [bystander._cleanup_kernel]
+    with pytest.raises(RuntimeError) as raised:
+        _execute(_ClientWithoutHook(error, km=None))
+    assert raised.value is error
+    assert exit_hooks.dropped == []
+    assert exit_hooks.live == [bystander._cleanup_kernel]
+
+
+def test_a_client_that_succeeds_drops_nothing(exit_hooks):
+    client = _Client(RuntimeError("unused"), km=None)
+    client.execute = lambda: "done"
+    assert _execute(client) == "done"
+    assert exit_hooks.dropped == []
+
+
+@pytest.mark.parametrize("message", sorted(executor.START_ATTEMPTS))
+def test_each_failed_attempt_drops_only_its_own_hook_and_the_budget_is_unchanged(
+    message, kernel_name, tmp_path, monkeypatch, exit_hooks
+):
+    budget = executor.START_ATTEMPTS[message]
+    failure = f"{message} to kernel_info"
+    other = NotebookClient(nbformat.v4.new_notebook())
+    exit_hooks.live = [other._cleanup_kernel]
+    clients, errors = [], []
+
+    def fail(self, *args, **kwargs):
+        clients.append(self)
+        exit_hooks.live.append(self._cleanup_kernel)  # registered before the start
+        self.km = None  # the failed start has cleaned up and cleared it
+        errors.append(RuntimeError(failure))
+        raise errors[-1]
+
+    monkeypatch.setattr(NotebookClient, "execute", fail)
+    expected = f"{budget} start attempts failed"
+    with pytest.raises(executor.KernelStartError, match=expected) as raised:
+        _run("1", "2", kernel_name, tmp_path)
+    assert len(clients) == budget
+    assert raised.value.__cause__ is errors[-1]
+    assert exit_hooks.dropped == [client._cleanup_kernel for client in clients]
+    assert exit_hooks.live == [other._cleanup_kernel]
+
+
+def test_attempts_whose_manager_may_be_live_keep_their_hooks_across_retries(
+    kernel_name, tmp_path, monkeypatch, exit_hooks
+):
+    message = "Kernel died before replying"
+    budget = executor.START_ATTEMPTS[message]
+    states = ["live", "cleared", "cleared"]
+    assert len(states) == budget - 1  # the last attempt of the budget succeeds
+    other = NotebookClient(nbformat.v4.new_notebook())
+    exit_hooks.live = [other._cleanup_kernel]
+    clients = []
+
+    def fail_then_succeed(self, *args, **kwargs):
+        if len(clients) == len(states):
+            clients.append(self)
+            return
+        clients.append(self)
+        exit_hooks.live.append(self._cleanup_kernel)
+        self.km = executor.AsyncKernelManager() if states[len(clients) - 1] == "live" else None
+        raise RuntimeError(f"{message} to kernel_info")
+
+    monkeypatch.setattr(NotebookClient, "execute", fail_then_succeed)
+    assert _run("1", "2", kernel_name, tmp_path) == []
+    assert len(clients) == budget
+    assert exit_hooks.dropped == [client._cleanup_kernel for client in clients[1:3]]
+    assert exit_hooks.live == [other._cleanup_kernel, clients[0]._cleanup_kernel]
+
+
+# A disposable interpreter runs the helper against a real kernel launch that is made to fail at
+# AsyncKernelClient.wait_for_ready, after nbclient has registered its exit hook and started the
+# kernel. The failures are the first ``failures`` readiness waits and nothing else, so the launches
+# are bounded by the executor's own budget. Every other wait is the real one. Registrations are
+# tracked through wrappers that delegate to the real ``atexit``. The child reports on stdout and
+# exits normally, so any exit-time error from a leftover hook lands on the stderr the parent reads.
+# A kernel is a child process that inherits that stderr, and the interrupt that ends a deliberately
+# failed start makes it print a KeyboardInterrupt traceback or a weakref diagnostic of its own. As
+# in tests/test_new_recipe.py (RUN_APART_FROM_ITS_KERNELS), the kernels therefore get a log file of
+# their own, so the parent's stderr is the probe interpreter's alone. The log is kept, read
+# leniently and shown when a check fails. It is not asserted on.
+PROBE = """
+import atexit
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import jupyter_client.provisioning.local_provisioner as provisioner
+from jupyter_client.asynchronous.client import AsyncKernelClient
+
+test_file, kernel_name, work, message, failures, kernel_log_path = sys.argv[1:7]
+kernel_log = open(kernel_log_path, "wb")
+launch = provisioner.launch_kernel
+
+
+def launch_with_a_stderr_of_its_own(cmd, **kwargs):
+    kwargs["stderr"] = kernel_log
+    return launch(cmd, **kwargs)
+
+
+provisioner.launch_kernel = launch_with_a_stderr_of_its_own
+spec = importlib.util.spec_from_file_location("display_tests_in_the_probe", test_file)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+tracked = []
+real_register, real_unregister = atexit.register, atexit.unregister
+
+
+def register(func, *args, **kwargs):
+    tracked.append(func)
+    return real_register(func, *args, **kwargs)
+
+
+def unregister(func):
+    tracked[:] = [hook for hook in tracked if hook != func]
+    return real_unregister(func)
+
+
+def clients_hooks():
+    return [h for h in tracked if isinstance(getattr(h, "__self__", None), module.NotebookClient)]
+
+
+atexit.register, atexit.unregister = register, unregister
+
+real_wait = AsyncKernelClient.wait_for_ready
+hooks_at_wait = []
+
+
+async def lose_the_first(self, *args, **kwargs):
+    hooks_at_wait.append(len(clients_hooks()))
+    if len(hooks_at_wait) <= int(failures):
+        raise RuntimeError(f"{message} to kernel_info")
+    return await real_wait(self, *args, **kwargs)
+
+
+AsyncKernelClient.wait_for_ready = lose_the_first
+
+report = {}
+try:
+    outputs = module._run("a=35", "print(a+7)", kernel_name, Path(work))
+    report["text"] = "".join(o.text for o in outputs if o.output_type == "stream")
+except module.executor.KernelStartError as error:
+    report["error"] = str(error)
+    report["cause"] = [type(error.__cause__).__name__, str(error.__cause__)]
+report["waits"] = len(hooks_at_wait)
+report["hooks_at_wait"] = hooks_at_wait
+report["hooks_left"] = len(clients_hooks())
+kernel_log.close()
+print(json.dumps(report))
+"""
+PROBE_SECONDS = 180
+
+
+@pytest.mark.parametrize("scenario", ["retry", "exhaust"])
+def test_a_failed_kernel_start_leaves_no_exit_time_error(scenario, kernel_name, tmp_path):
+    message = "Kernel didn't respond"
+    budget = executor.START_ATTEMPTS[message]
+    failures = 1 if scenario == "retry" else budget
+    assert budget > 1  # a single failure is followed by a retry
+    probe = tmp_path / "probe" / "probe.py"
+    probe.parent.mkdir()
+    probe.write_text(PROBE, encoding="utf-8")
+    work = tmp_path / "work"
+    work.mkdir()
+    kernel_log = tmp_path / "kernels.log"
+    done = subprocess.run(
+        [
+            sys.executable,
+            str(probe),
+            str(Path(__file__).resolve()),
+            kernel_name,
+            str(work),
+            message,
+            str(failures),
+            str(kernel_log),
+        ],
+        cwd=probe.parent,
+        env={**os.environ, "JUPYTER_PATH": str(tmp_path)},
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=PROBE_SECONDS,
+        check=False,
+    )
+    raw = kernel_log.read_bytes() if kernel_log.exists() else b""
+    kernels = raw.decode("utf-8", errors="replace")
+    detail = (done.returncode, done.stdout, done.stderr, "kernels' stderr:", kernels)
+    assert done.returncode == 0, detail
+    report = json.loads(done.stdout.strip().splitlines()[-1])
+    # Each readiness wait saw exactly one registered client hook, its own: the failure came after
+    # the registration, and an earlier failed client's hook was gone before the next attempt.
+    assert report["waits"] == (2 if scenario == "retry" else budget), detail
+    assert report["hooks_at_wait"] == [1] * report["waits"], detail
+    assert report["hooks_left"] == 0, detail
+    if scenario == "retry":
+        assert report["text"] == "42\n", detail
+    else:
+        assert report["cause"] == ["RuntimeError", f"{message} to kernel_info"], detail
+        assert f"{budget} start attempts failed" in report["error"], detail
+    for text in ("Exception ignored", "AssertionError", "Traceback", "atexit"):
+        assert text not in done.stderr, detail
+    retries = 1 if scenario == "retry" else budget - 1
+    assert done.stderr.count("starting a fresh one") == retries, detail
 
 
 def test_a_returned_figure_renders_a_png_after_apply_style(kernel_name, tmp_path):
