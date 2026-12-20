@@ -92,7 +92,7 @@ tests/test_executor_budget.py checks the fit (``windows_soak_fit_problem``),
 without one (``SUITE_JOBS``).
 This models one guard firing in a job, with the rest of the suite covered by the reserve. It
 does not guarantee that the job survives several guarded subprocesses hanging in the same run,
-since the three users share the kernel start path. The constant checks do not measure the
+since the four users share the kernel start path. The constant checks do not measure the
 current suite duration, so re-measure when the suite grows.
 
 This is a plain module (not a test file), loaded by path like the other helpers in tests/.
@@ -129,7 +129,7 @@ WINDOWS_SUITE_SECONDS = 3914
 # Every workflow job that runs the suite, by workflow file name, with the reserve that covers it.
 SUITE_JOBS = {"ci.yml": CI_TEST_JOB, "windows-soak.yml": WINDOWS_SOAK_JOB}
 
-# What the notebooks the three users run need for their cells, on top of the start-up.
+# What the notebooks the four users run need for their cells, on top of the start-up.
 NO_CELLS = 0  # tests/test_new_recipe.py: a dead kernel, a cell that loops for 3 seconds
 NETGUARD_CELLS = 30  # tests/test_notebook_ci_netguard.py: cells that try (and fail) the network
 TEMPLATE_CELLS = 45  # tests/test_notebook_ci_fresh.py: the whole template notebook (about 5)
@@ -279,4 +279,10 @@ def every_guard(executor) -> dict[str, int]:
         "tests/test_new_recipe.py": hang_guard(executor, NO_CELLS),
         "tests/test_notebook_ci_netguard.py": hang_guard(executor, NETGUARD_CELLS),
         "tests/test_notebook_ci_fresh.py": hang_guard(executor, TEMPLATE_CELLS),
+        # The template-sized guard also fits the two cells of this probe. Its interceptor fails the
+        # first start at once, so a successful retry spends at most (slow starts - 1) real waits of
+        # START_WAIT, (quick starts - 1) quick losses and two cells of at most 120 s each, which
+        # is 30 + 180 + 3 x 15 + 2 x 120 + 30 = 525 s under the figures above. A terminal quick
+        # failure or an injected exhaustion runs no cell and waits for no real start.
+        "tests/test_style_notebook_display.py": hang_guard(executor, TEMPLATE_CELLS),
     }
