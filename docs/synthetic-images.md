@@ -369,8 +369,11 @@ retained bytes in the single-image writers; a PNG must end with its complete ima
 A validation error or `RegenerationMismatch` leaves every destination unchanged. Each changed
 file is then installed by an atomic replacement, but the batch is **not a filesystem
 transaction**: an I/O failure, interruption or concurrent filesystem change during installation
-can leave an installed prefix. The prepared bytes are kept in memory only for this call. The
-image scaffold's generated `write_images` uses this helper (#506).
+can leave an installed prefix. The batch's list of prepared writes belongs to this call.
+Separately, the encoder can keep up to 64 validated generated PNGs per process. Each is at most
+1 MiB, excluding cache overhead. At capacity, adding a new entry evicts the oldest. The bytes can
+stay until eviction or process exit. `encode_png` validates the bytes it returns, a cache hit
+included. The image scaffold's generated `write_images` uses this helper (#506).
 
 `canvas.manifest_entry(recipe_dir, path, description)` returns the entry for
 [`assets-manifest.json`](fixtures.md#image-provenance-manifest): the hash, format and size read
