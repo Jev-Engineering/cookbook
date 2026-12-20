@@ -78,6 +78,7 @@ __all__ = [
     "png_pixels_equal",
     "reproduce",
     "save_frames",
+    "select_png_bytes",
     "text_scripts",
     "text_width",
     "write_asset",
@@ -2138,13 +2139,20 @@ def encode_png(image: Image.Image) -> bytes:
     buffer = io.BytesIO()
     image.save(buffer, "PNG", **_PNG_SAVE)
     data = buffer.getvalue()
+    _validate_png_bytes(data)
+    return data
+
+
+def _validate_png_bytes(data: bytes) -> None:
+    """The chunk, structure and size contract plus the API's image limits, on the exact bytes.
+
+    The limits are 280 to 1568 pixels a side and the area range. Checked on the bytes that would
+    be written, so a rejected image never reaches the disk. Raises ``ValueError``.
+    """
     _check_png(data)
-    # The API's size limits (280 to 1568 pixels a side, the area range): checked on the exact
-    # bytes that would be written, so a rejected image never reaches the disk.
     validate_image_asset(
         {"type": "image", "format": "png", "data_base64": base64.b64encode(data).decode("ascii")}
     )
-    return data
 
 
 def _pixels(data: bytes) -> tuple[tuple[int, int], bytes]:
@@ -2328,25 +2336,91 @@ def _prepare_write(image: Image.Image | Canvas, target: Path, overwrite: bool) -
         if existing == data:
             return existing, "unchanged"
         if not overwrite:
-            # Validate structure and bound inflation before decoding pixels for comparison.
-            try:
-                _check_png(existing)
-                validate_image_asset(
-                    {
-                        "type": "image",
-                        "format": "png",
-                        "data_base64": base64.b64encode(existing).decode("ascii"),
-                    }
-                )
-            except ValueError as exc:
-                raise RegenerationMismatch(
-                    f"{target.name}: the committed file cannot be read as an image under the "
-                    f"recipe PNG contract ({exc}); nothing written. Replace it deliberately "
-                    "with overwrite=True (and then rebuild the manifest hash and replay_keys)"
-                ) from exc
-            return existing, _compare(existing, data, target.name)
+            return existing, _compare_committed(existing, data, target.name)
         status = "rewritten"
     return data, status
+
+
+def _png_format(data: bytes) -> tuple[int, int]:
+    """``(bit depth, colour type)`` of PNG bytes that already passed :func:`_check_png`."""
+    # Signature (8), IHDR length and name (8), width and height (8), then depth and colour type.
+    depth, colour = struct.unpack(">BB", data[24:26])
+    return depth, colour
+
+
+def _rgb8_problem(data: bytes) -> str | None:
+    """Why validated PNG bytes are not 8-bit truecolour (depth 8, colour type 2), else ``None``."""
+    depth, colour = _png_format(data)
+    if (depth, colour) == (8, 2):
+        return None
+    return f"it has bit depth {depth} and colour type {colour}, not bit depth 8 and colour type 2"
+
+
+def _compare_committed(
+    existing: bytes, regenerated: bytes, label: str, *, rgb8: bool = False
+) -> str:
+    """:func:`_compare` after the committed bytes pass the recipe PNG contract.
+
+    Validates structure and bounds inflation before any pixel is decoded. With ``rgb8`` the
+    committed bytes must also be an 8-bit RGB PNG, so a format that only converts to the same
+    RGB pixels (RGBA, 16-bit) is refused. Raises :class:`RegenerationMismatch` for a committed
+    file that fails the contract, that format rule or the comparison.
+    """
+    try:
+        _validate_png_bytes(existing)
+    except ValueError as exc:
+        raise RegenerationMismatch(
+            f"{label}: the committed file cannot be read as an image under the "
+            f"recipe PNG contract ({exc}); nothing written. Replace it deliberately "
+            "with overwrite=True (and then rebuild the manifest hash and replay_keys)"
+        ) from exc
+    problem = _rgb8_problem(existing) if rgb8 else None
+    if problem:
+        raise RegenerationMismatch(
+            f"{label}: the committed file is not an 8-bit RGB PNG ({problem}); nothing written. "
+            "Replace it deliberately with overwrite=True (and then rebuild the manifest hash "
+            "and replay_keys)"
+        )
+    return _compare(existing, regenerated, label)
+
+
+def select_png_bytes(
+    regenerated: bytes,
+    existing: bytes | None = None,
+    *,
+    overwrite: bool = False,
+    label: str = "image",
+) -> bytes:
+    """The PNG bytes to keep for an already-encoded picture, under the byte policy. Writes nothing.
+
+    For a recipe that serialises its own PNGs and cannot use :func:`write_asset`. The policy and
+    checks are those of :func:`write_asset`, with one narrowing: both the regenerated and the
+    retained bytes must be 8-bit RGB PNGs (IHDR bit depth 8, colour type 2), read from the
+    bytes. Another format can decode to the same RGB pixels (an RGBA file with alpha zero, a
+    16-bit file whose low bytes differ), so it is never kept on pixel equality. The public
+    functions above keep accepting every format of the shared contract.
+
+    * ``regenerated`` must pass the recipe PNG contract (:func:`_check_png` and
+      ``vision.validate_image_asset``) and be 8-bit RGB, else ``ValueError``;
+    * no ``existing`` bytes, or ``overwrite=True``: ``regenerated`` is returned;
+    * equal bytes: ``existing`` is returned;
+    * different bytes with the same decoded pixels, where :func:`bytes_are_canonical` is false:
+      ``existing`` is returned, after it passes the same contract and is 8-bit RGB too;
+    * anything else raises :class:`RegenerationMismatch` (a ``ValueError``): different pixels,
+      the same pixels where the bytes are canonical, or a committed file that fails the contract,
+      is not 8-bit RGB or cannot be decoded.
+
+    Compare the result with ``existing`` to learn whether a write is needed.
+    """
+    _validate_png_bytes(regenerated)
+    problem = _rgb8_problem(regenerated)
+    if problem:
+        raise ValueError(f"{label}: the regenerated PNG is not an 8-bit RGB PNG ({problem})")
+    if existing is None or overwrite:
+        return regenerated
+    if existing != regenerated:
+        _compare_committed(existing, regenerated, label, rgb8=True)
+    return existing
 
 
 def _write_prepared(target: Path, data: bytes, status: str) -> str:

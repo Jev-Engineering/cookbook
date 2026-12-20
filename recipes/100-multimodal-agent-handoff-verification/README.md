@@ -33,10 +33,26 @@ a missing request fails clearly.
 `build_fixtures.py` draws every PNG of an invented export panel and records its hash, parameters,
 licence and synthetic-content attestations in `assets-manifest.json`
 ([docs/fixtures.md](../../docs/fixtures.md#image-provenance-manifest)). Fixture paths use the
-shared root-constrained loader. Existing screenshots must regenerate to the same bytes; accepting
-a changed screenshot requires `--overwrite-assets`. Recorded, malformed or unknown response
-evidence is preserved unless `--force` is explicit, and raw response objects are checked before
-typed coercion.
+shared root-constrained loader. By default, an existing
+screenshot must regenerate to the same bytes
+([byte stability](../../docs/synthetic-images.md#byte-stability-and-regeneration)). The one
+exception applies when a noncanonical PNG encoder writes different bytes for the same picture.
+The generator sorts each screenshot as follows.
+
+- **Kept.** The committed PNG passes the shared PNG checks, is an 8-bit RGB PNG
+  (bit depth 8 and colour type 2 in its IHDR) and decodes to the same size and RGB pixels. The
+  file stays untouched, and the manifest and replay keys hash its bytes.
+- **Created.** The screenshot is missing.
+- **Refused before anything is written.** Any other difference. That includes a file that fails
+  the shared checks and a valid file of another format, such as RGBA with alpha zero or 16-bit
+  RGB, even when it converts to the same RGB bytes.
+
+The shared PNG checks allow only IHDR, IDAT and IEND chunks, one complete image stream and no
+trailing bytes. They also require each side to be 280 to 1568 pixels, an area of 78,400 to
+2,458,624 pixels and a file of at most 1 MiB. The drawn picture must pass them and be 8-bit RGB
+too. Accepting a refused file requires `--overwrite-assets`. Recorded, malformed or unknown
+response evidence is preserved unless `--force` is explicit, and raw response objects are checked
+before typed coercion.
 
 ## Composition and evaluation
 
