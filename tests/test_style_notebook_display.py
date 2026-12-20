@@ -15,16 +15,31 @@ from nbclient import NotebookClient
 
 from jev_cookbook import style
 
+REPO = Path(__file__).resolve().parent.parent
 
-def _load_executor():
-    path = Path(__file__).resolve().parent.parent / "tools" / "execute_notebook.py"
-    spec = importlib.util.spec_from_file_location("execute_notebook_for_display_test", path)
+
+def _load_by_path(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
+def _load_executor():
+    tool = REPO / "tools" / "execute_notebook.py"
+    return _load_by_path("execute_notebook_for_display_test", tool)
+
+
 executor = _load_executor()
+
+# How long the probe subprocess below may run before it is a hang: the guard registered for this
+# file in tests/executor_budget.py (the template-sized one), loaded by path like the other users.
+_BUDGET = _load_by_path(
+    "executor_budget_for_display", Path(__file__).with_name("executor_budget.py")
+)
+EXECUTE_TIMEOUT = _BUDGET.hang_guard(executor, _BUDGET.TEMPLATE_CELLS)
+CELL_TIMEOUT = 120  # seconds one cell may run, as given to NotebookClient in _run
+THIS_FILE = Path(__file__).resolve().relative_to(REPO).as_posix()
 
 SETUP = "from jev_cookbook.style import apply_style, plot_answer_probabilities\napply_style()"
 WITHOUT_SETUP = "from jev_cookbook.style import plot_answer_probabilities"
@@ -52,6 +67,19 @@ def kernel_name(tmp_path, monkeypatch):
 _UNKNOWN = object()
 
 
+def _hook_of_a_cleared_client(client):
+    """The exit hook of ``client`` if its manager has been cleared, otherwise None. Only these two
+    optional lookups are guarded: a missing or unreadable attribute (a descriptor that raises)
+    reads as "not cleared", so the hook stays armed."""
+    try:
+        hook = getattr(client, "_cleanup_kernel", None)
+        if hook is not None and getattr(client, "km", _UNKNOWN) is None:
+            return hook
+    except Exception:
+        pass
+    return None
+
+
 def _execute(client):
     """Run ``client``. nbclient registers its exit-time cleanup before the kernel starts. When an
     attempt fails after that cleanup already ran and cleared the client's manager, the hook can only
@@ -61,8 +89,8 @@ def _execute(client):
     try:
         return client.execute()
     except BaseException:
-        hook = getattr(client, "_cleanup_kernel", None)
-        if hook is not None and getattr(client, "km", _UNKNOWN) is None:
+        hook = _hook_of_a_cleared_client(client)
+        if hook is not None:
             atexit.unregister(hook)
         raise
 
@@ -80,7 +108,7 @@ def _run(first_cell, second_cell, kernel_name, tmp_path):
         client = NotebookClient(
             nb,
             kernel_name=kernel_name,
-            timeout=120,
+            timeout=CELL_TIMEOUT,
             startup_timeout=executor.START_WAIT,
             resources={"metadata": {"path": str(tmp_path)}},
         )
@@ -202,6 +230,34 @@ def test_a_missing_cleanup_hook_surfaces_the_original_exception(exit_hooks):
     assert exit_hooks.live == [bystander._cleanup_kernel]
 
 
+class _ClientWithAnUnreadableManager(_Client):
+    @property
+    def km(self):
+        raise OSError("the manager cannot be read")
+
+
+class _ClientWithAnUnreadableHook(_ClientWithoutHook):
+    @property
+    def _cleanup_kernel(self):
+        raise ValueError("the hook cannot be read")
+
+
+@pytest.mark.parametrize(
+    "client_class", [_ClientWithAnUnreadableManager, _ClientWithAnUnreadableHook]
+)
+def test_an_unreadable_attribute_keeps_the_hook_and_the_original_exception(
+    client_class, exit_hooks
+):
+    error = RuntimeError("Kernel died before replying to kernel_info")
+    bystander = _Client(RuntimeError("other"), km=None)
+    exit_hooks.live = [bystander._cleanup_kernel]
+    with pytest.raises(RuntimeError) as raised:
+        _execute(client_class(error, km=None))
+    assert raised.value is error
+    assert exit_hooks.dropped == []
+    assert exit_hooks.live == [bystander._cleanup_kernel]
+
+
 def test_a_client_that_succeeds_drops_nothing(exit_hooks):
     client = _Client(RuntimeError("unused"), km=None)
     client.execute = lambda: "done"
@@ -265,15 +321,20 @@ def test_attempts_whose_manager_may_be_live_keep_their_hooks_across_retries(
 
 # A disposable interpreter runs the helper against a real kernel launch that is made to fail at
 # AsyncKernelClient.wait_for_ready, after nbclient has registered its exit hook and started the
-# kernel. The failures are the first ``failures`` readiness waits and nothing else, so the launches
-# are bounded by the executor's own budget. Every other wait is the real one. Registrations are
-# tracked through wrappers that delegate to the real ``atexit``. The child reports on stdout and
-# exits normally, so any exit-time error from a leftover hook lands on the stderr the parent reads.
-# A kernel is a child process that inherits that stderr, and the interrupt that ends a deliberately
-# failed start makes it print a KeyboardInterrupt traceback or a weakref diagnostic of its own. As
-# in tests/test_new_recipe.py (RUN_APART_FROM_ITS_KERNELS), the kernels therefore get a log file of
-# their own, so the parent's stderr is the probe interpreter's alone. The log is kept, read
-# leniently and shown when a check fails. It is not asserted on.
+# kernel. The failures are the first readiness waits, one for each message of the plan, and nothing
+# else, so the launches are bounded by the executor's own budget. Every other wait is the real one,
+# and the probe records which start failure (``executor.start_failure``) each wait that failed had,
+# injected or real, so a real "Kernel died before replying" that follows the injected one is counted
+# as the retry it is. Registrations are tracked through wrappers that delegate to the real
+# ``atexit``. The child reports on stdout and exits normally, so any exit-time error from a leftover
+# hook lands on the stderr the parent reads. A kernel is a child process that inherits that stderr,
+# and the interrupt that ends a deliberately failed start makes it print a KeyboardInterrupt
+# traceback or a weakref diagnostic of its own. As in tests/test_new_recipe.py
+# (RUN_APART_FROM_ITS_KERNELS), the kernels therefore get a log file of their own, so the parent's
+# stderr is the probe interpreter's alone. The log is kept, read leniently and shown when a check
+# fails. It is not asserted on. The launched kernels are recorded too, to check that each one was
+# reaped when the probe finished. The probe's own stdout and stderr go to files, not pipes (see
+# ``_run_probe``).
 PROBE = """
 import atexit
 import importlib.util
@@ -284,14 +345,17 @@ from pathlib import Path
 import jupyter_client.provisioning.local_provisioner as provisioner
 from jupyter_client.asynchronous.client import AsyncKernelClient
 
-test_file, kernel_name, work, message, failures, kernel_log_path = sys.argv[1:7]
+test_file, kernel_name, work, plan, kernel_log_path = sys.argv[1:6]
+plan = json.loads(plan)
 kernel_log = open(kernel_log_path, "wb")
 launch = provisioner.launch_kernel
+launched = []
 
 
 def launch_with_a_stderr_of_its_own(cmd, **kwargs):
     kwargs["stderr"] = kernel_log
-    return launch(cmd, **kwargs)
+    launched.append(launch(cmd, **kwargs))
+    return launched[-1]
 
 
 provisioner.launch_kernel = launch_with_a_stderr_of_its_own
@@ -321,16 +385,21 @@ atexit.register, atexit.unregister = register, unregister
 
 real_wait = AsyncKernelClient.wait_for_ready
 hooks_at_wait = []
+failed_waits = []
 
 
-async def lose_the_first(self, *args, **kwargs):
+async def lose_the_planned(self, *args, **kwargs):
     hooks_at_wait.append(len(clients_hooks()))
-    if len(hooks_at_wait) <= int(failures):
-        raise RuntimeError(f"{message} to kernel_info")
-    return await real_wait(self, *args, **kwargs)
+    try:
+        if len(hooks_at_wait) <= len(plan):
+            raise RuntimeError(plan[len(hooks_at_wait) - 1])
+        return await real_wait(self, *args, **kwargs)
+    except RuntimeError as error:
+        failed_waits.append(module.executor.start_failure(error))
+        raise
 
 
-AsyncKernelClient.wait_for_ready = lose_the_first
+AsyncKernelClient.wait_for_ready = lose_the_planned
 
 report = {}
 try:
@@ -341,63 +410,177 @@ except module.executor.KernelStartError as error:
     report["cause"] = [type(error.__cause__).__name__, str(error.__cause__)]
 report["waits"] = len(hooks_at_wait)
 report["hooks_at_wait"] = hooks_at_wait
+report["failed_waits"] = failed_waits
 report["hooks_left"] = len(clients_hooks())
+report["unreaped"] = [n for n, process in enumerate(launched) if process.poll() is None]
 kernel_log.close()
 print(json.dumps(report))
 """
-PROBE_SECONDS = 180
 
 
-@pytest.mark.parametrize("scenario", ["retry", "exhaust"])
+def _read(path):
+    """A diagnostic file as text, with universal newlines and undecodable bytes replaced."""
+    return path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+
+
+def _run_probe(scenario, tmp_path, source, arguments):
+    """Run ``source`` as a script in a subprocess guarded by ``EXECUTE_TIMEOUT``, with ``arguments``
+    and then the path of the kernels' log. Returns its exit status, stdout, stderr and that log.
+    The three are files of their own, not pipes, so that a kernel that outlives the probe cannot
+    hold a capture pipe open. ``subprocess.run`` still kills and reaps the probe itself on a
+    timeout. Each kernel is left to Jupyter's own parent poller. A timeout is an ``AssertionError``
+    that names the scenario and carries everything the probe and its kernels wrote."""
+    probe = tmp_path / "probe" / "probe.py"
+    probe.parent.mkdir(exist_ok=True)
+    probe.write_text(source, encoding="utf-8")
+    stdout, stderr = tmp_path / "probe.out", tmp_path / "probe.err"
+    kernel_log = tmp_path / "kernels.log"
+    env = {**os.environ, "JUPYTER_PATH": str(tmp_path), "PYTHONIOENCODING": "utf-8"}
+    timed_out, returncode = None, None
+    with stdout.open("wb") as out, stderr.open("wb") as err:
+        try:
+            returncode = subprocess.run(
+                [sys.executable, str(probe), *arguments, str(kernel_log)],
+                cwd=probe.parent,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=out,
+                stderr=err,
+                timeout=EXECUTE_TIMEOUT,
+                check=False,
+            ).returncode
+        except subprocess.TimeoutExpired as error:
+            timed_out = error
+    output, errors, kernels = _read(stdout), _read(stderr), _read(kernel_log)
+    if timed_out is not None:
+        raise AssertionError(
+            f"{scenario}: the probe did not finish within {EXECUTE_TIMEOUT} s\n"
+            f"probe stdout:\n{output}\nprobe stderr:\n{errors}\nkernels' stderr:\n{kernels}"
+        ) from timed_out
+    return returncode, output, errors, kernels
+
+
+@pytest.mark.parametrize("scenario", ["retry", "exhaust", "retry-after-a-quick-loss"])
 def test_a_failed_kernel_start_leaves_no_exit_time_error(scenario, kernel_name, tmp_path):
     message = "Kernel didn't respond"
+    quick = _BUDGET.QUICK_START
     budget = executor.START_ATTEMPTS[message]
-    failures = 1 if scenario == "retry" else budget
     assert budget > 1  # a single failure is followed by a retry
-    probe = tmp_path / "probe" / "probe.py"
-    probe.parent.mkdir()
-    probe.write_text(PROBE, encoding="utf-8")
+    # The start failures made on purpose, one per readiness wait from the first. The real start that
+    # follows the last of them may fail again for real, which the probe records.
+    plan = {
+        "retry": [message],
+        "exhaust": [message] * budget,
+        "retry-after-a-quick-loss": [message, quick],
+    }[scenario]
     work = tmp_path / "work"
     work.mkdir()
-    kernel_log = tmp_path / "kernels.log"
-    done = subprocess.run(
-        [
-            sys.executable,
-            str(probe),
-            str(Path(__file__).resolve()),
-            kernel_name,
-            str(work),
-            message,
-            str(failures),
-            str(kernel_log),
-        ],
-        cwd=probe.parent,
-        env={**os.environ, "JUPYTER_PATH": str(tmp_path)},
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        text=True,
-        timeout=PROBE_SECONDS,
-        check=False,
-    )
-    raw = kernel_log.read_bytes() if kernel_log.exists() else b""
-    kernels = raw.decode("utf-8", errors="replace")
-    detail = (done.returncode, done.stdout, done.stderr, "kernels' stderr:", kernels)
-    assert done.returncode == 0, detail
-    report = json.loads(done.stdout.strip().splitlines()[-1])
+    arguments = [
+        str(Path(__file__).resolve()),
+        kernel_name,
+        str(work),
+        json.dumps([f"{kind} to kernel_info" for kind in plan]),
+    ]
+    returncode, stdout, stderr, kernels = _run_probe(scenario, tmp_path, PROBE, arguments)
+    detail = (scenario, returncode, stdout, stderr, "kernels' stderr:", kernels)
+    assert returncode == 0, detail
+    report = json.loads(stdout.strip().splitlines()[-1])
+    failed = report["failed_waits"]
+    assert failed[: len(plan)] == plan, detail
+    assert None not in failed, detail  # an unclassified failure would not have been retried
+    if scenario == "exhaust":
+        assert failed == plan, detail  # every wait was injected, so no real wait and no cell
+        waits, retries = budget, budget - 1
+    else:
+        # A real start after the injected failures that fails again is counted as the failure it is.
+        # One that uses up its kind's budget is a named failure, not a pass and not a KeyError.
+        assert "error" not in report, ("the retry did not start a kernel", report, detail)
+        waits, retries = len(failed) + 1, len(failed)
+        for kind, kind_budget in executor.START_ATTEMPTS.items():
+            assert failed.count(kind) < kind_budget, detail
     # Each readiness wait saw exactly one registered client hook, its own: the failure came after
     # the registration, and an earlier failed client's hook was gone before the next attempt.
-    assert report["waits"] == (2 if scenario == "retry" else budget), detail
-    assert report["hooks_at_wait"] == [1] * report["waits"], detail
+    assert report["waits"] == waits, detail
+    assert report["hooks_at_wait"] == [1] * waits, detail
     assert report["hooks_left"] == 0, detail
-    if scenario == "retry":
-        assert report["text"] == "42\n", detail
-    else:
+    assert report["unreaped"] == [], detail  # every kernel the probe launched was waited for
+    if scenario == "exhaust":
         assert report["cause"] == ["RuntimeError", f"{message} to kernel_info"], detail
         assert f"{budget} start attempts failed" in report["error"], detail
+    else:
+        assert report["text"] == "42\n", detail
     for text in ("Exception ignored", "AssertionError", "Traceback", "atexit"):
-        assert text not in done.stderr, detail
-    retries = 1 if scenario == "retry" else budget - 1
-    assert done.stderr.count("starting a fresh one") == retries, detail
+        assert text not in stderr, detail
+    assert stderr.count("starting a fresh one") == retries, detail
+
+
+def _worst_case_seconds():
+    """The longest a probe that ends in a started kernel may legitimately run, from the budgets
+    themselves. Its first start fails at once, so at most (slow starts - 1) real waits, (quick
+    starts - 1) quick losses and two cells follow, after the set-up and with the slack."""
+    slow = executor.START_ATTEMPTS[_BUDGET.SLOW_START]
+    quick = executor.START_ATTEMPTS[_BUDGET.QUICK_START]
+    return (
+        _BUDGET.WARM_UP_SECONDS
+        + executor.START_WAIT * (slow - 1)
+        + _BUDGET.QUICK_START_SECONDS * (quick - 1)
+        + 2 * CELL_TIMEOUT
+        + _BUDGET.SLACK_SECONDS
+    )
+
+
+def test_the_probe_timeout_is_the_registered_guard_and_fits_both_jobs():
+    assert _BUDGET.every_guard(executor)[THIS_FILE] == EXECUTE_TIMEOUT
+    assert EXECUTE_TIMEOUT >= _worst_case_seconds()
+    assert EXECUTE_TIMEOUT > executor.START_WAIT  # the single wait the probe used to be given
+    linux_problem = _BUDGET.fit_problem(THIS_FILE, EXECUTE_TIMEOUT)
+    assert _BUDGET.fits_in_the_ci_test_job(EXECUTE_TIMEOUT), linux_problem
+    windows_problem = _BUDGET.windows_soak_fit_problem(THIS_FILE, EXECUTE_TIMEOUT)
+    assert _BUDGET.fits_in_the_windows_soak_job(EXECUTE_TIMEOUT), windows_problem
+
+
+# A probe that writes to its stdout, its stderr and the kernels' log and then hangs.
+HANGING_PROBE = """
+import sys
+import time
+
+sys.stdout.write("marker from the probe's stdout\\n")
+sys.stdout.flush()
+sys.stderr.write("marker from the probe's stderr\\n")
+sys.stderr.flush()
+with open(sys.argv[-1], "wb") as log:
+    log.write(b"marker from the kernels' log \\xff\\n")
+time.sleep(60)
+"""
+
+
+def test_a_timed_out_probe_is_a_named_failure_with_what_it_and_its_kernels_wrote(
+    tmp_path, monkeypatch
+):
+    """The real ``subprocess.run`` call of the helper is spied on: it must be given the registered
+    guard, which covers the worst case (the earlier 180 s does not). Only to keep this control
+    short, the call itself is then made with a few seconds."""
+    real_run, given = subprocess.run, []
+
+    def run_briefly(*args, **kwargs):
+        given.append(kwargs["timeout"])
+        return real_run(*args, **{**kwargs, "timeout": 5})
+
+    monkeypatch.setattr(subprocess, "run", run_briefly)
+    with pytest.raises(AssertionError) as raised:
+        _run_probe("simulated", tmp_path, HANGING_PROBE, [])
+    assert given == [EXECUTE_TIMEOUT]
+    assert given[0] >= _worst_case_seconds() > executor.START_WAIT
+    assert isinstance(raised.value.__cause__, subprocess.TimeoutExpired)
+    message = str(raised.value)
+    for text in (
+        "simulated",
+        f"within {EXECUTE_TIMEOUT} s",
+        "marker from the probe's stdout",
+        "marker from the probe's stderr",
+        "marker from the kernels' log \ufffd",  # the byte that is not UTF-8 is replaced
+    ):
+        assert text in message
 
 
 def test_a_returned_figure_renders_a_png_after_apply_style(kernel_name, tmp_path):
