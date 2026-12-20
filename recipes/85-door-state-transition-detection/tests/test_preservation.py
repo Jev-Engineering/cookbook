@@ -13,7 +13,7 @@ import io
 import json
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 from PIL import Image
@@ -88,12 +88,24 @@ def test_build_fixtures_protects_recorded_evidence_before_writing_any_file(tmp_p
     assert all(v["model"] == "synthetic" for v in json.loads(responses.read_text()).values())
 
 
+def portable_relative(path, root):
+    """A path under root as the manifest writes it, with forward slashes on every platform."""
+    return path.relative_to(root).as_posix()
+
+
+def test_portable_relative_paths_use_forward_slashes_for_windows_paths():
+    root = PureWindowsPath("C:/work/85-door-state-transition-detection")
+    path = root / "assets" / "d01-0.png"
+    assert str(path.relative_to(root)) == "assets\\d01-0.png"
+    assert portable_relative(path, root) == "assets/d01-0.png"
+
+
 def test_every_manifest_entry_redraws_the_original_pixels():
     module = load_module_at(SCRIPT, "door_generator_manifest")
     manifest = json.loads((RECIPE / "assets-manifest.json").read_text("utf-8"))
     assert len(manifest["assets"]) == 77
     assert {e["path"] for e in manifest["assets"]} == {
-        str(p.relative_to(RECIPE)) for p in (RECIPE / "assets").iterdir()
+        portable_relative(p, RECIPE) for p in (RECIPE / "assets").iterdir()
     }
     for entry in manifest["assets"]:
         assert entry["generator"] == "build_fixtures.py:draw_frame"

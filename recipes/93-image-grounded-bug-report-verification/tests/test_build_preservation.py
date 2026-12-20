@@ -2,16 +2,21 @@
 labels generation is separate from responses generation, a recorded responses.json is never
 silently overwritten, and the committed file matches jev_cookbook.live's writer exactly."""
 
+import hashlib
 import importlib.util
 import json
 import subprocess
 import sys
 from pathlib import Path
 
-from jev_cookbook import dump_responses
+from PIL import Image
+
+from jev_cookbook import dump_responses, load_helpers, replay_key
+from jev_cookbook.synthetic_images import bytes_are_canonical
 
 RECIPE = Path(__file__).resolve().parent.parent
 SCRIPT = RECIPE / "build_fixtures.py"
+helpers = load_helpers(RECIPE)
 
 
 def load_module_at(path, name):
@@ -90,6 +95,76 @@ def test_build_fixtures_separates_inputs_labels_from_responses(tmp_path):
     assert all(v["model"] == "synthetic" for v in after.values())
 
 
+def assert_generated_fixtures_match(copy):
+    """Fixtures generated from an empty tree against the committed ones.
+
+    Where the PNG encoder is canonical every byte is the committed byte. Elsewhere the pictures
+    are written by another encoder, and replay keys hash those bytes. The expected files are then
+    built from the committed inputs (their fields and their order) and responses alone, with a
+    replay key derived from the local picture bytes for each committed row, and compared as exact
+    bytes. Nothing in the expectation comes from a generated field.
+    """
+    folder, committed = copy / "fixtures", RECIPE / "fixtures"
+    if bytes_are_canonical():
+        for name in ("inputs.jsonl", "labels.jsonl", "responses.json"):
+            assert (folder / name).read_bytes() == (committed / name).read_bytes()
+        return
+    assert (folder / "labels.jsonl").read_bytes() == (committed / "labels.jsonl").read_bytes()
+    old_rows = [
+        json.loads(line)
+        for line in (committed / "inputs.jsonl").read_bytes().decode("utf-8").splitlines()
+    ]
+    old_responses = json.loads((committed / "responses.json").read_text("utf-8"))
+    rows, rekeyed = [], {}
+    for old in old_rows:
+        state, questions, assets = helpers.build_request(old["fields"], copy)
+        key = replay_key(state, questions, assets=assets)
+        rows.append({**old, "replay_keys": [key]})
+        rekeyed[key] = old_responses[old["replay_keys"][0]]
+    assert_exact_text(folder / "inputs.jsonl", _jsonl(rows))
+    assert_exact_text(folder / "responses.json", dump_responses(rekeyed))
+
+
+def assert_exact_text(path, expected):
+    """The file holds exactly ``expected`` as UTF-8: one final LF and no CR anywhere."""
+    data = path.read_bytes()
+    assert data == expected.encode("utf-8"), path.name
+    assert data.endswith(b"\n") and not data.endswith(b"\n\n"), path.name
+    assert b"\r" not in data, path.name
+
+
+def assert_generated_assets_match(copy):
+    """Pictures and manifest generated from an empty tree against the committed ones.
+
+    Where the PNG encoder is canonical every byte is the committed byte. Elsewhere the file names
+    and decoded RGB pixels are the committed ones and the manifest holds the hash of each local file.
+    """
+    committed = sorted(p.relative_to(RECIPE) for p in (RECIPE / "assets").rglob("*") if p.is_file())
+    assert committed
+    assert sorted(p.relative_to(copy) for p in (copy / "assets").rglob("*") if p.is_file()) == (
+        committed
+    )
+    if bytes_are_canonical():
+        for path in committed:
+            assert (copy / path).read_bytes() == (RECIPE / path).read_bytes(), path
+        assert (copy / "assets-manifest.json").read_bytes() == (
+            RECIPE / "assets-manifest.json"
+        ).read_bytes()
+        return
+    old_manifest = json.loads((RECIPE / "assets-manifest.json").read_text("utf-8"))
+    expected = []
+    for path in committed:
+        with Image.open(RECIPE / path) as old, Image.open(copy / path) as new:
+            assert new.format == "PNG" and new.mode == old.mode == "RGB"
+            assert new.size == old.size
+            assert new.tobytes() == old.tobytes(), path
+        digest = hashlib.sha256((copy / path).read_bytes()).hexdigest()
+        entry = next(e for e in old_manifest["assets"] if e["path"] == path.as_posix())
+        expected.append({**entry, "sha256": digest})
+    text = json.dumps({"schema": 1, "assets": expected}, indent=2) + "\n"
+    assert_exact_text(copy / "assets-manifest.json", text)
+
+
 def test_the_generator_reproduces_the_committed_fixtures(tmp_path):
     copy = tmp_path / "93-image-grounded-bug-report-verification"
     copy.mkdir()
@@ -99,8 +174,7 @@ def test_the_generator_reproduces_the_committed_fixtures(tmp_path):
         [sys.executable, str(copy / "build_fixtures.py")], capture_output=True, text=True
     )
     assert done.returncode == 0, done.stderr
-    for name in ("inputs.jsonl", "labels.jsonl", "responses.json"):
-        assert (copy / "fixtures" / name).read_bytes() == (RECIPE / "fixtures" / name).read_bytes()
+    assert_generated_fixtures_match(copy)
 
 
 def test_generator_manifest_and_images_reproduce_in_a_disposable_copy(tmp_path):
@@ -112,11 +186,7 @@ def test_generator_manifest_and_images_reproduce_in_a_disposable_copy(tmp_path):
         [sys.executable, str(copy / "build_fixtures.py")], capture_output=True, text=True
     )
     assert done.returncode == 0, done.stderr
-    assert (copy / "assets-manifest.json").read_bytes() == (
-        RECIPE / "assets-manifest.json"
-    ).read_bytes()
-    for image in (RECIPE / "assets").glob("*.png"):
-        assert (copy / "assets" / image.name).read_bytes() == image.read_bytes()
+    assert_generated_assets_match(copy)
     changed = next((copy / "assets").glob("*.png"))
     changed.write_bytes(b"changed image bytes")
     previous_responses = (copy / "fixtures" / "responses.json").read_bytes()

@@ -27,17 +27,19 @@ import os
 import re
 import secrets
 import struct
+import threading
 import unicodedata
 import zlib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
 from itertools import accumulate
+from operator import add, sub
 from pathlib import Path
 from typing import Any
 
 import PIL
-from PIL import Image, ImageChops, ImageDraw, features
+from PIL import Image, ImageChops, ImageDraw, ImageFile, ImageMath, features
 
 from ._generator_refs import GENERATOR, package_generator_problem, source_mentions
 from .vision import IMAGE_LIMITS, resolve_asset_path, validate_image_asset
@@ -78,6 +80,7 @@ __all__ = [
     "png_pixels_equal",
     "reproduce",
     "save_frames",
+    "select_png_bytes",
     "text_scripts",
     "text_width",
     "write_asset",
@@ -481,11 +484,18 @@ class Rng:
         return items[self.below(len(items))]
 
     def bytes(self, count: int) -> bytes:
+        """``count`` bytes: successive :meth:`u64` outputs in little-endian order, the last one
+        cut short. The loop is :meth:`u64` written out, so a long run costs one step per word."""
         count = _int(count, "count", minimum=0)
-        out = bytearray()
-        while len(out) < count:
-            out += self.u64().to_bytes(8, "little")
-        return bytes(out[:count])
+        state = self._state
+        words = []
+        for _ in range(-(-count // 8)):
+            state = (state + 0x9E3779B97F4A7C15) & _MASK64
+            z = ((state ^ (state >> 30)) * 0xBF58476D1CE4E5B9) & _MASK64
+            z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & _MASK64
+            words.append((z ^ (z >> 31)).to_bytes(8, "little"))
+        self._state = state
+        return b"".join(words)[:count]
 
 
 _ONSETS = ("b", "br", "d", "f", "g", "k", "l", "m", "n", "p", "pr", "r", "s", "t", "v", "z")
@@ -1896,10 +1906,12 @@ class Canvas:
         else:
             noise = bytearray(self.rng.bytes(3 * count).translate(table))
         data = patch.tobytes()
-        mixed = bytes(
-            0 if v < 0 else 255 if v > 255 else v
-            for v in (a + b - amount for a, b in zip(data, noise, strict=True))
-        )
+        if len(data) != len(noise):
+            raise AssertionError("noise and patch sizes differ")
+        # a + b - amount clamped to 0..255, looked up by a + b (at most 255 + 2 * amount), so the
+        # per-byte work runs in C-level loops; the integers are the same.
+        clamp = bytes(min(255, max(0, total - amount)) for total in range(256 + 2 * amount))
+        mixed = bytes(map(clamp.__getitem__, map(add, data, noise)))
         self.image.paste(Image.frombytes("RGB", patch.size, mixed), rect[:2])
         return self._record(name, "noise", rect, amount=amount, grey=grey)
 
@@ -1923,14 +1935,25 @@ class Canvas:
             patch = patch.point(_brightness_table(brightness_percent))
         else:
             width = patch.width
-            for column in range(width):
-                percent = max(
-                    0,
-                    brightness_percent
-                    + (gradient_percent * (2 * column + 1 - width)) // (2 * width),
+            # Each column has its own percent; neighbouring columns usually share one, so a run
+            # of equal percents is scaled as one strip (``point`` is per pixel, so the pixels are
+            # the same as scaling column by column).
+            start, current = 0, None
+            for column in range(width + 1):
+                percent = (
+                    None
+                    if column == width
+                    else max(
+                        0,
+                        brightness_percent
+                        + (gradient_percent * (2 * column + 1 - width)) // (2 * width),
+                    )
                 )
-                strip = patch.crop((column, 0, column + 1, patch.height))
-                patch.paste(strip.point(_brightness_table(percent)), (column, 0))
+                if percent != current:
+                    if current is not None:
+                        strip = patch.crop((start, 0, column, patch.height))
+                        patch.paste(strip.point(_brightness_table(current)), (start, 0))
+                    start, current = column, percent
         self.image.paste(patch, rect[:2])
         return self._record(
             name,
@@ -2008,9 +2031,48 @@ def _brightness_table(percent: int) -> list[int]:
 
 
 def _box_blur_rows(image: Image.Image, radius: int) -> Image.Image:
-    """Horizontal box blur of an RGB image with clamped edges and integer rounding."""
+    """Horizontal box blur of an RGB image with clamped edges and integer rounding.
+
+    Each output pixel is ``(sum of the 2 * radius + 1 pixels around it + radius) // window``,
+    with the row's first and last pixels repeated past its ends. Pillow's own integer image
+    arithmetic does it in C where Pillow has ``ImageMath.lambda_eval`` (10.3 and later); the
+    pure-Python version gives the same bytes elsewhere (a test compares the two)."""
+    if getattr(ImageMath, "lambda_eval", None) is None:  # Pillow before 10.3
+        return _box_blur_rows_python(image, radius)
+    return _box_blur_rows_pillow(image, radius)
+
+
+def _box_blur_rows_pillow(image: Image.Image, radius: int) -> Image.Image:
+    """:func:`_box_blur_rows` in 32-bit integer ("I") images: sums of shifted copies of each
+    channel, then ``(sum + radius) // window`` (``/`` on integer images is integer division)."""
     width, height = image.size
     window = 2 * radius + 1
+    planes = []
+    for plane in image.split():
+        wide = Image.new("I", (width + 2 * radius, height))
+        wide.paste(plane.convert("I"), (radius, 0))
+        for column, at in ((0, 0), (width - 1, width + radius)):
+            edge = plane.crop((column, 0, column + 1, height)).convert("I")
+            wide.paste(edge.resize((radius, height), Image.Resampling.NEAREST), (at, 0))
+        total = wide.crop((0, 0, width, height))
+        for shift in range(1, window):
+            total = ImageMath.lambda_eval(
+                lambda a: a["total"] + a["shifted"],
+                total=total,
+                shifted=wide.crop((shift, 0, shift + width, height)),
+            )
+        averaged = ImageMath.lambda_eval(lambda a: (a["total"] + radius) / window, total=total)
+        planes.append(averaged.convert("L"))
+    return Image.merge("RGB", planes)
+
+
+def _box_blur_rows_python(image: Image.Image, radius: int) -> Image.Image:
+    """:func:`_box_blur_rows` in plain Python: running totals, one row and channel at a time."""
+    width, height = image.size
+    window = 2 * radius + 1
+    # (sum + radius) // window for every possible window sum, looked up instead of computed per
+    # pixel; the window sums come from running totals. Same integers, done in C-level loops.
+    divide = bytes((total + radius) // window for total in range(255 * window + 1)).__getitem__
     data = image.tobytes()
     out = bytearray(len(data))
     stride = width * 3
@@ -2018,10 +2080,10 @@ def _box_blur_rows(image: Image.Image, radius: int) -> Image.Image:
         row = data[y * stride : (y + 1) * stride]
         for channel in range(3):
             values = row[channel::3]
-            padded = [values[0]] * radius + list(values) + [values[-1]] * radius
+            padded = values[:1] * radius + values + values[-1:] * radius
             total = list(accumulate(padded, initial=0))
             out[y * stride + channel : (y + 1) * stride : 3] = bytes(
-                (total[i + window] - total[i] + radius) // window for i in range(width)
+                map(divide, map(sub, total[window:], total))
             )
     return Image.frombytes("RGB", image.size, bytes(out))
 
@@ -2133,18 +2195,114 @@ def encode_png(image: Image.Image) -> bytes:
     the API's limits (``vision.validate_image_asset``: a side under 280 pixels, say), for stray
     chunks, and for a file over ``MAX_ASSET_BYTES``.
     """
+    # Load first. A file opened lazily (``Image.open``) can report an empty ``info`` until its
+    # pixels are read: Pillow's PNG plugin fills in chunks after the image data (a trailing tEXt
+    # entry named ``transparency``, say) only while loading, and a save then acts on them. Every
+    # metadata and cache decision below must see that loaded state, not the state before it.
+    # Loading changes no pixel and no encoding; a save would load the image anyway.
+    image.load()
+    # Read before any conversion: ``convert`` returns a new image without the per-image options.
+    carries_encoderinfo = bool(getattr(image, "encoderinfo", None))
     if image.mode != "RGB":
         image = image.convert("RGB")
-    buffer = io.BytesIO()
-    image.save(buffer, "PNG", **_PNG_SAVE)
-    data = buffer.getvalue()
+    key = None if carries_encoderinfo else _png_cache_key(image)
+    cached = _recall(key) if key is not None else None
+    # A cacheable miss saves a throwaway copy. Pillow 10.2 to 10.4 can leave the save options
+    # in the saved object's ``encoderinfo``. Saving the caller's clean RGB image would then
+    # make its next encode_png bypass the cache. The copy takes those options instead, so the
+    # caller's image stays eligible for repeat hits.
+    # A hit saves and copies nothing. A bypass saves the original, so its genuine
+    # ``encoderinfo`` and other options reach the encoder.
+    if cached is not None:
+        data = cached
+    else:
+        data = _save_png(image if key is None else image.copy())
+    # Every call validates the bytes it returns, a remembered hit included. A miss is remembered
+    # only after both checks pass, so a rejected encoding is never admitted to the cache.
+    _validate_png_bytes(data)
+    if key is not None and cached is None:
+        _remember(key, data)
+    return data
+
+
+def _validate_png_bytes(data: bytes) -> None:
+    """The chunk, structure and size contract plus the API's image limits, on the exact bytes.
+
+    The limits are 280 to 1568 pixels a side and the area range. Checked on the bytes that would
+    be written, so a rejected image never reaches the disk. Raises ``ValueError``.
+    """
     _check_png(data)
-    # The API's size limits (280 to 1568 pixels a side, the area range): checked on the exact
-    # bytes that would be written, so a rejected image never reaches the disk.
     validate_image_asset(
         {"type": "image", "format": "png", "data_base64": base64.b64encode(data).decode("ascii")}
     )
-    return data
+
+
+# Pillow's PNG bytes for an RGB image, remembered for the life of the process. Encoding at
+# compress_level 9 is most of the time a builder spends, and builders encode the same picture more
+# than once (to check that two pictures differ, then to write it). The encoder is deterministic, so
+# a picture with the same size and pixels under the same settings gets the bytes it got before;
+# only the deflate step is skipped, and encode_png still checks the chunks and the API limits on
+# every call, a remembered hit included. An image carrying ``info`` or per-image ``encoderinfo``
+# is neither looked up nor stored, judged after the image is loaded (a lazily opened file reports
+# its ``info`` only then). Bytes enter only after those checks pass. Bounded,
+# oldest first out, so a long run cannot grow it without limit.
+_DEFLATED: dict[tuple[Any, ...], bytes] = {}
+_DEFLATED_MAX = 64
+# Threads may encode at once, and two misses on a full cache can choose the same oldest entry, so
+# the second deletion would raise KeyError. This lock makes each short dictionary operation
+# atomic. It is held only for lookup and for the check, evict and publish step, and never while
+# an image is loaded, hashed, copied, saved or validated, so slow work still runs in parallel.
+# Publication rechecks the key under the lock, which avoids an unnecessary eviction if a
+# concurrent encoder has already published the same key and it is still present. Bypassed
+# images (``info`` or ``encoderinfo``) never reach either helper.
+_DEFLATED_LOCK = threading.Lock()
+
+
+def _recall(key: tuple[Any, ...]) -> bytes | None:
+    """The remembered bytes for ``key``, or None."""
+    with _DEFLATED_LOCK:
+        return _DEFLATED.get(key)
+
+
+def _remember(key: tuple[Any, ...], data: bytes) -> None:
+    """Publish validated ``data`` first-in first-out, evicting at most one oldest entry."""
+    with _DEFLATED_LOCK:
+        if key in _DEFLATED:  # a concurrent miss published the same bytes first
+            return
+        if len(_DEFLATED) >= _DEFLATED_MAX:
+            del _DEFLATED[next(iter(_DEFLATED))]
+        _DEFLATED[key] = data
+
+
+def _png_cache_key(image: Image.Image) -> tuple[Any, ...] | None:
+    """The cache key of ``image``, or None for an image that is never looked up or stored."""
+    if image.info:
+        # Pillow can serialize ``image.info`` into extra chunks (an ICC profile writes an iCCP
+        # chunk, for example), so the pixels alone do not determine the bytes. Such an image is
+        # encoded fresh, never looked up and never stored: its bytes cannot answer for clean
+        # pixels, and a clean entry cannot hide the stray chunks that encode_png must reject.
+        # The per-image ``encoderinfo`` that Pillow merges into every save (an ICC profile, a
+        # different compress_level) changes the bytes in the same way, so encode_png bypasses the
+        # cache for it too, before converting, which would drop the attribute. ``encode_png``
+        # loads the image before it asks, because a lazily opened file can have an empty ``info``
+        # until it is loaded, and ``image.tobytes()`` below would load it too late.
+        return None
+    return (
+        image.size,
+        hashlib.sha256(image.tobytes()).digest(),
+        tuple(sorted(_PNG_SAVE.items())),
+        # Pillow's mutable buffer size decides where the IDAT chunk boundaries fall, so it
+        # changes the bytes even though the pixels and the save options are the same.
+        ImageFile.MAXBLOCK,
+        PIL.__version__,
+        features.version("zlib"),
+    )
+
+
+def _save_png(image: Image.Image) -> bytes:
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", **_PNG_SAVE)
+    return buffer.getvalue()
 
 
 def _pixels(data: bytes) -> tuple[tuple[int, int], bytes]:
@@ -2276,7 +2434,9 @@ def write_assets(
     A validation error or :class:`RegenerationMismatch` changes no destination. Installation
     then replaces each changed PNG atomically, as :func:`write_asset` does. This is not a batch
     filesystem transaction: an I/O failure, interruption or concurrent filesystem change can
-    still leave an installed prefix. Prepared bytes are retained only for this invocation.
+    still leave an installed prefix. The list of prepared bytes lasts only for this call. The
+    generated PNG bytes themselves may stay in the bounded process cache of :func:`encode_png`
+    until they are evicted or the process ends.
     """
     prepared = []
     destinations = set()
@@ -2328,25 +2488,91 @@ def _prepare_write(image: Image.Image | Canvas, target: Path, overwrite: bool) -
         if existing == data:
             return existing, "unchanged"
         if not overwrite:
-            # Validate structure and bound inflation before decoding pixels for comparison.
-            try:
-                _check_png(existing)
-                validate_image_asset(
-                    {
-                        "type": "image",
-                        "format": "png",
-                        "data_base64": base64.b64encode(existing).decode("ascii"),
-                    }
-                )
-            except ValueError as exc:
-                raise RegenerationMismatch(
-                    f"{target.name}: the committed file cannot be read as an image under the "
-                    f"recipe PNG contract ({exc}); nothing written. Replace it deliberately "
-                    "with overwrite=True (and then rebuild the manifest hash and replay_keys)"
-                ) from exc
-            return existing, _compare(existing, data, target.name)
+            return existing, _compare_committed(existing, data, target.name)
         status = "rewritten"
     return data, status
+
+
+def _png_format(data: bytes) -> tuple[int, int]:
+    """``(bit depth, colour type)`` of PNG bytes that already passed :func:`_check_png`."""
+    # Signature (8), IHDR length and name (8), width and height (8), then depth and colour type.
+    depth, colour = struct.unpack(">BB", data[24:26])
+    return depth, colour
+
+
+def _rgb8_problem(data: bytes) -> str | None:
+    """Why validated PNG bytes are not 8-bit truecolour (depth 8, colour type 2), else ``None``."""
+    depth, colour = _png_format(data)
+    if (depth, colour) == (8, 2):
+        return None
+    return f"it has bit depth {depth} and colour type {colour}, not bit depth 8 and colour type 2"
+
+
+def _compare_committed(
+    existing: bytes, regenerated: bytes, label: str, *, rgb8: bool = False
+) -> str:
+    """:func:`_compare` after the committed bytes pass the recipe PNG contract.
+
+    Validates structure and bounds inflation before any pixel is decoded. With ``rgb8`` the
+    committed bytes must also be an 8-bit RGB PNG, so a format that only converts to the same
+    RGB pixels (RGBA, 16-bit) is refused. Raises :class:`RegenerationMismatch` for a committed
+    file that fails the contract, that format rule or the comparison.
+    """
+    try:
+        _validate_png_bytes(existing)
+    except ValueError as exc:
+        raise RegenerationMismatch(
+            f"{label}: the committed file cannot be read as an image under the "
+            f"recipe PNG contract ({exc}); nothing written. Replace it deliberately "
+            "with overwrite=True (and then rebuild the manifest hash and replay_keys)"
+        ) from exc
+    problem = _rgb8_problem(existing) if rgb8 else None
+    if problem:
+        raise RegenerationMismatch(
+            f"{label}: the committed file is not an 8-bit RGB PNG ({problem}); nothing written. "
+            "Replace it deliberately with overwrite=True (and then rebuild the manifest hash "
+            "and replay_keys)"
+        )
+    return _compare(existing, regenerated, label)
+
+
+def select_png_bytes(
+    regenerated: bytes,
+    existing: bytes | None = None,
+    *,
+    overwrite: bool = False,
+    label: str = "image",
+) -> bytes:
+    """The PNG bytes to keep for an already-encoded picture, under the byte policy. Writes nothing.
+
+    For a recipe that serialises its own PNGs and cannot use :func:`write_asset`. The policy and
+    checks are those of :func:`write_asset`, with one narrowing: both the regenerated and the
+    retained bytes must be 8-bit RGB PNGs (IHDR bit depth 8, colour type 2), read from the
+    bytes. Another format can decode to the same RGB pixels (an RGBA file with alpha zero, a
+    16-bit file whose low bytes differ), so it is never kept on pixel equality. The public
+    functions above keep accepting every format of the shared contract.
+
+    * ``regenerated`` must pass the recipe PNG contract (:func:`_check_png` and
+      ``vision.validate_image_asset``) and be 8-bit RGB, else ``ValueError``;
+    * no ``existing`` bytes, or ``overwrite=True``: ``regenerated`` is returned;
+    * equal bytes: ``existing`` is returned;
+    * different bytes with the same decoded pixels, where :func:`bytes_are_canonical` is false:
+      ``existing`` is returned, after it passes the same contract and is 8-bit RGB too;
+    * anything else raises :class:`RegenerationMismatch` (a ``ValueError``): different pixels,
+      the same pixels where the bytes are canonical, or a committed file that fails the contract,
+      is not 8-bit RGB or cannot be decoded.
+
+    Compare the result with ``existing`` to learn whether a write is needed.
+    """
+    _validate_png_bytes(regenerated)
+    problem = _rgb8_problem(regenerated)
+    if problem:
+        raise ValueError(f"{label}: the regenerated PNG is not an 8-bit RGB PNG ({problem})")
+    if existing is None or overwrite:
+        return regenerated
+    if existing != regenerated:
+        _compare_committed(existing, regenerated, label, rgb8=True)
+    return existing
 
 
 def _write_prepared(target: Path, data: bytes, status: str) -> str:
