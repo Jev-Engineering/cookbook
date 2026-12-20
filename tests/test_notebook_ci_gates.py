@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -595,6 +596,264 @@ def test_drifted_responses_fail(recipes_root):
     inputs.write_text("\n".join(lines) + "\n", encoding="utf-8")
     result = run_gate(recipes_root)
     assert result.returncode == 1 and "INVALID" in result.stdout
+
+
+def add_fixture_recipe(root, name, kind="replay"):
+    """A copy of the template's fixtures as ``recipes/<name>``: replay, scripted or invalid."""
+    target = root / "recipes" / name / "fixtures"
+    shutil.copytree(TEMPLATE_FIXTURES, target)
+    if kind == "scripted":
+        inputs = target / "inputs.jsonl"
+        rows = [json.loads(line) for line in inputs.read_text(encoding="utf-8").splitlines()]
+        for row in rows:
+            row["replay_keys"] = []
+        inputs.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        (target / "responses.json").unlink()
+    elif kind == "invalid":
+        labels = target / "labels.jsonl"
+        labels.write_text(
+            labels.read_text(encoding="utf-8") + '{"id": "ghost", "label": "x"}\n',
+            encoding="utf-8",
+        )
+
+
+def mixed_root(tmp_path):
+    root = tmp_path / "alt root"
+    add_fixture_recipe(root, "01-replay")
+    add_fixture_recipe(root, "02-scripted", "scripted")
+    add_fixture_recipe(root, "03-bad", "invalid")
+    (root / "recipes" / "04-nofixtures").mkdir()
+    add_fixture_recipe(root, "05-last")
+    return root
+
+
+def test_mixed_alternate_root_keeps_order_modes_paths_and_counts(tmp_path, capsys, monkeypatch):
+    root = mixed_root(tmp_path)
+    monkeypatch.chdir(tmp_path)  # not the root: nothing may depend on the working directory
+    assert notebook_ci.main(["--root", str(root), "fixtures"]) == 1
+    out = capsys.readouterr().out
+    assert out.splitlines()[0:2] == [
+        "01-replay: valid",
+        "    recipes/01-replay: fixtures valid (mode replay)",
+    ]
+    assert "02-scripted: valid\n    recipes/02-scripted: fixtures valid (mode scripted)\n" in out
+    assert "03-bad: INVALID\n    recipes/03-bad: mode replay\n" in out
+    assert "    recipes/03-bad/fixtures/labels.jsonl" in out
+    assert "    1 problem(s) in 1 recipe(s)\n" in out
+    assert "04-nofixtures: no fixtures/ folder (every recipe needs one)\n" in out
+    assert "05-last: valid" in out  # still checked after the failures before it
+    assert str(root) not in out and root.as_posix() not in out
+    assert Path.cwd() == tmp_path
+    heads = [line.split(":")[0] for line in out.splitlines() if not line.startswith(" ")]
+    assert heads == ["01-replay", "02-scripted", "03-bad", "04-nofixtures", "05-last"] + [
+        "5 recipe folders, 2 failed"
+    ]
+    assert out.splitlines()[-1] == "5 recipe folders, 2 failed"
+
+
+def test_the_validator_runs_in_this_process_once_per_folder(tmp_path, capsys, monkeypatch):
+    import jev_cookbook.fixtures as package
+
+    root = mixed_root(tmp_path)
+    seen = []
+    real = package.validate_recipe
+
+    def spy(recipe_dir=None):
+        seen.append(Path(recipe_dir))
+        return real(recipe_dir)
+
+    def no_subprocess(*args, **kwargs):
+        raise AssertionError("fixtures must not start a process")
+
+    monkeypatch.setattr(package, "validate_recipe", spy)
+    monkeypatch.setattr(notebook_ci.subprocess, "run", no_subprocess)
+    assert notebook_ci.main(["--root", str(root), "fixtures"]) == 1
+    capsys.readouterr()
+    assert [p.name for p in seen] == ["01-replay", "02-scripted", "03-bad", "05-last"]
+    assert all(p.is_absolute() for p in seen)
+
+
+def test_a_validator_exception_fails_that_recipe_and_the_rest_still_run(
+    tmp_path, capsys, monkeypatch
+):
+    import jev_cookbook.fixtures as package
+
+    root = tmp_path / "root"
+    for name in ("01-a", "02-b", "03-c"):
+        add_fixture_recipe(root, name)
+    real = package.validate_recipe
+
+    def flaky(recipe_dir=None):
+        if Path(recipe_dir).name == "02-b":
+            raise RuntimeError("boom")
+        return real(recipe_dir)
+
+    monkeypatch.setattr(package, "validate_recipe", flaky)
+    assert notebook_ci.main(["--root", str(root), "fixtures"]) == 1
+    out = capsys.readouterr().out
+    assert "01-a: valid" in out and "03-c: valid" in out
+    assert "02-b: INVALID" in out and "RuntimeError: boom" in out
+    assert out.splitlines()[-1] == "3 recipe folders, 1 failed"
+
+    def exiting(recipe_dir=None):
+        if Path(recipe_dir).name == "02-b":
+            raise SystemExit("stop now")
+        return real(recipe_dir)
+
+    monkeypatch.setattr(package, "validate_recipe", exiting)
+    assert notebook_ci.main(["--root", str(root), "fixtures"]) == 1
+    out = capsys.readouterr().out
+    assert "01-a: valid" in out and "03-c: valid" in out
+    assert "02-b: INVALID" in out and "SystemExit: stop now" in out
+    assert out.splitlines()[-1] == "3 recipe folders, 1 failed"
+
+
+def _report_for(package, kind):
+    """A report whose formatting fails in the way ``kind`` names."""
+    problem = package.Problem(file="labels.jsonl", message="bad")
+    if kind == "plain-list":  # a list has no ``mode``
+        return [problem]
+
+    class Unprintable(package.Problem):
+        def __str__(self):
+            if kind == "str-system-exit":
+                raise SystemExit("cannot print")
+            raise ValueError("cannot print")
+
+    return package.Report([Unprintable(file="labels.jsonl", message="bad")], "replay")
+
+
+@pytest.mark.parametrize(
+    ("kind", "error"),
+    [
+        ("plain-list", "AttributeError"),
+        ("str-error", "ValueError: cannot print"),
+        ("str-system-exit", "SystemExit: cannot print"),
+    ],
+)
+def test_a_report_that_cannot_be_formatted_fails_that_recipe_and_the_rest_still_run(
+    tmp_path, capsys, monkeypatch, kind, error
+):
+    import jev_cookbook.fixtures as package
+
+    root = tmp_path / "root"
+    for name in ("01-a", "02-b", "03-c", "04-d"):
+        add_fixture_recipe(root, name)
+    real = package.validate_recipe
+    called = []
+
+    def broken(recipe_dir=None):
+        called.append(Path(recipe_dir).name)
+        if Path(recipe_dir).name in ("02-b", "04-d"):
+            return _report_for(package, kind)
+        return real(recipe_dir)
+
+    monkeypatch.setattr(package, "validate_recipe", broken)
+    assert notebook_ci.main(["--root", str(root), "fixtures"]) == 1
+    out = capsys.readouterr().out
+    assert called == ["01-a", "02-b", "03-c", "04-d"]
+    assert "01-a: valid\n" in out and "03-c: valid\n" in out
+    assert "02-b: INVALID\n" in out and "04-d: INVALID\n" in out
+    assert out.count("    Traceback (most recent call last):") == 2
+    assert out.count(error) == 2
+    assert "_validate_folder" in out
+    assert out.splitlines()[-1] == "4 recipe folders, 2 failed"
+
+
+@pytest.mark.parametrize("kind", ["validate", "str"])
+def test_keyboard_interrupt_is_never_swallowed_by_the_fixtures_gate(
+    tmp_path, capsys, monkeypatch, kind
+):
+    import jev_cookbook.fixtures as package
+
+    root = tmp_path / "root"
+    for name in ("01-a", "02-b", "03-c"):
+        add_fixture_recipe(root, name)
+    real = package.validate_recipe
+    called = []
+
+    class Interrupting(package.Problem):
+        def __str__(self):
+            raise KeyboardInterrupt
+
+    def interrupted(recipe_dir=None):
+        called.append(Path(recipe_dir).name)
+        if Path(recipe_dir).name == "02-b":
+            if kind == "validate":
+                raise KeyboardInterrupt
+            return package.Report([Interrupting(file="labels.jsonl", message="bad")], "replay")
+        return real(recipe_dir)
+
+    monkeypatch.setattr(package, "validate_recipe", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        notebook_ci.main(["--root", str(root), "fixtures"])
+    out = capsys.readouterr().out
+    assert called == ["01-a", "02-b"]
+    assert "01-a: valid" in out and "03-c" not in out
+    assert "recipe folders" not in out
+
+
+@pytest.mark.parametrize("as_root", ["plain", "slash"])
+def test_only_the_leading_root_is_stripped_from_a_problem(tmp_path, capsys, monkeypatch, as_root):
+    import jev_cookbook.fixtures as package
+
+    root = tmp_path / "root"
+    add_fixture_recipe(root, "01-a")
+    if as_root == "slash":
+        # "/" is a drive root on Windows after abspath, so build the prefix from the real root.
+        prefix, root_arg = Path(os.path.abspath("/")).as_posix().rstrip("/") + "/", "/"
+        folders = [root / "recipes" / "01-a"]
+        monkeypatch.setattr(notebook_ci, "recipe_dirs", lambda _root: folders)
+    else:
+        prefix, root_arg = Path(os.path.abspath(root)).as_posix().rstrip("/") + "/", str(root)
+    message = f"see {prefix}recipes/x and {prefix} again"
+    problem = package.Problem(
+        file=f"{prefix}recipes/01-a/fixtures/labels.jsonl",
+        message=message,
+        line=7,
+        ident=f"{prefix}id",
+    )
+
+    def fake(recipe_dir=None):
+        return package.Report([problem], "replay")
+
+    monkeypatch.setattr(package, "validate_recipe", fake)
+    assert notebook_ci.main(["--root", root_arg, "fixtures"]) == 1
+    out = capsys.readouterr().out
+    expected = f"    recipes/01-a/fixtures/labels.jsonl:7 (id {prefix + 'id'!r}): {message}\n"
+    assert expected in out
+    assert "    1 problem(s) in 1 recipe(s)\n" in out
+    assert out.splitlines()[-1] == "1 recipe folders, 1 failed"
+
+
+def test_an_unimportable_validator_fails_every_recipe_and_reports_missing_folders(
+    tmp_path, capsys, monkeypatch
+):
+    root = tmp_path / "root"
+    add_fixture_recipe(root, "01-present")
+    (root / "recipes" / "02-missing").mkdir()
+    add_fixture_recipe(root, "03-present")
+    monkeypatch.setitem(sys.modules, "jev_cookbook.fixtures", None)  # the import raises
+    assert notebook_ci.main(["--root", str(root), "fixtures"]) == 1
+    out = capsys.readouterr().out
+    assert "01-present: INVALID" in out and "03-present: INVALID" in out
+    assert out.count("ModuleNotFoundError: import of jev_cookbook.fixtures halted") == 2
+    assert "02-missing: no fixtures/ folder (every recipe needs one)\n" in out
+    assert out.splitlines()[-1] == "3 recipe folders, 3 failed"
+
+
+def test_matrix_discovery_does_not_import_the_package(tmp_path):
+    (tmp_path / "recipes" / "01-a").mkdir(parents=True)
+    (tmp_path / "recipes" / "01-a" / "notebook.ipynb").write_text(NB)
+    code = (
+        "import importlib.util, sys\n"
+        f"s = importlib.util.spec_from_file_location('n', {str(TOOL)!r})\n"
+        "m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
+        f"m.main(['--root', {str(tmp_path)!r}, 'matrix'])\n"
+        "assert 'jev_cookbook' not in sys.modules\n"
+    )
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
 
 
 def test_no_recipes_directory_is_an_error(tmp_path):

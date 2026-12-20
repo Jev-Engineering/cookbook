@@ -81,12 +81,21 @@ Both are described below and in [notebook-ci.md](notebook-ci.md).
 | `Tests (py3.14)` | `pytest` on the newest interpreter contributors use |
 | `Hygiene (secrets and notebook outputs)` | `python tools/check_hygiene.py` and `python tools/check_recipe_assets.py` (workflow `Hygiene`, `.github/workflows/hygiene.yml`) |
 
-A fourth workflow, `Windows soak` (`.github/workflows/windows-soak.yml`), is manual only: it runs on
+A fourth workflow, `Windows soak` (`.github/workflows/windows-soak.yml`), is manual only. It runs on
 `workflow_dispatch`, never on a push or pull request, and none of its jobs is a required check. It
 runs the full `pytest` suite on `windows-latest` `runs` times (default 10, at most 20), with one job
-at a time and a fresh runner for each job. Each job is stopped after 40 minutes, which leaves room
-for the whole suite plus the longest subprocess hang guard (`tests/executor_budget.py` has the
-measurement, and `tests/test_executor_budget.py` checks it, #117). Each job summary records the
+at a time and a fresh runner for each job. Each job is stopped after 80 minutes. The provisional
+suite reserve is 4030 s and the longest subprocess hang guard is 525 s, so the sum is 4555 s and
+leaves 245 s of the job. The reserve was set to the `Tests` job's value on 2026-12-19, but the two
+are tracked independently and need not stay equal. Two older records are kept out of the sum. The
+1391 s job (run 46682278680, 2026-12-01) ran a smaller suite and is historical. Jobs 155945760173
+and 155945760340 of run 50540081877 each selected 18287 tests and hit the 40-minute limit at 92%
+and 93%, before the remaining jobs were cancelled. Neither job completed, so the full duration is
+unknown. A complete job takes more than 2400 s, and that bound is no input to the sum. Once a complete Windows run is
+measured (#849), replace `WINDOWS_MEASURED_JOB_SECONDS` with it, set `WINDOWS_SUITE_SECONDS` from
+it, set `WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS` to `None` and raise the job timeout if a guard no
+longer fits. `tests/executor_budget.py` has the figures, and `tests/test_executor_budget.py` checks
+them (#117, #328). Each job summary records the
 commit, outcome, and pytest summary. Dispatch it with `gh workflow run windows-soak.yml --ref main`
 and record the run URL and the individual results on #328. The hosted soak measures repeated clean
 Windows starts. To reproduce the original Windows development-machine contention, run the full suite

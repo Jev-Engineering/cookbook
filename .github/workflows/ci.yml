@@ -2,8 +2,8 @@ name: CI
 
 # Checks every pull request and every push to main. Keyless: no secrets are used or
 # needed and nothing calls the live API. Job names are part of the contract (they become
-# required checks), so rename them only deliberately. Notebook execution (#69) will be
-# added as further jobs.
+# required checks), so rename them only deliberately. Notebook execution (#69) runs in its
+# own workflow, notebooks.yml, not here.
 
 on:
   pull_request:
@@ -26,13 +26,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Python 3.14 has tomllib, which reads the Ruff pin from the dev extra.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.10"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - name: Install (dev extra pins ruff)
-        run: pip install -e ".[dev]"
+          python-version: "3.14"
+      - name: Install ruff
+        run: |
+          version="$(python - <<'PY'
+          import re, sys, tomllib
+
+          with open("pyproject.toml", "rb") as f:
+              dev = tomllib.load(f)["project"]["optional-dependencies"]["dev"]
+          pins = [r for r in dev if re.match(r"\s*ruff(?![A-Za-z0-9._-])", r, re.I)]
+          if len(pins) != 1:
+              sys.exit(f"the dev extra must name ruff exactly once, found {len(pins)}")
+          pin = re.fullmatch(r"ruff==([0-9]+\.[0-9]+\.[0-9]+)", pins[0])
+          if not pin:
+              sys.exit(f"ruff must be pinned as ruff==X.Y.Z, found {pins[0]!r}")
+          print(pin[1])
+          PY
+          )"
+          pip install "ruff==${version}"
       - name: ruff check
         run: ruff check .
       - name: ruff format --check
