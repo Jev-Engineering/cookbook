@@ -939,7 +939,9 @@ def test_stream_bytes_are_successive_u64_words_and_leave_the_same_state():
         assert fast.u64() == slow.u64()
 
 
-def test_a_repeated_encoding_gives_the_encoder_bytes_and_the_cache_stays_bounded():
+def test_a_repeated_encoding_gives_the_encoder_bytes_and_the_cache_stays_bounded(
+    empty_deflate_cache,
+):
     image = random_rgb(W, H, 3)
     buffer = io.BytesIO()
     image.save(buffer, "PNG", **si._PNG_SAVE)
@@ -950,7 +952,7 @@ def test_a_repeated_encoding_gives_the_encoder_bytes_and_the_cache_stays_bounded
     assert png_pixels(si.encode_png(other)) == other.tobytes()
     for seed in range(si._DEFLATED_MAX + 5):
         si.encode_png(Image.new("RGB", (W, H), (seed, 0, 0)))
-    assert len(si._DEFLATED) <= si._DEFLATED_MAX
+    assert len(empty_deflate_cache) <= si._DEFLATED_MAX
 
 
 @pytest.fixture
@@ -1179,6 +1181,31 @@ def test_a_cache_hit_is_validated_again_and_not_encoded_again(monkeypatch, empty
     with pytest.raises(ValueError, match="CRC"):
         si.encode_png(image)
     assert len(saved) == 1
+
+
+def test_a_save_that_leaves_options_on_its_image_does_not_change_later_cache_hits(
+    monkeypatch, empty_deflate_cache
+):
+    # Pillow 10.2 to 10.4 leave the save options in ``encoderinfo`` after a real save. Simulate
+    # that on whatever image the encoder saves, then reuse the very same clean original.
+    saved, checked = [], []
+    real_save, real_check = si._save_png, si._check_png
+
+    def leaving_options(image):
+        data = real_save(image)
+        saved.append(1)
+        image.encoderinfo = dict(si._PNG_SAVE)  # what an older Pillow does after save
+        return data
+
+    monkeypatch.setattr(si, "_save_png", leaving_options)
+    monkeypatch.setattr(si, "_check_png", lambda data: checked.append(1) or real_check(data))
+    image = Image.new("RGB", (300, 300), (4, 5, 6))
+    first = si.encode_png(image)
+    assert not getattr(image, "encoderinfo", None)  # the save did not mark the caller's image
+    for call in (2, 3):
+        assert si.encode_png(image) == first
+        assert (len(saved), len(checked), len(empty_deflate_cache)) == (1, call, 1)
+        assert not getattr(image, "encoderinfo", None)
 
 
 def png_pixels(data):

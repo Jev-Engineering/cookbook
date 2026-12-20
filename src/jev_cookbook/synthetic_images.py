@@ -2206,7 +2206,16 @@ def encode_png(image: Image.Image) -> bytes:
         image = image.convert("RGB")
     key = None if carries_encoderinfo else _png_cache_key(image)
     cached = _DEFLATED.get(key) if key is not None else None
-    data = cached if cached is not None else _save_png(image)
+    # A cacheable miss saves a throwaway copy. Some older Pillow versions (10.2 and 10.3 were
+    # reproduced, 10.4 reported) leave the save options in the saved image's ``encoderinfo``, even
+    # for a clean RGB image. That would make the caller's next encode_png of the same object look
+    # like it carries per-image options and skip the cache. The copy has no ``encoderinfo``, so the save cannot change that eligibility.
+    # A hit saves nothing and copies nothing. A bypass saves the original, whose genuine
+    # ``encoderinfo`` and other options must reach the encoder.
+    if cached is not None:
+        data = cached
+    else:
+        data = _save_png(image if key is None else image.copy())
     # Every call validates the bytes it returns, a remembered hit included. A miss is remembered
     # only after both checks pass, so a rejected encoding is never admitted to the cache.
     _validate_png_bytes(data)
