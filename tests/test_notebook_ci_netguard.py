@@ -7,6 +7,7 @@ is sent, and the one test that needs a reachable address uses loopback.
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import textwrap
@@ -79,24 +80,126 @@ def test_guard_is_loaded_by_pythonpath_alone():
     ],
 )
 def test_outbound_attempts_fail_at_once_with_a_clear_error(attempt):
-    code = f"""
-        import socket, time, urllib.request
-        start = time.monotonic()
-        try:
-            {attempt}
-        except OSError as error:
-            print("blocked", type(error).__name__, "network access is blocked" in str(error))
-        else:
-            print("REACHED")
-        print("seconds", round(time.monotonic() - start, 1))
-    """
+    code = "import socket, time, urllib.request\n" + _MEASURE.format(attempt=attempt)
     result = run_python(code)
     assert result.returncode == 0, result.stderr
-    first, second = result.stdout.splitlines()
-    assert first.startswith("blocked"), result.stdout
-    # urllib wraps the OSError in a URLError, whose text names the guard; the others raise it.
-    assert first.endswith("True"), result.stdout
-    assert float(second.split()[1]) < 3, "the refusal must be immediate, not a timeout"
+    assert_prompt_refusal(result.stdout)
+
+
+# The measured path. The CPU timer starts before the monotonic one. On catching the refusal (or on
+# unexpected success) the wall interval ends first, before the CPU read, any formatting or any
+# printing. The child prints raw wall and CPU seconds, never a URL or a secret.
+_MEASURE = textwrap.dedent(
+    """\
+    cpu_start, start = time.process_time(), time.monotonic()
+    try:
+        {attempt}
+    except OSError as error:
+        wall = time.monotonic() - start
+        cpu = time.process_time() - cpu_start
+        print("blocked", type(error).__name__, "network access is blocked" in str(error))
+    else:
+        wall = time.monotonic() - start
+        cpu = time.process_time() - cpu_start
+        print("REACHED")
+    print("seconds", repr(wall), repr(cpu))
+    """
+)
+
+
+def _parse(stdout):
+    first, second = stdout.splitlines()
+    _, wall, cpu = second.split()
+    return first, float(wall), float(cpu)
+
+
+def raw_intervals(stdout):
+    _, wall, cpu = _parse(stdout)
+    return wall, cpu
+
+
+def assert_prompt_refusal(stdout):
+    first, wall, cpu = _parse(stdout)
+    assert first.startswith("blocked"), stdout
+    # urllib wraps the OSError in a URLError whose text names the guard.
+    # The other attempts raise the guard's own error.
+    assert first.endswith("True"), stdout
+    # The limit is the rounded wall time. CPU time is a diagnostic only and never decides.
+    assert round(wall, 1) < 3, (
+        f"the refusal must be immediate, not a timeout. Raw intervals were wall {wall!r} s "
+        f"and cpu {cpu!r} s"
+    )
+
+
+class _FakeClock:
+    """In-memory stand-in for the time module. Time moves only when a simulated step says so."""
+
+    def __init__(self):
+        self.wall = 0.0
+        self.cpu = 0.0
+
+    def monotonic(self):
+        return self.wall
+
+    def process_time(self):
+        return self.cpu
+
+
+def _simulated_stdout(refusal_wall, refusal_cpu=0.0, format_wall=0.0, print_wall=0.0, refuses=True):
+    clock = _FakeClock()
+    lines = []
+
+    class Refused(OSError):
+        def __str__(self):
+            clock.wall += format_wall
+            return "network access is blocked"
+
+    def attempt():
+        clock.wall += refusal_wall
+        clock.cpu += refusal_cpu
+        if refuses:
+            raise Refused()
+
+    def fake_print(*args):
+        clock.wall += print_wall
+        lines.append(" ".join(str(arg) for arg in args))
+
+    namespace = {"time": clock, "attempt": attempt, "print": fake_print}
+    exec(compile(_MEASURE.format(attempt="attempt()"), "<measure>", "exec"), namespace)
+    return "\n".join(lines)
+
+
+@pytest.mark.parametrize(
+    ("format_wall", "print_wall"), [(5.0, 0.0), (0.0, 5.0)], ids=["formatting", "printing"]
+)
+def test_slow_formatting_or_printing_alone_cannot_fail_a_prompt_refusal(format_wall, print_wall):
+    # Either overhead on its own is far over the limit, so leaking into the timer would fail.
+    stdout = _simulated_stdout(0.01, 0.01, format_wall, print_wall)
+    assert raw_intervals(stdout) == (0.01, 0.01)
+    assert_prompt_refusal(stdout)
+
+
+@pytest.mark.parametrize("refusal_wall", [2.96, 3.0, 30.0])
+def test_a_delayed_refusal_fails_even_with_negligible_cpu_use(refusal_wall):
+    stdout = _simulated_stdout(refusal_wall, refusal_cpu=0.01)
+    assert raw_intervals(stdout) == (refusal_wall, 0.01)
+    expected = f"wall {refusal_wall!r} s and cpu 0.01 s"
+    with pytest.raises(AssertionError, match=re.escape(expected)):
+        assert_prompt_refusal(stdout)
+
+
+def test_the_limit_is_the_rounded_wall_time():
+    assert_prompt_refusal(_simulated_stdout(2.94))
+
+
+def test_an_extra_output_line_is_rejected():
+    with pytest.raises(ValueError):
+        assert_prompt_refusal(_simulated_stdout(0.01) + "\nextra diagnostic")
+
+
+def test_unexpected_success_still_fails():
+    with pytest.raises(AssertionError):
+        assert_prompt_refusal(_simulated_stdout(0.0, refuses=False))
 
 
 def test_loopback_and_unix_sockets_still_work():
