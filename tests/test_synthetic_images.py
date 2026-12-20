@@ -2179,9 +2179,9 @@ def test_example_scene_pixels_are_pinned_on_every_python_and_pillow(name):
 
 @pytest.mark.parametrize("name", sorted(GOLDEN))
 def test_example_scene_bytes_are_pinned_under_the_canonical_encoder(name):
-    # Which CI jobs run these: Pillow 13 needs Python 3.11 or later, so the three unpinned
+    # Which CI jobs run these: Pillow 13 needs Python 3.11 or later, so the two unpinned
     # `Tests shard N (py3.10)` jobs resolve the canonical Pillow 12.3.0 and each runs its share of
-    # them, while the three `Tests shard N (py3.14)` jobs resolve a newer Pillow and skip them (the
+    # them, while the two `Tests shard N (py3.14)` jobs resolve a newer Pillow and skip them (the
     # pixel pins above still run). Each 3.10 shard's environment check requires the canonical
     # encoder before pytest starts. The `Tests (py3.10)` and `Tests (py3.14)` aggregates run no
     # tests. No job installs with the notebook constraints. Run them anywhere with:
@@ -2662,9 +2662,10 @@ def test_the_ci_leg_that_runs_the_byte_pins_still_runs_them():
     )
     assert reason is None, (
         f"{reason}. The unpinned floor-Python CI shards (Tests shard N (py3.10)) are the only jobs "
-        "that check the PNG byte pins, and this guard test runs on one of the three. A Pillow "
+        "that check the PNG byte pins, and this guard test runs on one of the two. A Pillow "
         "release that a shard now resolves, or a zlib change, turns them off silently. Each shard's "
-        "environment check (Verify the interpreter, the encoder and the SDK) fails that shard too. "
+        "environment check (Verify the interpreter, the encoder and the SDK) fails that shard too, "
+        "so an incompatible encoder fails both 3.10 shards. "
         "Either pin the floor shards to the canonical Pillow, or re-record CANONICAL_PILLOW and "
         "the GOLDEN digests per docs/synthetic-images.md."
     )
@@ -2788,13 +2789,19 @@ def byte_pin_ci_section() -> str:
 
 def test_the_docs_name_the_jobs_that_run_the_byte_pins_and_point_at_the_guard_test():
     flat = " ".join(byte_pin_ci_section().split())
-    assert "`Tests shard 1 (py3.10)` to `Tests shard 3 (py3.10)`" in flat
-    assert "three Python 3.14 shard jobs" in flat
+    assert "`Tests shard 1 (py3.10)` and `Tests shard 2 (py3.10)`" in flat
+    assert "the two Python 3.10 shard jobs" in flat
+    assert "two Python 3.14 shard jobs" in flat
     assert f"`{ENVIRONMENT_STEP}`" in flat
+    assert "protects the pins on both 3.10 shards" in flat
+    assert "An incompatible encoder on 3.10 therefore fails both 3.10 shards" in flat
     assert "the guard test" in flat and "The guard test runs on one shard only" in flat
     # both aggregate status names stay documented, as jobs that run no tests
     assert "`Tests (py3.10)` and `Tests (py3.14)` install nothing and run no tests" in flat
-    for stale in ("Today that is `Tests (py3.10)`", "fails that leg", "leg-aware"):
+    for stale in (
+        *("Today that is `Tests (py3.10)`", "fails that leg", "leg-aware"),
+        *("three Python", "among the three", "shard 3 (py3.10)", "covers the other two"),
+    ):
         assert stale not in flat, stale
 
 

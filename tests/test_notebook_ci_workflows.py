@@ -158,7 +158,7 @@ def test_notebook_job_installs_the_ml_extra_under_the_constraints():
 
 
 def ci_test_job():
-    """The ``test`` job of ci.yml without comment lines (the one the ``Tests (py...)`` checks are)."""
+    """The ``test`` job of ci.yml without comment lines (the one the shard checks are)."""
     job = re.search(r"^  test:\n(.*?)(?=^  \S|\Z)", code(CI), re.DOTALL | re.MULTILINE)
     assert job, "ci.yml has no `test` job"
     return job.group(1)
@@ -258,7 +258,7 @@ def test_development_docs_state_what_each_tests_job_installs():
     flat = DEVELOPMENT.replace("\n", " ")
     for version in ("3.10", "3.14"):
         extras = ",".join(ci_test_extras(version))
-        jobs = f"`Tests shard 1 (py{version})` to `Tests shard 3 (py{version})`"
+        jobs = f"`Tests shard 1 (py{version})` to `Tests shard 2 (py{version})`"
         assert f"{jobs} install `.[{extras}]`" in flat, version
         assert f"`Tests (py{version})` installs" not in flat, version  # it installs nothing
 

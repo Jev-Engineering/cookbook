@@ -478,14 +478,15 @@ whose bytes changed.
 
 **Which CI jobs run the byte pins.** The test matrix installs Pillow unpinned and no job installs
 with the constraints file, so the ten byte pins (and the gallery's byte comparison) run only where
-the resolved environment is canonical. Today that is the three Python 3.10 shard jobs, `Tests shard
-1 (py3.10)` to `Tests shard 3 (py3.10)`. Pillow 13 needs Python 3.11 or later, so Python 3.10
-resolves 12.3.0. The three Python 3.14 shard jobs resolve a newer Pillow and skip the byte pins,
-reporting why, and their pixel pins still run. Pytest divides the pins among the three 3.10 shards
+the resolved environment is canonical. Today that is the two Python 3.10 shard jobs, `Tests shard
+1 (py3.10)` and `Tests shard 2 (py3.10)`. Pillow 13 needs Python 3.11 or later, so Python 3.10
+resolves 12.3.0. The two Python 3.14 shard jobs resolve a newer Pillow and skip the byte pins,
+reporting why, and their pixel pins still run. Pytest divides the pins between the two 3.10 shards
 by test ID. Each shard installs on its own runner, so each one runs the step named `Verify the
 interpreter, the encoder and the SDK` before pytest. On 3.10 that step requires
-`bytes_are_canonical()` to be true and fails the shard otherwise, which protects the pins on every
-3.10 shard. The aggregate checks `Tests (py3.10)` and `Tests (py3.14)` install nothing and run no
+`bytes_are_canonical()` to be true and fails the shard otherwise, which protects the pins on both
+3.10 shards. An incompatible encoder on 3.10 therefore fails both 3.10 shards and turns
+`Tests (py3.10)` red, while the 3.14 shards are unaffected. The aggregate checks `Tests (py3.10)` and `Tests (py3.14)` install nothing and run no
 tests, so they run no pins. They only report whether every shard succeeded. If the floor moves to
 3.11 the byte pins stop running in CI until a job installs under the constraints, so run them
 yourself before a pin bump with
@@ -493,7 +494,7 @@ yourself before a pin bump with
 A test, the guard test, asserts that on GitHub Actions a floor-Python shard (the floor read from
 `requires-python` in `pyproject.toml`) really runs the pins. It fails that shard if a new Pillow or
 a different zlib would switch them off silently. The guard test runs on one shard only, and the
-environment check step covers the other two. It cannot detect the state of a 3.14 shard, and it
+environment check step covers the other. It cannot detect the state of a 3.14 shard, and it
 fails by design when the floor moves to 3.11, until a job installs under the constraints.
 Only PNG is generated: a JPEG's bytes depend on the libjpeg build, so a lossy variant of a picture
 should be made with `blur` or `noise`, not by saving as JPEG.

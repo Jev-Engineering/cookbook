@@ -77,8 +77,8 @@ Both are described below and in [notebook-ci.md](notebook-ci.md).
 | --- | --- |
 | `Lint (ruff)` | `ruff check .` and `ruff format --check .` |
 | `Catalog (README is current)` | `python tools/render_catalog.py --check` |
-| `Tests shard 1 (py3.10)` to `Tests shard 3 (py3.10)` | One of three `pytest` shards on Python 3.10, the package floor (see "Test shards") |
-| `Tests shard 1 (py3.14)` to `Tests shard 3 (py3.14)` | One of three `pytest` shards on Python 3.14, the newest interpreter contributors use |
+| `Tests shard 1 (py3.10)` to `Tests shard 2 (py3.10)` | One of two `pytest` shards on Python 3.10, the package floor (see "Test shards") |
+| `Tests shard 1 (py3.14)` to `Tests shard 2 (py3.14)` | One of two `pytest` shards on Python 3.14, the newest interpreter contributors use |
 | `Tests (py3.10)` | Aggregate job that installs nothing and succeeds only if every test shard succeeded |
 | `Tests (py3.14)` | Aggregate job that installs nothing and succeeds only if every test shard succeeded |
 | `Hygiene (secrets and notebook outputs)` | `python tools/check_hygiene.py` and `python tools/check_recipe_assets.py` (workflow `Hygiene`, `.github/workflows/hygiene.yml`) |
@@ -106,9 +106,9 @@ on that machine while the other suites are active and record that separately.
 The two test suites differ on purpose. Each `Tests (pyX.Y)` check names the suite for that
 interpreter. The check itself is an aggregate job that installs nothing, and the install happens in
 that interpreter's `Tests shard N (pyX.Y)` jobs.
-`Tests shard 1 (py3.14)` to `Tests shard 3 (py3.14)` install `.[dev,ml,live]` so the SDK-backed
+`Tests shard 1 (py3.14)` to `Tests shard 2 (py3.14)` install `.[dev,ml,live]` so the SDK-backed
 tests in `tests/test_live_sdk.py` run.
-`Tests shard 1 (py3.10)` to `Tests shard 3 (py3.10)` install `.[dev,ml]` and show that
+`Tests shard 1 (py3.10)` to `Tests shard 2 (py3.10)` install `.[dev,ml]` and show that
 the package and every offline test work with the SDK absent. There the SDK-backed tests are
 skipped one by one, and each test and each parametrized case counts as a skip of its own. The
 `-rs` short summary folds skips that share a location and reason into one
@@ -155,12 +155,13 @@ when you target the test by node ID.
 
 ### Test shards
 
-Each `Tests` leg runs as three shards in parallel on `ubuntu-latest`. A shard installs what its leg
+Each `Tests` leg runs as two shards in parallel on `ubuntu-latest`. A shard installs what its leg
 installs, as described above, and runs
-`python -m pytest -n logical --maxprocesses=4 --dist=worksteal` with its own index and a count of 3.
+`python -m pytest -n logical --maxprocesses=4 --dist=worksteal` with its own index and a count of 2.
 That starts up to four logical CPU workers, and the actual count may vary with the runner. The
 `test` job is a matrix of interpreter and shard, and each shard's check is named
-`Tests shard N (pyX.Y)`, with N from 1 to 3.
+`Tests shard N (pyX.Y)`, with N from 1 to 2. The matrix and the count in the command change
+together.
 
 A hosted comparison needs two measures. *Aggregate runner time* is the sum of every job's whole
 duration, setup included. *Elapsed time* runs from the first job's start to the last job's finish.
@@ -175,7 +176,9 @@ interpreter, the encoder and the SDK`. Shards install on separate runners and ca
 wheels, so the one test that guards the canonical Pillow encoder protects only the shard it runs
 on. The step reads the matrix version and fails unless the running interpreter matches it. On
 Python 3.10 it also requires `jev_cookbook.synthetic_images.bytes_are_canonical()` to be true, so
-every 3.10 shard keeps the floor coverage. The Python 3.14 encoder is not pinned. The step uses
+both 3.10 shards keep the floor coverage. An incompatible encoder on 3.10 therefore fails both 3.10
+shards and turns `Tests (py3.10)` red, while the 3.14 shards are unaffected. The Python 3.14
+encoder is not pinned. The step uses
 `importlib.util.find_spec` to require that `typesafe_sdk` and `httpx2` are both found on 3.14 and
 both absent on 3.10, and it imports neither. It fails closed with a line for each problem. It adds
 no job, install, permission, token or network use and does not change which tests pytest selects.
@@ -184,7 +187,9 @@ no job, install, permission, token or network use and does not change which test
 `tools/ci_shard.py` is the pytest plugin that picks each shard's tests. It exists only when
 `-p tools.ci_shard` is given, so a plain `pytest` is unchanged. After `-k`, `-m` and `--deselect`
 have chosen the tests, it keeps those whose node ID hashes to the shard and reports the rest as
-deselected. A test's shard depends only on its own node ID, so adding or removing tests moves no
+deselected. The shard is `1 + value * count // 2**64`, where `value` is the first eight bytes of the
+node ID's SHA-256 read as an unsigned integer. That cuts the range into equal-width parts using
+integers only. A test's shard depends only on its own node ID, so adding or removing tests moves no
 other test. The plugin partitions by test count and does not guarantee equal durations, so shard
 sizes are close but not equal and run times can differ. Fixtures and the optional SDK are
 untouched. The workflow supplies the two required arguments, `--ci-shard-index` and
@@ -201,10 +206,12 @@ on every platform. It prints a summary line such as `Shards (py3.10): success` a
 result other than `success`, including `failure`, `cancelled`, `skipped` and an empty result.
 
 To run one shard locally, run this command from the repository root. The `tools` directory is a
-namespace package there, so the module path `tools.ci_shard` needs no `PYTHONPATH`.
+namespace package there, so the module path `tools.ci_shard` needs no `PYTHONPATH`. A regular
+package named `tools` installed in the environment would take precedence, and the plugin import
+would then fail and stop the run.
 
 ```bash
-python -m pytest -p tools.ci_shard --ci-shard-index=1 --ci-shard-count=3
+python -m pytest -p tools.ci_shard --ci-shard-index=1 --ci-shard-count=2
 ```
 
 Add `--collect-only -q` to list a shard's tests. Running it for every index gives lists that do not

@@ -67,7 +67,7 @@ jobs:
       - name: render_catalog --check
         run: python tools/render_catalog.py --check
 
-  # Each interpreter's suite runs as three shards, which are separate jobs with their own names. The
+  # Each interpreter's suite runs as two shards, which are separate jobs with their own names. The
   # `tests-complete` job below carries the two names that were the required checks before sharding.
   test:
     name: Tests shard ${{ matrix.shard }} (py${{ matrix.python-version }})
@@ -80,7 +80,7 @@ jobs:
         # The package floor and the newest interpreter contributors use locally.
         python-version: ["3.10", "3.14"]
         # tools/ci_shard.py splits the selected tests by node id; the count below must match.
-        shard: [1, 2, 3]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -112,6 +112,7 @@ jobs:
       # and fails closed. It reads the matrix version, requires the pinned canonical Pillow encoder
       # on the 3.10 floor (the guard in tests/test_synthetic_images.py runs on one shard only),
       # leaves the encoder on 3.14 unpinned, and requires the SDK modules on 3.14 and none on 3.10.
+      # An incompatible encoder on 3.10 therefore fails both 3.10 shards and `Tests (py3.10)`.
       # It looks the SDK up with find_spec and never imports it. No network, no token.
       - name: Verify the interpreter, the encoder and the SDK
         env:
@@ -165,10 +166,11 @@ jobs:
           print("The environment matches the matrix")
       # `python -m pytest` runs from the repository root, where `tools` is a namespace package, so
       # `-p tools.ci_shard` loads the plugin with no PYTHONPATH and no subprocess sees `tools` as a
-      # source of top-level modules. `-n logical --maxprocesses=4` starts up to four logical CPU
-      # workers, and the actual count may vary with the runner.
+      # source of top-level modules. A regular `tools` package installed by a dependency would take
+      # precedence, and the import would then fail and stop the run. `-n logical --maxprocesses=4`
+      # starts up to four logical CPU workers, and the actual count may vary with the runner.
       - name: pytest
-        run: python -m pytest -n logical --maxprocesses=4 --dist=worksteal -p tools.ci_shard --ci-shard-index=${{ matrix.shard }} --ci-shard-count=3
+        run: python -m pytest -n logical --maxprocesses=4 --dist=worksteal -p tools.ci_shard --ci-shard-index=${{ matrix.shard }} --ci-shard-count=2
 
   # Fail closed: this runs even when a shard failed, was skipped or was cancelled, and passes only
   # when every shard of every interpreter succeeded. Its names are the exact names the required

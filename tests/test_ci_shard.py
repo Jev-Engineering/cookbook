@@ -8,6 +8,7 @@ pins the others, and the aggregate job's script is run with each possible shard 
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -87,9 +88,78 @@ def test_three_shards_of_the_sample_are_all_in_use_and_roughly_even():
         assert nodeids(kept) == [n for n in few if ci_shard.shard_of(n, 3) == index]
 
 
+TOP = (1 << 64) - 1  # the largest unsigned 64-bit value
+
+
+def first_eight_bytes(nodeid):
+    """The unsigned integer the shard is chosen from, worked out here without the plugin."""
+    return int.from_bytes(hashlib.sha256(nodeid.encode("utf-8")).digest()[:8], "big")
+
+
+def test_the_value_mapping_has_the_right_ends_for_every_count():
+    for count in range(1, 65):
+        assert ci_shard.shard_of_value(0, count) == 1, count
+        assert ci_shard.shard_of_value(TOP, count) == count, count
+    assert ci_shard.shard_of_value(TOP, 1) == 1
+    assert ci_shard.shard_of_value(0, 1) == 1
+
+
+def test_the_value_mapping_changes_shard_exactly_at_each_equal_width_boundary():
+    for count in range(1, 65):
+        for shard in range(1, count):
+            # the smallest value that reaches shard + 1 is ceil(shard * 2**64 / count)
+            first = -(-(shard << 64) // count)
+            assert ci_shard.shard_of_value(first - 1, count) == shard, (count, shard)
+            assert ci_shard.shard_of_value(first, count) == shard + 1, (count, shard)
+
+
+def test_two_shards_are_the_two_halves_of_the_value_range():
+    half = 1 << 63
+    assert ci_shard.shard_of_value(half - 1, 2) == 1
+    assert ci_shard.shard_of_value(half, 2) == 2
+    assert ci_shard.shard_of_value(TOP, 2) == 2
+    # a remainder would send neighbouring values to different shards, a range does not
+    assert ci_shard.shard_of_value(2, 2) == ci_shard.shard_of_value(3, 2) == 1
+
+
+def test_the_value_mapping_is_integer_only_and_never_leaves_one_to_count():
+    for count in (1, 2, 3, 4, 7, 63, 64):
+        for value in (0, 1, TOP // 3, TOP // 2, TOP - 1, TOP):
+            shard = ci_shard.shard_of_value(value, count)
+            assert type(shard) is int and 1 <= shard <= count, (value, count)
+
+
+def test_a_node_id_maps_through_the_first_eight_bytes_of_its_sha256_by_range():
+    for nodeid in IDS[::11]:
+        value = first_eight_bytes(nodeid)
+        assert 0 <= value < 1 << 64
+        for count in (1, 2, 3, 4, 7, 64):
+            assert ci_shard.shard_of(nodeid, count) == 1 + value * count // (1 << 64), nodeid
+    # the mapping is the range one, so it is not the remainder of the same integer
+    assert any(ci_shard.shard_of(n, 2) != first_eight_bytes(n) % 2 + 1 for n in IDS)
+    assert any(ci_shard.shard_of(n, 3) != first_eight_bytes(n) % 3 + 1 for n in IDS)
+
+
+def test_two_shards_of_the_sample_are_both_in_use_and_roughly_even():
+    first, second = (ci_shard.partition(stand_ins(IDS), i, 2)[0] for i in (1, 2))
+    assert len(first) + len(second) == len(IDS)
+    assert {ci_shard.shard_of(n, 2) for n in IDS} == {1, 2}
+    assert min(len(first), len(second)) > 230, (len(first), len(second))  # 300 each if even
+    assert max(len(first), len(second)) < 370, (len(first), len(second))
+    assert not set(nodeids(first)) & set(nodeids(second))
+    assert sorted(nodeids(first) + nodeids(second)) == sorted(IDS)  # disjoint and complete
+    # a test keeps its shard whatever else is selected, in any order
+    few = IDS[::7]
+    for index in (1, 2):
+        kept, _ = ci_shard.partition(stand_ins(reversed(few)), index, 2)
+        assert sorted(nodeids(kept)) == sorted(n for n in few if ci_shard.shard_of(n, 2) == index)
+
+
 @pytest.mark.parametrize(
     "index, count, expected",
     [
+        ("1", "2", (1, 2)),
+        ("2", "2", (2, 2)),
         ("1", "4", (1, 4)),
         ("4", "4", (4, 4)),
         ("1", "3", (1, 3)),
@@ -158,6 +228,17 @@ def test_the_hook_keeps_one_of_three_shards_and_reports_the_other_two_as_deselec
     kept, dropped = ci_shard.partition(stand_ins(IDS), 3, 3)
     assert nodeids(items) == nodeids(kept)
     assert [nodeids(group) for group in deselected] == [nodeids(dropped)]
+
+
+@pytest.mark.parametrize("index", ["1", "2"])
+def test_the_hook_keeps_one_of_two_shards_and_reports_the_other_as_deselected(index):
+    deselected = []
+    items = stand_ins(IDS)
+    ci_shard.pytest_collection_modifyitems(stand_in_config(index, "2", deselected), items)
+    kept, dropped = ci_shard.partition(stand_ins(IDS), int(index), 2)
+    assert nodeids(items) == nodeids(kept)
+    assert [nodeids(group) for group in deselected] == [nodeids(dropped)]
+    assert sorted(nodeids(items) + nodeids(dropped)) == sorted(IDS)
 
 
 def test_one_shard_of_one_keeps_everything_and_deselects_nothing():
@@ -246,22 +327,24 @@ def output(done):
     return done.stdout + done.stderr
 
 
+@pytest.mark.parametrize("count", [2, 3], ids=["two-way", "three-way"])
 @pytest.mark.parametrize("extra", [(), XDIST], ids=["serial", "xdist"])
-def test_real_runs_cover_every_test_exactly_once(project, extra):
+def test_real_runs_cover_every_test_exactly_once(project, extra, count):
     if extra:
         pytest.importorskip("xdist")
     done, plain = run(project, "plain", *extra)
     assert done.returncode == 0, output(done)
     assert sorted(plain) == sorted(EVERYTHING)  # no plugin: nothing is removed
     owned = []
-    for index in (1, 2, 3):
-        done, ran = run(project, f"shard{index}", *shard_args(index, 3), *extra)
+    for index in range(1, count + 1):
+        done, ran = run(project, f"shard{index}", *shard_args(index, count), *extra)
         assert done.returncode == 0, output(done)
         assert ran, index
         # the same answer in another process (a different PYTHONHASHSEED) and on every worker
-        assert all(ci_shard.shard_of(n, 3) == index for n in ran), index
+        assert all(ci_shard.shard_of(n, count) == index for n in ran), index
+        assert len(ran) == len(set(ran)), index  # no test ran twice in one shard
         owned += ran
-    assert sorted(owned) == sorted(EVERYTHING)
+    assert sorted(owned) == sorted(EVERYTHING)  # disjoint and complete
 
 
 def test_sharding_is_applied_after_pytest_has_selected(project):
@@ -287,7 +370,7 @@ def test_the_plugin_loads_by_module_path_from_the_repository_root_without_python
     assert "PYTHONPATH" not in env
     # The plugin fails closed without its parameters, even for --help, so supply valid ones.
     command = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider"]
-    command += [*shard_args(1, 3), "--help"]
+    command += [*shard_args(1, 2), "--help"]
     done = subprocess.run(command, cwd=REPO, env=env, capture_output=True, text=True, timeout=300)
     assert done.returncode == 0, output(done)
     assert "--ci-shard-index" in done.stdout and "--ci-shard-count" in done.stdout
@@ -320,8 +403,8 @@ def code(text):
     return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
 
 
-def jobs():
-    body = code(CI).split("\njobs:\n", 1)[1]
+def jobs(text=CI):
+    body = code(text).split("\njobs:\n", 1)[1]
     found = re.findall(r"^  ([\w-]+):\n(.*?)(?=^  [\w-]+:\n|\Z)", body, re.DOTALL | re.MULTILINE)
     return dict(found)
 
@@ -352,7 +435,7 @@ INSTALL = (
 )
 
 
-def test_the_test_job_keeps_its_id_and_its_contract_and_runs_three_shards_per_python():
+def test_the_test_job_keeps_its_id_and_its_contract_and_runs_two_shards_per_python():
     assert list(jobs()) == ["lint", "catalog", "test", "tests-complete"]
     block = jobs()["test"]
     for line in (
@@ -368,7 +451,7 @@ def test_the_test_job_keeps_its_id_and_its_contract_and_runs_three_shards_per_py
         assert line in block, line
     assert block.count("persist-credentials: false") == 1
     assert matrix_list(block, "python-version") == ["3.10", "3.14"]
-    assert matrix_list(block, "shard") == [1, 2, 3]
+    assert matrix_list(block, "shard") == [1, 2]
     for forbidden in ("exclude", "include", "if:", "paths", "continue-on-error", "secrets."):
         assert forbidden not in block, forbidden
     assert "    name: Tests shard ${{ matrix.shard }} (py${{ matrix.python-version }})\n" in block
@@ -555,10 +638,11 @@ def test_the_environment_check_reports_every_problem_it_finds(monkeypatch, capsy
     assert "SDK modules found:" in out  # what the probe saw is printed for the log
 
 
+SHARDS = [1, 2]  # the two shards of each interpreter, and the count in the command
 PYTEST_STEP = (
     "      - name: pytest\n"
     "        run: python -m pytest -n logical --maxprocesses=4 --dist=worksteal"
-    f" -p {PLUGIN} --ci-shard-index=${{{{ matrix.shard }}}} --ci-shard-count=3\n"
+    f" -p {PLUGIN} --ci-shard-index=${{{{ matrix.shard }}}} --ci-shard-count={len(SHARDS)}\n"
 )
 
 
@@ -568,7 +652,8 @@ def test_every_shard_runs_the_pytest_command_with_its_own_index_and_the_matrix_c
     assert block.count("pytest -") == 1
     assert PYTEST_STEP in block
     assert block.rstrip("\n").endswith(PYTEST_STEP.rstrip("\n"))  # the last step of the job
-    assert matrix_list(block, "shard") == [1, 2, 3]  # the count in the command above
+    assert matrix_list(block, "shard") == SHARDS
+    assert re.findall(r"--ci-shard-count=(\S+)", block) == ["2"]  # one count, the matrix's size
     assert block.count("ci-shard-count") == 1
     assert block.count("--maxprocesses=4") == 1 and block.count("--dist=worksteal") == 1
     for stale in ("-n auto", "-p ci_shard", "run: pytest"):
@@ -589,9 +674,9 @@ def test_the_pytest_step_has_no_environment_and_the_workflow_never_sets_pythonpa
 def test_the_check_names_are_unique_and_the_old_names_come_from_the_aggregate():
     shards = check_names(jobs()["test"])
     aggregate = check_names(jobs()["tests-complete"])
-    expected = [f"Tests shard {n} (py{v})" for v in ("3.10", "3.14") for n in (1, 2, 3)]
+    expected = [f"Tests shard {n} (py{v})" for v in ("3.10", "3.14") for n in SHARDS]
     assert shards == expected
-    assert len(set(shards)) == 6
+    assert len(set(shards)) == 4
     assert aggregate == ["Tests (py3.10)", "Tests (py3.14)"]
     assert not set(shards) & set(aggregate)
     assert "    name: Tests (py${{ matrix.python-version }})\n" in CI
@@ -643,18 +728,130 @@ def test_the_aggregate_script_passes_only_when_the_shards_succeeded(result, pass
     assert f"Shards (py3.10): {result}" in done.stdout
 
 
+SHARD_NAME_LINE = "    name: Tests shard ${{ matrix.shard }} (py${{ matrix.python-version }})\n"
+PASS_ONLY_ON_SUCCESS = 'sys.exit(0 if result == "success" else 1)'
+
+
+def wiring_problems(text):
+    """What is wrong with the shard wiring of a ci.yml text, judged on the real job structure.
+
+    The matrix, the one count in the command, the index, the job names and the aggregate's
+    dependency on every shard must agree, so a shard cannot be left out, run twice or skipped, and
+    the aggregate cannot pass without all of them."""
+    try:
+        found = jobs(text)
+        block, aggregate = found["test"], found["tests-complete"]
+        shards = matrix_list(block, "shard")
+        versions = matrix_list(block, "python-version")
+    except (IndexError, KeyError, AssertionError, AttributeError, ValueError):
+        return ["the test job, the aggregate job or the matrix could not be read"]
+    problems = []
+    if shards != SHARDS:
+        problems.append(f"the shard list is {shards}, not {SHARDS}")
+    if re.findall(r"--ci-shard-count=(\S+)", block) != [str(len(shards))]:
+        problems.append("the count in the command is not the size of the shard list")
+    if PYTEST_STEP not in block:
+        problems.append("the pytest command")
+    if "--ci-shard-index=${{ matrix.shard }}" not in block:
+        problems.append("the index is not the matrix shard")
+    if versions != ["3.10", "3.14"]:
+        problems.append("the interpreters")
+    if SHARD_NAME_LINE not in block:
+        problems.append("the shard name")
+    for forbidden in ("exclude", "include", "if:", "paths", "continue-on-error"):
+        if forbidden in block:
+            problems.append(f"{forbidden} in the shard job")
+    for needed in (
+        "    name: Tests (py${{ matrix.python-version }})\n",
+        "    needs: test\n",
+        "    if: ${{ always() }}\n",
+        "          RESULT: ${{ needs.test.result }}\n",
+        PASS_ONLY_ON_SUCCESS,
+    ):
+        if needed not in aggregate:
+            problems.append(f"the aggregate lacks {needed.strip()}")
+    for forbidden in ("continue-on-error", "uses:", "exclude", "include", "paths"):
+        if forbidden in aggregate:
+            problems.append(f"{forbidden} in the aggregate")
+    return problems
+
+
+AFTER_RUNS_ON = "    runs-on: ubuntu-latest\n    # Room"
+BEFORE_MATRIX = "      fail-fast: false\n      matrix:\n        # The package"
+WIRING_MUTATIONS = {
+    "silent omission of shard 2": ("shard: [1, 2]", "shard: [1]"),
+    "an extra shard the count lacks": ("shard: [1, 2]", "shard: [1, 2, 3]"),
+    "a shard the matrix lacks": ("--ci-shard-count=2", "--ci-shard-count=3"),
+    "a count of one": ("--ci-shard-count=2", "--ci-shard-count=1"),
+    "a fixed index": ("--ci-shard-index=${{ matrix.shard }}", "--ci-shard-index=1"),
+    "a mismatched plugin": (
+        "--dist=worksteal -p tools.ci_shard",
+        "--dist=worksteal -p ci_shard",
+    ),
+    "a renamed shard": (
+        "name: Tests shard ${{ matrix.shard }}",
+        "name: Tests part ${{ matrix.shard }}",
+    ),
+    "a skipped job": (AFTER_RUNS_ON, "    if: false\n" + AFTER_RUNS_ON),
+    "a tolerated failure": (
+        BEFORE_MATRIX,
+        BEFORE_MATRIX.replace("      matrix:", "      continue-on-error: true\n      matrix:"),
+    ),
+    "a lost interpreter": (
+        'python-version: ["3.10", "3.14"]\n        # tools',
+        'python-version: ["3.14"]\n        # tools',
+    ),
+    "an aggregate without the shards": ("    needs: test\n", "    needs: []\n"),
+    "an aggregate that can be skipped": (
+        "    if: ${{ always() }}\n",
+        "    if: ${{ success() }}\n",
+    ),
+    "an aggregate that reads another result": ("needs.test.result", "needs.lint.result"),
+    "an aggregate that passes anything": (PASS_ONLY_ON_SUCCESS, "sys.exit(0)"),
+    "a renamed aggregate": (
+        "    name: Tests (py${{ matrix.python-version }})",
+        "    name: Tests done",
+    ),
+}
+
+
+def test_the_real_workflow_pins_exactly_two_shards_with_a_matching_count_and_aggregate():
+    assert wiring_problems(CI) == []
+    assert SHARDS == [1, 2]
+
+
+@pytest.mark.parametrize("change", sorted(WIRING_MUTATIONS))
+def test_every_wiring_mistake_is_found(change):
+    old, new = WIRING_MUTATIONS[change]
+    assert CI.count(old) == 1, change  # the mutation must really apply, once
+    assert wiring_problems(CI.replace(old, new)) != [], change
+
+
+def test_the_wiring_check_reads_the_job_structure_not_comments():
+    commented = CI.replace("    needs: test\n", "    # needs: test\n")
+    assert wiring_problems(commented) != []
+    decoy = "# shard: [1, 2]\n# --ci-shard-count=2\n"
+    assert wiring_problems(CI.replace("shard: [1, 2]", "shard: [1]") + decoy) != []
+
+
 def test_the_development_docs_explain_the_shards():
     flat = " ".join(DEVELOPMENT.split())
     for text in (
         "`Tests shard N (pyX.Y)`",
-        "`Tests shard 1 (py3.10)` to `Tests shard 3 (py3.10)`",
-        "`Tests shard 1 (py3.14)` to `Tests shard 3 (py3.14)`",
-        "runs as three shards in parallel",
-        "a count of 3",
+        "`Tests shard 1 (py3.10)` to `Tests shard 2 (py3.10)`",
+        "`Tests shard 1 (py3.14)` to `Tests shard 2 (py3.14)`",
+        "runs as two shards in parallel",
+        "a count of 2",
+        "The matrix and the count in the command change together",
+        "both 3.10 shards keep the floor coverage",
+        "An incompatible encoder on 3.10 therefore fails both 3.10 shards",
+        "regular package named `tools` installed in the environment would take precedence",
+        "`1 + value * count // 2**64`",
+        "first eight bytes of the node ID's SHA-256 read as an unsigned integer",
+        "python -m pytest -p tools.ci_shard --ci-shard-index=1 --ci-shard-count=2",
         "`tests-complete`",
         "`Tests (py3.10)` and `Tests (py3.14)`",
         "`tools/ci_shard.py`",
-        "python -m pytest -p tools.ci_shard --ci-shard-index=1 --ci-shard-count=3",
         "`python -m pytest -n logical --maxprocesses=4 --dist=worksteal`",
         "up to four logical CPU workers, and the actual count may vary",
         "namespace package there, so the module path `tools.ci_shard` needs no `PYTHONPATH`",
@@ -673,14 +870,17 @@ def test_the_development_docs_explain_the_shards():
         assert text in flat, text
     for stale in (
         *("four shards", "a count of 4", "--ci-shard-count=4", "shard 4", "One of four"),
+        *("three shards", "a count of 3", "--ci-shard-count=3", "shard 3", "One of three"),
         *("no measured hosted result", "Job time", "speedup"),
         *("PYTHONPATH=tools", "-p ci_shard", "-n auto"),
     ):
         assert stale not in flat, stale
 
 
-def test_the_shard_module_example_uses_three_shards():
+def test_the_shard_module_example_uses_two_shards_and_names_the_namespace_risk():
     example = (TOOLS / "ci_shard.py").read_text(encoding="utf-8").split('"""', 2)[1]
-    assert "python -m pytest -p tools.ci_shard --ci-shard-index=2 --ci-shard-count=3" in example
-    assert "--ci-shard-count=4" not in example
+    assert "python -m pytest -p tools.ci_shard --ci-shard-index=2 --ci-shard-count=2" in example
+    assert "--ci-shard-count=3" not in example and "--ci-shard-count=4" not in example
+    assert "``1 + value * count // 2**64``" in example
+    assert "regular top-level package named ``tools``" in " ".join(example.split())
     assert "PYTHONPATH=" not in example and "-p ci_shard" not in example
