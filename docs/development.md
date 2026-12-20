@@ -96,8 +96,10 @@ on that machine while the other suites are active and record that separately.
 
 The two test suites differ on purpose. Each `Tests (pyX.Y)` check names the suite for that
 interpreter. The check itself is an aggregate job that installs nothing, and the install happens in
-that interpreter's `Tests shard N (pyX.Y)` jobs. `Tests (py3.14)` installs `.[dev,ml,live]` so the SDK-backed
-tests in `tests/test_live_sdk.py` run. `Tests (py3.10)` installs `.[dev,ml]` and shows that
+that interpreter's `Tests shard N (pyX.Y)` jobs.
+`Tests shard 1 (py3.14)` to `Tests shard 3 (py3.14)` install `.[dev,ml,live]` so the SDK-backed
+tests in `tests/test_live_sdk.py` run.
+`Tests shard 1 (py3.10)` to `Tests shard 3 (py3.10)` install `.[dev,ml]` and show that
 the package and every offline test work with the SDK absent. There the SDK-backed tests are
 skipped one by one, and each test and each parametrized case counts as a skip of its own. The
 `-rs` short summary folds skips that share a location and reason into one
@@ -156,6 +158,17 @@ They are different measures.
 Each shard installs in one `pip install --no-compile` command that holds the editable extras and
 `pytest-xdist`, so pip resolves them together. The flag makes pip defer bytecode compilation at
 install time. Python still writes bytecode in the normal way when it imports a module.
+
+After the install and before pytest, each shard runs one small Python step named `Verify the
+interpreter, the encoder and the SDK`. Shards install on separate runners and can resolve different
+wheels, so the one test that guards the canonical Pillow encoder protects only the shard it runs
+on. The step reads the matrix version and fails unless the running interpreter matches it. On
+Python 3.10 it also requires `jev_cookbook.synthetic_images.bytes_are_canonical()` to be true, so
+every 3.10 shard keeps the floor coverage. The Python 3.14 encoder is not pinned. The step uses
+`importlib.util.find_spec` to require that `typesafe_sdk` and `httpx2` are both found on 3.14 and
+both absent on 3.10, and it imports neither. It fails closed with a line for each problem. It adds
+no job, install, permission, token or network use and does not change which tests pytest selects.
+`tests/test_ci_shard.py` runs the step's script offline with controlled lookups.
 
 `tools/ci_shard.py` is the pytest plugin that picks each shard's tests. It exists only when
 `-p ci_shard` is given, so a plain `pytest` is unchanged. After `-k`, `-m` and `--deselect` have

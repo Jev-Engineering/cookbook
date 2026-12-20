@@ -93,6 +93,62 @@ jobs:
       # bytecode, and Python still writes it normally when a module is first imported.
       - name: Install
         run: pip install --no-compile pytest-xdist -e ".[dev,ml${{ matrix.python-version == '3.14' && ',live' || '' }}]"
+      # Each shard installs on its own runner, so one shard's resolution proves nothing about the
+      # others. This one short interpreter checks this shard's own environment before pytest runs
+      # and fails closed. It reads the matrix version, requires the pinned canonical Pillow encoder
+      # on the 3.10 floor (the guard in tests/test_synthetic_images.py runs on one shard only),
+      # leaves the encoder on 3.14 unpinned, and requires the SDK modules on 3.14 and none on 3.10.
+      # It looks the SDK up with find_spec and never imports it. No network, no token.
+      - name: Verify the interpreter, the encoder and the SDK
+        env:
+          EXPECTED_PYTHON: ${{ matrix.python-version }}
+        shell: python
+        run: |
+          import importlib.util
+          import os
+          import sys
+
+          expected = os.environ.get("EXPECTED_PYTHON", "")
+          version = sys.version_info
+          actual = f"{version[0]}.{version[1]}"
+          print(f"Interpreter {actual}.{version[2]}, the matrix expects {expected!r}")
+
+
+          def found(name):
+              try:
+                  return importlib.util.find_spec(name) is not None
+              except (ImportError, ValueError):
+                  return None
+
+
+          problems = []
+          if actual != expected:
+              problems.append(f"the interpreter is {actual} but the matrix expects {expected!r}")
+          sdk = {name: found(name) for name in ("typesafe_sdk", "httpx2")}
+          print(f"SDK modules found: {sdk}")
+          if expected == "3.10":
+              if any(state is not False for state in sdk.values()):
+                  problems.append(f"the SDK must be absent on 3.10 but the probe saw {sdk}")
+              try:
+                  from jev_cookbook.synthetic_images import bytes_are_canonical
+
+                  canonical = bytes_are_canonical()
+              except Exception as error:
+                  problems.append(f"bytes_are_canonical could not run: {error!r}")
+              else:
+                  print(f"bytes_are_canonical(): {canonical}")
+                  if canonical is not True:
+                      problems.append("bytes_are_canonical() is not True on the 3.10 floor")
+          elif expected == "3.14":
+              if any(state is not True for state in sdk.values()):
+                  problems.append(f"the SDK must be found on 3.14 but the probe saw {sdk}")
+          else:
+              problems.append(f"no environment check exists for the matrix version {expected!r}")
+          for problem in problems:
+              print(f"FAIL: {problem}")
+          if problems:
+              sys.exit(1)
+          print("The environment matches the matrix")
       - name: pytest
         env:
           PYTHONPATH: ${{ github.workspace }}/tools

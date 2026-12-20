@@ -8,6 +8,7 @@ pins the others, and the aggregate job's script is run with each possible shard 
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
@@ -363,7 +364,177 @@ def test_the_job_has_one_install_step_and_no_separate_or_extra_install():
     assert block.count("pytest-xdist") == 1
     assert block.count("--no-compile") == 1
     assert block.count("-e ") == 1
-    assert block.count("      - name:") == 2  # Install and pytest; nothing between or after
+    assert block.count("      - name:") == 3  # Install, the environment check and pytest only
+
+
+PROBE_NAME = "Verify the interpreter, the encoder and the SDK"
+PROBE_HEAD = (
+    f"      - name: {PROBE_NAME}\n"
+    "        env:\n          EXPECTED_PYTHON: ${{ matrix.python-version }}\n"
+    "        shell: python\n        run: |\n"
+)
+SDK_MODULES = ("typesafe_sdk", "httpx2")
+
+
+def probe_script():
+    """The environment check's script as the python shell runs it (the step's ``run`` body)."""
+    lines = jobs()["test"].splitlines()
+    start = lines.index("        run: |")
+    script = []
+    for line in lines[start + 1 :]:
+        if line.strip() and not line.startswith(" " * 10):
+            break
+        script.append(line[10:])
+    return "\n".join(script) + "\n"
+
+
+def test_the_steps_are_exactly_checkout_setup_install_the_environment_check_and_pytest_in_order():
+    block = jobs()["test"]
+    steps = re.findall(r"^      - (name|uses): (.*)$", block, re.MULTILINE)
+    assert [kind for kind, _ in steps] == ["uses", "uses", "name", "name", "name"]
+    assert [text for kind, text in steps if kind == "name"] == ["Install", PROBE_NAME, "pytest"]
+    # directly after the one install, directly before the one pytest command
+    assert "      - name: Install\n" + INSTALL + PROBE_HEAD in block
+    assert block.index(PROBE_HEAD) < block.index("      - name: pytest\n")
+    assert probe_script().splitlines()[0] == "import importlib.util"
+    assert block.split(probe_script().splitlines()[-1], 1)[1].lstrip().startswith("- name: pytest")
+    assert block.count("run: |") == 1 and block.count("shell:") == 1
+
+
+def test_the_environment_check_stays_offline_and_never_imports_the_sdk():
+    script = probe_script()
+    assert "find_spec" in script
+    assert not re.search(r"(?m)^\s*(import|from)\s+(typesafe_sdk|httpx2)\b", script)
+    assert "__import__" not in script and "import_module" not in script
+    for word in ("subprocess", "socket", "urllib", "requests", "os.system", "getenv", "TOKEN"):
+        assert word not in script, word
+    assert "secrets" not in jobs()["test"] and "github.token" not in CI
+    assert script.count("os.environ") == 1  # the one variable the step's env block sets
+
+
+def run_probe(monkeypatch, capsys, expected, actual, found, canonical):
+    """Run the workflow's environment check offline with everything it reads under control.
+
+    ``found`` maps each SDK module to True, False or an exception its lookup raises. ``canonical``
+    is what ``bytes_are_canonical`` returns, an exception it raises, or ``MISSING`` for a module that
+    cannot be imported. Returns the exit status, the printed text and the calls to the encoder."""
+    calls = []
+
+    def find_spec(name):
+        state = found[name]
+        if isinstance(state, Exception):
+            raise state
+        return object() if state else None
+
+    def bytes_are_canonical():
+        calls.append(1)
+        if isinstance(canonical, Exception):
+            raise canonical
+        return canonical
+
+    if expected is None:
+        monkeypatch.delenv("EXPECTED_PYTHON", raising=False)
+    else:
+        monkeypatch.setenv("EXPECTED_PYTHON", expected)
+    stand_in = SimpleNamespace(bytes_are_canonical=bytes_are_canonical)
+    if canonical is MISSING:
+        stand_in = None  # an entry of None makes the import itself fail
+    monkeypatch.setitem(sys.modules, "jev_cookbook.synthetic_images", stand_in)
+    for name in SDK_MODULES:
+        monkeypatch.setitem(sys.modules, name, None)  # importing either one would raise
+    program = compile(probe_script(), "<environment check>", "exec")
+    real_version, real_find_spec = sys.version_info, importlib.util.find_spec
+    status = 0
+    sys.version_info, importlib.util.find_spec = actual, find_spec  # only while the script runs
+    try:
+        exec(program, {"__name__": "probe"})
+    except SystemExit as stop:
+        status = stop.code
+    finally:
+        sys.version_info, importlib.util.find_spec = real_version, real_find_spec
+    return status, capsys.readouterr().out, calls
+
+
+MISSING = object()
+BOTH = dict.fromkeys(SDK_MODULES, True)
+NEITHER = dict.fromkeys(SDK_MODULES, False)
+ONLY_SDK = {"typesafe_sdk": True, "httpx2": False}
+ONLY_HTTP = {"typesafe_sdk": False, "httpx2": True}
+UNKNOWN = {"typesafe_sdk": ValueError("no spec"), "httpx2": False}
+UNKNOWN_BESIDE_PRESENT = {"typesafe_sdk": True, "httpx2": ImportError("broken")}
+
+
+@pytest.mark.parametrize(
+    "expected, actual, found, canonical",
+    [
+        ("3.10", (3, 10, 19), NEITHER, True),
+        ("3.14", (3, 14, 1), BOTH, False),  # the newest interpreter's encoder is not pinned
+        ("3.14", (3, 14, 1), BOTH, True),
+    ],
+    ids=["floor", "newest-with-another-encoder", "newest-with-the-canonical-encoder"],
+)
+def test_the_environment_check_passes_a_matching_environment(
+    monkeypatch, capsys, expected, actual, found, canonical
+):
+    status, out, _ = run_probe(monkeypatch, capsys, expected, actual, found, canonical)
+    assert status == 0, out
+    assert "FAIL" not in out
+    assert out.rstrip().endswith("The environment matches the matrix")
+
+
+def test_the_encoder_is_asked_about_on_the_floor_only(monkeypatch, capsys):
+    _, _, calls = run_probe(monkeypatch, capsys, "3.14", (3, 14, 1), BOTH, False)
+    assert calls == []
+    _, _, calls = run_probe(monkeypatch, capsys, "3.10", (3, 10, 19), NEITHER, True)
+    assert calls == [1]
+
+
+FAILURES = [
+    # the interpreter is not the matrix's
+    ("3.10", (3, 14, 0), NEITHER, True, "the interpreter is 3.14 but the matrix expects '3.10'"),
+    ("3.14", (3, 10, 19), BOTH, True, "the interpreter is 3.10 but the matrix expects '3.14'"),
+    ("3.1", (3, 10, 0), NEITHER, True, "the interpreter is 3.10 but the matrix expects '3.1'"),
+    ("3.10", (3, 9, 18), NEITHER, True, "the interpreter is 3.9 but the matrix expects '3.10'"),
+    (None, (3, 10, 19), NEITHER, True, "the interpreter is 3.10 but the matrix expects ''"),
+    ("", (3, 10, 19), NEITHER, True, "the interpreter is 3.10 but the matrix expects ''"),
+    ("3.12", (3, 12, 0), NEITHER, True, "no environment check exists for the matrix version"),
+    # the floor's encoder is not the canonical one
+    ("3.10", (3, 10, 19), NEITHER, False, "bytes_are_canonical() is not True"),
+    ("3.10", (3, 10, 19), NEITHER, None, "bytes_are_canonical() is not True"),
+    ("3.10", (3, 10, 19), NEITHER, RuntimeError("boom"), "bytes_are_canonical could not run"),
+    ("3.10", (3, 10, 19), NEITHER, MISSING, "bytes_are_canonical could not run"),
+    # the floor has some of the SDK
+    ("3.10", (3, 10, 19), BOTH, True, "the SDK must be absent on 3.10"),
+    ("3.10", (3, 10, 19), ONLY_SDK, True, "the SDK must be absent on 3.10"),
+    ("3.10", (3, 10, 19), ONLY_HTTP, True, "the SDK must be absent on 3.10"),
+    ("3.10", (3, 10, 19), UNKNOWN, True, "the SDK must be absent on 3.10"),
+    # the newest interpreter lacks some of the SDK
+    ("3.14", (3, 14, 1), NEITHER, False, "the SDK must be found on 3.14"),
+    ("3.14", (3, 14, 1), ONLY_SDK, False, "the SDK must be found on 3.14"),
+    ("3.14", (3, 14, 1), ONLY_HTTP, True, "the SDK must be found on 3.14"),
+    ("3.14", (3, 14, 1), UNKNOWN, True, "the SDK must be found on 3.14"),
+    ("3.14", (3, 14, 1), UNKNOWN_BESIDE_PRESENT, True, "the SDK must be found on 3.14"),
+]
+
+
+@pytest.mark.parametrize("expected, actual, found, canonical, message", FAILURES)
+def test_the_environment_check_fails_closed_and_says_why(
+    monkeypatch, capsys, expected, actual, found, canonical, message
+):
+    status, out, _ = run_probe(monkeypatch, capsys, expected, actual, found, canonical)
+    assert status == 1, out
+    assert f"FAIL: {message}" in out
+    assert "matches the matrix" not in out
+
+
+def test_the_environment_check_reports_every_problem_it_finds(monkeypatch, capsys):
+    status, out, _ = run_probe(monkeypatch, capsys, "3.10", (3, 14, 0), BOTH, False)
+    assert status == 1
+    assert out.count("FAIL: ") == 3, out
+    assert "the interpreter is 3.14" in out
+    assert "the SDK must be absent on 3.10" in out
+    assert "bytes_are_canonical() is not True" in out
+    assert "SDK modules found:" in out  # what the probe saw is printed for the log
 
 
 def test_every_shard_runs_the_pytest_command_with_its_own_index_and_the_matrix_count():
@@ -452,6 +623,11 @@ def test_the_development_docs_explain_the_shards():
         "Python still writes bytecode in the normal way when it imports a module",
         "*Aggregate runner time* is the sum of every job's whole duration, setup included",
         "*Elapsed time* runs from the first job's start to the last job's finish",
+        f"one small Python step named `{PROBE_NAME}`",
+        "`jev_cookbook.synthetic_images.bytes_are_canonical()` to be true",
+        "The Python 3.14 encoder is not pinned",
+        "`typesafe_sdk` and `httpx2` are both found on 3.14 and both absent on 3.10",
+        "and it imports neither",
     ):
         assert text in flat, text
     for stale in (

@@ -254,11 +254,12 @@ def test_the_tests_check_names_are_unchanged():
 
 
 def test_development_docs_state_what_each_tests_job_installs():
+    flat = DEVELOPMENT.replace("\n", " ")
     for version in ("3.10", "3.14"):
         extras = ",".join(ci_test_extras(version))
-        assert f"`Tests (py{version})` installs `.[{extras}]`" in DEVELOPMENT.replace("\n", " "), (
-            version
-        )
+        jobs = f"`Tests shard 1 (py{version})` to `Tests shard 3 (py{version})`"
+        assert f"{jobs} install `.[{extras}]`" in flat, version
+        assert f"`Tests (py{version})` installs" not in flat, version  # it installs nothing
 
 
 def test_the_three_commands_install_what_the_tests_jobs_install():
