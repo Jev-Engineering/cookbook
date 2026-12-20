@@ -9,21 +9,26 @@ unintended change to an example scene fail, and they say nothing about whether a
 
 from __future__ import annotations
 
+import base64
 import functools
 import hashlib
 import importlib.util
 import io
 import json
 import os
+import random
 import re
 import stat
 import string
+import struct
 import sys
+import threading
+import zlib
 from pathlib import Path
 
 import PIL
 import pytest
-from PIL import Image, ImageChops, features
+from PIL import Image, ImageChops, ImageFile, features
 
 from jev_cookbook import synthetic_images as si
 from jev_cookbook import vision
@@ -789,6 +794,545 @@ def test_a_lighting_gradient_runs_left_to_right_around_the_brightness():
     assert c.image.getpixel((0, 5)) == (160, 160, 160)
     assert c.image.getpixel((99, 5)) == (238, 238, 238)  # (200 * 119 + 50) // 100
     assert c.image.getpixel((100, 5)) == (200, 200, 200)
+
+
+# -- the fast paths give the bytes of the plain ones -------------------------------------------
+# The blur, noise, gradient lighting, random stream and PNG encoding were made faster for the
+# rebuild tests (each image builder runs many times in a suite). These pin the faster code to the
+# straightforward definitions, on images with random pixels, so a change in either is caught.
+
+
+def random_rgb(width, height, seed):
+    return Image.frombytes("RGB", (width, height), si.Rng(seed).bytes(width * height * 3))
+
+
+def reference_noise(image, rng, amount, grey):
+    """The per-byte definition of Canvas.noise on the whole image."""
+    count = image.width * image.height
+    table = bytes(b % (2 * amount + 1) for b in range(256))
+    if grey:
+        single = rng.bytes(count).translate(table)
+        noise = bytearray(3 * count)
+        noise[0::3] = noise[1::3] = noise[2::3] = single
+    else:
+        noise = rng.bytes(3 * count).translate(table)
+    data = image.tobytes()
+    return bytes(min(255, max(0, a + b - amount)) for a, b in zip(data, noise, strict=True))
+
+
+def reference_gradient(image, brightness_percent, gradient_percent):
+    """Canvas.lighting's gradient, one column at a time."""
+    width = image.width
+    out = image.copy()
+    for column in range(width):
+        percent = max(
+            0, brightness_percent + (gradient_percent * (2 * column + 1 - width)) // (2 * width)
+        )
+        strip = out.crop((column, 0, column + 1, out.height))
+        out.paste(strip.point(si._brightness_table(percent)), (column, 0))
+    return out.tobytes()
+
+
+def has_lambda_eval() -> bool:
+    return getattr(si.ImageMath, "lambda_eval", None) is not None
+
+
+@pytest.fixture
+def blur_calls(monkeypatch):
+    """Which blur helper the dispatch ran, in order; each still does its real work."""
+    calls: list[str] = []
+    for label, name in (("pillow", "_box_blur_rows_pillow"), ("python", "_box_blur_rows_python")):
+        real = getattr(si, name)
+
+        def spy(image, radius, *, _real=real, _label=label):
+            calls.append(_label)
+            return _real(image, radius)
+
+        monkeypatch.setattr(si, name, spy)
+    return calls
+
+
+def test_the_box_blur_dispatch_matches_the_python_reference_for_every_radius(blur_calls):
+    # Through the public dispatch, so it holds on every Pillow version, with or without
+    # ImageMath.lambda_eval.
+    rng = si.Rng(426)
+    for radius in range(1, 21):
+        for _ in range(3):
+            image = random_rgb(rng.between(1, 45), rng.between(1, 12), rng.u64())
+            blurred = si._box_blur_rows(image, radius).tobytes()
+            assert blurred == si._box_blur_rows_python(image, radius).tobytes(), radius
+    edge = Image.new("RGB", (5, 2), (255, 255, 255))
+    edge.putpixel((0, 0), (0, 0, 0))
+    # x 0: (0 * 21 + 255 * 20 + 20) // 41 = 124, the missing left neighbours repeat x 0
+    assert si._box_blur_rows(edge, 20).getpixel((0, 0)) == (124, 124, 124)
+
+
+def test_the_dispatch_runs_the_pillow_fast_path_where_lambda_eval_exists(blur_calls):
+    image = random_rgb(40, 6, 5)
+    si._box_blur_rows(image, 4)
+    if has_lambda_eval():
+        assert blur_calls == ["pillow"]
+        # and the fast helper itself gives the reference bytes, edge pixels included
+        fast = si._box_blur_rows_pillow(image, 4).tobytes()
+        assert fast == si._box_blur_rows_python(image, 4).tobytes()
+    else:
+        assert blur_calls == ["python"]
+
+
+def test_the_dispatch_falls_back_to_python_when_lambda_eval_is_missing(monkeypatch, blur_calls):
+    monkeypatch.delattr(si.ImageMath, "lambda_eval", raising=False)
+    assert not has_lambda_eval()
+    rng = si.Rng(11)
+    for radius in (1, 2, 7, 20):
+        image = random_rgb(rng.between(1, 45), rng.between(1, 12), rng.u64())
+        blur_calls.clear()
+        fallback = si._box_blur_rows(image, radius).tobytes()
+        assert blur_calls == ["python"], radius  # the Pillow helper was never reached
+        assert fallback == si._box_blur_rows_python(image, radius).tobytes()
+    c = si.Canvas(W, H, seed=7)
+    c.image = random_rgb(W, H, 7)
+    expected = c.image.copy()
+    for _ in range(2):  # the two passes Canvas.blur makes
+        expected = si._box_blur_rows_python(expected, 3).transpose(Image.Transpose.TRANSPOSE)
+    c.blur(3)
+    assert c.image.tobytes() == expected.tobytes()
+
+
+def test_canvas_blur_gives_the_python_bytes_on_every_pillow(blur_calls):
+    c = si.Canvas(W, H, seed=7)
+    c.image = random_rgb(W, H, 7)
+    expected = c.image.copy()
+    for _ in range(2):  # the two passes Canvas.blur makes
+        expected = si._box_blur_rows_python(expected, 3).transpose(Image.Transpose.TRANSPOSE)
+    blur_calls.clear()  # the reference above ran the Python helper
+    c.blur(3)
+    assert c.image.tobytes() == expected.tobytes()
+    assert blur_calls == (["pillow"] if has_lambda_eval() else ["python"]) * 2
+
+
+@pytest.mark.parametrize("grey", [True, False])
+@pytest.mark.parametrize("amount", [1, 5, 64, 127])
+def test_noise_matches_its_per_byte_definition(amount, grey):
+    c = si.Canvas(W, H, seed=amount)
+    c.image = random_rgb(W, H, amount + 1)
+    expected = reference_noise(c.image, si.Rng(amount), amount, grey)
+    c.noise(amount, grey=grey)
+    assert c.image.tobytes() == expected
+
+
+@pytest.mark.parametrize(
+    ("brightness", "gradient", "width"),
+    [(100, 40, 100), (60, 300, 7), (5, -250, 300), (150, 1, 300), (0, 90, 33)],
+)
+def test_a_lighting_gradient_matches_scaling_column_by_column(brightness, gradient, width):
+    c = si.Canvas(W, H)
+    c.image = random_rgb(W, H, width)
+    expected = reference_gradient(c.image.crop((0, 0, width, H)), brightness, gradient)
+    c.lighting(brightness, gradient_percent=gradient, region=(0, 0, width, H))
+    assert c.image.crop((0, 0, width, H)).tobytes() == expected
+
+
+def test_stream_bytes_are_successive_u64_words_and_leave_the_same_state():
+    for count in (0, 1, 7, 8, 9, 64, 1001):
+        fast, slow = si.Rng(count), si.Rng(count)
+        words = b"".join(slow.u64().to_bytes(8, "little") for _ in range(-(-count // 8)))
+        assert fast.bytes(count) == words[:count]
+        assert fast.u64() == slow.u64()
+
+
+def test_a_repeated_encoding_gives_the_encoder_bytes_and_the_cache_stays_bounded(
+    empty_deflate_cache,
+):
+    image = random_rgb(W, H, 3)
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", **si._PNG_SAVE)
+    assert si.encode_png(image) == buffer.getvalue()
+    assert si.encode_png(image.copy()) == buffer.getvalue()  # same pixels, remembered bytes
+    other = image.copy()
+    other.putpixel((0, 0), tuple(255 - v for v in image.getpixel((0, 0))))
+    assert png_pixels(si.encode_png(other)) == other.tobytes()
+    for seed in range(si._DEFLATED_MAX + 5):
+        si.encode_png(Image.new("RGB", (W, H), (seed, 0, 0)))
+    assert len(empty_deflate_cache) <= si._DEFLATED_MAX
+
+
+@pytest.fixture
+def empty_deflate_cache(monkeypatch):
+    """A private, empty PNG byte cache, so the order of calls is the test's own."""
+    cache: dict = {}
+    monkeypatch.setattr(si, "_DEFLATED", cache)
+    return cache
+
+
+def _tagged_and_clean_pair():
+    clean = Image.new("RGB", (300, 300), (9, 8, 7))
+    tagged = clean.copy()
+    tagged.info["icc_profile"] = b"x" * 128  # Pillow writes an iCCP chunk for this
+    return clean, tagged
+
+
+def test_a_clean_encoding_does_not_hide_metadata_on_identical_pixels(empty_deflate_cache):
+    clean, tagged = _tagged_and_clean_pair()
+    clean_bytes = si.encode_png(clean)
+    with pytest.raises(ValueError, match="chunks"):
+        si.encode_png(tagged)
+    assert si.encode_png(clean) == clean_bytes
+    assert list(empty_deflate_cache.values()) == [clean_bytes]
+
+
+def test_a_tagged_encoding_does_not_poison_a_later_clean_one(empty_deflate_cache):
+    clean, tagged = _tagged_and_clean_pair()
+    with pytest.raises(ValueError, match="chunks"):
+        si.encode_png(tagged)
+    assert not empty_deflate_cache  # invalid bytes were never remembered
+    buffer = io.BytesIO()
+    clean.save(buffer, "PNG", **si._PNG_SAVE)
+    assert si.encode_png(clean) == buffer.getvalue()
+    with pytest.raises(ValueError, match="chunks"):
+        si.encode_png(tagged)
+
+
+ENCODERINFO_CASES = {
+    "icc_profile": {"icc_profile": b"x" * 128},  # an iCCP chunk, if Pillow honours it
+    "compress_level_0": {"compress_level": 0},  # valid but different bytes for flat pixels
+}
+
+
+def _flat_image(encoderinfo=None):
+    """A fresh compressible RGB image, optionally carrying per-image ``encoderinfo``."""
+    image = Image.new("RGB", (300, 300), (9, 8, 7))
+    if encoderinfo:
+        image.encoderinfo = dict(encoderinfo)
+    return image
+
+
+def _pillow_save(image):
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", **si._PNG_SAVE)
+    return buffer.getvalue()
+
+
+def _accepted(data):
+    """Would encode_png let these bytes through? Decided here from independent Pillow bytes."""
+    try:
+        si._check_png(data)
+        si.validate_image_asset(
+            {"type": "image", "format": "png", "data_base64": base64.b64encode(data).decode()}
+        )
+    except ValueError:
+        return False
+    return True
+
+
+def _expect_encoding(image, expected):
+    """encode_png of ``image`` must give ``expected`` bytes, or be refused if they would be."""
+    if _accepted(expected):
+        assert si.encode_png(image) == expected
+    else:
+        with pytest.raises(ValueError, match="chunks"):
+            si.encode_png(image)
+
+
+@pytest.mark.parametrize("name", list(ENCODERINFO_CASES))
+def test_a_clean_encoding_does_not_answer_for_encoderinfo_on_identical_pixels(
+    name, empty_deflate_cache
+):
+    params = ENCODERINFO_CASES[name]
+    clean_expected = _pillow_save(_flat_image())
+    flagged_expected = _pillow_save(_flat_image(params))  # fresh image: save may keep state
+    assert si.encode_png(_flat_image()) == clean_expected
+    assert list(empty_deflate_cache.values()) == [clean_expected]
+    _expect_encoding(_flat_image(params), flagged_expected)
+    assert list(empty_deflate_cache.values()) == [clean_expected]  # nothing looked up or stored
+    assert si.encode_png(_flat_image()) == clean_expected
+
+
+@pytest.mark.parametrize("name", list(ENCODERINFO_CASES))
+def test_an_encoderinfo_encoding_does_not_poison_a_later_clean_one(name, empty_deflate_cache):
+    params = ENCODERINFO_CASES[name]
+    clean_expected = _pillow_save(_flat_image())
+    flagged_expected = _pillow_save(_flat_image(params))
+    _expect_encoding(_flat_image(params), flagged_expected)
+    assert not empty_deflate_cache  # never remembered, valid bytes included
+    assert si.encode_png(_flat_image()) == clean_expected
+    assert list(empty_deflate_cache.values()) == [clean_expected]
+    _expect_encoding(_flat_image(params), flagged_expected)
+    assert list(empty_deflate_cache.values()) == [clean_expected]
+
+
+def test_encoderinfo_left_on_an_image_by_a_pillow_save_is_never_cached(empty_deflate_cache):
+    # Whether save() leaves encoderinfo behind depends on the Pillow version, so a twin with the
+    # same history gives the expected bytes and the assertion follows what Pillow actually did.
+    image, twin = _flat_image(), _flat_image()
+    for each in (image, twin):
+        each.save(io.BytesIO(), "PNG", compress_level=0)
+    expected = _pillow_save(twin)
+    assert si.encode_png(image) == expected
+    if getattr(image, "encoderinfo", None):
+        assert not empty_deflate_cache
+    else:
+        assert list(empty_deflate_cache.values()) == [expected]
+
+
+@pytest.mark.parametrize("order", [(65536, 16384), (16384, 65536)])
+def test_a_remembered_encoding_does_not_answer_for_another_maxblock(
+    order, monkeypatch, empty_deflate_cache
+):
+    # Pillow's mutable ImageFile.MAXBLOCK sets the IDAT chunk boundaries, so the bytes differ.
+    def fresh():
+        return Image.frombytes("RGB", (300, 300), random.Random(814).randbytes(300 * 300 * 3))
+
+    original = ImageFile.MAXBLOCK
+    expected = {}
+    with monkeypatch.context() as scope:
+        for block in order:
+            scope.setattr(ImageFile, "MAXBLOCK", block)
+            expected[block] = _pillow_save(fresh())
+        assert expected[65536] != expected[16384]  # the control encodings really differ
+        for block in order:
+            scope.setattr(ImageFile, "MAXBLOCK", block)
+            assert si.encode_png(fresh()) == expected[block]  # a warm cache must not answer
+    assert ImageFile.MAXBLOCK == original
+
+
+def _lazy_png_with_trailing_text():
+    """A real PNG file, to open lazily: RGB 300x300 of (9, 8, 7) plus a tEXt chunk named
+    ``transparency`` just before IEND. Pillow can report empty ``info`` after ``Image.open`` and
+    set ``info["transparency"]`` only once the image is loaded."""
+    data = _pillow_save(_flat_image())
+    body = b"tEXt" + b"transparency\x00note"
+    chunk = struct.pack(">I", len(body) - 4) + body + struct.pack(">I", zlib.crc32(body))
+    assert data[-12:] == b"\x00\x00\x00\x00IEND\xaeB`\x82"
+    return data[:-12] + chunk + data[-12:]
+
+
+def _outcome(call):
+    """What ``call`` gives: its bytes, or the fact that it was refused with a ValueError."""
+    try:
+        return call()
+    except ValueError:
+        return ValueError
+
+
+def test_a_lazily_loaded_png_cannot_have_its_metadata_hidden_by_a_warm_cache(
+    empty_deflate_cache,
+):
+    file_bytes = _lazy_png_with_trailing_text()
+
+    def opened():
+        return Image.open(io.BytesIO(file_bytes))  # lazy: pixels and late chunks not read yet
+
+    # What a fresh, independent Pillow save does with the loaded image. On Pillow 12.3.0 this is
+    # a ValueError about transparency; on a Pillow that ignores the chunk it is the clean bytes.
+    # Either way it is decided here, not read back from encode_png.
+    expected = _outcome(lambda: _pillow_save(opened()))
+    clean_expected = _pillow_save(_flat_image())
+    assert expected is ValueError or expected == clean_expected  # the only two possibilities
+    cold = _outcome(lambda: si.encode_png(opened()))
+    assert cold == expected
+
+    # Warm the cache with the pixel-identical clean image, then ask again.
+    assert si.encode_png(_flat_image()) == clean_expected
+    assert list(empty_deflate_cache.values()) == [clean_expected]
+    warm = _outcome(lambda: si.encode_png(opened()))
+    assert warm == expected  # the warm cache must not change the outcome
+    if expected is ValueError:
+        assert list(empty_deflate_cache.values()) == [clean_expected]  # nothing stored
+    # and the other order: the lazy image first leaves nothing that answers for a clean one
+    empty_deflate_cache.clear()
+    assert _outcome(lambda: si.encode_png(opened())) == expected
+    assert si.encode_png(_flat_image()) == clean_expected
+
+
+def test_bytes_are_validated_before_the_cache_admits_them(monkeypatch, empty_deflate_cache):
+    def refuse(data):
+        raise ValueError("refused")
+
+    def over_limits(asset):
+        raise ValueError("limits")
+
+    with monkeypatch.context() as scope:
+        scope.setattr(si, "_check_png", refuse)
+        with pytest.raises(ValueError, match="refused"):
+            si.encode_png(Image.new("RGB", (300, 300), (1, 2, 3)))
+        assert not empty_deflate_cache  # failed _check_png: nothing admitted
+    with monkeypatch.context() as scope:
+        scope.setattr(si, "validate_image_asset", over_limits)
+        with pytest.raises(ValueError, match="limits"):
+            si.encode_png(Image.new("RGB", (300, 300), (1, 2, 3)))
+        assert not empty_deflate_cache  # failed API limits: nothing admitted
+    with pytest.raises(ValueError, match="may hold"):
+        noisy_canvas().png()  # clean pixels, over the byte cap
+    assert not empty_deflate_cache
+
+
+def test_a_cache_hit_is_validated_again_and_not_encoded_again(monkeypatch, empty_deflate_cache):
+    saved, checked = [], []
+    real_save, real_check = si._save_png, si._check_png
+    monkeypatch.setattr(si, "_save_png", lambda image: saved.append(1) or real_save(image))
+    monkeypatch.setattr(si, "_check_png", lambda data: checked.append(1) or real_check(data))
+    image = Image.new("RGB", (300, 300), (4, 5, 6))
+    first = si.encode_png(image)
+    assert (len(saved), len(checked), len(empty_deflate_cache)) == (1, 1, 1)
+    assert si.encode_png(image.copy()) == first
+    assert (len(saved), len(checked), len(empty_deflate_cache)) == (1, 2, 1)  # hit: checked only
+    # a remembered entry that is no longer valid is refused on the hit, not trusted
+    (key,) = empty_deflate_cache
+    empty_deflate_cache[key] = first[:-4] + b"\0\0\0\0"
+    with pytest.raises(ValueError, match="CRC"):
+        si.encode_png(image)
+    assert len(saved) == 1
+
+
+def test_a_save_that_leaves_options_on_its_image_does_not_change_later_cache_hits(
+    monkeypatch, empty_deflate_cache
+):
+    # Pillow 10.2 to 10.4 leave the save options in ``encoderinfo`` after a real save. Simulate
+    # that on whatever image the encoder saves, then reuse the very same clean original.
+    saved, checked = [], []
+    real_save, real_check = si._save_png, si._check_png
+
+    def leaving_options(image):
+        data = real_save(image)
+        saved.append(1)
+        image.encoderinfo = dict(si._PNG_SAVE)  # what an older Pillow does after save
+        return data
+
+    monkeypatch.setattr(si, "_save_png", leaving_options)
+    monkeypatch.setattr(si, "_check_png", lambda data: checked.append(1) or real_check(data))
+    image = Image.new("RGB", (300, 300), (4, 5, 6))
+    first = si.encode_png(image)
+    assert not getattr(image, "encoderinfo", None)  # the save did not mark the caller's image
+    for call in (2, 3):
+        assert si.encode_png(image) == first
+        assert (len(saved), len(checked), len(empty_deflate_cache)) == (1, call, 1)
+        assert not getattr(image, "encoderinfo", None)
+
+
+class _OwnedLock:
+    """Stands in for the cache lock and records which thread holds it."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self.owner = None
+
+    def __enter__(self):
+        acquired = self._lock.acquire(timeout=30)
+        if not acquired:
+            raise AssertionError("the cache lock was not released within 30 seconds")
+        self.owner = threading.get_ident()
+
+    def __exit__(self, *exc):
+        self.owner = None
+        self._lock.release()
+
+
+class _GuardedCache(dict):
+    """A cache that fails any access by a thread that does not hold ``lock`` (once it is set)."""
+
+    lock = None
+
+
+def _guarded(name):
+    method = getattr(dict, name)
+
+    def access(self, *args):
+        if self.lock is not None:
+            assert self.lock.owner == threading.get_ident(), f"{name} ran without the cache lock"
+        return method(self, *args)
+
+    return access
+
+
+for _name in ("get", "__contains__", "__getitem__", "__setitem__", "__delitem__", "__iter__"):
+    setattr(_GuardedCache, _name, _guarded(_name))
+
+_OLD_KEYS = [("old", index) for index in range(si._DEFLATED_MAX)]
+
+
+def _full_guarded_cache(monkeypatch):
+    cache = _GuardedCache((key, b"old") for key in _OLD_KEYS)
+    monkeypatch.setattr(si, "_DEFLATED", cache)
+    return cache
+
+
+def _encode_simultaneously(monkeypatch, cache, images):
+    """Encode each image on its own thread, both misses forced before either one publishes.
+
+    Returns the thread results and the bytes a direct Pillow save gives. The lock is checked on
+    every cache access, and it must be free while a thread hashes, saves or validates. Every wait
+    is bounded, so a deadlock fails the test instead of hanging it.
+    """
+    real = {n: getattr(si, n) for n in ("_png_cache_key", "_save_png", "_validate_png_bytes")}
+    # Older Pillow leaves encoderinfo on the saved object, which would send that image around
+    # the cache. Save distinct copies for the oracle so the real inputs stay pristine.
+    expected = [real["_save_png"](image.copy()) for image in images]
+    assert not any(getattr(image, "encoderinfo", None) for image in images)
+    lock = _OwnedLock()
+    barrier = threading.Barrier(len(images), timeout=30)
+
+    def outside_the_lock(name, *, meet=False):
+        def run(*args):
+            assert lock.owner != threading.get_ident(), f"{name} ran with the cache lock held"
+            if meet:
+                barrier.wait()  # every thread has missed the cache by now
+            return real[name](*args)
+
+        return run
+
+    monkeypatch.setattr(si, "_DEFLATED_LOCK", lock, raising=False)
+    monkeypatch.setattr(si, "_png_cache_key", outside_the_lock("_png_cache_key"))
+    monkeypatch.setattr(si, "_save_png", outside_the_lock("_save_png", meet=True))
+    monkeypatch.setattr(si, "_validate_png_bytes", outside_the_lock("_validate_png_bytes"))
+    results, failures = {}, []
+
+    def work(index, image):
+        try:
+            results[index] = si.encode_png(image)
+        except BaseException as exc:  # reported by the test thread, after the join
+            failures.append(exc)
+            barrier.abort()
+
+    cache.lock = lock
+    threads = [
+        threading.Thread(target=work, args=(index, image), daemon=True)
+        for index, image in enumerate(images)
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=60)
+    cache.lock = None
+    assert not any(thread.is_alive() for thread in threads), "an encode did not finish"
+    assert not failures, failures
+    return [results[index] for index in range(len(images))], expected
+
+
+def test_simultaneous_misses_of_different_images_at_capacity_evict_two_oldest(monkeypatch):
+    cache = _full_guarded_cache(monkeypatch)
+    images = [Image.new("RGB", (300, 300), colour) for colour in ((1, 2, 3), (4, 5, 6))]
+    keys = [si._png_cache_key(image) for image in images]
+    results, expected = _encode_simultaneously(monkeypatch, cache, images)
+    assert results == expected
+    stored = dict(dict.items(cache))
+    assert list(stored)[: si._DEFLATED_MAX - 2] == _OLD_KEYS[2:]  # oldest first out, twice
+    assert set(list(stored)[si._DEFLATED_MAX - 2 :]) == set(keys)
+    assert [stored[key] for key in keys] == expected
+
+
+def test_simultaneous_misses_of_one_image_at_capacity_evict_only_one_oldest(monkeypatch):
+    cache = _full_guarded_cache(monkeypatch)
+    images = [Image.new("RGB", (300, 300), (7, 8, 9)) for _ in range(2)]
+    (key,) = {si._png_cache_key(image) for image in images}
+    results, expected = _encode_simultaneously(monkeypatch, cache, images)
+    assert results == expected
+    assert dict(dict.items(cache)) == {**dict.fromkeys(_OLD_KEYS[1:], b"old"), key: expected[0]}
+    assert list(dict.keys(cache)) == [*_OLD_KEYS[1:], key]
+
+
+def png_pixels(data):
+    with Image.open(io.BytesIO(data)) as decoded:
+        return decoded.convert("RGB").tobytes()
 
 
 @pytest.mark.parametrize(
@@ -1635,10 +2179,12 @@ def test_example_scene_pixels_are_pinned_on_every_python_and_pillow(name):
 
 @pytest.mark.parametrize("name", sorted(GOLDEN))
 def test_example_scene_bytes_are_pinned_under_the_canonical_encoder(name):
-    # Which CI leg runs these: Pillow 13 needs Python 3.11 or later, so the unpinned
-    # `Tests (py3.10)` job resolves the canonical Pillow 12.3.0 and runs them, while
-    # `Tests (py3.14)` resolves a newer Pillow and skips them (the pixel pins above still run).
-    # No job installs with the notebook constraints. Run them anywhere with:
+    # Which CI jobs run these: Pillow 13 needs Python 3.11 or later, so the two unpinned
+    # `Tests shard N (py3.10)` jobs resolve the canonical Pillow 12.3.0 and each runs its share of
+    # them, while the two `Tests shard N (py3.14)` jobs resolve a newer Pillow and skip them (the
+    # pixel pins above still run). Each 3.10 shard's environment check requires the canonical
+    # encoder before pytest starts. The `Tests (py3.10)` and `Tests (py3.14)` aggregates run no
+    # tests. No job installs with the notebook constraints. Run them anywhere with:
     #   pip install -e ".[dev]" -c .github/constraints-notebooks.txt
     if not si.bytes_are_canonical():
         pytest.skip(
@@ -2115,10 +2661,13 @@ def test_the_ci_leg_that_runs_the_byte_pins_still_runs_them():
         os.environ, sys.version_info, si.bytes_are_canonical(), python_floor()
     )
     assert reason is None, (
-        f"{reason}. The unpinned floor-Python CI leg (Tests (py3.10)) is the only one that checks "
-        "the PNG byte pins. A Pillow release that this leg now resolves, or a zlib change, turns "
-        "them off silently. Either pin that leg to the canonical Pillow, or re-record "
-        "CANONICAL_PILLOW and the GOLDEN digests per docs/synthetic-images.md."
+        f"{reason}. The unpinned floor-Python CI shards (Tests shard N (py3.10)) are the only jobs "
+        "that check the PNG byte pins, and this guard test runs on one of the two. A Pillow "
+        "release that a shard now resolves, or a zlib change, turns them off silently. Each shard's "
+        "environment check (Verify the interpreter, the encoder and the SDK) fails that shard too, "
+        "so an incompatible encoder fails both 3.10 shards. "
+        "Either pin the floor shards to the canonical Pillow, or re-record CANONICAL_PILLOW and "
+        "the GOLDEN digests per docs/synthetic-images.md."
     )
 
 
@@ -2126,26 +2675,134 @@ def test_the_floor_is_python_3_10():
     assert python_floor() == (3, 10)
 
 
-def test_the_ci_matrix_keeps_the_job_name_template_and_the_floor_entry():
-    text = (REPO / ".github" / "workflows" / "ci.yml").read_text("utf-8")
-    assert "Tests (py${{ matrix.python-version }})" in text
-    assert re.search(r'python-version:\s*\[[^\]]*"3\.10"', text)
+# The jobs that run the byte pins are the `test` job's shards. The `tests-complete` job only carries
+# the old aggregate status names and runs no tests, so each is checked on its own: a change to the
+# shard template, its floor entry or its environment check must fail whatever the aggregate says.
+CI_WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
+SHARD_NAME = "Tests shard ${{ matrix.shard }} (py${{ matrix.python-version }})"
+AGGREGATE_NAME = "Tests (py${{ matrix.python-version }})"
+ENVIRONMENT_STEP = "Verify the interpreter, the encoder and the SDK"
 
 
-# -- the docs name the job that runs the byte pins ----------------------------------------------------
+def ci_job(text: str, job: str) -> str:
+    """The lines of one ci.yml job without comment lines, or an empty string if it is missing."""
+    code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+    found = re.search(rf"^  {re.escape(job)}:\n(.*?)(?=^  [\w-]+:\n|\Z)", code, re.S | re.M)
+    return found.group(1) if found else ""
+
+
+def shard_job_problems(text: str) -> list[str]:
+    """What is missing from the `test` job that runs the byte pins, judged on that job alone."""
+    block = ci_job(text, "test")
+    if not block:
+        return ["ci.yml has no `test` job"]
+    floor = ".".join(map(str, python_floor()))
+    problems = []
+    if f"    name: {SHARD_NAME}\n" not in block:
+        problems.append("the shard name template")
+    if f"    name: {AGGREGATE_NAME}\n" in block:
+        problems.append("the aggregate name on the test job")
+    floor_entry = rf'^        python-version: \[[^\]\n]*"{re.escape(floor)}"[^\]\n]*\]$'
+    if not re.search(floor_entry, block, re.M):
+        problems.append(f"the floor entry {floor} in the matrix")
+    start = block.find(f"      - name: {ENVIRONMENT_STEP}\n")
+    end = block.find("      - name: pytest\n")
+    if not 0 <= start < end:
+        return [*problems, "the environment check step before the pytest step"]
+    # the step's script, with the ten spaces of YAML indentation removed from each line
+    step = block[start:end].replace("\n          ", "\n")
+    lines = (
+        "EXPECTED_PYTHON: ${{ matrix.python-version }}",
+        f'if expected == "{floor}":',
+        "from jev_cookbook.synthetic_images import bytes_are_canonical",
+        "canonical = bytes_are_canonical()",
+        "if canonical is not True:",
+        "if problems:\n    sys.exit(1)",
+    )
+    positions = [step.find(line) for line in lines]
+    if -1 in positions:
+        problems.append("a line of the environment check")
+    elif positions[1:5] != sorted(positions[1:5]):
+        problems.append("the order of the floor branch and the encoder check")
+    return problems
+
+
+def aggregate_problems(text: str) -> list[str]:
+    """What is missing from the `tests-complete` job that carries the old check names."""
+    block = ci_job(text, "tests-complete")
+    problems = []
+    if f"    name: {AGGREGATE_NAME}\n" not in block:
+        problems.append("the aggregate name template")
+    if "    needs: test\n" not in block:
+        problems.append("needs: test")
+    versions = re.search(r"^        python-version: (\[[^\]\n]*\])$", block, re.M)
+    if not versions or re.findall(r'"([^"]+)"', versions.group(1)) != ["3.10", "3.14"]:
+        problems.append("the interpreters 3.10 and 3.14, which make the two old names")
+    return problems
+
+
+def test_the_ci_test_job_keeps_the_shard_name_the_floor_entry_and_the_environment_check():
+    assert shard_job_problems(CI_WORKFLOW.read_text("utf-8")) == []
+
+
+def test_the_aggregate_job_keeps_the_two_old_check_names():
+    assert aggregate_problems(CI_WORKFLOW.read_text("utf-8")) == []
+
+
+SHARD_JOB_CHANGES = {
+    "shard template": (f"name: {SHARD_NAME}", f"name: {AGGREGATE_NAME}"),
+    "floor entry": ('python-version: ["3.10", "3.14"]', 'python-version: ["3.11", "3.14"]'),
+    "floor branch of the check": ('if expected == "3.10":', 'if expected == "3.11":'),
+    "encoder test of the check": ("if canonical is not True:", "if canonical is None:"),
+    "check step name": (f"- name: {ENVIRONMENT_STEP}", "- name: Another step"),
+    "check removed": ("canonical = bytes_are_canonical()", "canonical = True"),
+}
+
+
+@pytest.mark.parametrize("change", sorted(SHARD_JOB_CHANGES))
+def test_a_change_to_only_the_shard_job_fails_even_when_the_aggregate_keeps_the_old_names(change):
+    old, new = SHARD_JOB_CHANGES[change]
+    text = CI_WORKFLOW.read_text("utf-8")
+    assert text.count(old) >= 1, change
+    changed = text.replace(old, new, 1)  # the test job comes before the aggregate job
+    assert changed != text
+    assert aggregate_problems(changed) == []  # both old status names are still there
+    assert shard_job_problems(changed) != [], change
+
+
+def test_a_change_to_only_the_aggregate_job_fails_its_own_check():
+    text = CI_WORKFLOW.read_text("utf-8")
+    changed = text.replace(f"name: {AGGREGATE_NAME}", "name: Tests complete", 1)
+    assert changed != text
+    assert aggregate_problems(changed) != []
+    assert shard_job_problems(changed) == []
+
+
+# -- the docs name the jobs that run the byte pins ------------------------------------------------------
 
 
 def byte_pin_ci_section() -> str:
     text = DOC.read_text("utf-8")
-    start = text.index("Which CI job runs the byte pins")
+    start = text.index("Which CI jobs run the byte pins")
     return text[start : text.index("\n## ", start)]
 
 
-def test_the_docs_name_the_job_that_runs_the_byte_pins_and_point_at_the_guard_test():
-    section = byte_pin_ci_section()
-    assert "Tests (py3.10)" in section
-    assert "Tests (py3.14)" in section
-    assert "the guard test" in section
+def test_the_docs_name_the_jobs_that_run_the_byte_pins_and_point_at_the_guard_test():
+    flat = " ".join(byte_pin_ci_section().split())
+    assert "`Tests shard 1 (py3.10)` and `Tests shard 2 (py3.10)`" in flat
+    assert "the two Python 3.10 shard jobs" in flat
+    assert "two Python 3.14 shard jobs" in flat
+    assert f"`{ENVIRONMENT_STEP}`" in flat
+    assert "protects the pins on both 3.10 shards" in flat
+    assert "An incompatible encoder on 3.10 therefore fails both 3.10 shards" in flat
+    assert "the guard test" in flat and "The guard test runs on one shard only" in flat
+    # both aggregate status names stay documented, as jobs that run no tests
+    assert "`Tests (py3.10)` and `Tests (py3.14)` install nothing and run no tests" in flat
+    for stale in (
+        *("Today that is `Tests (py3.10)`", "fails that leg", "leg-aware"),
+        *("three Python", "among the three", "shard 3 (py3.10)", "covers the other two"),
+    ):
+        assert stale not in flat, stale
 
 
 # -- Cyrillic and Greek letters ---------------------------------------------------------------------
