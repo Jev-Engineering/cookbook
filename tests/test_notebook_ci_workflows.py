@@ -10,6 +10,7 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
@@ -162,22 +163,59 @@ def ci_test_job():
     return job.group(1)
 
 
-def ci_test_extras(version):
-    """The extras the ``Tests`` job installs on ``version``, the matrix expression evaluated.
+INSTALL_PREFIX = "pip install --no-compile pytest-xdist -e "
+CONDITIONAL = "${{ matrix.python-version == '3.14' && ',live' || '' }}"
 
+
+def install_extras(job, version):
+    """The extras the one install line of ``job`` gives ``version``, the matrix expression evaluated.
+
+    The line must be exactly ``run: pip install --no-compile pytest-xdist -e "<spec>"``, with
+    nothing after the quoted spec (no constraints, no further packages) and no other pip command.
     The only expression allowed is the SDK on 3.14 (``${{ matrix.python-version == '3.14' && ',live'
-    || '' }}``); anything else fails here rather than being guessed at."""
-    install = re.search(r'pip install -e "\.\[([^\]]*)\]"([^\n]*)', ci_test_job())
-    assert install, 'the Tests job has no `pip install -e ".[...]"` step'
-    extras, rest = install.groups()
-    conditional = "${{ matrix.python-version == '3.14' && ',live' || '' }}"
-    plain = extras.replace(conditional, "")
+    || '' }}``), unmodified; anything else fails here rather than being guessed at."""
+    assert len(re.findall(r"\bpip\b[ \t]+install", job)) == 1, "the job must have one pip install"
+    lines = [line for line in job.splitlines() if line.strip().startswith("run: pip install")]
+    assert len(lines) == 1, lines
+    line = lines[0].strip()
+    spec = re.fullmatch("run: " + re.escape(INSTALL_PREFIX) + r'"\.\[([^\]"]*)\]"', line)
+    assert spec, f'the install must be `run: {INSTALL_PREFIX}".[...]"` and nothing else: {line}'
+    extras = spec.group(1)
+    plain = extras.replace(CONDITIONAL, "")
     assert "${{" not in plain, extras
+    assert extras.count(CONDITIONAL) <= 1, extras
     names = plain.split(",")
-    if conditional in extras and version == "3.14":
+    if CONDITIONAL in extras and version == "3.14":
         names.append("live")
-    assert not rest.strip(), rest  # nothing after the quoted spec: no `-c constraints` either
     return names
+
+
+def ci_test_extras(version):
+    """The extras the ``Tests`` job installs on ``version`` (see ``install_extras``)."""
+    return install_extras(ci_test_job(), version)
+
+
+def test_the_extras_parser_accepts_only_the_exact_install_form():
+    good = f'        run: {INSTALL_PREFIX}".[dev,ml{CONDITIONAL}]"\n'
+    assert install_extras(good, "3.10") == ["dev", "ml"]
+    assert install_extras(good, "3.14") == ["dev", "ml", "live"]
+    spec = f'".[dev,ml{CONDITIONAL}]"'
+    bad = {
+        "argument after the spec": good.rstrip() + " pytest-xdist\n",
+        "constraints": good.rstrip() + " -c .github/constraints-notebooks.txt\n",
+        "old order": f"        run: pip install --no-compile -e {spec} pytest-xdist\n",
+        "no xdist": f"        run: pip install --no-compile -e {spec}\n",
+        "bytecode flag missing": f"        run: pip install pytest-xdist -e {spec}\n",
+        "second install": good + good,
+        "extra install": good + "        run: pip install pytest-cov\n",
+        "separate xdist install": good + "      - run: pip install pytest-xdist\n",
+        "modified expression": good.replace("'3.14'", "'3.13'"),
+        "other expression": good.replace(CONDITIONAL, "${{ matrix.shard }}"),
+        "no install": "        run: pytest\n",
+    }
+    for text in bad.values():
+        with pytest.raises(AssertionError):
+            install_extras(text, "3.14")
 
 
 def test_tests_jobs_install_the_ml_extra_on_both_legs():

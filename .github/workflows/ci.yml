@@ -53,7 +53,7 @@ jobs:
       - name: render_catalog --check
         run: python tools/render_catalog.py --check
 
-  # Each interpreter's suite runs as four shards, which are separate jobs with their own names. The
+  # Each interpreter's suite runs as three shards, which are separate jobs with their own names. The
   # `tests-complete` job below carries the two names that were the required checks before sharding.
   test:
     name: Tests shard ${{ matrix.shard }} (py${{ matrix.python-version }})
@@ -66,7 +66,7 @@ jobs:
         # The package floor and the newest interpreter contributors use locally.
         python-version: ["3.10", "3.14"]
         # tools/ci_shard.py splits the selected tests by node id; the count below must match.
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,14 +89,14 @@ jobs:
       # properties of a trained model and never numbers that depend on the scikit-learn version.
       # py3.14 also installs the optional SDK so tests/test_live_sdk.py runs; py3.10 does not,
       # proving the package and all offline tests work with the SDK absent.
+      # One install, so pip resolves the extras and pytest-xdist together. --no-compile defers
+      # bytecode, and Python still writes it normally when a module is first imported.
       - name: Install
-        run: pip install -e ".[dev,ml${{ matrix.python-version == '3.14' && ',live' || '' }}]"
-      - name: Install pytest-xdist
-        run: pip install pytest-xdist
+        run: pip install --no-compile pytest-xdist -e ".[dev,ml${{ matrix.python-version == '3.14' && ',live' || '' }}]"
       - name: pytest
         env:
           PYTHONPATH: ${{ github.workspace }}/tools
-        run: pytest -n auto --dist=worksteal -p ci_shard --ci-shard-index=${{ matrix.shard }} --ci-shard-count=4
+        run: pytest -n auto --dist=worksteal -p ci_shard --ci-shard-index=${{ matrix.shard }} --ci-shard-count=3
 
   # Fail closed: this runs even when a shard failed, was skipped or was cancelled, and passes only
   # when every shard of every interpreter succeeded. Its names are the exact names the required

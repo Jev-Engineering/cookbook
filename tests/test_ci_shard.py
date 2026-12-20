@@ -75,9 +75,27 @@ def test_four_shards_of_the_sample_are_all_in_use_and_roughly_even():
     assert min(sizes) > 100 and max(sizes) < 200, sizes  # 600 tests: 150 each if perfectly even
 
 
+def test_three_shards_of_the_sample_are_all_in_use_and_roughly_even():
+    sizes = [len(ci_shard.partition(stand_ins(IDS), i, 3)[0]) for i in (1, 2, 3)]
+    assert sum(sizes) == len(IDS)
+    assert {ci_shard.shard_of(n, 3) for n in IDS} == {1, 2, 3}
+    assert min(sizes) > 140 and max(sizes) < 260, sizes  # 600 tests: 200 each if perfectly even
+    few = IDS[::7]
+    for index in (1, 2, 3):
+        kept, _ = ci_shard.partition(stand_ins(few), index, 3)
+        assert nodeids(kept) == [n for n in few if ci_shard.shard_of(n, 3) == index]
+
+
 @pytest.mark.parametrize(
     "index, count, expected",
-    [("1", "4", (1, 4)), ("4", "4", (4, 4)), ("1", "1", (1, 1)), ("64", "64", (64, 64))],
+    [
+        ("1", "4", (1, 4)),
+        ("4", "4", (4, 4)),
+        ("1", "3", (1, 3)),
+        ("3", "3", (3, 3)),
+        ("1", "1", (1, 1)),
+        ("64", "64", (64, 64)),
+    ],
 )
 def test_valid_shard_options_are_parsed(index, count, expected):
     assert ci_shard.parse_shard(index, count) == expected
@@ -94,6 +112,7 @@ def test_valid_shard_options_are_parsed(index, count, expected):
         ("0", "4"),
         ("1", "0"),
         ("5", "4"),
+        ("4", "3"),
         ("1", "65"),
         ("-1", "4"),
         ("+1", "4"),
@@ -127,6 +146,15 @@ def test_the_hook_keeps_one_shard_in_place_and_reports_the_rest_as_deselected():
     items = stand_ins(IDS)
     ci_shard.pytest_collection_modifyitems(stand_in_config("2", "4", deselected), items)
     kept, dropped = ci_shard.partition(stand_ins(IDS), 2, 4)
+    assert nodeids(items) == nodeids(kept)
+    assert [nodeids(group) for group in deselected] == [nodeids(dropped)]
+
+
+def test_the_hook_keeps_one_of_three_shards_and_reports_the_other_two_as_deselected():
+    deselected = []
+    items = stand_ins(IDS)
+    ci_shard.pytest_collection_modifyitems(stand_in_config("3", "3", deselected), items)
+    kept, dropped = ci_shard.partition(stand_ins(IDS), 3, 3)
     assert nodeids(items) == nodeids(kept)
     assert [nodeids(group) for group in deselected] == [nodeids(dropped)]
 
@@ -299,7 +327,13 @@ def check_names(block):
     return names
 
 
-def test_the_test_job_keeps_its_id_and_its_contract_and_runs_four_shards_per_python():
+INSTALL = (
+    "        run: pip install --no-compile pytest-xdist -e "
+    "\".[dev,ml${{ matrix.python-version == '3.14' && ',live' || '' }}]\"\n"
+)
+
+
+def test_the_test_job_keeps_its_id_and_its_contract_and_runs_three_shards_per_python():
     assert list(jobs()) == ["lint", "catalog", "test", "tests-complete"]
     block = jobs()["test"]
     for line in (
@@ -310,16 +344,26 @@ def test_the_test_job_keeps_its_id_and_its_contract_and_runs_four_shards_per_pyt
         "      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\n",
         "          python-version: ${{ matrix.python-version }}\n          cache: pip\n",
         "          cache-dependency-path: pyproject.toml\n",
-        "        run: pip install pytest-xdist\n",
-        "        run: pip install -e \".[dev,ml${{ matrix.python-version == '3.14' && ',live' || '' }}]\"\n",
+        INSTALL,
     ):
         assert line in block, line
     assert block.count("persist-credentials: false") == 1
     assert matrix_list(block, "python-version") == ["3.10", "3.14"]
-    assert matrix_list(block, "shard") == [1, 2, 3, 4]
+    assert matrix_list(block, "shard") == [1, 2, 3]
     for forbidden in ("exclude", "include", "if:", "paths", "continue-on-error", "secrets."):
         assert forbidden not in block, forbidden
     assert "    name: Tests shard ${{ matrix.shard }} (py${{ matrix.python-version }})\n" in block
+
+
+def test_the_job_has_one_install_step_and_no_separate_or_extra_install():
+    block = jobs()["test"]
+    assert block.count("pip") == 2  # the cache setting and the one install command
+    assert block.count("run: pip install") == 1
+    assert block.count("      - name: Install\n" + INSTALL) == 1
+    assert block.count("pytest-xdist") == 1
+    assert block.count("--no-compile") == 1
+    assert block.count("-e ") == 1
+    assert block.count("      - name:") == 2  # Install and pytest; nothing between or after
 
 
 def test_every_shard_runs_the_pytest_command_with_its_own_index_and_the_matrix_count():
@@ -328,17 +372,18 @@ def test_every_shard_runs_the_pytest_command_with_its_own_index_and_the_matrix_c
     assert (
         "        env:\n          PYTHONPATH: ${{ github.workspace }}/tools\n"
         "        run: pytest -n auto --dist=worksteal -p ci_shard"
-        " --ci-shard-index=${{ matrix.shard }} --ci-shard-count=4\n"
+        " --ci-shard-index=${{ matrix.shard }} --ci-shard-count=3\n"
     ) in block
-    assert len(matrix_list(block, "shard")) == 4  # the count in the command above
+    assert matrix_list(block, "shard") == [1, 2, 3]  # the count in the command above
+    assert block.count("ci-shard-count") == 1
 
 
 def test_the_check_names_are_unique_and_the_old_names_come_from_the_aggregate():
     shards = check_names(jobs()["test"])
     aggregate = check_names(jobs()["tests-complete"])
-    expected = [f"Tests shard {n} (py{v})" for v in ("3.10", "3.14") for n in (1, 2, 3, 4)]
+    expected = [f"Tests shard {n} (py{v})" for v in ("3.10", "3.14") for n in (1, 2, 3)]
     assert shards == expected
-    assert len(set(shards)) == 8
+    assert len(set(shards)) == 6
     assert aggregate == ["Tests (py3.10)", "Tests (py3.14)"]
     assert not set(shards) & set(aggregate)
     assert "    name: Tests (py${{ matrix.python-version }})\n" in CI
@@ -394,9 +439,29 @@ def test_the_development_docs_explain_the_shards():
     flat = " ".join(DEVELOPMENT.split())
     for text in (
         "`Tests shard N (pyX.Y)`",
+        "`Tests shard 1 (py3.10)` to `Tests shard 3 (py3.10)`",
+        "`Tests shard 1 (py3.14)` to `Tests shard 3 (py3.14)`",
+        "runs as three shards in parallel",
+        "a count of 3",
         "`tests-complete`",
         "`Tests (py3.10)` and `Tests (py3.14)`",
         "`tools/ci_shard.py`",
-        "PYTHONPATH=tools pytest -p ci_shard --ci-shard-index=1 --ci-shard-count=4",
+        "PYTHONPATH=tools pytest -p ci_shard --ci-shard-index=1 --ci-shard-count=3",
+        "one `pip install --no-compile` command",
+        "defer bytecode compilation at install time",
+        "Python still writes bytecode in the normal way when it imports a module",
+        "*Aggregate runner time* is the sum of every job's whole duration, setup included",
+        "*Elapsed time* runs from the first job's start to the last job's finish",
     ):
         assert text in flat, text
+    for stale in (
+        *("four shards", "a count of 4", "--ci-shard-count=4", "shard 4", "One of four"),
+        *("no measured hosted result", "Job time", "speedup"),
+    ):
+        assert stale not in flat, stale
+
+
+def test_the_shard_module_example_uses_three_shards():
+    example = (TOOLS / "ci_shard.py").read_text(encoding="utf-8").split('"""', 2)[1]
+    assert "pytest -p ci_shard --ci-shard-index=2 --ci-shard-count=3" in example
+    assert "--ci-shard-count=4" not in example

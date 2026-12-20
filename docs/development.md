@@ -77,8 +77,8 @@ Both are described below and in [notebook-ci.md](notebook-ci.md).
 | --- | --- |
 | `Lint (ruff)` | `ruff check .` and `ruff format --check .` |
 | `Catalog (README is current)` | `python tools/render_catalog.py --check` |
-| `Tests shard 1 (py3.10)` to `Tests shard 4 (py3.10)` | One of four `pytest` shards on Python 3.10, the package floor (see "Test shards") |
-| `Tests shard 1 (py3.14)` to `Tests shard 4 (py3.14)` | One of four `pytest` shards on Python 3.14, the newest interpreter contributors use |
+| `Tests shard 1 (py3.10)` to `Tests shard 3 (py3.10)` | One of three `pytest` shards on Python 3.10, the package floor (see "Test shards") |
+| `Tests shard 1 (py3.14)` to `Tests shard 3 (py3.14)` | One of three `pytest` shards on Python 3.14, the newest interpreter contributors use |
 | `Tests (py3.10)` | Aggregate job that installs nothing and succeeds only if every test shard succeeded |
 | `Tests (py3.14)` | Aggregate job that installs nothing and succeeds only if every test shard succeeded |
 | `Hygiene (secrets and notebook outputs)` | `python tools/check_hygiene.py` and `python tools/check_recipe_assets.py` (workflow `Hygiene`, `.github/workflows/hygiene.yml`) |
@@ -144,10 +144,18 @@ when you target the test by node ID.
 
 ### Test shards
 
-Each `Tests` leg runs as four shards in parallel on `ubuntu-latest`. A shard installs what its leg
+Each `Tests` leg runs as three shards in parallel on `ubuntu-latest`. A shard installs what its leg
 installs, as described above, and runs `pytest -n auto --dist=worksteal` with its own index and a
-count of 4. The `test` job is a matrix of interpreter and shard, and each shard's check is named
-`Tests shard N (pyX.Y)`.
+count of 3. The `test` job is a matrix of interpreter and shard, and each shard's check is named
+`Tests shard N (pyX.Y)`, with N from 1 to 3.
+
+A hosted comparison needs two measures. *Aggregate runner time* is the sum of every job's whole
+duration, setup included. *Elapsed time* runs from the first job's start to the last job's finish.
+They are different measures.
+
+Each shard installs in one `pip install --no-compile` command that holds the editable extras and
+`pytest-xdist`, so pip resolves them together. The flag makes pip defer bytecode compilation at
+install time. Python still writes bytecode in the normal way when it imports a module.
 
 `tools/ci_shard.py` is the pytest plugin that picks each shard's tests. It exists only when
 `-p ci_shard` is given, so a plain `pytest` is unchanged. After `-k`, `-m` and `--deselect` have
@@ -171,7 +179,7 @@ result other than `success`, including `failure`, `cancelled`, `skipped` and an 
 To run one shard locally, put `tools` on `PYTHONPATH` and name the plugin in this command.
 
 ```bash
-PYTHONPATH=tools pytest -p ci_shard --ci-shard-index=1 --ci-shard-count=4
+PYTHONPATH=tools pytest -p ci_shard --ci-shard-index=1 --ci-shard-count=3
 ```
 
 Add `--collect-only -q` to list a shard's tests. Running it for every index gives lists that do not

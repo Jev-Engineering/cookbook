@@ -2,7 +2,7 @@
 
 CI loads it by name, with this directory on ``PYTHONPATH``::
 
-    PYTHONPATH=tools pytest -p ci_shard --ci-shard-index=2 --ci-shard-count=4
+    PYTHONPATH=tools pytest -p ci_shard --ci-shard-index=2 --ci-shard-count=3
 
 Nothing is registered unless ``-p ci_shard`` is given, so a plain ``pytest`` is unchanged.
 
