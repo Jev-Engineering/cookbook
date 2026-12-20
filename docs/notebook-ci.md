@@ -158,11 +158,12 @@ Each job installs the package with the `ml` extra (core dependencies plus scikit
 recipes that train a baseline; Python 3.14) under `.github/constraints-notebooks.txt`, and then runs
 `tools/execute_notebook.py` on a copy of the recipe folder, so the committed file is never
 rewritten. Installation is the last step that may use the network, so installing an extra does not
-weaken the sandbox. The `Tests (py3.10)` and `Tests (py3.14)` jobs install the same `ml` extra
-(without the constraints, which the 3.10 floor cannot install), so a recipe's `helpers.py` and
-`tests/` may import scikit-learn too; [development.md](development.md#continuous-integration)
-says what the test jobs install and what that means for a test's assertions. The `live` extra is
-never installed in a notebook job: a recipe runs offline. A recipe whose README names any other
+weaken the sandbox. The `Tests shard N (py3.10)` and `Tests shard N (py3.14)` jobs install the
+same `ml` extra (without the constraints, which the 3.10 floor cannot install), so a recipe's
+`helpers.py` and `tests/` may import scikit-learn too;
+[development.md](development.md#continuous-integration) says what the test jobs install and what
+that means for a test's assertions. The `live` extra is never installed in a notebook job: a recipe
+runs offline. A recipe whose README names any other
 extra needs a foundation change to the install line first, because a recipe pull request cannot
 touch `.github/`. Three layers keep the run offline, and the third is the one that
 enforces it:
@@ -350,12 +351,12 @@ process-kill backstop, a second read path) and what it stops, the way this secti
 
 **Nor does any of this reach the test jobs.** A recipe ships its own `recipes/<slug>/tests/` (and
 may ship a `recipes/<slug>/conftest.py`), and `pyproject.toml`'s `testpaths` runs them in
-`Tests (py3.10)`/`Tests (py3.14)` as the runner user, with network access and write access to that
-job's own checkout — outside the uid boundary and the PID namespace described here entirely, which
-exist only inside the `Notebook (<recipe>)` job. The blast radius is small (no secrets,
-`contents: read`, an ephemeral runner, and recipe-authored tests running is the design, not an
-accident), and the scope check — not this workflow — is what limits a recipe pull request to its
-own `recipes/<slug>/` path in the first place.
+`Tests shard N (py3.10)`/`Tests shard N (py3.14)` as the runner user, with network access and
+write access to that job's own checkout — outside the uid boundary and the PID namespace described
+here entirely, which exist only inside the `Notebook (<recipe>)` job. The blast radius is small
+(no secrets, `contents: read`, an ephemeral runner, and recipe-authored tests running is the
+design, not an accident), and the scope check — not this workflow — is what limits a recipe pull
+request to its own `recipes/<slug>/` path in the first place.
 
 The documented local commands in [development.md](development.md#running-ci-on-one-recipe) mirror
 the real boundary where that is practical (it needs `sudo` and a spare system user) and say
@@ -802,8 +803,10 @@ a validation line carries both labels and that any metric line carries at least 
 one), figure disclosure labels, print-what-you-plot, a committed image in every `plot_*` cell, Next-steps links both forward (a link resolves)
 and inbound (every recipe is linked from some other recipe), the review outcome value and reason
 string, the README sources and live budget note, the README install line, and more — each over every
-published recipe at once, so each is enforced by `Tests (py3.10)`/`Tests (py3.14)` on every pull
-request rather than re-derived by a reviewer by hand — except the inbound half of the Next-steps
+published recipe at once, so each is enforced on every pull request by the
+`Tests shard N (py3.10)` and `Tests shard N (py3.14)` jobs, which the required `Tests (py3.10)`
+and `Tests (py3.14)` checks aggregate, rather than re-derived by a reviewer by hand — except the
+inbound half of the Next-steps
 check, `next_steps_inbound_links` (#203): a new recipe's own pull request can never satisfy it (no
 recipe may link forward to one not yet published, and a recipe pull request may change only its
 own folder), so it is marked `catalog_audit`, deselected from the default `pytest` run, and run by

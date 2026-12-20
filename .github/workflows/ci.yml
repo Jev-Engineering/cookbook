@@ -67,8 +67,10 @@ jobs:
       - name: render_catalog --check
         run: python tools/render_catalog.py --check
 
+  # Each interpreter's suite runs as two shards, which are separate jobs with their own names. The
+  # `tests-complete` job below carries the two names that were the required checks before sharding.
   test:
-    name: Tests (py${{ matrix.python-version }})
+    name: Tests shard ${{ matrix.shard }} (py${{ matrix.python-version }})
     runs-on: ubuntu-latest
     # Room for the suite and one tests/executor_budget.py hang guard, which reads this number.
     timeout-minutes: 80
@@ -77,6 +79,9 @@ jobs:
       matrix:
         # The package floor and the newest interpreter contributors use locally.
         python-version: ["3.10", "3.14"]
+        # tools/pytest_plugins/cookbook_ci_shard.py splits the selected tests by node id, so the
+        # count in the pytest command below must match.
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -99,9 +104,98 @@ jobs:
       # properties of a trained model and never numbers that depend on the scikit-learn version.
       # py3.14 also installs the optional SDK so tests/test_live_sdk.py runs; py3.10 does not,
       # proving the package and all offline tests work with the SDK absent.
+      # One install, so pip resolves the extras and pytest-xdist together. --no-compile defers
+      # bytecode, and Python still writes it normally when a module is first imported.
       - name: Install
-        run: pip install -e ".[dev,ml${{ matrix.python-version == '3.14' && ',live' || '' }}]"
-      - name: Install pytest-xdist
-        run: pip install pytest-xdist
+        run: pip install --no-compile pytest-xdist -e ".[dev,ml${{ matrix.python-version == '3.14' && ',live' || '' }}]"
+      # Each shard installs on its own runner, so one shard's resolution proves nothing about the
+      # others. This one short interpreter checks this shard's own environment before pytest runs
+      # and fails closed. It reads the matrix version, requires the pinned canonical Pillow encoder
+      # on the 3.10 floor (the guard in tests/test_synthetic_images.py runs on one shard only),
+      # leaves the encoder on 3.14 unpinned, and requires the SDK modules on 3.14 and none on 3.10.
+      # An incompatible encoder on 3.10 therefore fails both 3.10 shards and `Tests (py3.10)`.
+      # It looks the SDK up with find_spec and never imports it. No network, no token.
+      - name: Verify the interpreter, the encoder and the SDK
+        env:
+          EXPECTED_PYTHON: ${{ matrix.python-version }}
+        shell: python
+        run: |
+          import importlib.util
+          import os
+          import sys
+
+          expected = os.environ.get("EXPECTED_PYTHON", "")
+          version = sys.version_info
+          actual = f"{version[0]}.{version[1]}"
+          print(f"Interpreter {actual}.{version[2]}, the matrix expects {expected!r}")
+
+
+          def found(name):
+              try:
+                  return importlib.util.find_spec(name) is not None
+              except (ImportError, ValueError):
+                  return None
+
+
+          problems = []
+          if actual != expected:
+              problems.append(f"the interpreter is {actual} but the matrix expects {expected!r}")
+          sdk = {name: found(name) for name in ("typesafe_sdk", "httpx2")}
+          print(f"SDK modules found: {sdk}")
+          if expected == "3.10":
+              if any(state is not False for state in sdk.values()):
+                  problems.append(f"the SDK must be absent on 3.10 but the probe saw {sdk}")
+              try:
+                  from jev_cookbook.synthetic_images import bytes_are_canonical
+
+                  canonical = bytes_are_canonical()
+              except Exception as error:
+                  problems.append(f"bytes_are_canonical could not run: {error!r}")
+              else:
+                  print(f"bytes_are_canonical(): {canonical}")
+                  if canonical is not True:
+                      problems.append("bytes_are_canonical() is not True on the 3.10 floor")
+          elif expected == "3.14":
+              if any(state is not True for state in sdk.values()):
+                  problems.append(f"the SDK must be found on 3.14 but the probe saw {sdk}")
+          else:
+              problems.append(f"no environment check exists for the matrix version {expected!r}")
+          for problem in problems:
+              print(f"FAIL: {problem}")
+          if problems:
+              sys.exit(1)
+          print("The environment matches the matrix")
+      # The plain `pytest` launcher keeps the repository root and `tools` off sys.path, as a local
+      # run does. The one `pythonpath` option adds only the directory that holds the single plugin
+      # file, and `-p` loads the plugin from it. No PYTHONPATH is set and nothing is written to the
+      # Python installation. The worker options start up to four logical CPU workers, and the
+      # actual count may vary with the runner.
       - name: pytest
-        run: pytest -n auto --dist=worksteal
+        run: pytest -n logical --maxprocesses=4 --dist=worksteal -o pythonpath=tools/pytest_plugins -p cookbook_ci_shard --ci-shard-index=${{ matrix.shard }} --ci-shard-count=2
+
+  # Fail closed: this runs even when a shard failed, was skipped or was cancelled, and passes only
+  # when every shard of every interpreter succeeded. Its names are the exact names the required
+  # checks had before sharding, so branch protection does not change.
+  tests-complete:
+    name: Tests (py${{ matrix.python-version }})
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.14"]
+    steps:
+      - name: Require every shard to succeed
+        env:
+          VERSION: ${{ matrix.python-version }}
+          RESULT: ${{ needs.test.result }}
+        shell: python
+        run: |
+          import os
+          import sys
+
+          result = os.environ.get("RESULT", "")
+          print(f"Shards (py{os.environ.get('VERSION', '')}): {result}")
+          sys.exit(0 if result == "success" else 1)
