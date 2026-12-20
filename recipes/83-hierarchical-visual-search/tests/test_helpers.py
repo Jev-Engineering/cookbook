@@ -1,8 +1,18 @@
 """Tests for recipe 83's helpers. They load the helpers by file path."""
 
 import ast
+import base64
 import dataclasses
+import functools
+import hashlib
+import importlib.util
+import io
 import json
+import random
+import re
+import shutil
+import struct
+import zlib
 from fractions import Fraction
 from pathlib import Path
 
@@ -21,6 +31,7 @@ from jev_cookbook import synthetic_images as si
 from jev_cookbook.evaluation import select_confidence_threshold
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
 from jev_cookbook.simulation import ReviewQueue
+from jev_cookbook.vision import image_reference
 
 RECIPE = Path(__file__).resolve().parent.parent
 helpers = load_helpers(RECIPE)
@@ -79,6 +90,18 @@ class Recorder:
     def decide(self, state, questions, *, assets=None):
         self.keys.append(replay_key(state, questions, assets=assets))
         return self.backend.decide(state, questions, assets=assets)
+
+
+class Capture(Recorder):
+    """A Recorder that also keeps the assets of every request, in order."""
+
+    def __init__(self, backend):
+        super().__init__(backend)
+        self.assets = []
+
+    def decide(self, state, questions, *, assets=None):
+        self.assets.append(assets)
+        return super().decide(state, questions, assets=assets)
 
 
 def replay():
@@ -480,3 +503,497 @@ def test_the_notebook_selects_both_thresholds_by_target_accuracy_not_min_coverag
     assert source.count("select_confidence_threshold(") == 2
     assert source.count("target_accuracy=1.0") == 2
     assert "min_coverage" not in source
+
+
+# -- saved tiles and close-ups: stable bytes for the requests that carry them ----------------
+# Python cuts every tile and close-up at run time, and the ones the committed requests carry are
+# also saved once each under assets/derived/, named from their pixels. derived_asset finds a
+# saved file by those pixels and keeps its bytes under the shared byte policy
+# (si.select_png_bytes), so a replay key does not depend on which PNG encoder this environment
+# has. Most tests below stay offline and small: they use a synthetic tile or close-up and a
+# temporary folder as the recipe root, never the committed files, except where a test says it
+# checks them.
+
+
+@functools.cache
+def texture():
+    """A 1200 x 880 board of seeded, contrasting rectangles on a solid background.
+
+    It is cheap to encode, yet irregular enough that two compression levels write other bytes, and
+    it has structure in the top left tile and in the 100, 100, 240, 230 close-up region.
+    """
+    width, height = helpers.IMAGE_SIZE
+    picture = Image.new("RGB", helpers.IMAGE_SIZE, (30, 60, 90))
+    rng = random.Random(7)
+    for _ in range(400):
+        left, top = rng.randrange(width - 8), rng.randrange(height - 8)
+        box = (left, top, left + rng.randrange(3, 60), top + rng.randrange(3, 40))
+        picture.paste(tuple(rng.randrange(0, 256, 64) for _ in range(3)), box)
+    for box, color in (
+        ((20, 20, 90, 70), (250, 250, 20)),
+        ((100, 100, 240, 230), (200, 40, 40)),
+        ((120, 120, 160, 200), (20, 220, 220)),
+    ):
+        picture.paste(color, box)
+    return picture
+
+
+def sample_piece(kind, shade=None):
+    """A tile (the top left one) or the close-up around a patch of ``shade`` on that tile."""
+    picture = texture().copy()
+    if shade is not None:
+        picture.paste(shade, (100, 100, 240, 230))
+    tile = helpers.cut_tiles(picture)[0]
+    if kind == "tile":
+        return tile.image
+    return helpers.cut_closeup(tile, tile_box(100, 100, 240, 230)).image
+
+
+def encoded(image, level):
+    """``image`` as PNG bytes at another compression level: the same pixels, other bytes."""
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG", compress_level=level, optimize=False)
+    return buffer.getvalue()
+
+
+def transparent(image):
+    """The same RGB as a PNG with an alpha channel, wholly transparent."""
+    rgba = image.convert("RGBA")
+    rgba.putalpha(0)
+    return encoded(rgba, 9)
+
+
+def sixteen_bit(image):
+    """The same RGB as a 16-bit PNG: each sample's high byte is the 8-bit value, its low byte 0."""
+    width, height = image.size
+    raw, stride, body = image.convert("RGB").tobytes(), image.width * 3, bytearray()
+    for y in range(height):
+        row = bytearray(stride * 2)
+        row[0::2] = raw[y * stride : (y + 1) * stride]
+        body += b"\x00" + row
+
+    def chunk(name, data):
+        crc = struct.pack(">I", zlib.crc32(name + data))
+        return struct.pack(">I", len(data)) + name + data + crc
+
+    header = struct.pack(">IIBBBBB", width, height, 16, 2, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", header)
+        + chunk(b"IDAT", zlib.compress(bytes(body), 9))
+        + chunk(b"IEND", b"")
+    )
+
+
+def save_evidence(root, image, data):
+    path = root / helpers.derived_path(image)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return path
+
+
+def request_key(data):
+    """The replay key of the stage 2 request that carries a tile with exactly these PNG bytes."""
+    asset = {
+        "type": "image",
+        "format": "png",
+        "data_base64": base64.b64encode(data).decode("ascii"),
+    }
+    reference = image_reference(asset)
+    return replay_key(
+        {"tile": reference}, helpers.build_questions()["region"], assets={reference: asset}
+    )
+
+
+@pytest.fixture(params=(True, False), ids=("canonical", "noncanonical"))
+def canonical(request, monkeypatch):
+    """Run the test under each byte policy of docs/synthetic-images.md, whatever the machine is."""
+    monkeypatch.setattr(si, "bytes_are_canonical", lambda: request.param)
+    return request.param
+
+
+@pytest.fixture(params=("tile", "closeup"))
+def kind(request):
+    return request.param
+
+
+@pytest.fixture
+def piece_root(tmp_path, monkeypatch):
+    """An empty recipe root for the helpers' lookup of saved files."""
+    monkeypatch.setattr(helpers, "ROOT", tmp_path)
+    return tmp_path
+
+
+def test_closeup_at_rebuilds_a_closeup_from_its_recorded_crop():
+    tile = tiles()[3]
+    first = helpers.cut_closeup(tile, tile_box(100, 100, 140, 130))
+    again = helpers.closeup_at(tile, first.crop)
+    assert again.crop == first.crop and again.image.tobytes() == first.image.tobytes()
+    whole = {"left": 0.0, "top": 0.0, "right": 1.0, "bottom": 1.0}
+    assert again.transform.to_original(whole) == first.transform.to_original(whole)
+
+
+def test_the_saved_name_is_made_from_the_pixels_alone(kind):
+    plain, red = sample_piece(kind), sample_piece(kind, (200, 0, 0))
+    path = helpers.derived_path(plain)
+    assert path == helpers.derived_path(plain.copy()) != helpers.derived_path(red)
+    pattern = rf"{re.escape(helpers.DERIVED_FOLDER)}/img-\d+x\d+\.[0-9a-f]{{64}}\.png"
+    assert re.fullmatch(pattern, path)
+    assert f"img-{plain.width}x{plain.height}.{si.pixels_sha256(plain)}.png" in path
+    # Short, with forward slashes, and the digest alone is the one long run for the hygiene check.
+    assert len(path) < 100 and "\\" not in path
+    runs = re.findall(r"[A-Za-z0-9_+=-]{32,}", path.rpartition("/")[2])
+    assert runs == [si.pixels_sha256(plain)]
+
+
+def test_saved_bytes_equal_to_the_fresh_encoding_are_used_either_way(piece_root, canonical, kind):
+    image = sample_piece(kind)
+    fresh = si.encode_png(image)
+    save_evidence(piece_root, image, fresh)
+    assert base64.b64decode(helpers.derived_asset(image)["data_base64"]) == fresh
+
+
+def test_alternate_compression_of_the_same_pixels_follows_the_byte_policy(
+    piece_root, canonical, kind
+):
+    image = sample_piece(kind)
+    fresh = si.encode_png(image)
+    saved = encoded(image, 1)
+    assert saved != fresh and si.png_pixels_equal(saved, fresh)
+    save_evidence(piece_root, image, saved)
+    if canonical:
+        # The canonical encoder would have written other bytes, so the file is not evidence.
+        with pytest.raises(si.RegenerationMismatch):
+            helpers.derived_asset(image)
+        return
+    assert base64.b64decode(helpers.derived_asset(image)["data_base64"]) == saved
+    state, assets = helpers.single_image_request("tile", image)
+    key = replay_key(state, helpers.build_questions()["region"], assets=assets)
+    # The request carries the saved bytes, so its key is the one the fixtures recorded and not
+    # the key of this encoder's own bytes for the same pixels.
+    assert key == request_key(saved) and key != request_key(fresh)
+
+
+@pytest.mark.parametrize(
+    "make_bad",
+    (
+        lambda image: si.encode_png(sample_piece("tile", (200, 0, 0))),
+        transparent,
+        sixteen_bit,
+        lambda image: si.encode_png(image)[:-20],
+        lambda image: b"not a png",
+        lambda image: b"",
+    ),
+    ids=("other pixels", "transparent", "16-bit", "truncated", "not a png", "empty"),
+)
+def test_wrong_transparent_16_bit_or_corrupt_evidence_is_rejected_and_left_alone(
+    piece_root, canonical, make_bad
+):
+    image = sample_piece("tile")
+    bad = make_bad(image)
+    path = save_evidence(piece_root, image, bad)
+    with pytest.raises(si.RegenerationMismatch):
+        helpers.derived_asset(image)
+    with pytest.raises(si.RegenerationMismatch):
+        helpers.single_image_request("tile", image)
+    assert path.read_bytes() == bad  # the lookup repairs nothing
+
+
+def test_oversized_or_non_file_evidence_is_refused(piece_root):
+    image = sample_piece("tile")
+    path = save_evidence(piece_root, image, b"\x89PNG\r\n\x1a\n" + bytes(si.MAX_ASSET_BYTES))
+    with pytest.raises(si.RegenerationMismatch, match="byte cap"):
+        helpers.derived_asset(image)
+    path.unlink()
+    path.mkdir()
+    with pytest.raises(si.RegenerationMismatch, match="regular file"):
+        helpers.derived_asset(image)
+
+
+def test_an_unseen_piece_is_encoded_fresh_and_nothing_is_written(piece_root, kind):
+    image, other = sample_piece(kind), sample_piece(kind, (200, 0, 0))
+    fresh = si.encode_png(image)
+    assert base64.b64decode(helpers.derived_asset(image)["data_base64"]) == fresh
+    assert list(piece_root.iterdir()) == []
+    # A file for other pixels is not evidence for this image, whatever its bytes are.
+    save_evidence(piece_root, other, b"not a png")
+    before = sorted(piece_root.rglob("*"))
+    assert base64.b64decode(helpers.derived_asset(image)["data_base64"]) == fresh
+    assert sorted(piece_root.rglob("*")) == before
+
+
+def test_an_unknown_closeup_of_a_committed_board_is_encoded_fresh_and_writes_nothing():
+    tile = helpers.cut_tiles(helpers.load_picture("assets/board-d01.png"))[3]
+    closeup = helpers.cut_closeup(tile, tile_box(301, 217, 359, 263))  # no committed search cut it
+    assert not (RECIPE / helpers.derived_path(closeup.image)).exists()
+    before = sorted((RECIPE / "assets").rglob("*"))
+    _state, assets = helpers.single_image_request("closeup", closeup.image)
+    (asset,) = assets.values()
+    assert base64.b64decode(asset["data_base64"]) == si.encode_png(closeup.image)
+    assert sorted((RECIPE / "assets").rglob("*")) == before
+
+
+def test_a_saved_file_that_leaves_the_recipe_is_refused(tmp_path, monkeypatch):
+    recipe, outside = tmp_path / "recipe", tmp_path / "outside.png"
+    recipe.mkdir()
+    image = sample_piece("tile")
+    outside.write_bytes(si.encode_png(image))
+    link = recipe / helpers.derived_path(image)
+    link.parent.mkdir(parents=True)
+    try:
+        link.symlink_to(outside)
+    except OSError:
+        pytest.skip("symbolic links are not available here")
+    monkeypatch.setattr(helpers, "ROOT", recipe)
+    with pytest.raises(ValueError, match="outside"):
+        helpers.derived_asset(image)
+    # The same setup, with a link that dangles outside the recipe, is refused as outside too.
+    link.unlink()
+    link.symlink_to(tmp_path / "nowhere-outside.png")
+    with pytest.raises(ValueError, match="outside"):
+        helpers.derived_asset(image)
+    # And a link that dangles inside the recipe is not taken for a cut with no saved file.
+    link.unlink()
+    link.symlink_to(recipe / "nowhere.png")
+    with pytest.raises(si.RegenerationMismatch, match="missing"):
+        helpers.saved_bytes(helpers.derived_path(image))
+    with pytest.raises(si.RegenerationMismatch):
+        helpers.derived_asset(image)
+    assert link.is_symlink() and not link.exists()  # the lookup repairs nothing
+
+
+def test_saved_evidence_that_cannot_be_opened_after_a_successful_stat_is_refused(
+    tmp_path, monkeypatch
+):
+    recipe = tmp_path / "recipe"
+    recipe.mkdir()
+    image = sample_piece("tile")
+    path = helpers.derived_path(image)
+    file = recipe / path
+    file.parent.mkdir(parents=True)
+    file.write_bytes(si.encode_png(image))
+    monkeypatch.setattr(helpers, "ROOT", recipe)
+    real_open, target = Path.open, file.resolve()
+    denied = PermissionError("denied")
+
+    def open_or_deny(self, *args, **kwargs):
+        if self == target:
+            raise denied
+        return real_open(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", open_or_deny)
+    with pytest.raises(si.RegenerationMismatch, match="cannot be read") as caught:
+        helpers.saved_bytes(path)
+    assert path in str(caught.value)
+    assert caught.value.__cause__ is denied
+    with pytest.raises(si.RegenerationMismatch):
+        helpers.derived_asset(image)
+
+
+def test_planning_ignores_saved_evidence_and_serves_boards_from_memory(piece_root, canonical):
+    image = sample_piece("tile")
+    save_evidence(piece_root, image, b"stale evidence")
+    with pytest.raises(si.RegenerationMismatch):
+        helpers.derived_asset(image)
+    board, path = Image.new("RGB", helpers.IMAGE_SIZE, "white"), "assets/not-on-disk.png"
+    with helpers.planning({path: board}):
+        assert helpers.load_picture(path).size == helpers.IMAGE_SIZE
+        asset = helpers.derived_asset(image)
+        with pytest.raises(RuntimeError):
+            with helpers.planning({}):
+                pass
+    assert base64.b64decode(asset["data_base64"]) == si.encode_png(image)
+    with pytest.raises(si.RegenerationMismatch):  # the lookup is back once planning ends
+        helpers.derived_asset(image)
+    with pytest.raises((OSError, ValueError)):  # and so is the disk
+        helpers.load_picture(path)
+
+
+def test_a_forced_alternate_encoder_keeps_every_replay_key_and_the_saved_bytes(monkeypatch):
+    # The committed files are canonical. Force another compression and the byte policy of a
+    # machine that is not canonical, then replay every example: each request must carry exactly
+    # the saved bytes of its tile or close-up, so every replay key is the recorded one.
+    def alternate(image):
+        return encoded(image.convert("RGB"), 1)
+
+    monkeypatch.setattr(si, "encode_png", alternate)
+    monkeypatch.setattr(si, "bytes_are_canonical", lambda: False)
+    demo = helpers.cut_tiles(helpers.load_picture("assets/board-d01.png"))
+    assert any(
+        alternate(tile.image) != (RECIPE / helpers.derived_path(tile.image)).read_bytes()
+        for tile in demo
+    ), "the forced encoder must write other bytes than the committed files hold"
+    tile_gate, box_gate = frozen_gates()
+    carried = set()
+    for example in load_inputs(RECIPE):
+        gates = (tile_gate, box_gate) if example.split == "test" else (0.0, 0.0)
+        recorder = Capture(replay())
+        helpers.search(recorder, example.fields["image"], *gates)
+        assert tuple(recorder.keys) == tuple(example.replay_keys), example.id
+        for assets in recorder.assets:
+            for asset in assets.values():
+                data = base64.b64decode(asset["data_base64"])
+                with Image.open(io.BytesIO(data)) as picture:
+                    path = helpers.derived_path(picture)
+                assert data == (RECIPE / path).read_bytes(), (example.id, path)
+                carried.add(path)
+    assert carried
+
+
+# -- the fixture builder's plan: boards and the tiles and close-ups the searches cut ---------
+
+
+@functools.cache
+def builder():
+    """build_fixtures.py loaded once by path (the functions under test are plain Python)."""
+    spec = importlib.util.spec_from_file_location(
+        "recipe83_build_fixtures_for_the_piece_tests", RECIPE / "build_fixtures.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="module")
+def planned():
+    """``(builder, board canvases, searches cut)`` from one dry pass over every row."""
+    module = builder()
+    canvases = [module.draw(row) for row in module.ROWS]
+    return module, canvases, module.cut_pieces(module.ROWS, canvases)
+
+
+def piece_paths(found):
+    """The saved paths of every tile of a search and of its close-up, if it cut one."""
+    paths = [helpers.derived_path(tile.image) for tile in found.tiles]
+    if found.closeup is not None:
+        paths.append(helpers.derived_path(found.closeup.image))
+    return paths
+
+
+def test_the_plan_is_exactly_what_the_committed_searches_cut(planned):
+    module, _canvases, cuts = planned
+    examples = load_inputs(RECIPE)
+    assert [index for index, _found in cuts] == list(range(len(module.ROWS)))
+    assert len(cuts) == len(examples) == 19
+    tile_gate, box_gate = frozen_gates()
+    backend = replay()
+    for (index, dry), example in zip(cuts, examples, strict=True):
+        assert module.ROWS[index][0] == example.id
+        gates = (tile_gate, box_gate) if example.split == "test" else (0.0, 0.0)
+        actual = helpers.search(backend, example.fields["image"], *gates)
+        assert actual.requests == dry.requests == len(example.replay_keys), example.id
+        assert piece_paths(actual) == piece_paths(dry), example.id
+        assert (actual.closeup is None) == (dry.closeup is None)
+
+
+def test_the_plan_keeps_every_request_and_adds_only_the_distinct_pieces_they_carry(planned):
+    module, canvases, cuts = planned
+    examples = load_inputs(RECIPE)
+    requests = sum(len(e.replay_keys) for e in examples)
+    assert requests == sum(found.requests for _index, found in cuts) == 42
+    declared = json.loads((RECIPE / "request_budget.json").read_text("utf-8"))["backends"]["main"]
+    assert declared["requests"] == requests  # saving pieces adds no request
+    images = module.plan_images(module.ROWS, canvases, cuts)
+    paths = [path for _canvas, path, _description in images]
+    boards = len(module.ROWS)
+    assert paths[:boards] == [module.image_path(row[0]) for row in module.ROWS]
+    assert len(paths) == len(set(paths))
+    assert all(path.startswith(helpers.DERIVED_FOLDER + "/") for path in paths[boards:])
+    cut = {path for _index, found in cuts for path in piece_paths(found)}
+    assert set(paths[boards:]) == cut
+    # A close-up is cut exactly for the searches that sent a third request.
+    closeups = sum(found.closeup is not None for _index, found in cuts)
+    assert closeups == sum(len(e.replay_keys) == 3 for e in examples) > 0
+
+
+def test_every_planned_image_is_rebuilt_by_its_generator_from_its_stored_parameters(planned):
+    module, canvases, cuts = planned
+    names = set()
+    for canvas, path, _description in module.plan_images(module.ROWS, canvases, cuts):
+        name = canvas.generator.partition(":")[2]
+        names.add(name)
+        rebuilt = getattr(module, name)(**canvas.parameters)
+        assert si.pixels_sha256(rebuilt.image) == si.pixels_sha256(canvas.image), path
+        if name != "draw_board":
+            assert path == helpers.derived_path(rebuilt.image)
+            assert (rebuilt.generator, rebuilt.parameters) == (canvas.generator, canvas.parameters)
+    assert names == {"draw_board", "draw_tile", "draw_closeup"}
+
+
+def test_a_late_invalid_piece_writes_nothing_and_overwrite_replaces_the_stale_file(
+    planned, tmp_path
+):
+    module, canvases, cuts = planned
+    shutil.copyfile(RECIPE / "build_fixtures.py", tmp_path / "build_fixtures.py")
+    images = module.plan_images(module.ROWS, canvases, cuts)
+    last_canvas, last_path, _description = images[-1]
+    stale = tmp_path / last_path
+    stale.parent.mkdir(parents=True)
+    stale.write_bytes(si.encode_png(sample_piece("tile", (200, 0, 0))))  # a valid PNG, other pixels
+    expected = {tmp_path / "build_fixtures.py", stale}
+    with pytest.raises(si.RegenerationMismatch):
+        module.write_plan(images, False, folder=tmp_path)
+    # Every image before the invalid one was valid, and none was written.
+    assert {p for p in tmp_path.rglob("*") if p.is_file()} == expected
+    assert stale.read_bytes() == si.encode_png(sample_piece("tile", (200, 0, 0)))
+    # The explicit regeneration is not blocked by the stale file.
+    entries = module.write_plan(images, True, folder=tmp_path)
+    assert len(entries) == len(images)
+    assert [entry["path"] for entry in entries] == sorted(entry["path"] for entry in entries)
+    assert si.pixels_sha256(stale.read_bytes()) == si.pixels_sha256(last_canvas.image)
+    generators = [entry["generator"] for entry in entries]
+    assert generators.count("build_fixtures.py:draw_board") == len(module.ROWS) == 19
+    assert len(images) - 19 == sum(g != "build_fixtures.py:draw_board" for g in generators)
+
+
+def test_the_plan_is_checked_as_strictly_as_the_run_before_anything_is_saved(
+    planned, tmp_path, monkeypatch
+):
+    # On an encoder that is not canonical, si.write_assets keeps an existing file with the same
+    # pixels in any format. derived_asset would refuse a transparent one later, so the builder
+    # must refuse it first, with no file written.
+    module, canvases, cuts = planned
+    monkeypatch.setattr(si, "bytes_are_canonical", lambda: False)
+    images = module.plan_images(module.ROWS, canvases, cuts)
+    canvas, path, _description = images[len(module.ROWS)]
+    target = tmp_path / path
+    target.parent.mkdir(parents=True)
+    target.write_bytes(transparent(canvas.image))
+    before = target.read_bytes()
+    with pytest.raises(si.RegenerationMismatch):
+        module.write_plan(images, False, folder=tmp_path)
+    assert [p for p in tmp_path.rglob("*") if p.is_file()] == [target]
+    assert target.read_bytes() == before
+    module.preflight(images, True, tmp_path)  # an explicit overwrite has nothing to check
+
+
+def test_the_committed_pieces_are_the_planned_ones_with_provenance_that_rebuilds_them(planned):
+    # The one test of the committed saved files and their manifest entries.
+    module, canvases, cuts = planned
+    manifest = json.loads((RECIPE / "assets-manifest.json").read_text("utf-8"))
+    prefix = helpers.DERIVED_FOLDER + "/"
+    entries = {e["path"]: e for e in manifest["assets"] if e["path"].startswith(prefix)}
+    boards = [e for e in manifest["assets"] if not e["path"].startswith(prefix)]
+    assert len(boards) == 19
+    assert {e["generator"] for e in boards} == {"build_fixtures.py:draw_board"}
+    on_disk = {
+        p.relative_to(RECIPE).as_posix() for p in (RECIPE / "assets" / "derived").glob("*.png")
+    }
+    expected = {
+        path
+        for _canvas, path, _description in module.plan_images(module.ROWS, canvases, cuts)
+        if path.startswith(prefix)
+    }
+    assert set(entries) == on_disk == expected
+    for path, entry in entries.items():
+        script, _separator, name = entry["generator"].partition(":")
+        assert script == "build_fixtures.py" and name in ("draw_tile", "draw_closeup")
+        assert entry["attestations"]["synthetic"] is True
+        rebuilt = getattr(module, name)(**entry["parameters"])
+        saved = (RECIPE / path).read_bytes()
+        assert helpers.derived_path(rebuilt.image) == path
+        assert hashlib.sha256(saved).hexdigest() == entry["sha256"]
+        # The saved bytes are the evidence, the rebuilt pixels kept under the byte policy.
+        assert si.select_png_bytes(rebuilt.png(), saved, label=path) == saved
+        # And the lookup the notebook uses returns exactly those bytes.
+        assert base64.b64decode(helpers.derived_asset(rebuilt.image)["data_base64"]) == saved

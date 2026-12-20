@@ -22,6 +22,18 @@ replay key of each request that carries them, so if a regenerated picture differ
 that is already there this script stops and writes nothing more, unless ``--overwrite-assets``
 accepts the change.
 
+Two kinds of image are saved, in one batch. The 19 boards are the pictures of the first searches.
+The tiles and close-ups are cut at run time from the decisions, so a dry pass first runs the same
+``simulate`` (so ``helpers.search``, the scripted answers and the gates chosen on validation) on
+the boards still in memory (``helpers.planning``) to learn which tiles and close-ups the searches
+actually cut. Each distinct one is saved once under ``assets/derived/``, named from its pixels
+alone (``helpers.derived_path``), with provenance that ``draw_tile`` or ``draw_closeup`` rebuilds
+from the board's seed and target and the cut's geometry. Every planned image is checked before any
+file is saved, with the stricter selection ``helpers.derived_asset`` applies at run time. The
+notebook and the tests then find a saved file's bytes by its pixels, so the replay keys hold on
+an encoder that writes other bytes for the same pixels. A file under ``assets/derived/`` that no
+plan names any more is not removed, so delete it by hand.
+
 Generating inputs and labels is kept separate from generating responses, on purpose: once
 responses.json holds even one recorded answer (provenance "recorded", captured from a real Jev
 call), running this script again must not silently replace it with a synthetic probability.
@@ -240,33 +252,173 @@ def draw_board(seed, target):
     return canvas
 
 
+def _target(row):
+    """The row's target as the JSON list ``draw_board`` takes, or ``None``."""
+    return None if row[3] is None else list(row[3])
+
+
 def draw(row):
     """The canvas of one row."""
-    _ident, _split, seed, target, *_answers = row
-    return draw_board(seed, None if target is None else list(target))
+    return draw_board(row[2], _target(row))
+
+
+def piece_canvas(image, generator, parameters):
+    """The canvas holding ``image`` (a tile or close-up), with the provenance its generator
+    rebuilds it from. The pixels are ``image``'s, pasted."""
+    canvas = si.Canvas(image.width, image.height, "paper")
+    canvas.image.paste(image.convert("RGB"), (0, 0))
+    return canvas.provenance(generator, parameters)
+
+
+def tile_canvas(seed, target, tile):
+    """The canvas of ``tile`` (a ``helpers.Tile``) of the board of ``seed`` and ``target``."""
+    parameters = {"seed": seed, "target": target, "tile": list(tile.bounds)}
+    return piece_canvas(tile.image, "build_fixtures.py:draw_tile", parameters)
+
+
+def closeup_canvas(seed, target, tile, closeup):
+    """The canvas of ``closeup`` (a ``helpers.Closeup``) cut from ``tile`` of that board."""
+    parameters = {
+        "seed": seed,
+        "target": target,
+        "tile": list(tile.bounds),
+        "crop": list(closeup.crop),
+    }
+    return piece_canvas(closeup.image, "build_fixtures.py:draw_closeup", parameters)
+
+
+def _tile_at(board, bounds):
+    """The tile of ``board`` at the pixel ``bounds`` (left, top, right, bottom)."""
+    for tile in helpers.cut_tiles(board.image):
+        if list(tile.bounds) == list(bounds):
+            return tile
+    raise ValueError(f"the board has no tile at {list(bounds)}")
+
+
+def draw_tile(seed, target, tile):
+    """One saved tile, rebuilt from its manifest parameters: the tile of ``draw_board(seed,
+    target)`` at the pixel bounds ``tile``, cut by the helpers' own ``cut_tiles``."""
+    return tile_canvas(seed, target, _tile_at(draw_board(seed, target), tile))
+
+
+def draw_closeup(seed, target, tile, crop):
+    """One saved close-up, rebuilt from its manifest parameters: the part ``crop`` (left, top,
+    right, bottom in pixels of the tile) of the tile at the pixel bounds ``tile`` of
+    ``draw_board(seed, target)``, scaled up by the helpers' own ``closeup_at``."""
+    chosen = _tile_at(draw_board(seed, target), tile)
+    return closeup_canvas(seed, target, chosen, helpers.closeup_at(chosen, tuple(crop)))
+
+
+def board_description(row):
+    shown = "with" if row[3] is not None else "without"
+    return (
+        f"An invented board of look-alike shapes {shown} a small red triangle pointing up "
+        f"(seed {row[2]})."
+    )
+
+
+def tile_description(row, tile):
+    return (
+        f"A tile of the invented board of seed {row[2]}, the part at {tile.bounds}, cut by the "
+        "recipe's helpers.cut_tiles for the first request of a search. Rebuilt from the board's "
+        "parameters and those bounds."
+    )
+
+
+def closeup_description(row, tile, closeup):
+    return (
+        f"An enlarged close-up of the part {closeup.crop} of the tile at {tile.bounds} of the "
+        f"invented board of seed {row[2]}, cut and scaled by the recipe's helpers.cut_closeup for "
+        "the last request of a search. Rebuilt from the board's parameters, the tile's bounds "
+        "and that part."
+    )
+
+
+def cut_pieces(rows, canvases):
+    """Every search the rows lead to, as ``(row index, helpers.Search)``, in the order the
+    searches run. A dry pass of the one ``simulate`` on the boards still in memory, so with the
+    real search rules, the scripted answers and the gates chosen on validation. Nothing is read
+    from disk, and no saved file is looked up, so stale files cannot block regenerating."""
+    pictures = {
+        image_path(row[0]): canvas.image for row, canvas in zip(rows, canvases, strict=True)
+    }
+    cuts = []
+    with helpers.planning(pictures):
+        simulate(rows, canvases=canvases, cuts=cuts)
+    return cuts
+
+
+def plan_images(rows, canvases, cuts=None):
+    """The one batch for ``si.write_assets``: the board of every row, then every distinct tile
+    and close-up the searches in ``cuts`` (``cut_pieces`` when not given) actually cut. A tile or
+    close-up is named by its pixels, so one cut twice, or sent in two requests, is planned once,
+    with the provenance of its first cut."""
+    if cuts is None:
+        cuts = cut_pieces(rows, canvases)
+    images = [
+        (canvas, image_path(row[0]), board_description(row))
+        for row, canvas in zip(rows, canvases, strict=True)
+    ]
+    planned = set()
+    for index, found in cuts:
+        row = rows[index]
+        seed, target = row[2], _target(row)
+        for tile in found.tiles:
+            path = helpers.derived_path(tile.image)
+            if path not in planned:
+                planned.add(path)
+                images.append((tile_canvas(seed, target, tile), path, tile_description(row, tile)))
+        if found.closeup is not None:
+            path = helpers.derived_path(found.closeup.image)
+            if path not in planned:
+                planned.add(path)
+                canvas = closeup_canvas(seed, target, found.chosen, found.closeup)
+                description = closeup_description(row, found.chosen, found.closeup)
+                images.append((canvas, path, description))
+    return images
+
+
+def preflight(images, overwrite, folder):
+    """Refuse, before any file is saved, a saved tile or close-up that ``helpers.derived_asset``
+    would refuse when it runs.
+
+    ``si.write_assets`` keeps an existing file with the same pixels on an encoder that is not the
+    canonical one, whatever its format. ``si.select_png_bytes``, which ``derived_asset`` applies,
+    also requires 8-bit RGB, so it refuses a transparent or 16-bit file. Applying it here to
+    every planned tile and close-up means no late refusal can follow a write. ``overwrite``
+    replaces the files, so there is nothing to check."""
+    if overwrite:
+        return
+    for canvas, path, _description in images:
+        if path.startswith(helpers.DERIVED_FOLDER + "/"):
+            saved = helpers.saved_bytes(path, folder)
+            if saved is not None:
+                si.select_png_bytes(si.encode_png(canvas.image), saved, label=path)
+
+
+def write_plan(images, overwrite, *, folder=None):
+    """Validate every planned image and its provenance before saving any; return manifest
+    entries by path.
+
+    A validation error or ``si.RegenerationMismatch`` on any image, a late tile or close-up
+    included, leaves all destination PNGs unchanged. Installation is atomic per file, not a
+    rollback transaction for later I/O failures."""
+    root = HERE if folder is None else folder
+    preflight(images, overwrite, root)
+    written = si.write_assets(images, root, overwrite=overwrite)
+    for (_canvas, path, _description), (status, _entry) in zip(images, written, strict=True):
+        print(f"{status}: {path}")
+    return sorted((entry for _status, entry in written), key=lambda entry: entry["path"])
 
 
 def write_images(rows, overwrite, *, canvases=None):
-    """Validate every image and its provenance before saving; return manifest entries by path.
-
-    A validation error or ``si.RegenerationMismatch`` leaves all destination PNGs unchanged.
-    Installation is atomic per file, not a rollback transaction for later I/O failures."""
-    images = []
-    for row in rows:
-        path = image_path(row[0])
-        canvas = draw(row)
-        shown = "with" if row[3] is not None else "without"
-        description = (
-            f"An invented board of look-alike shapes {shown} a small red triangle pointing up "
-            f"(seed {row[2]})."
-        )
-        images.append((canvas, path, description))
-    written = si.write_assets(images, HERE, overwrite=overwrite)
-    for (canvas, path, _description), (status, _entry) in zip(images, written, strict=True):
-        print(f"{status}: {path}")
-        if canvases is not None:
-            canvases.append(canvas)
-    return sorted((entry for _status, entry in written), key=lambda entry: entry["path"])
+    """Plan the boards and every tile and close-up they lead to, then save them in one validated
+    batch. Return manifest entries by path. ``canvases``, when a list, gets each row's board."""
+    boards = [draw(row) for row in rows]
+    entries = write_plan(plan_images(rows, boards), overwrite)
+    if canvases is not None:
+        canvases.extend(boards)
+    return entries
 
 
 def _fields(row):
@@ -365,8 +517,12 @@ def _frozen_gate(pool):
         return helpers.NO_GATE
 
 
-def simulate(rows, *, canvases=None):
-    """Search every row as the notebook does; return ``(keys per row, responses per row)``."""
+def simulate(rows, *, canvases=None, cuts=None):
+    """Search every row as the notebook does; return ``(keys per row, responses per row)``.
+
+    When ``cuts`` is a list, each search's ``(row index, helpers.Search)`` is added to it as the
+    searches run, which is how ``cut_pieces`` learns the tiles and close-ups without a second
+    routing of its own."""
     if canvases is None:
         canvases = [draw(row) for row in rows]
     by_split = {}
@@ -380,6 +536,8 @@ def simulate(rows, *, canvases=None):
             jev = _ScriptedJev(rows[index], canvases[index])
             found.append(helpers.search(jev, image_path(rows[index][0]), tile_gate, box_gate))
             keys[index], responses[index] = jev.keys, jev.responses
+        if cuts is not None:
+            cuts.extend(zip(indices, found, strict=True))
         return found
 
     validation = by_split.get("validation", [])
@@ -392,13 +550,14 @@ def simulate(rows, *, canvases=None):
     return keys, responses
 
 
-def build_inputs_and_labels(rows, *, canvases=None, keys=None):
+def build_inputs_and_labels(rows, *, canvases=None, keys=None, simulated=None):
     """``(inputs, labels)`` from ``rows``, with the images already saved. Neither ever holds a
     model's answer, so both are always safe to regenerate, even after ``responses.json`` has
-    been recorded. A gold Box label is derived from what was drawn."""
+    been recorded. A gold Box label is derived from what was drawn. ``simulated`` is a
+    ``simulate`` result to reuse instead of running the searches again."""
     if canvases is None:
         canvases = [draw(row) for row in rows]
-    row_keys, _responses = simulate(rows, canvases=canvases)
+    row_keys, _responses = simulate(rows, canvases=canvases) if simulated is None else simulated
     inputs, labels = [], []
     for index, row in enumerate(rows):
         ident, split = row[0], row[1]
@@ -412,10 +571,13 @@ def build_inputs_and_labels(rows, *, canvases=None, keys=None):
     return inputs, labels
 
 
-def build_responses(rows, *, canvases=None, keys=None):
+def build_responses(rows, *, canvases=None, keys=None, simulated=None):
     """``{replay_key: stored response}`` from ``rows``, with the images already saved. Always
-    synthetic: this script never calls Jev, so it can never produce a recorded response."""
-    row_keys, row_responses = simulate(rows, canvases=canvases)
+    synthetic: this script never calls Jev, so it can never produce a recorded response.
+    ``simulated`` is a ``simulate`` result to reuse instead of running the searches again."""
+    if simulated is None:
+        simulated = simulate(rows, canvases=canvases)
+    row_keys, row_responses = simulated
     if keys is not None and keys != row_keys:
         raise ValueError("the requests changed between writing inputs and responses")
     responses = {}
@@ -524,13 +686,26 @@ def main() -> None:
         entries = write_images(ROWS, args.overwrite_assets, canvases=canvases)
     except si.RegenerationMismatch as error:
         raise SystemExit(
-            f"refused: {error}\nnothing else was written; to accept the redrawn picture, run "
-            "python build_fixtures.py --overwrite-assets (if fixtures/responses.json holds a "
-            "recorded response, that is refused too unless you pass --force as well: "
+            f"refused: {error}\nnothing else was written; to accept the redrawn or replaced "
+            "image, run python build_fixtures.py --overwrite-assets (if fixtures/responses.json "
+            "holds a recorded response, that is refused too unless you pass --force as well: "
             "python build_fixtures.py --overwrite-assets --force)"
         ) from None
     # Later steps index canvases[index] by row, so write_images must add one per row, in order.
     assert len(canvases) == len(ROWS), "write_images must add exactly one canvas per row, in order"
+    # The saved boards, tiles and close-ups now exist, so this one run of the searches finds each
+    # saved file's bytes, as the notebook and the tests do, and its keys are the ones the fixtures
+    # keep. Both builders below reuse it. The searches therefore run twice in all, once in the dry
+    # pass that plans which files to write and once here against the saved files, and neither
+    # builder searches again. A saved file the lookup rejects is refused here, before the
+    # manifest or any fixture is written. Planning checks them already.
+    try:
+        simulated = simulate(ROWS, canvases=canvases)
+    except si.RegenerationMismatch as error:
+        raise SystemExit(
+            f"refused: {error}\nthe manifest and fixtures were not written; replace the saved "
+            "image deliberately with python build_fixtures.py --overwrite-assets"
+        ) from None
     manifest = {"schema": 1, "assets": entries}
     (HERE / "assets-manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
@@ -538,7 +713,9 @@ def main() -> None:
     folder = HERE / "fixtures"
     folder.mkdir(exist_ok=True)
     keys = []
-    inputs, labels = build_inputs_and_labels(ROWS, canvases=canvases, keys=keys)
+    inputs, labels = build_inputs_and_labels(
+        ROWS, canvases=canvases, keys=keys, simulated=simulated
+    )
     for name, rows in (("inputs.jsonl", inputs), ("labels.jsonl", labels)):
         text = "".join(json.dumps(row) + "\n" for row in rows)
         (folder / name).write_text(text, encoding="utf-8", newline="\n")
@@ -556,7 +733,7 @@ def main() -> None:
                 "--force a rewrite or record the missing answers."
             )
         raise SystemExit(message)
-    responses = build_responses(ROWS, canvases=canvases, keys=keys)
+    responses = build_responses(ROWS, canvases=canvases, keys=keys, simulated=simulated)
     # dump_responses is the serialization the recorder writes with (top-level keys sorted, each
     # response keeping the field order DecisionResult.to_dict() emits), so a recording's diff
     # stays limited to the values that actually changed.
