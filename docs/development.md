@@ -77,36 +77,69 @@ Both are described below and in [notebook-ci.md](notebook-ci.md).
 | --- | --- |
 | `Lint (ruff)` | `ruff check .` and `ruff format --check .` |
 | `Catalog (README is current)` | `python tools/render_catalog.py --check` |
-| `Tests (py3.10)` | `pytest` on the package floor |
-| `Tests (py3.14)` | `pytest` on the newest interpreter contributors use |
+| `Tests shard 1 (py3.10)` to `Tests shard 2 (py3.10)` | One of two `pytest` shards on Python 3.10, the package floor (see "Test shards") |
+| `Tests shard 1 (py3.14)` to `Tests shard 2 (py3.14)` | One of two `pytest` shards on Python 3.14, the newest interpreter contributors use |
+| `Tests (py3.10)` | Aggregate job that installs nothing and succeeds only if every test shard succeeded |
+| `Tests (py3.14)` | Aggregate job that installs nothing and succeeds only if every test shard succeeded |
 | `Hygiene (secrets and notebook outputs)` | `python tools/check_hygiene.py` and `python tools/check_recipe_assets.py` (workflow `Hygiene`, `.github/workflows/hygiene.yml`) |
 
 A fourth workflow, `Windows soak` (`.github/workflows/windows-soak.yml`), is manual only. It runs on
 `workflow_dispatch`, never on a push or pull request, and none of its jobs is a required check. It
 runs the full `pytest` suite on `windows-latest` `runs` times (default 10, at most 20), with one job
-at a time and a fresh runner for each job. Each job is stopped after 80 minutes. The provisional
-suite reserve is 4030 s and the longest subprocess hang guard is 525 s, so the sum is 4555 s and
-leaves 245 s of the job. The reserve was set to the `Tests` job's value on 2026-12-19, but the two
-are tracked independently and need not stay equal. Two older records are kept out of the sum. The
-1391 s job (run 46682278680, 2026-12-01) ran a smaller suite and is historical. Jobs 155945760173
-and 155945760340 of run 50540081877 each selected 18287 tests and hit the 40-minute limit at 92%
-and 93%, before the remaining jobs were cancelled. Neither job completed, so the full duration is
-unknown. A complete job takes more than 2400 s, and that bound is no input to the sum. Once a complete Windows run is
-measured (#849), replace `WINDOWS_MEASURED_JOB_SECONDS` with it, set `WINDOWS_SUITE_SECONDS` from
-it, set `WINDOWS_TIMEOUT_LOWER_BOUND_SECONDS` to `None` and raise the job timeout if a guard no
-longer fits. `tests/executor_budget.py` has the figures, and `tests/test_executor_budget.py` checks
-them (#117, #328). Each job summary records the
-commit, outcome, and pytest summary. Dispatch it with `gh workflow run windows-soak.yml --ref main`
-and record the run URL and the individual results on #328. The hosted soak measures repeated clean
+at a time and a fresh runner for each job. Each job installs the `dev`, `ml` and `live` extras in
+editable mode and runs plain `pytest`. The py3.14 test shards of `ci.yml` install the same extras
+together with `pytest-xdist` in one `pip` command and run `pytest -n logical` with at most four
+workers on one of two shards, so this job is neither the same install nor the same command. Each
+job is stopped after 80 minutes (4800 s).
+
+The Windows figures are calibrated on their own and are independent of the Linux ones, so the two
+need not be equal. Run 50594516904 is the one batch of ten consecutive complete successful jobs
+that they use, on `main` at `9454b17d268016a63983510c8928a5e28b50ac40` (2026-12-20, hosted
+`windows-latest`, Python 3.14.11). The slowest was
+[job 4](https://github.com/Jev-Engineering/cookbook/actions/runs/50594516904/job/156115503451).
+It took 3553 s from job start to completion, and the ten took 2022 to 3553 s. That outer time
+includes setup, cleanup and reporting, and it is the only duration used. Jobs 155945760173 and
+155945760340 of run 50540081877 hit the 40-minute limit at 92% and 93% and never completed, so they
+are history and not measurements.
+
+The longest subprocess hang guard is 525 s, which leaves 4800 - 3553 - 525 = 722 s after the
+measurement. Half of it, 361 s, is ordinary variation added to the measurement, so the suite
+reserve is 3914 s. The other half stays free after the guard. This is a choice informed by ten
+runs, and a job may take longer. The job limit minus the reserve leaves 886 s for any one guard.
+The reserve plus the largest guard of 525 s is 4439 s, so 361 s of the job stay free after that
+guard. `tests/executor_budget.py` has the figures, and `tests/test_executor_budget.py` checks them
+(#117, #328, #849).
+
+To recalibrate the Windows budget, take a new batch of complete jobs and change
+`WINDOWS_MEASURED_JOB_SECONDS` and `WINDOWS_SUITE_SECONDS` together, or raise `timeout-minutes` in
+the soak job. In the same change, update the literals and arithmetic that
+`tests/test_executor_budget.py` restates for Windows, the figures in this passage and the comments
+of the soak job. The tests restate them on purpose, so that no constant, limit or guard changes
+unnoticed. Use only the new evidence and never edit a test only to silence a failure.
+
+The Linux budget is independent. Its 80-minute timeout applies to each `test` shard that runs
+pytest. Its 3300 s measurement and 4030 s reserve are an existing conservative whole-suite estimate
+that each shard uses on its own, not a current shard timing. They leave 770 s for one guard and,
+with the largest guard of 525 s, a sum of 4555 s that leaves 245 s. A change to its measurement,
+reserve, timeout or largest guard needs a fresh measurement of green jobs and the matching literals
+and arithmetic in `tests/test_executor_budget.py`, and never an edit only to silence a failure.
+
+Each job summary records the commit, outcome, and pytest summary. Dispatch it with
+`gh workflow run windows-soak.yml --ref main` and record the run URL and the individual results
+on #328. The hosted soak measures repeated clean
 Windows starts. To reproduce the original Windows development-machine contention, run the full suite
 on that machine while the other suites are active and record that separately.
 
-The two test jobs differ on purpose: `Tests (py3.14)` installs `.[dev,ml,live]` so the SDK-backed
-tests in `tests/test_live_sdk.py` run, while `Tests (py3.10)` installs `.[dev,ml]` and proves
+The two test suites differ on purpose. Each `Tests (pyX.Y)` check names the suite for that
+interpreter. The check itself is an aggregate job that installs nothing, and the install happens in
+that interpreter's `Tests shard N (pyX.Y)` jobs.
+`Tests shard 1 (py3.14)` to `Tests shard 2 (py3.14)` install `.[dev,ml,live]` so the SDK-backed
+tests in `tests/test_live_sdk.py` run.
+`Tests shard 1 (py3.10)` to `Tests shard 2 (py3.10)` install `.[dev,ml]` and show that
 the package and every offline test work with the SDK absent. There the SDK-backed tests are
-skipped one by one: each test and each parametrized case counts as its own skip, not one skip
-for the module. The `-rs` short summary folds skips that share a location and reason into one
-line, so count the skips from the totals or the `skipped=` figure, not from that list. One more
+skipped one by one, and each test and each parametrized case counts as a skip of its own. The
+`-rs` short summary folds skips that share a location and reason into one
+line, so take the skip count from the totals or the `skipped=` figure. One more
 SDK-backed test, in `tests/test_notebook_ci_netguard.py`, carries the same `live_sdk` marker and
 is skipped on the same condition. The two `Tests` legs also differ by interpreter and by the
 resolved package versions, because other tests skip depending on those. Compare runs on the same
@@ -146,6 +179,80 @@ the default marker filter. For example,
 `pytest tests/test_recipe_guard.py::test_every_recipe_is_linked_from_some_other_recipes_next_steps`
 runs no tests (`N deselected`, zero selected, exit status 5). Include `-m catalog_audit` even
 when you target the test by node ID.
+
+### Test shards
+
+Each `Tests` leg runs as two shards in parallel on `ubuntu-latest`. A shard installs what its leg
+installs, as described above, and runs
+`pytest -n logical --maxprocesses=4 --dist=worksteal` with its own index and a count of 2.
+That starts up to four logical CPU workers, and the actual count may vary with the runner. The
+`test` job is a matrix of interpreter and shard, and each shard's check is named
+`Tests shard N (pyX.Y)`, with N from 1 to 2. The matrix and the count in the command change
+together.
+
+A hosted comparison needs two measures. *Aggregate runner time* is the sum of every job's whole
+duration, setup included. *Elapsed time* runs from the first job's start to the last job's finish.
+They are different measures.
+
+Each shard installs in one `pip install --no-compile` command that holds the editable extras and
+`pytest-xdist`, so pip resolves them together. The flag makes pip defer bytecode compilation at
+install time. Python still writes bytecode in the normal way when it imports a module.
+
+After the install and before pytest, each shard runs one small Python step named `Verify the
+interpreter, the encoder and the SDK`. Shards install on separate runners and can resolve different
+wheels, so the one test that guards the canonical Pillow encoder protects only the shard it runs
+on. The step reads the matrix version and fails unless the running interpreter matches it. On
+Python 3.10 it also requires `jev_cookbook.synthetic_images.bytes_are_canonical()` to be true, so
+both 3.10 shards keep the floor coverage. An incompatible encoder on 3.10 therefore fails both 3.10
+shards and turns `Tests (py3.10)` red, while the 3.14 shards are unaffected. The Python 3.14
+encoder is not pinned. The step uses
+`importlib.util.find_spec` to require that `typesafe_sdk` and `httpx2` are both found on 3.14 and
+both absent on 3.10, and it imports neither. It fails closed with a line for each problem. It adds
+no job, install, permission, token or network use and does not change which tests pytest selects.
+`tests/test_ci_shard.py` runs the step's script offline with controlled lookups.
+
+`tools/pytest_plugins/cookbook_ci_shard.py` is the pytest plugin that picks each shard's tests. It
+exists only when `-p cookbook_ci_shard` is given, so a plain `pytest` is unchanged. After `-k`, `-m`
+and `--deselect` have chosen the tests, it keeps those whose node ID hashes to the shard and reports
+the rest as deselected. The shard is `1 + value * count // 2**64`, where `value` is the first eight bytes of the
+node ID's SHA-256 read as an unsigned integer. That cuts the range into equal-width parts using
+integers only. A test's shard depends only on its own node ID, so adding or removing tests moves no
+other test. The plugin partitions by test count and does not guarantee equal durations, so shard
+sizes are close but not equal and run times can differ. Fixtures and the optional SDK are
+untouched. The workflow supplies the two required arguments, `--ci-shard-index` and
+`--ci-shard-count`. The plugin exits with a usage error (status 4) if either is missing or is not a
+plain positive integer, if the index is above the count, if the count is above 64, if no tests are
+selected at all, or if the shard ends up empty.
+
+A separate job, `tests-complete`, is named `Tests (py3.10)` and `Tests (py3.14)`, so the required
+check names are unchanged. It installs nothing. It runs even when a shard failed, was skipped or
+was cancelled, and succeeds only if the whole `test` matrix succeeded. GitHub gives that matrix one
+result, so one failed shard turns both aggregate checks red. The shard's own check names the
+interpreter that failed. The aggregate step is a small `shell: python` script that behaves the same
+on every platform. It prints a summary line such as `Shards (py3.10): success` and fails on any
+result other than `success`, including `failure`, `cancelled`, `skipped` and an empty result.
+
+The plugin sits alone in `tools/pytest_plugins/`, a directory with no `__init__.py` and no other
+module. The command adds only that directory to the import path with
+`-o pythonpath=tools/pytest_plugins` and loads the plugin from it with `-p cookbook_ci_shard`. It
+uses the plain `pytest` launcher, which does not put the repository root or `tools` on `sys.path`.
+Neither the controller nor the pytest-xdist workers can import a root-level module or another module
+of `tools` by its bare name. The command sets no `PYTHONPATH`, and it writes nothing to the Python
+installation or to the shipped package. The path is relative to the repository root.
+
+To run one shard locally, run this command from the repository root.
+
+```bash
+pytest -o pythonpath=tools/pytest_plugins -p cookbook_ci_shard --ci-shard-index=1 --ci-shard-count=2
+```
+
+Add `--collect-only -q` to list a shard's tests. Running it for every index gives lists that do not
+overlap and together equal the plain `pytest --collect-only -q` list. `tests/test_ci_shard.py`
+checks that partition, the option errors, real runs of the active interpreter's `pytest` launcher
+(serial, and with xdist when it is installed) and the workflow wiring. Those runs use canary modules
+to show that the controller, the workers and a test's subprocess cannot import the project root or
+`tools`. A shard's `live extra` summary line describes that shard only.
+Without xdist its `deselected` figure also counts SDK-gated tests that belong to other shards.
 
 ### Wave close-out
 

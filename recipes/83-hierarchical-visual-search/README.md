@@ -18,8 +18,9 @@ touches an edge the tile shares with a neighbour (the target may be cut there), 
 scaling the close-up, and mapping the final rectangle through the close-up, the crop and the tile
 back to the full picture with one exact `ImageTransform` chain. It also derives which tiles are
 right from the [gold label](../../docs/glossary.md#gold-label)'s rectangle, never from a stored
-answer: one tile for a target inside it, two for a target inside their overlap, `no_match` for an
-absent one. The hard cases are a target in no tile, a target across a seam between two tiles and
+answer. Every tile that shows the whole rectangle is right, which is one tile for most targets,
+two for a target inside the seam between a pair, and all four for a target inside the central
+square where the seams cross. `no_match` is right for an absent one. The hard cases are a target in no tile, a target across a seam between two tiles and
 a very small target near a tile edge.
 
 Two [confidence gates](../../docs/glossary.md#confidence-gate), one for the tile answer and one
