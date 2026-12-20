@@ -22,6 +22,7 @@ import stat
 import string
 import struct
 import sys
+import threading
 import zlib
 from pathlib import Path
 
@@ -1206,6 +1207,127 @@ def test_a_save_that_leaves_options_on_its_image_does_not_change_later_cache_hit
         assert si.encode_png(image) == first
         assert (len(saved), len(checked), len(empty_deflate_cache)) == (1, call, 1)
         assert not getattr(image, "encoderinfo", None)
+
+
+class _OwnedLock:
+    """Stands in for the cache lock and records which thread holds it."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self.owner = None
+
+    def __enter__(self):
+        acquired = self._lock.acquire(timeout=30)
+        if not acquired:
+            raise AssertionError("the cache lock was not released within 30 seconds")
+        self.owner = threading.get_ident()
+
+    def __exit__(self, *exc):
+        self.owner = None
+        self._lock.release()
+
+
+class _GuardedCache(dict):
+    """A cache that fails any access by a thread that does not hold ``lock`` (once it is set)."""
+
+    lock = None
+
+
+def _guarded(name):
+    method = getattr(dict, name)
+
+    def access(self, *args):
+        if self.lock is not None:
+            assert self.lock.owner == threading.get_ident(), f"{name} ran without the cache lock"
+        return method(self, *args)
+
+    return access
+
+
+for _name in ("get", "__contains__", "__getitem__", "__setitem__", "__delitem__", "__iter__"):
+    setattr(_GuardedCache, _name, _guarded(_name))
+
+_OLD_KEYS = [("old", index) for index in range(si._DEFLATED_MAX)]
+
+
+def _full_guarded_cache(monkeypatch):
+    cache = _GuardedCache((key, b"old") for key in _OLD_KEYS)
+    monkeypatch.setattr(si, "_DEFLATED", cache)
+    return cache
+
+
+def _encode_simultaneously(monkeypatch, cache, images):
+    """Encode each image on its own thread, both misses forced before either one publishes.
+
+    Returns the thread results and the bytes a direct Pillow save gives. The lock is checked on
+    every cache access, and it must be free while a thread hashes, saves or validates. Every wait
+    is bounded, so a deadlock fails the test instead of hanging it.
+    """
+    real = {n: getattr(si, n) for n in ("_png_cache_key", "_save_png", "_validate_png_bytes")}
+    # Older Pillow leaves encoderinfo on the saved object, which would send that image around
+    # the cache. Save distinct copies for the oracle so the real inputs stay pristine.
+    expected = [real["_save_png"](image.copy()) for image in images]
+    assert not any(getattr(image, "encoderinfo", None) for image in images)
+    lock = _OwnedLock()
+    barrier = threading.Barrier(len(images), timeout=30)
+
+    def outside_the_lock(name, *, meet=False):
+        def run(*args):
+            assert lock.owner != threading.get_ident(), f"{name} ran with the cache lock held"
+            if meet:
+                barrier.wait()  # every thread has missed the cache by now
+            return real[name](*args)
+
+        return run
+
+    monkeypatch.setattr(si, "_DEFLATED_LOCK", lock, raising=False)
+    monkeypatch.setattr(si, "_png_cache_key", outside_the_lock("_png_cache_key"))
+    monkeypatch.setattr(si, "_save_png", outside_the_lock("_save_png", meet=True))
+    monkeypatch.setattr(si, "_validate_png_bytes", outside_the_lock("_validate_png_bytes"))
+    results, failures = {}, []
+
+    def work(index, image):
+        try:
+            results[index] = si.encode_png(image)
+        except BaseException as exc:  # reported by the test thread, after the join
+            failures.append(exc)
+            barrier.abort()
+
+    cache.lock = lock
+    threads = [
+        threading.Thread(target=work, args=(index, image), daemon=True)
+        for index, image in enumerate(images)
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=60)
+    cache.lock = None
+    assert not any(thread.is_alive() for thread in threads), "an encode did not finish"
+    assert not failures, failures
+    return [results[index] for index in range(len(images))], expected
+
+
+def test_simultaneous_misses_of_different_images_at_capacity_evict_two_oldest(monkeypatch):
+    cache = _full_guarded_cache(monkeypatch)
+    images = [Image.new("RGB", (300, 300), colour) for colour in ((1, 2, 3), (4, 5, 6))]
+    keys = [si._png_cache_key(image) for image in images]
+    results, expected = _encode_simultaneously(monkeypatch, cache, images)
+    assert results == expected
+    stored = dict(dict.items(cache))
+    assert list(stored)[: si._DEFLATED_MAX - 2] == _OLD_KEYS[2:]  # oldest first out, twice
+    assert set(list(stored)[si._DEFLATED_MAX - 2 :]) == set(keys)
+    assert [stored[key] for key in keys] == expected
+
+
+def test_simultaneous_misses_of_one_image_at_capacity_evict_only_one_oldest(monkeypatch):
+    cache = _full_guarded_cache(monkeypatch)
+    images = [Image.new("RGB", (300, 300), (7, 8, 9)) for _ in range(2)]
+    (key,) = {si._png_cache_key(image) for image in images}
+    results, expected = _encode_simultaneously(monkeypatch, cache, images)
+    assert results == expected
+    assert dict(dict.items(cache)) == {**dict.fromkeys(_OLD_KEYS[1:], b"old"), key: expected[0]}
+    assert list(dict.keys(cache)) == [*_OLD_KEYS[1:], key]
 
 
 def png_pixels(data):

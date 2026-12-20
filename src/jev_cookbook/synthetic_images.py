@@ -27,6 +27,7 @@ import os
 import re
 import secrets
 import struct
+import threading
 import unicodedata
 import zlib
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -2205,13 +2206,13 @@ def encode_png(image: Image.Image) -> bytes:
     if image.mode != "RGB":
         image = image.convert("RGB")
     key = None if carries_encoderinfo else _png_cache_key(image)
-    cached = _DEFLATED.get(key) if key is not None else None
-    # A cacheable miss saves a throwaway copy. Some older Pillow versions (10.2 and 10.3 were
-    # reproduced, 10.4 reported) leave the save options in the saved image's ``encoderinfo``, even
-    # for a clean RGB image. That would make the caller's next encode_png of the same object look
-    # like it carries per-image options and skip the cache. The copy has no ``encoderinfo``, so the save cannot change that eligibility.
-    # A hit saves nothing and copies nothing. A bypass saves the original, whose genuine
-    # ``encoderinfo`` and other options must reach the encoder.
+    cached = _recall(key) if key is not None else None
+    # A cacheable miss saves a throwaway copy. Pillow 10.2 to 10.4 can leave the save options
+    # in the saved object's ``encoderinfo``. Saving the caller's clean RGB image would then
+    # make its next encode_png bypass the cache. The copy takes those options instead, so the
+    # caller's image stays eligible for repeat hits.
+    # A hit saves and copies nothing. A bypass saves the original, so its genuine
+    # ``encoderinfo`` and other options reach the encoder.
     if cached is not None:
         data = cached
     else:
@@ -2220,9 +2221,7 @@ def encode_png(image: Image.Image) -> bytes:
     # only after both checks pass, so a rejected encoding is never admitted to the cache.
     _validate_png_bytes(data)
     if key is not None and cached is None:
-        if len(_DEFLATED) >= _DEFLATED_MAX:
-            del _DEFLATED[next(iter(_DEFLATED))]
-        _DEFLATED[key] = data
+        _remember(key, data)
     return data
 
 
@@ -2249,6 +2248,30 @@ def _validate_png_bytes(data: bytes) -> None:
 # oldest first out, so a long run cannot grow it without limit.
 _DEFLATED: dict[tuple[Any, ...], bytes] = {}
 _DEFLATED_MAX = 64
+# Threads may encode at once, and two misses on a full cache can choose the same oldest entry, so
+# the second deletion would raise KeyError. This lock makes each short dictionary operation
+# atomic. It is held only for lookup and for the check, evict and publish step, and never while
+# an image is loaded, hashed, copied, saved or validated, so slow work still runs in parallel.
+# Publication rechecks the key under the lock, which avoids an unnecessary eviction if a
+# concurrent encoder has already published the same key and it is still present. Bypassed
+# images (``info`` or ``encoderinfo``) never reach either helper.
+_DEFLATED_LOCK = threading.Lock()
+
+
+def _recall(key: tuple[Any, ...]) -> bytes | None:
+    """The remembered bytes for ``key``, or None."""
+    with _DEFLATED_LOCK:
+        return _DEFLATED.get(key)
+
+
+def _remember(key: tuple[Any, ...], data: bytes) -> None:
+    """Publish validated ``data`` first-in first-out, evicting at most one oldest entry."""
+    with _DEFLATED_LOCK:
+        if key in _DEFLATED:  # a concurrent miss published the same bytes first
+            return
+        if len(_DEFLATED) >= _DEFLATED_MAX:
+            del _DEFLATED[next(iter(_DEFLATED))]
+        _DEFLATED[key] = data
 
 
 def _png_cache_key(image: Image.Image) -> tuple[Any, ...] | None:
@@ -2411,7 +2434,9 @@ def write_assets(
     A validation error or :class:`RegenerationMismatch` changes no destination. Installation
     then replaces each changed PNG atomically, as :func:`write_asset` does. This is not a batch
     filesystem transaction: an I/O failure, interruption or concurrent filesystem change can
-    still leave an installed prefix. Prepared bytes are retained only for this invocation.
+    still leave an installed prefix. The list of prepared bytes lasts only for this call. The
+    generated PNG bytes themselves may stay in the bounded process cache of :func:`encode_png`
+    until they are evicted or the process ends.
     """
     prepared = []
     destinations = set()
