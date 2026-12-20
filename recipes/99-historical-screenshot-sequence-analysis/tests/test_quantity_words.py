@@ -268,6 +268,8 @@ def test_dispatch_queues_the_early_review_for_a_missing_answer_though_it_has_no_
 def test_dispatch_queues_the_early_review_for_an_invalid_probability(run):
     t09 = run.examples["t09"]
     whole = run.results["t09"]
+    # Two different inputs: `invalid` is a malformed answer mapping handed only to locate (a typed
+    # NoulAnswer cannot hold 1.5), while dispatch receives `whole`, the valid stored result.
     invalid = dict(whole.answers)
     invalid["c2_visible"] = SimpleNamespace(noul=1.5)
     decided, queue, log = _locate_and_dispatch(run, "t09", t09.fields, invalid, whole)
@@ -276,6 +278,16 @@ def test_dispatch_queues_the_early_review_for_an_invalid_probability(run):
     assert len(queue) == 1 and len(log) == 0
     assert queue.to_dicts()[0]["reason"] == "invalid or missing answer"
     assert queue.to_dicts()[0]["item"]["flags"] == {}
+    # What is recorded comes from the valid result given to dispatch, not from `invalid`: the
+    # serialized answer is the whole result, and the six payload probabilities are its six values.
+    (item,) = queue.to_dicts()
+    assert item["answer"] == whole.to_dict()
+    valid_probabilities = {name: whole.answers[name].noul for name in helpers.QUESTION_NAMES}
+    assert len(valid_probabilities) == 6
+    assert item["item"]["answers"] == valid_probabilities
+    assert whole.answers["c2_visible"].noul != 1.5
+    assert item["item"]["answers"]["c2_visible"] == whole.answers["c2_visible"].noul
+    assert item["answer"]["answers"]["c2_visible"]["noul"] == whole.answers["c2_visible"].noul
 
 
 def test_dispatch_queues_the_same_result_whose_answer_has_the_wrong_type(run):
@@ -331,3 +343,17 @@ def test_no_text_says_that_an_early_review_writes_to_no_queue(cell_id):
     # A missing or wrong-typed answer is not reachable by normal replay of a damaged fixture.
     assert "raises a `FixtureError`" in text
     assert "calls the helpers directly with a result it supplies" in text
+    # A typed result can lack an answer or hold the wrong type, but NoulAnswer rejects 1.5 itself.
+    assert "If code calls the helpers directly with a result it supplies" in text
+    assert "If an example calls the helpers directly" not in text
+    assert "a probability outside 0 to 1 or an answer of the wrong type" not in text
+    assert "A normal `NoulAnswer` rejects a probability outside 0 to 1 at construction" in text
+    assert "a separate malformed answer mapping passed straight to `helpers.locate`" in text
+
+
+def test_a_noul_answer_rejects_a_probability_above_one_at_construction():
+    from jev_cookbook import NoulAnswer, Provenance
+
+    with pytest.raises(ValueError, match="noul must be a number from 0 to 1"):
+        NoulAnswer(1.5, Provenance.synthetic())
+    assert NoulAnswer(1.0, Provenance.synthetic()).noul == 1.0
