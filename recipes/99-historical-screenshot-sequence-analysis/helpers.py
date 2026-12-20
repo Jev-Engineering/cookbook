@@ -477,14 +477,20 @@ class Origin:
 def locate(
     example: str, fields: dict[str, Any], answers: Any, threshold: Any, *, planned: Any = None
 ) -> Origin:
-    """Find the earliest supported visible transition, whatever the model answers.
+    """Find the earliest supported visible transition.
 
-    Python checks the frames and the log first (a run it cannot bracket goes to review), then
-    turns each candidate's two answers into a flag (the same rule as ``candidate_flag``), then hands the flags
-    to ``frames.earliest_transition`` over the sent frames in time order. A pair of sent frames
-    that brackets no logged change is passed as ``False``. The transition's time is the
-    timestamp of the first frame that shows the new screen. ``planned`` is ``plan(fields)``
-    when the caller already has it (the gate sweep calls this thousands of times per run).
+    A threshold outside 0 to 1 raises ``ValueError`` before anything else. Python then checks the
+    frames and the log (a run it cannot bracket goes to review) and the answers (one that is
+    missing or not a probability from 0 to 1 goes to review), both with no flags. Only after those
+    checks does it turn each candidate's two answers into a flag (the same rule as
+    ``candidate_flag``, where a confident no rules a candidate out even against a probability of
+    one half), then hand the flags to ``frames.earliest_transition`` over the sent frames in time
+    order. A pair of sent frames that brackets no logged change is passed as ``False``. The first
+    pair that is not ruled out decides: a supported candidate is the origin, and an undetermined
+    one is a review. Only when every pair is ruled out is the outcome ``no_supported_transition``.
+    The transition's time is the timestamp of the first frame that shows the new screen.
+    ``planned`` is ``plan(fields)`` when the caller already has it (the gate sweep calls this
+    thousands of times per run).
     """
     _check_threshold(threshold)
     try:
