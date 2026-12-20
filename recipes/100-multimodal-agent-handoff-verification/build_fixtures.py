@@ -18,6 +18,7 @@ from jev_cookbook import (
     load_helpers,
     replay_key,
 )
+from jev_cookbook.synthetic_images import RegenerationMismatch, select_png_bytes
 
 HERE = Path(__file__).resolve().parent
 helpers = load_helpers(HERE)
@@ -243,6 +244,21 @@ def image_bytes(ident):
     return buffer.getvalue()
 
 
+def select_bytes(target, data, overwrite):
+    """The bytes to keep for one picture under the shared byte policy. Writes nothing.
+
+    Equal bytes, or another valid 8-bit RGB encoding of the same pixels where the encoder is not
+    the canonical one, keep the committed file. A changed, invalid or non-8-bit-RGB file is
+    refused unless ``overwrite`` is set (docs/synthetic-images.md, "Byte stability and
+    regeneration").
+    """
+    existing = target.read_bytes() if target.exists() else None
+    try:
+        return select_png_bytes(data, existing, overwrite=overwrite, label=target.name)
+    except RegenerationMismatch as error:
+        raise ValueError(f"image changed; pass --overwrite-assets explicitly ({error})") from error
+
+
 def scene_description(picture):
     """Describe the visible content, including the hard cases."""
     screen, artifact = PICTURES[picture]
@@ -266,14 +282,12 @@ def build_assets(rows, *, overwrite=False):
     for row in rows:
         fields = fields_for(row)
         path = HERE / fields["screenshot"]
-        data = image_bytes(row[0])
-        if path.exists() and path.read_bytes() != data and not overwrite:
-            raise ValueError("image changed; pass --overwrite-assets explicitly")
-        planned.append((row, fields, path, data))
+        planned.append((row, fields, path, select_bytes(path, image_bytes(row[0]), overwrite)))
     entries = []
     for row, fields, path, data in planned:
-        path.parent.mkdir(exist_ok=True)
-        path.write_bytes(data)
+        if not path.exists() or path.read_bytes() != data:
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(data)
         entries.append(
             {
                 "path": fields["screenshot"],
