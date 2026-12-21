@@ -1,16 +1,21 @@
 """Recipes 93 and 100 keep their replay pictures across PNG encoders (docs/synthetic-images.md).
 
 Both builders serialise pictures with Pillow's default encoder and choose the bytes to keep with
-``synthetic_images.select_png_bytes``, which keeps only 8-bit RGB PNGs. Every case runs one
-picture on temporary files only. A second encoding of a picture is made by ``_other_encoding``,
-which checks that its bytes differ, so the cases also hold when the generator already compresses
-at the level a test asks for.
+``synthetic_images.select_png_bytes``, which keeps only 8-bit RGB PNGs. The builder tests and the
+write guard tests use temporary files. The direct selector and format checks work on bytes in
+memory. A second encoding of a picture is made by ``_other_encoding``, which checks that its bytes
+differ, so the cases also hold when the generator already compresses at the level a test asks for.
+The paired manifest checks run each recipe's real manifest test from
+``tests/test_contracts.py`` on private copies of its assets, inputs and manifest, and change one
+picture in the copy.
 """
 
 import builtins
 import contextlib
 import hashlib
 import io
+import json
+import shutil
 import zlib
 from pathlib import Path
 
@@ -177,6 +182,12 @@ def _refuse_writing_opens(real):
 
 @contextlib.contextmanager
 def no_writes(monkeypatch):
+    """Reject write modes on ``builtins.open``, ``io.open`` and ``Path.open``, plus ``Path.write_bytes``.
+
+    The guard also catches ``Path.write_text`` through ``Path.open``. Low-level calls such as
+    ``os.open`` and ``os.write``, renames and file replacement fall outside its scope.
+    """
+
     def refuse(self, *args, **kwargs):
         raise AssertionError(f"unexpected write to {self}")
 
@@ -494,3 +505,52 @@ def test_drawn_bytes_that_are_not_8_bit_rgb_are_refused_by_both_builders(
         assert scratch.path.exists() == (kept is not None)
         if kept is not None:
             assert scratch.path.read_bytes() == kept
+
+
+@pytest.mark.parametrize("key", sorted(BUILDERS))
+def test_declared_manifest_check_rejects_only_the_16_bit_substitution(key, tmp_path, monkeypatch):
+    """Run each recipe's real manifest test on a small private copy under a noncanonical encoder.
+
+    The original and a valid second encoding pass. The 16-bit file has the same decoded pixels
+    and its own digest, so only the header assertion can refuse it, and its message is matched.
+    """
+    recipe = BUILDERS[key].parent
+    # Keep imported dependencies loaded. Removing NumPy after the first recipe would
+    # make the second import fail when these two cases run on their own.
+    check = load_module_at(recipe / "tests" / "test_contracts.py", f"manifest_{key}")
+    (run_check,) = [v for k, v in vars(check).items() if k.startswith("test_declared_manifest")]
+    assert callable(run_check)
+    copy = tmp_path / "r"
+    shutil.copytree(recipe / "assets", copy / "assets")
+    (copy / "fixtures").mkdir()
+    for name in ("assets-manifest.json", "fixtures/inputs.jsonl"):
+        shutil.copy(recipe / name, copy / name)
+    builder = check.builder()
+    monkeypatch.setattr(check, "RECIPE", copy)
+    monkeypatch.setattr(check, "builder", lambda: builder)
+    monkeypatch.setattr(check, "bytes_are_canonical", lambda: False)
+
+    manifest_file = copy / "assets-manifest.json"
+    manifest = json.loads(manifest_file.read_text())
+    entry = manifest["assets"][0]
+    path = copy / entry["path"]
+    original = path.read_bytes()
+
+    def commit(data):
+        path.write_bytes(data)
+        entry["sha256"] = _sha(data)
+        manifest_file.write_text(json.dumps(manifest))
+
+    def run():
+        with no_writes(monkeypatch):
+            run_check()
+
+    run()
+    commit(_other_encoding(original))
+    run()
+    wide = _rgb16(original)
+    assert tuple(wide[24:26]) == FORMATS["rgb16_low_bytes"]
+    assert si.png_pixels_equal(wide, original)
+    commit(wide)
+    with pytest.raises(AssertionError, match="committed PNG is not 8-bit RGB"):
+        run()

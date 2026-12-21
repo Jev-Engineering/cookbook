@@ -33,10 +33,11 @@ a missing request fails clearly.
 `build_fixtures.py` draws every PNG of an invented export panel and records its hash, parameters,
 licence and synthetic-content attestations in `assets-manifest.json`
 ([docs/fixtures.md](../../docs/fixtures.md#image-provenance-manifest)). Fixture paths use the
-shared root-constrained loader. By default, an existing
-screenshot must regenerate to the same bytes
-([byte stability](../../docs/synthetic-images.md#byte-stability-and-regeneration)). The one
-exception applies when a noncanonical PNG encoder writes different bytes for the same picture.
+shared root-constrained loader.
+Where `bytes_are_canonical()` is true, an existing screenshot must regenerate to exactly the same
+bytes ([byte stability](../../docs/synthetic-images.md#byte-stability-and-regeneration)).
+Where it is false, the encoder may write different but valid bytes for the same picture, and the
+committed file is kept.
 The generator sorts each screenshot as follows.
 
 - **Kept.** The committed PNG passes the shared PNG checks, is an 8-bit RGB PNG
@@ -82,13 +83,20 @@ Two thresholds are chosen on validation with `select_confidence_threshold` and
 `target_accuracy=0.95`, then frozen before any test answer is read: one over the `Choice` answers,
 one over the pooled claim certainties. Zero confidence always requires review and supplies no
 candidate. Selection forces the 95% floor among the validation answers each gate accepts and
-nothing else. Test results report disposition [coverage](../../docs/glossary.md#coverage),
-[risk](../../docs/glossary.md#risk) and disposition [accuracy](../../docs/glossary.md#accuracy)
-from the rule's real handoff flags, `Choice` accuracy and review rate from the rule's own choice
-gate, and per-proposition gold counts, accuracy, coverage, review rate and risk. A grid diagnostic
-runs the shipped rule with and without the claim gate and splits changed outcomes below and at or
-above 0.5. One held-out report with an unreadable artifact name stays an accepted mistake: its
-synthetic artifact answer is confidently wrong, and no fixture was changed to erase it. Every
+nothing else.
+
+On the synthetic test split, disposition [coverage](../../docs/glossary.md#coverage) is the
+fraction of all reports the rule hands off. [Risk](../../docs/glossary.md#risk) is the fraction
+of those handoffs that should have gone to review. With no handoffs, risk is undefined.
+Disposition [accuracy](../../docs/glossary.md#accuracy) counts correct handoffs and correct
+reviews across all reports. For `Choice` and each proposition, coverage is the fraction of
+judgments passing that question's gate and risk is the fraction of those accepted judgments
+that are wrong. Raw accuracy includes judgments the gate rejects. A report can pass a
+question's gate and still go to review.
+
+A grid diagnostic runs the shipped rule with and without the claim gate and splits changed
+outcomes below and at or above 0.5. One held-out report with an unreadable artifact name stays
+an accepted mistake because its synthetic artifact answer is confidently wrong. Every
 synthetic figure is labelled a pipeline check beside the number, and validation figures also
 carry the selection-step label.
 

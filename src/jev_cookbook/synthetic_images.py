@@ -2258,6 +2258,16 @@ _DEFLATED_MAX = 64
 _DEFLATED_LOCK = threading.Lock()
 
 
+def _reset_lock_after_fork() -> None:
+    """Replace a lock that a thread of the parent may have held when the process forked."""
+    global _DEFLATED_LOCK
+    _DEFLATED_LOCK = threading.Lock()
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_reset_lock_after_fork)
+
+
 def _recall(key: tuple[Any, ...]) -> bytes | None:
     """The remembered bytes for ``key``, or None."""
     with _DEFLATED_LOCK:

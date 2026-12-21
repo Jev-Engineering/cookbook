@@ -86,7 +86,7 @@ def test_declared_manifest_reproduces_all_images_and_original_images_stay_distin
         # so the mode check below cannot tell it from 8-bit. IHDR holds the bit depth at byte 24
         # and the colour type at byte 25, whichever encoder wrote the file.
         assert committed[12:16] == b"IHDR"
-        assert (committed[24], committed[25]) == (8, 2)
+        assert (committed[24], committed[25]) == (8, 2), "committed PNG is not 8-bit RGB"
         regenerated = module.draw_scene(**entry["parameters"])
         with Image.open(RECIPE / entry["path"]) as image:
             assert image.format == "PNG" and image.mode == "RGB"

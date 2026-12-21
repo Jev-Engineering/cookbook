@@ -29,10 +29,10 @@ a missing request fails clearly.
 
 The generator draws every PNG and records its hash, parameters, licence and synthetic-content
 attestations in `assets-manifest.json`. Fixture paths use the shared root-constrained loader.
-By default, an existing
-screenshot must regenerate to the same bytes
-([byte stability](../../docs/synthetic-images.md#byte-stability-and-regeneration)). The one
-exception applies when a noncanonical PNG encoder writes different bytes for the same picture.
+Where `bytes_are_canonical()` is true, an existing screenshot must regenerate to exactly the same
+bytes ([byte stability](../../docs/synthetic-images.md#byte-stability-and-regeneration)).
+Where it is false, the encoder may write different but valid bytes for the same picture, and the
+committed file is kept.
 The generator sorts each screenshot as follows.
 
 - **Kept.** The committed PNG passes the shared PNG checks, is an 8-bit RGB PNG
@@ -83,12 +83,19 @@ answers. There are 22 validation reports and 22
 test reports in the combined panels (88 propositions in each), plus two unscored demonstrations.
 The original held-out panel and the added-control panel remain separate beside the combined
 panel, with explicit denominators. The original confidently wrong `t11` page judgment remains an
-accepted mistake; no fixture was changed to erase it. The missing truth combinations are all
-review cases under this composition. Their scripted answers reproduce their own gold bits, so
-the Noul controls' correct review dispositions are forced by construction, with no answered rows;
-accuracy and [risk](../../docs/glossary.md#risk) among those answers are undefined (`NaN`). The deterministic baseline's
-per-proposition [coverage](../../docs/glossary.md#coverage) is one by construction because it emits every tag without a
-[confidence gate](../../docs/glossary.md#confidence-gate). These facts are disclosed rather than presented as quality results.
+accepted mistake.
+
+In each synthetic test panel, report [coverage](../../docs/glossary.md#coverage) is the fraction
+of all reports the rule answers with a positive or negative finding. [Risk](../../docs/glossary.md#risk)
+is the fraction of those findings that disagree with the gold disposition. The added controls
+all require review and their scripted answers reproduce their gold bits, so the Noul rule sends
+every control to review by construction. With no answered reports in that panel, accuracy among
+answers and risk are undefined (`NaN`).
+
+For each proposition, coverage counts the judgments that pass its gate out of all judgments of
+that proposition in the split. Risk counts errors among the judgments that pass. The deterministic
+baseline's per-proposition coverage is one by construction because it emits every tag without a
+[confidence gate](../../docs/glossary.md#confidence-gate). Its report can still go to review.
 
 The fixed text-and-pixel baseline reads the same screenshot and logs, with the same metadata
 interlocks. It detects a red banner and green confirmation but cannot read the page title or
