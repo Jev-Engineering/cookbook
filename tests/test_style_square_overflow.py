@@ -256,6 +256,16 @@ def test_a_square_title_too_tall_for_the_canvas_grows_the_figure_taller(title):
     assert fig.get_size_inches()[1] > INITIAL_SIDE
 
 
+def test_an_overwide_first_word_cannot_shrink_the_multiline_reference():
+    title = "\n".join(["x" * 90] + ["line"] * 15)
+    fig = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title=title)
+    short = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title="Synthetic square matrix")
+    lines, matrix = _assert_title_not_clipped(fig, title)
+    assert lines == title.split("\n")
+    assert matrix.width >= _matrix_px(short).width - 0.5
+    assert fig.get_size_inches()[0] > INITIAL_SIDE
+
+
 def test_a_square_title_that_fits_stays_on_one_line_and_keeps_the_figure():
     title = "A title that fits inside the figure"
     fig = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title=title)

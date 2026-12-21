@@ -960,9 +960,11 @@ def _wrap_square_title(
         # until its annotations overlap. Check them against the one-line size below.
         if inside_x and inside_y and "\n" not in original:
             return False
-        # The matrix size to keep: the axes as laid out under a title one line tall that fits
-        # (its first word). An over-wide one-line title can already have squeezed the axes.
+        # Measure against one line that fits. Even the first word can be wide
+        # enough to squeeze the reference matrix, so use a short stand-in then.
         heading.set_text(original.split()[0])
+        if heading.get_window_extent(renderer).x1 > fig.bbox.width:
+            heading.set_text("M")
         renderer = settle()
         reference = ax.get_window_extent(renderer)
         target_w, target_h = reference.width, reference.height
@@ -995,10 +997,10 @@ def _wrap_square_title(
             if over_x <= 0.0 and over_y <= 0.0 and short <= 0.5:
                 return True
             w, h = fig.get_size_inches()
-            if short > 0.5 or over_y > 0.0:
-                # Height first: a squeezed matrix also moves the title's left end, so the
-                # title is wrapped again once the matrix has its size back. Constrained
-                # layout re-centres the axes, so a vertical overflow grows by twice its size.
+            if (short > 0.5 and over_x <= 0.0) or over_y > 0.0:
+                # A word sticking out sideways can squeeze the matrix too. Let the
+                # width adjustment below handle that before adding height for a
+                # short matrix. Vertical overflow always needs room immediately.
                 extra = max(
                     short + pad_px if short > 0.5 else 0.0,
                     2 * (over_y + pad_px) if over_y > 0.0 else 0.0,
