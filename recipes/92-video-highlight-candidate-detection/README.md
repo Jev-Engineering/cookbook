@@ -129,7 +129,7 @@ The [risk](../../docs/glossary.md#risk) is the fraction of accepted windows that
 actual Python outcomes: a window with a missing or invalid answer, or with its weaker confidence
 below the inclusive gate, goes to review. If no cutoff meets the validation target, the
 Score policy sends every window to review and proposes no spans. The request count stays
-the same. With no accepted windows, coverage is zero and accepted accuracy and risk are
+the same. With no accepted windows, coverage is zero and accepted [accuracy](../../docs/glossary.md#accuracy) and risk are
 undefined. Demo records stay separate from the test log and review queue.
 Reviews keep the sampled frames, the typed answers and the actual reason. Proposed spans exist
 only in an in-memory `ActionLog`, with `executed=False`.
