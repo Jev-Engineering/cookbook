@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "sites": {
+    "helpers.log_clip": 2
+  },
+  "not_side_effects": {
+    "Session": "Keeps only its request counter, answer cache and image profiles; writes to no queue, action log, store or simulator."
+  }
+}

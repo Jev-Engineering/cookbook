@@ -1,0 +1,2228 @@
+{
+  "00b3aeefc5688d6e625e8847bf53308304f218d8a489532ae958d97c51846495": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 2.42,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.58,
+          "3": 0.42
+        },
+        "confidence": 0.5800000000000001,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "01fc25e10e2e72d48eb972a7bab77b2bb6554c7c7bd9153cd00e1dd93138f2a9": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 2.8600000000000003,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.14,
+          "3": 0.8600000000000001
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.14,
+        "probabilities": {
+          "0": 0.8600000000000001,
+          "1": 0.14,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "033e69020216219ea88784d61605ff2a567ae92cb65af7b27ad5709b60669fff": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 2.8000000000000003,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.2,
+          "3": 0.8
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "049d45cd78f3c97ba498e9f8a709e93b4473af5a99d3df9b83c7e18c518d2f5a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1129750cdaffcf7f32d01c03c1cfac88b56bcffe2e392f3acd1c2bed99e64aed": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "11b33020834f7f655e439e5f7add23ff8a64252b9b192188c3cbfb61f1f3f20a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 2.9200000000000004,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.08,
+          "3": 0.92
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 2.9200000000000004,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.08,
+          "3": 0.92
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "169a9481e9e485f842258f244fa8fab8611934bdac6d1e4ecbb5b5bc787f17ac": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.8,
+        "probabilities": {
+          "0": 0.2,
+          "1": 0.8,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "199f01c136db55b31bb39a5899b5f09e7224e9729164f1da15e91b6e3fa553e1": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.14,
+        "probabilities": {
+          "0": 0.8600000000000001,
+          "1": 0.14,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.14,
+        "probabilities": {
+          "0": 0.8600000000000001,
+          "1": 0.14,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1d81c3caca38637890721b7253bd57c41554e50d3b89bb36b556c5cae96f2541": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "21894b6a32f9e84f3d1c25115b08b1259e45fbfe7031b05c11841b4b785f58f9": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.14,
+        "probabilities": {
+          "0": 0.8600000000000001,
+          "1": 0.14,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.8600000000000001,
+        "probabilities": {
+          "0": 0.14,
+          "1": 0.8600000000000001,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "278ec3227325d1572c9b5f39c568437d3b6066c4277de66eb49b7aad9a07d556": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.8300000000000001,
+        "probabilities": {
+          "0": 0.17,
+          "1": 0.8300000000000001,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "30d7b152d1beacc4d58af93583c9e8e13bdc8adcd5cdfeaadd83017e1c438515": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.2,
+          "2": 0.8,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "34a09c0b25238ecdaec384470200ede1e91a22435a4fca960e76948992d17c64": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.11,
+        "probabilities": {
+          "0": 0.89,
+          "1": 0.11,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.89,
+        "probabilities": {
+          "0": 0.11,
+          "1": 0.89,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "379eb1e5bbb1d04f0eb266fcddded3cd4c85eedb495c2671730f7b6932c07f96": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.8,
+        "probabilities": {
+          "0": 0.45,
+          "1": 0.35,
+          "2": 0.15,
+          "3": 0.05
+        },
+        "confidence": 0.19999999999999996,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.8500000000000001,
+        "probabilities": {
+          "0": 0.4,
+          "1": 0.4,
+          "2": 0.15,
+          "3": 0.05
+        },
+        "confidence": 0.1499999999999999,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3fc20fc13e3c7c2807839f42ca4c6145f7e0b692294f44927ced8be567e94b49": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "514a7c02df03e37414adfe22ae4ef31d6a0f7a6d686d9619d1439f1e17984906": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.08,
+        "probabilities": {
+          "0": 0.92,
+          "1": 0.08,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.08,
+        "probabilities": {
+          "0": 0.92,
+          "1": 0.08,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5b7a69370c5a0d62d449474cda9df0b35781c4807cb8a71d2f8ec58f258878ea": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.14,
+        "probabilities": {
+          "0": 0.8600000000000001,
+          "1": 0.14,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.8600000000000001,
+        "probabilities": {
+          "0": 0.14,
+          "1": 0.8600000000000001,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "668a2231d8577f72286011415fb603c7603ef7fd296a6dafef4a9f8feaae0385": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.14,
+        "probabilities": {
+          "0": 0.8600000000000001,
+          "1": 0.14,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 1.28,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.72,
+          "2": 0.28,
+          "3": 0.0
+        },
+        "confidence": 0.72,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "705d593bb9a799f5817eb64f7e70984c5686a38eca07fb887ab8296f18668d66": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.08,
+        "probabilities": {
+          "0": 0.92,
+          "1": 0.08,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 2.9200000000000004,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.08,
+          "3": 0.92
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7810dfd50ac553db5f55f3a4e32e97835dd8d675a970fa1fda947d6d1c29be1a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.14,
+        "probabilities": {
+          "0": 0.8600000000000001,
+          "1": 0.14,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.14,
+        "probabilities": {
+          "0": 0.8600000000000001,
+          "1": 0.14,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7f2533d536df74157d437048478c5922446298f69b937a2d549bc8a474c562cb": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.8300000000000001,
+        "probabilities": {
+          "0": 0.17,
+          "1": 0.8300000000000001,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8ced585ff1c293c9dfcecf5fe66ca5d60aa0e965fb66449236f0cb712f5715ec": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 2.83,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.17,
+          "3": 0.8300000000000001
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8efda428d0cee687f9245845306df7c97ae96ebd1cac7b34442b0591054414a7": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "90bed653429aaebada99ba793ec5158435389a7b67ee38d82f07754651695e1d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "9a53d931bb237667cbdeddf8b2a2fbfd49f32c4022113c6887b782d711701b00": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "9d230d0218e8121566c164af092aa0ec83238cf76149239ed9d36c36f19c09cc": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.89,
+        "probabilities": {
+          "0": 0.11,
+          "1": 0.89,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.11,
+        "probabilities": {
+          "0": 0.89,
+          "1": 0.11,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "9e6c45ffa3ece36a6c672d709466d6305f88b6fef8bc34a0bf166ec83fd3202c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 1.6600000000000001,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.34,
+          "2": 0.66,
+          "3": 0.0
+        },
+        "confidence": 0.6599999999999999,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.11,
+        "probabilities": {
+          "0": 0.89,
+          "1": 0.11,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a4b906560e5a665343d5c7722c87ee7c41aac35be56b1bf4ff09d639bf5d2a68": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.08,
+        "probabilities": {
+          "0": 0.92,
+          "1": 0.08,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.08,
+        "probabilities": {
+          "0": 0.92,
+          "1": 0.08,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ace7c5a4acae82d61c4aa7247108e8fb87e7d4c3941ae7022146e7e7da45f848": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.8,
+        "probabilities": {
+          "0": 0.45,
+          "1": 0.35,
+          "2": 0.15,
+          "3": 0.05
+        },
+        "confidence": 0.19999999999999996,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.8500000000000001,
+        "probabilities": {
+          "0": 0.4,
+          "1": 0.4,
+          "2": 0.15,
+          "3": 0.05
+        },
+        "confidence": 0.1499999999999999,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b3a8a061d086a46beaef05dcb63cbc1c17f148e7ee5af091faaccc3b0f65f503": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.11,
+        "probabilities": {
+          "0": 0.89,
+          "1": 0.11,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 1.8900000000000001,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.11,
+          "2": 0.89,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b4377717e9021a0b6769a902fd9e32cbe24e224034d32af182b430218e8ea0cd": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 1.8900000000000001,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.11,
+          "2": 0.89,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.11,
+        "probabilities": {
+          "0": 0.89,
+          "1": 0.11,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "bfe22c8495cadf6101d6fd0041493d2f77c4c1d02a13fa02432867f121a0230e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.11,
+        "probabilities": {
+          "0": 0.89,
+          "1": 0.11,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.11,
+        "probabilities": {
+          "0": 0.89,
+          "1": 0.11,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c0b40da1f56eab594826db8215f3c43a686b16ebe2fd67f7bbbbc9c1c4725f23": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 1.62,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.38,
+          "2": 0.62,
+          "3": 0.0
+        },
+        "confidence": 0.62,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ce583c82197966171ca7d7160cd486fec8cda509d698929913167a158dcb0ff6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cf2b28bd467f207c48f0af235b1d3f8e8201caf762e9647859b723acc9f8d2f8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 1.88,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.12,
+          "2": 0.88,
+          "3": 0.0
+        },
+        "confidence": 0.88,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.08,
+        "probabilities": {
+          "0": 0.92,
+          "1": 0.08,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "dc2ec116a89c0f5ce4111dc0c661001af3fe2f897704468008d0963ccd1716a8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.14,
+        "probabilities": {
+          "0": 0.8600000000000001,
+          "1": 0.14,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.8600000000000001,
+        "probabilities": {
+          "0": 0.14,
+          "1": 0.8600000000000001,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ddf3c0b3878e120e7972c06bc2611a3e5c1222dc6557929b60aae65b467cbdef": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.08,
+        "probabilities": {
+          "0": 0.92,
+          "1": 0.08,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.92,
+        "probabilities": {
+          "0": 0.08,
+          "1": 0.92,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e2ea34e43dce689ae6d60cb880335baddc8d32e5fc0d61d3ba9d0d4bd85bcd97": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 1.8,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.2,
+          "2": 0.8,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.2,
+        "probabilities": {
+          "0": 0.8,
+          "1": 0.2,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.8,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f3b4a8ce550fdaa2495ca968191be98b0a3b204794434d72036a0f624061bb65": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 2.8600000000000003,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.14,
+          "3": 0.8600000000000001
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.14,
+        "probabilities": {
+          "0": 0.8600000000000001,
+          "1": 0.14,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.86,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f602737e23d36bc203c479603dfa20fffcd8bb6b6cb2bf60bbc4685c481c23af": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.17,
+        "probabilities": {
+          "0": 0.8300000000000001,
+          "1": 0.17,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.83,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f8acb52297f34b4a34ffbe22debff20388def29f310a9d358942bdba4a952963": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 1.8900000000000001,
+        "probabilities": {
+          "0": 0.0,
+          "1": 0.11,
+          "2": 0.89,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.11,
+        "probabilities": {
+          "0": 0.89,
+          "1": 0.11,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.89,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f96a1425de6a6986b7514527938309dab551174c30644b9fac0b2934e00ae389": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "reaction": {
+        "type": "score",
+        "score": 0.92,
+        "probabilities": {
+          "0": 0.08,
+          "1": 0.92,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "The figure keeps both arms down in every sampled frame.",
+          "1": "The figure raises one arm only, or lifts its arms without both going above its head.",
+          "2": "The figure has both arms above its head in a single sampled frame (a brief raise).",
+          "3": "The figure has both arms above its head and holds them there across consecutive sampled frames (a sustained raise)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "scene_change": {
+        "type": "score",
+        "score": 0.08,
+        "probabilities": {
+          "0": 0.92,
+          "1": 0.08,
+          "2": 0.0,
+          "3": 0.0
+        },
+        "confidence": 0.92,
+        "legend": {
+          "0": "Every sampled frame shows the same setting, with steady lighting and framing.",
+          "1": "Every sampled frame shows the same setting, but the brightness flashes or the camera shifts.",
+          "2": "A different setting appears in a single sampled frame only (a brief cut).",
+          "3": "A different setting replaces the first one and is held across consecutive sampled frames (a lasting cut)."
+        },
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}
