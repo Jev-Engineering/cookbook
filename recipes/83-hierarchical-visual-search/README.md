@@ -26,10 +26,13 @@ a very small target near a tile edge.
 Two [confidence gates](../../docs/glossary.md#confidence-gate), one for the tile answer and one
 for the final rectangle, are chosen on validation with `select_confidence_threshold` and frozen
 before the test split is read once. Below a gate, or on `uncertain`, the picture goes to
-[review](../../docs/glossary.md#review) with its reason. The notebook reports the tile stage's
-[coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and
-[risk](../../docs/glossary.md#risk) from what the rule actually did, and one localization report
-over every test picture, with every denominator printed.
+[review](../../docs/glossary.md#review) with its reason. At the tile stage,
+[coverage](../../docs/glossary.md#coverage) is the share of all test pictures for which the
+rule accepts a tile or `no_match` at or above the frozen gate. Among those accepted answers,
+[accuracy](../../docs/glossary.md#accuracy) is the share that are right and
+[risk](../../docs/glossary.md#risk) is the share that are wrong. Both are undefined if the
+rule accepts none. A picture can pass the tile gate and still go to review later. The separate
+localization report counts every test picture once, including those reviews.
 
 ## Run it offline
 
@@ -50,7 +53,11 @@ When a cut has the same pixels as a saved file, the request carries the saved fi
 
 A saved file whose pixels do not match its name is refused, and so are a 16-bit, transparent, corrupt or oversized file, a link that leaves the recipe folder, and a link whose target is missing, whether it is the file or a folder above it. None of them is replaced by a fresh encoding. A runtime cut with different pixels does not touch that file. It names another file, and if no file has been saved for that cut it is encoded fresh and nothing is written. On a noncanonical encoder a file with the right pixels but other compression is used as saved, while on the canonical encoder it is refused. The manifest is not read at run time.
 
-The saved bytes cover only the current scripted searches. `build_fixtures.py` plans them from its scripted rows, not from `fixtures/responses.json` or any live request. A recorded answer can lead to a close-up that no scripted search cuts. It has no saved file, so the local encoder writes its bytes, and on another encoder its replay key can miss. The generator does not cut those close-ups and cannot rebuild their bytes from `responses.json`, which holds answers and keys but no images. The recorder saves answers without PNGs, and the generator refuses to replace recorded answers unless you force it with `--force`. Reproducing those exact requests elsewhere needs the actual request PNGs kept when recording. Nothing here does that, and running a search does not save these PNGs. This portability covers the committed scripted dataset only.
+The saved files cover only the scripted searches. A different answer can lead to a new
+close-up. The ordinary recorder keeps answers and keys, so the generator cannot recover that
+close-up's exact bytes from `responses.json`. It also refuses to replace recorded answers unless
+you pass `--force`. To keep the actual requests for one example, use the optional
+[`record_search.py` companion](#keep-the-exact-request-images-when-recording).
 
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
@@ -80,6 +87,51 @@ Every step is checked with `preflight_image_request` before it is sent.
 <!-- request-budget:begin -->
 In live mode this notebook makes exactly **42** requests, each decided once when every live answer matches the committed one, and up to **57** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=57` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
 <!-- request-budget:end -->
+
+## Keep the exact request images when recording
+
+Use `record_search.py` to capture one search in a new directory outside the recipe. The notebook,
+generator and ordinary searches never run this companion. Try it offline from this folder with
+the synthetic answers for `d01` and both gates at zero.
+
+```python
+from pathlib import Path
+
+from jev_cookbook import ReplayBackend
+
+import record_search  # run from this folder
+
+backend = ReplayBackend.from_json("fixtures/responses.json")  # a fresh backend each run
+target = Path.home() / "recipe-83-d01-capture"  # must not exist yet
+record_search.capture(backend, "d01", 0.0, 0.0, target)  # example id, tile gate, box gate
+found = record_search.replay(target)  # offline, from the saved answers
+print(found.keys, found.search.result)
+```
+
+Choose a new name under an existing folder for each capture. A second run at the same path
+raises `BundleError` before any backend call. Capture uses the backend you supply. Its
+`decide(state, questions, *, assets=None)` must return a `DecisionResult`. One search makes
+one to three decisions. The notebook budget above covers all 19 searches. If you supply a
+live backend, that backend counts every attempt and retry against its own cap.
+
+**What to keep.** The directory contains only `bundle.json`. It records the example ID, board
+path and digests, gates, crop geometry and final outcome. Each step keeps the ordered state,
+questions, exact PNGs and their references, replay key and response, including provenance.
+Keep the matching recipe revision and assets alongside the directory. A change to a question,
+even just the tile instructions, requires the original revision to replay the earlier capture.
+
+**How replay works.** `replay` uses only saved answers. It checks the file digest, current board
+and questions, recomputes cuts and stopping decisions with `helpers.search`, and compares the
+pixels of each new cut to the saved 8-bit RGB PNG. Only the saved bytes go to `ReplayBackend`,
+even across PNG encoders. Missing, invalid or inconsistent evidence raises `BundleError`.
+Replay checks the ordered keys, geometry, request count and outcome without writing files.
+
+**Limits.** Capture verifies the bundle in memory before creating the file exclusively. It
+rejects a directory that changed or gained other files before the write. Use a private
+location where nobody else can replace it mid-write. On failure, an unidentified partial
+file can remain and any requests already made still count. Keep the original bundle safe.
+The digest helps detect accidental edits. A consistent rewrite can pass these checks, so a
+successful replay cannot establish that the answers came from a live service.
 
 ## What was and was not measured
 

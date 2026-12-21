@@ -114,7 +114,7 @@ def tile_question() -> Choice:
         instructions=(
             "`tile_1`, `tile_2`, `tile_3` and `tile_4` are four overlapping parts of one "
             f"picture. The target is a {TARGET}; {LOOK_ALIKES}. Which part shows the whole "
-            "target? If two parts both show all of it, either one is right."
+            "target? Any part that shows all of it is a valid choice."
         ),
         criteria=criteria,
     )

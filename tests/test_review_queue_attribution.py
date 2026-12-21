@@ -28,11 +28,10 @@ to confuse.
 
 The detector is deliberately conservative. It reads a vocabulary by its name and size alone and
 does not decide how many questions a recipe asks, so a detected vocabulary never proves that a
-recipe makes several decisions. For example, #760 proposes recipe 72 with a single ``Choice``
+recipe makes several decisions. For example, recipe 72 uses a single ``Choice``
 for the piece, and its ``ATTRIBUTES = ("form", "colour", "mark")`` are supporting visual
-features. That recipe has not landed yet. Its attributes would still be detected, so a fixed
-attribute index in its ``answer=`` would be rejected, while recording the one answer, for
-example ``answer=answers``, is not a hit.
+features. Its attributes are detected, so a fixed attribute index in its ``answer=`` would be
+rejected, while recording the one answer, for example ``answer=answers``, is not a hit.
 
 Each coverage declaration must match detection exactly. ``COVERED`` pins the published recipes
 unconditionally, so each must be published and detected. ``PENDING`` declares catalog recipes
@@ -142,18 +141,17 @@ COVERED = {
     "48-document-revision-consistency",
     "57-evidence-graph-updates",
     "69-visual-sku-recognition",
+    "72-board-game-piece-recognition",
     "77-visual-browser-element-locator",
     "78-signature-and-stamp-localization",
+    "79-engineering-diagram-component-locator",
+    "81-defect-localization",
     "82-reference-guided-object-search",
 }
 # Catalog slugs with a positive integer issue whose notebook may not be published yet. Once
 # published, each must be detected. Move an entry to COVERED right after its recipe publishes
 # (#840).
-PENDING: set[str] = {
-    "72-board-game-piece-recognition",
-    "79-engineering-diagram-component-locator",
-    "81-defect-localization",
-}
+PENDING: set[str] = set()
 
 
 def _label_vocabulary(helpers_source: str) -> tuple[set[str], set[str]]:
