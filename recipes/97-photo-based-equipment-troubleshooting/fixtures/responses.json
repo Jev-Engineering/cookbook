@@ -1,0 +1,677 @@
+{
+  "2834914b42191d6263408b20332dddc7d889aa5077d4d61cc2b4cf13aa78a1b2": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "thermal_overload",
+        "probabilities": {
+          "drain_valve": 0.05,
+          "pressure_switch": 0.0125,
+          "thermal_overload": 0.9,
+          "intake_filter": 0.0125,
+          "oil_level": 0.0125,
+          "no_listed_check": 0.0125
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2ab0c8798cd7884e7e6267ace63ffcb3ee0c536d448c2a711fec79d08cd907ea": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "drain_valve",
+        "probabilities": {
+          "drain_valve": 0.78,
+          "pressure_switch": 0.01,
+          "thermal_overload": 0.18,
+          "intake_filter": 0.01,
+          "oil_level": 0.01,
+          "no_listed_check": 0.01
+        },
+        "confidence": 0.7360000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2b4cad517fd9e85e6855380afd22d89273d33b2474c60b162d8b08fff5dce3a6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "pressure_switch",
+        "probabilities": {
+          "drain_valve": 0.04,
+          "pressure_switch": 0.9,
+          "thermal_overload": 0.015,
+          "intake_filter": 0.015,
+          "oil_level": 0.015,
+          "no_listed_check": 0.015
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "2d5c3fab693c5ff3c2768665df445fdb2570003a2f178a0775bb713174278fee": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "pressure_switch",
+        "probabilities": {
+          "drain_valve": 0.04,
+          "pressure_switch": 0.9,
+          "thermal_overload": 0.015,
+          "intake_filter": 0.015,
+          "oil_level": 0.015,
+          "no_listed_check": 0.015
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "361f1972414c3d81e1d8211957e9ff88f70b5cbe95a672708f602cb7e7795ff8": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "thermal_overload",
+        "probabilities": {
+          "drain_valve": 0.03,
+          "pressure_switch": 0.0125,
+          "thermal_overload": 0.92,
+          "intake_filter": 0.0125,
+          "oil_level": 0.0125,
+          "no_listed_check": 0.0125
+        },
+        "confidence": 0.904,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "49a65d1744b471042e6e3df07a6ac718c2c1e2084368ea1bbb4d24d8df772b6d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "intake_filter",
+        "probabilities": {
+          "drain_valve": 0.0125,
+          "pressure_switch": 0.0125,
+          "thermal_overload": 0.15,
+          "intake_filter": 0.8,
+          "oil_level": 0.0125,
+          "no_listed_check": 0.0125
+        },
+        "confidence": 0.76,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "50f2803a8dead79fab3ea6d33b64b46e2c8df362641da197221f242d3812e7b9": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "no_listed_check",
+        "probabilities": {
+          "drain_valve": 0.05,
+          "pressure_switch": 0.3,
+          "thermal_overload": 0.05,
+          "intake_filter": 0.05,
+          "oil_level": 0.05,
+          "no_listed_check": 0.5
+        },
+        "confidence": 0.4,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5bd823b1cc061a8aa7721692527e8fbfbb11f7dc975c1c1e664a5c853f8f7af1": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "thermal_overload",
+        "probabilities": {
+          "drain_valve": 0.04,
+          "pressure_switch": 0.015,
+          "thermal_overload": 0.9,
+          "intake_filter": 0.015,
+          "oil_level": 0.015,
+          "no_listed_check": 0.015
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "611c3690cbcd7c49dc41c673f41233a8378307cc0cf801afcdbe41587bf79c64": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "drain_valve",
+        "probabilities": {
+          "drain_valve": 0.8,
+          "pressure_switch": 0.0125,
+          "thermal_overload": 0.15,
+          "intake_filter": 0.0125,
+          "oil_level": 0.0125,
+          "no_listed_check": 0.0125
+        },
+        "confidence": 0.76,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "71c32d1510d9a26f3d89de7bd020bbb85f3b453105b772eee46bfb5a5a580c85": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "oil_level",
+        "probabilities": {
+          "drain_valve": 0.04,
+          "pressure_switch": 0.02,
+          "thermal_overload": 0.02,
+          "intake_filter": 0.02,
+          "oil_level": 0.88,
+          "no_listed_check": 0.02
+        },
+        "confidence": 0.856,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "76b637f1817bc39a87ba1e990cc7785ff16fb7b83b68b73d1a49fae4723550b6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "intake_filter",
+        "probabilities": {
+          "drain_valve": 0.015,
+          "pressure_switch": 0.015,
+          "thermal_overload": 0.08,
+          "intake_filter": 0.86,
+          "oil_level": 0.015,
+          "no_listed_check": 0.015
+        },
+        "confidence": 0.832,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "77d7af5abb25c50475b1c46570d095db9f3eb7b31f3c52402e9333a1811c8407": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "drain_valve",
+        "probabilities": {
+          "drain_valve": 0.91,
+          "pressure_switch": 0.03,
+          "thermal_overload": 0.015,
+          "intake_filter": 0.015,
+          "oil_level": 0.015,
+          "no_listed_check": 0.015
+        },
+        "confidence": 0.892,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7b33c74f5748e0a1043785524974b13e9b25649c22ba38e3487cb2f9d0168a02": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "pressure_switch",
+        "probabilities": {
+          "drain_valve": 0.05,
+          "pressure_switch": 0.87,
+          "thermal_overload": 0.02,
+          "intake_filter": 0.02,
+          "oil_level": 0.02,
+          "no_listed_check": 0.02
+        },
+        "confidence": 0.844,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8297e916ca63cba610e07e5e16a7f68fc235c2226b31f13a49f6e12af2272cb9": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "thermal_overload",
+        "probabilities": {
+          "drain_valve": 0.15,
+          "pressure_switch": 0.0125,
+          "thermal_overload": 0.8,
+          "intake_filter": 0.0125,
+          "oil_level": 0.0125,
+          "no_listed_check": 0.0125
+        },
+        "confidence": 0.76,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "83c40e1287dcb0de9f31848cd0863ad176e70000cfd8a73a270ebd619ce5ff67": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "intake_filter",
+        "probabilities": {
+          "drain_valve": 0.025,
+          "pressure_switch": 0.025,
+          "thermal_overload": 0.3,
+          "intake_filter": 0.6,
+          "oil_level": 0.025,
+          "no_listed_check": 0.025
+        },
+        "confidence": 0.52,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a0378fdabe9c085600e85d442b7cafef9156c577861e752c27088081886af7fa": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "no_listed_check",
+        "probabilities": {
+          "drain_valve": 0.02,
+          "pressure_switch": 0.1,
+          "thermal_overload": 0.02,
+          "intake_filter": 0.02,
+          "oil_level": 0.02,
+          "no_listed_check": 0.82
+        },
+        "confidence": 0.7839999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a81d22ddf3fe1573e8caf44d3d73964cfe9b8524194193af81552fc6e48ec70e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "thermal_overload",
+        "probabilities": {
+          "drain_valve": 0.35,
+          "pressure_switch": 0.025,
+          "thermal_overload": 0.55,
+          "intake_filter": 0.025,
+          "oil_level": 0.025,
+          "no_listed_check": 0.025
+        },
+        "confidence": 0.4600000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "accc7420f3e4164ccaea6ab10b4a08f01a25a78c134826f6881ebca4153d9c2c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "thermal_overload",
+        "probabilities": {
+          "drain_valve": 0.0125,
+          "pressure_switch": 0.0125,
+          "thermal_overload": 0.55,
+          "intake_filter": 0.4,
+          "oil_level": 0.0125,
+          "no_listed_check": 0.0125
+        },
+        "confidence": 0.4600000000000001,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b136bce67f4fe4294a3d9fac0fb04a138510c26e32681c14f5dd6d254e41427a": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "drain_valve",
+        "probabilities": {
+          "drain_valve": 0.88,
+          "pressure_switch": 0.05,
+          "thermal_overload": 0.0175,
+          "intake_filter": 0.0175,
+          "oil_level": 0.0175,
+          "no_listed_check": 0.0175
+        },
+        "confidence": 0.856,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b7e2dfa0b9ef0bcb682255c383973c0b8972533bbbc73f4bb827fddf05c4fca3": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "oil_level",
+        "probabilities": {
+          "drain_valve": 0.03,
+          "pressure_switch": 0.0175,
+          "thermal_overload": 0.0175,
+          "intake_filter": 0.0175,
+          "oil_level": 0.9,
+          "no_listed_check": 0.0175
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ccce51b9c7114d6786e9fdb488b2cccc440e26c8ea1525e3b63b4e9fe48d1dfb": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "thermal_overload",
+        "probabilities": {
+          "drain_valve": 0.0125,
+          "pressure_switch": 0.0125,
+          "thermal_overload": 0.85,
+          "intake_filter": 0.1,
+          "oil_level": 0.0125,
+          "no_listed_check": 0.0125
+        },
+        "confidence": 0.82,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cdf982b528c23f0f5eb22e818cf9113d73ec14f7a4f453d78f8fe7742d23fe35": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "thermal_overload",
+        "probabilities": {
+          "drain_valve": 0.015,
+          "pressure_switch": 0.015,
+          "thermal_overload": 0.84,
+          "intake_filter": 0.1,
+          "oil_level": 0.015,
+          "no_listed_check": 0.015
+        },
+        "confidence": 0.8079999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cf986294f7dd1185c92bac3f9845a87b521e61d29f3a1f054b47e9b7a2253e0e": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "no_listed_check",
+        "probabilities": {
+          "drain_valve": 0.02,
+          "pressure_switch": 0.4,
+          "thermal_overload": 0.02,
+          "intake_filter": 0.02,
+          "oil_level": 0.02,
+          "no_listed_check": 0.52
+        },
+        "confidence": 0.42400000000000004,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ed3c003a9692e5b4938d6f411ef15fafea143881646957e9874278cdc493486d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "drain_valve",
+        "probabilities": {
+          "drain_valve": 0.7,
+          "pressure_switch": 0.0125,
+          "thermal_overload": 0.25,
+          "intake_filter": 0.0125,
+          "oil_level": 0.0125,
+          "no_listed_check": 0.0125
+        },
+        "confidence": 0.64,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "fe81d00094252c83672fcd4240a881f5021f2c7cdaf2f8c9db5cc6ef52dc4b17": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "check": {
+        "type": "choice",
+        "choice": "no_listed_check",
+        "probabilities": {
+          "drain_valve": 0.0225,
+          "pressure_switch": 0.08,
+          "thermal_overload": 0.0225,
+          "intake_filter": 0.0225,
+          "oil_level": 0.0225,
+          "no_listed_check": 0.83
+        },
+        "confidence": 0.7959999999999999,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}

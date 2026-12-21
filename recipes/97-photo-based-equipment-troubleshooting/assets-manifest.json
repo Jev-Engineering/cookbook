@@ -1,0 +1,659 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/panel-d01.png",
+      "sha256": "c69c0a1cc346a0df372ac70a9df3097343678cd24e9ea54b9d295151313b75e7",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-23",
+        "symptoms": [
+          "gauge_low",
+          "red_lamp"
+        ],
+        "seed": 301
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-23, standing in for a photograph; it shows the red lamp lit and the pressure gauge needle below the green band (seed 301).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t01.png",
+      "sha256": "1ab44cc27bc250843a15c0a43bbaed465d6929d8f19ba50148438ca68fddfd8b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-210",
+        "unit": "U-12",
+        "symptoms": [
+          "gauge_low"
+        ],
+        "seed": 201
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-210 bench air compressor, unit U-12, standing in for a photograph; it shows the pressure gauge needle below the green band (seed 201).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t02.png",
+      "sha256": "c95c515c9312af6ece976af4a65204284a217551ca5106ae986f5482f98ce5f2",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-22",
+        "symptoms": [
+          "gauge_high"
+        ],
+        "seed": 202
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-22, standing in for a photograph; it shows the pressure gauge needle in the red band (seed 202).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t03.png",
+      "sha256": "9bded98e763dadd7ff056482d197509feb9666671b431bf59fcd566e05826c7e",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-210",
+        "unit": "U-11",
+        "symptoms": [
+          "amber_lamp"
+        ],
+        "seed": 203
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-210 bench air compressor, unit U-11, standing in for a photograph; it shows the amber lamp lit (seed 203).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t04.png",
+      "sha256": "831e3f6f2a349ed77387cce56f67fa7af90874ced82c436dc8986f2d9167201c",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-23",
+        "symptoms": [
+          "amber_lamp"
+        ],
+        "seed": 204
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-23, standing in for a photograph; it shows the amber lamp lit (seed 204).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t05.png",
+      "sha256": "ecd642fcb0bc681c628b7b095837ddfbe10669dd66d3d7113c195ffafc6570be",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-22",
+        "symptoms": [
+          "gauge_low",
+          "red_lamp"
+        ],
+        "seed": 205
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-22, standing in for a photograph; it shows the red lamp lit and the pressure gauge needle below the green band (seed 205).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t06.png",
+      "sha256": "ba4a76ba9f29921e9ec5aeb119f6d51274009a631bd927da174e89eecac02b9a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-21",
+        "symptoms": [
+          "gauge_low",
+          "red_lamp"
+        ],
+        "seed": 206
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-21, standing in for a photograph; it shows the red lamp lit and the pressure gauge needle below the green band (seed 206).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t07.png",
+      "sha256": "ad036b9ec80b842387778e8e60020dc7c0813514f4024a308a9e83a65f474d26",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-210",
+        "unit": "U-12",
+        "symptoms": [
+          "glass_cracked"
+        ],
+        "seed": 207
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-210 bench air compressor, unit U-12, standing in for a photograph; it shows a cracked pressure gauge glass (seed 207).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t08.png",
+      "sha256": "d8bfd6ffa7f40de9e8bbfa512a17280036ea662898ae3230a33099b0e4e8b895",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-21",
+        "symptoms": [
+          "glass_cracked"
+        ],
+        "seed": 208
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-21, standing in for a photograph; it shows a cracked pressure gauge glass (seed 208).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t09.png",
+      "sha256": "acf46c87fea8c6188d8c6959813c1236dcd463f9ea62fb5377c030556f42de3f",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-210",
+        "unit": "U-11",
+        "symptoms": [
+          "oil_low"
+        ],
+        "seed": 209
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-210 bench air compressor, unit U-11, standing in for a photograph; it shows the oil below the MIN mark in the sight glass (seed 209).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t10.png",
+      "sha256": "b3ec819190eb96f3a900a7e7808ce9a346937efa5817b3d9ff2533b7a4397968",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-23",
+        "symptoms": [
+          "red_lamp"
+        ],
+        "seed": 210
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-23, standing in for a photograph; it shows the red lamp lit (seed 210).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t11.png",
+      "sha256": "0a435308de0b720dcec317513b042a08dd52dc6eeff9e3bd0995b33572a02c4a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-210",
+        "unit": "U-12",
+        "symptoms": [
+          "red_lamp"
+        ],
+        "seed": 211
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-210 bench air compressor, unit U-12, standing in for a photograph; it shows the red lamp lit (seed 211).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-t12.png",
+      "sha256": "230de748c51e10fd807b2b8c322548a5246a6fb9b2881e4fd6ce8b0cc1f11bbe",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-22",
+        "symptoms": [
+          "amber_lamp"
+        ],
+        "seed": 212
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-22, standing in for a photograph; it shows the amber lamp lit (seed 212).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v01.png",
+      "sha256": "96a7775e12251f5ec09009f76b44da844119b8e45643158698540da7273da200",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-210",
+        "unit": "U-11",
+        "symptoms": [
+          "gauge_high"
+        ],
+        "seed": 101
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-210 bench air compressor, unit U-11, standing in for a photograph; it shows the pressure gauge needle in the red band (seed 101).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v02.png",
+      "sha256": "38989297c2def743496c4c768b48a4e22428412be00b1514c5804676bb7e9ef7",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-21",
+        "symptoms": [
+          "gauge_low"
+        ],
+        "seed": 102
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-21, standing in for a photograph; it shows the pressure gauge needle below the green band (seed 102).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v03.png",
+      "sha256": "423984fc47bc93ec5ef9c6ed03b0b8fe9e0b0b11d5b9e3b72062e668d60201d5",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-210",
+        "unit": "U-12",
+        "symptoms": [
+          "amber_lamp"
+        ],
+        "seed": 103
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-210 bench air compressor, unit U-12, standing in for a photograph; it shows the amber lamp lit (seed 103).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v04.png",
+      "sha256": "429f53145bec2125f4c745e48025898ac62b50c44e5a422055f0dae045c088db",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-22",
+        "symptoms": [
+          "amber_lamp"
+        ],
+        "seed": 104
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-22, standing in for a photograph; it shows the amber lamp lit (seed 104).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v05.png",
+      "sha256": "afc95e0ae236968b85ceb6a5c8514d648c1abfdf66dd201f87bde9a533f49a28",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-21",
+        "symptoms": [
+          "gauge_low",
+          "red_lamp"
+        ],
+        "seed": 105
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-21, standing in for a photograph; it shows the red lamp lit and the pressure gauge needle below the green band (seed 105).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v06.png",
+      "sha256": "7a2e7ae72eca000e87838b7251867016a9e422f7588ef984e52ccb6767b819cb",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-210",
+        "unit": "U-11",
+        "symptoms": [
+          "glass_cracked"
+        ],
+        "seed": 106
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-210 bench air compressor, unit U-11, standing in for a photograph; it shows a cracked pressure gauge glass (seed 106).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v07.png",
+      "sha256": "50a6859c0168b61d1265bc4314589f0e0b7c52b7ba4daa77b30d7f18582baa4d",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-23",
+        "symptoms": [
+          "oil_low"
+        ],
+        "seed": 107
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-23, standing in for a photograph; it shows the oil below the MIN mark in the sight glass (seed 107).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v08.png",
+      "sha256": "b4bb1f5bd07c9f9d8c5bb30f58d39c74d019f166edb774c15eba8ab71a63f4c1",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-210",
+        "unit": "U-12",
+        "symptoms": [
+          "red_lamp"
+        ],
+        "seed": 108
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-210 bench air compressor, unit U-12, standing in for a photograph; it shows the red lamp lit (seed 108).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v09.png",
+      "sha256": "09e96bbe1eb6770c47cd4f2f0a2b0f0e01b976ae7ba3656d7ca64e124cde724f",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-22",
+        "symptoms": [
+          "red_lamp"
+        ],
+        "seed": 109
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-22, standing in for a photograph; it shows the red lamp lit (seed 109).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v10.png",
+      "sha256": "f7594794610032b9d3e6610336f414b12443e18ef55ab84e6529362a33d5d778",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-210",
+        "unit": "U-11",
+        "symptoms": [
+          "amber_lamp"
+        ],
+        "seed": 110
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-210 bench air compressor, unit U-11, standing in for a photograph; it shows the amber lamp lit (seed 110).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v11.png",
+      "sha256": "8432eac4808b7c5c99ab388a6a445f155184323ef51c98d34e387fb9a00bfd0a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-22",
+        "symptoms": [
+          "gauge_high"
+        ],
+        "seed": 111
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-22, standing in for a photograph; it shows the pressure gauge needle in the red band (seed 111).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/panel-v12.png",
+      "sha256": "5970789d39e590d20d197c1e562d74ffd9d69a2d80e95392a98809f3cf06b6dc",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_panel",
+      "parameters": {
+        "model": "KV-310",
+        "unit": "U-23",
+        "symptoms": [
+          "glass_cracked"
+        ],
+        "seed": 112
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented drawing of the control panel of a KV-310 bench air compressor, unit U-23, standing in for a photograph; it shows a cracked pressure gauge glass (seed 112).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
