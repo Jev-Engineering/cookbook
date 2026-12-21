@@ -786,7 +786,8 @@ def plot_confusion_matrix(
     A table's own figure (when ``ax`` is not given) is sized from its cell counts and then
     grown as needed to fit the text and keep the matrix readable. A rectangular figure grows
     for its tick labels, axis labels and title. A square figure grows for its whole row and
-    column labels (and the axis labels), and its axes stay square. A square figure's title
+    column labels (and the axis labels), and its axes stay square. Whole tick labels get
+    extra space if they would take over half the width or height. A square figure's title
     that would run past the figure edge is wrapped at word boundaries above the matrix, and
     the figure grows taller by the extra lines, so the matrix is never shrunk and the title
     is never truncated; a single word too long for the figure widens it instead (#683,
@@ -1053,7 +1054,8 @@ def _grow_to_fit_text(
     engine directly avoids a full draw, including a draw of every annotation, when the
     initial figure already fits. The annotations' layout flags are restored before returning.
     """
-    labels = [*ax.get_xticklabels(), *ax.get_yticklabels(), ax.xaxis.label, ax.yaxis.label]
+    rows, cols = ax.get_yticklabels(), ax.get_xticklabels()
+    labels = [*cols, *rows, ax.xaxis.label, ax.yaxis.label]
     if heading is not None:
         labels.append(heading)
     annotations = [(text, text.get_in_layout()) for text in ax.texts]
@@ -1063,6 +1065,30 @@ def _grow_to_fit_text(
     FigureCanvasAgg(fig)
     layout = fig.get_layout_engine()
     try:
+        # A whole tick label can fit by squeezing the matrix until the counts
+        # overlap. Reserve at least half of each side for the square and its
+        # other decorations, including when the columns are rotated.
+        if len(rows) == len(cols):
+            renderer = fig.canvas.get_renderer()
+            width = max(
+                (
+                    t.get_window_extent(renderer).width
+                    for t in rows
+                    if len(t.get_text()) > _TICK_WIDTH
+                ),
+                default=0,
+            )
+            height = max(
+                (
+                    t.get_window_extent(renderer).height
+                    for t in cols
+                    if len(t.get_text()) > _TICK_WIDTH
+                ),
+                default=0,
+            )
+            if 2 * width > fig.bbox.width or 2 * height > fig.bbox.height:
+                w, h = fig.get_size_inches()
+                fig.set_size_inches(max(w, 2 * width / fig.dpi), max(h, 2 * height / fig.dpi))
         for _ in range(rounds):
             with warnings.catch_warnings():
                 # An intermediate size can be too small for constrained layout; grow again.

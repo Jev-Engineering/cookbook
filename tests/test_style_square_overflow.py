@@ -256,20 +256,35 @@ def test_a_square_title_too_tall_for_the_canvas_grows_the_figure_taller(title):
     assert fig.get_size_inches()[1] > INITIAL_SIDE
 
 
-def test_extra_title_lines_preserve_space_for_whole_column_labels():
+@pytest.mark.parametrize("length", [43, 45, 46])
+@pytest.mark.parametrize("line_count", [2, 18])
+def test_extra_title_lines_preserve_space_for_whole_column_labels(length, line_count):
     def draw(title):
         return style.plot_confusion_matrix(
             [[11, 22], [33, 44]],
             row_labels=SHORT_LABELS,
-            col_labels=["x" * 46 + suffix for suffix in ("1", "2")],
+            col_labels=["x" * length + suffix for suffix in ("1", "2")],
             title=title,
         )
 
-    reference = _matrix_px(draw("line"))
-    title = "line\nline"
+    _, reference = _assert_title_not_clipped(draw("line"), "line")
+    title = "\n".join(["line"] * line_count)
     lines, matrix = _assert_title_not_clipped(draw(title), title)
     assert lines == title.split("\n")
     assert matrix.width >= reference.width - 0.5
+
+
+@pytest.mark.parametrize("axis", ["rows", "columns", "both"])
+def test_whole_ticks_leave_space_for_counts_even_when_the_ticks_alone_fit(axis):
+    labels = ["x" * 52 + suffix for suffix in ("1", "2", "3")]
+    short = ["a", "b", "c"]
+    fig = style.plot_confusion_matrix(
+        np.full((3, 3), 1234),
+        row_labels=short if axis == "columns" else labels,
+        col_labels=short if axis == "rows" else labels,
+        title="line\nline",
+    )
+    _assert_title_not_clipped(fig, "line\nline")
 
 
 def test_an_overwide_first_word_cannot_shrink_the_multiline_reference():

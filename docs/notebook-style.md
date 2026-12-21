@@ -246,7 +246,9 @@ came with them:
   table's own figure starts from its cell counts and grows as needed to fit the text and
   keep the matrix readable. A rectangular figure grows for its
   tick labels, axis labels and title. A square figure grows for its whole row and column
-  labels (and axis labels), and its matrix axes stay square. A square figure's title that
+  labels (and axis labels), and its matrix axes stay square. Whole tick labels that
+  would take more than half the width or height get extra space so the cell counts
+  remain readable. A square figure's title that
   would run past the figure edge is wrapped at word boundaries above the matrix: the figure
   grows taller by the extra lines, so the matrix is never shrunk and the title is never
   truncated, and a single word too long for the figure widens it instead
