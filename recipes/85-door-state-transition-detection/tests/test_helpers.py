@@ -306,7 +306,7 @@ def test_review_all_keeps_the_demo_separate_and_finishes_the_audit(validation, m
         reason = "confidence below the threshold"
     else:
         assert len(scope["named"]) == (0 if validation == "uncertain" else 12)
-        assert scope["threshold"] is helpers.REVIEW_ALL
+        assert scope["threshold"] is scope["helpers"].REVIEW_ALL
         assert scope["val_metrics"].n_answered == 0
         assert "frozen threshold=none" in output
         assert "Validation accepted accuracy=1 is forced" not in output
