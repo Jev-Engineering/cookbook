@@ -40,6 +40,7 @@ GOLD_TO_CHOICE = {
     INDETERMINATE: "uncertain",
 }
 REVIEW = "review"
+REVIEW_ALL = object()  # No cutoff qualified on validation, even for confidence 1.
 MAX_FRAMES = 3
 MAX_GAP_SECONDS = 2.0
 # Where a fixed camera sees the doorway: a one-time calibration for the pixel baseline.
@@ -119,9 +120,14 @@ class Outcome:
     interval: tuple | None
 
 
+def rate_text(value, denominator):
+    """Display a conditional accuracy or risk only when its denominator is positive."""
+    return f"{value:.4f}" if denominator else "undefined (denominator 0)"
+
+
 def route(fields, answer, threshold):
     """No answer can bypass time validation or turn a deferral into an accepted event."""
-    if (
+    if threshold is not REVIEW_ALL and (
         isinstance(threshold, bool)
         or not isinstance(threshold, (int, float))
         or not math.isfinite(threshold)
@@ -140,9 +146,11 @@ def route(fields, answer, threshold):
         or not isinstance(confidence, (int, float))
         or not math.isfinite(confidence)
         or not 0 <= confidence <= 1
-        or confidence < threshold
+        or (threshold is not REVIEW_ALL and confidence < threshold)
     ):
         return Outcome(REVIEW, False, "confidence below the threshold", None)
+    if threshold is REVIEW_ALL:
+        return Outcome(REVIEW, False, "no validated threshold", None)
     sampled = sample_frames(fields)
     window = window_timestamps(sampled, 0, len(sampled) - 1)
     interval = (window["start_seconds"], window["end_seconds"])

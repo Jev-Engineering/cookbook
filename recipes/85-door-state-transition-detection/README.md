@@ -120,6 +120,11 @@ to review. Reviews retain source paths and timestamps, selected evidence, the ty
 and actual reason. Accepted observations exist only in an in-memory `ActionLog`, with
 `executed=False`.
 
+If validation has no eligible answers or no cutoff reaches 100% accepted validation
+[accuracy](../../docs/glossary.md#accuracy), Python sends all door observations to review.
+Coverage is then zero, and accepted accuracy and risk are undefined. The demo stays out of the
+test log and review queue. Raw predictions and the pixel baseline are still scored.
+
 [Gold labels](../../docs/glossary.md#gold-label) use `{"transition": "opened"}` objects. This classification task makes no event-time
 estimate, so gold omits `seconds`. Gold names are resolved transitions, as the shared label
 format requires: a door that cannot be told from the frames has gold `indeterminate`, and the
@@ -127,8 +132,10 @@ correct answer for it is the option `uncertain`. All-sequence classification/rev
 retain those examples; the shared transition metric counts `uncertain` as a review outcome, so
 it reports the subset without them and prints the excluded `indeterminate` denominator. Both the Choice rule and pixel baseline remain beside
 held-out metrics. Sampling, chronological order, uncertain policy and denominators accompany
-the figures. The validation accepted [accuracy](../../docs/glossary.md#accuracy) at its perfect target is forced by that selection
-objective; the stored, confidently wrong shadow answer (t10) shows that held-out risk can be nonzero.
+the figures.
+In this replay the cutoff meets the target by construction, so accepted validation
+accuracy is perfect. The stored, confidently wrong shadow
+answer (t10) shows why held-out risk can still be nonzero.
 
 No exact transition instant, unobserved cycle, real-camera reliability, latency, cost or model
 quality is measured.

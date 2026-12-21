@@ -38,6 +38,7 @@ OPTIONS = (*PHASES, UNCERTAIN)
 UNCHANGED = "unchanged"
 # The routing outcome for anything Python will not record unattended (docs/glossary.md#review).
 REVIEW = "review"
+REVIEW_ALL = object()  # No cutoff qualified on validation, even for confidence 1.
 RECORD = "record_phase_observation"
 MAX_FRAMES = 3
 MAX_GAP_SECONDS = 2.0
@@ -254,9 +255,14 @@ class Outcome:
         return RECORD if self.accepted else REVIEW
 
 
+def rate_text(value, denominator):
+    """Display a conditional accuracy or risk only when its denominator is positive."""
+    return f"{value:.4f}" if denominator else "undefined (denominator 0)"
+
+
 def route(fields, answers, threshold):
     """No answer can bypass time validation, the phase graph or the confidence gate."""
-    if (
+    if threshold is not REVIEW_ALL and (
         isinstance(threshold, bool)
         or not isinstance(threshold, (int, float))
         or not math.isfinite(threshold)
@@ -276,10 +282,12 @@ def route(fields, answers, threshold):
     confidence = lowest_confidence(answers, count)
     if confidence is None:
         return Outcome(prediction, False, "missing or invalid confidence", None)
-    if confidence < threshold:
+    if threshold is not REVIEW_ALL and confidence < threshold:
         return Outcome(prediction, False, "confidence below the threshold", None)
     if not in_phase_graph(prediction):
         return Outcome(prediction, False, "transition outside the phase graph", None)
+    if threshold is REVIEW_ALL:
+        return Outcome(prediction, False, "no validated threshold", None)
     sampled = sample_frames(fields)
     window = window_timestamps(sampled, 0, len(sampled) - 1)
     return Outcome(prediction, True, reason, (window["start_seconds"], window["end_seconds"]))
