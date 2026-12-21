@@ -1,0 +1,768 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/board-d01.png",
+      "sha256": "4af81fb2c6eb2fd5b513c7617fddc0c8c6152667e39436dc771d80403b79d1a0",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 301,
+        "target": [
+          340,
+          380,
+          380,
+          100
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 301).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t01.png",
+      "sha256": "b1a1754889da2bda09aba80ec3fc035e01abf637acb9394bbbad9685c68bfe8d",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 201,
+        "target": [
+          560,
+          420,
+          320,
+          90
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 201).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t02.png",
+      "sha256": "058c11c2b21ab37934cfd7692ee7971bad97d2db9b51ee27081e8598742ad11d",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 202,
+        "target": [
+          260,
+          330,
+          380,
+          90
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 202).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t03.png",
+      "sha256": "97c288558a702b8a576f292b7b6504fd8ebd5d9d866289bf9a43196dd15276cd",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 203,
+        "target": [
+          640,
+          150,
+          100,
+          420
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 203).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t04.png",
+      "sha256": "e202531e7d36728178f767505ec2dcfabb7dd6e432f94aa4e25ce50b3baebabc",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 204,
+        "target": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs without a green plank with a dark outline (seed 204).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t05.png",
+      "sha256": "3d94edd7589635382e6fd31b4d18c832e634a243fb72dac62df6a24b407d805d",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 205,
+        "target": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs without a green plank with a dark outline (seed 205).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t06.png",
+      "sha256": "81aef751ef8155679344f22f1ed987ca870d1aca005284d33be195c34db1e268",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 206,
+        "target": [
+          420,
+          420,
+          340,
+          90
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 206).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t07.png",
+      "sha256": "de069e48c542200a45e2b0f4ca623c4ed97140f134616510967576f6d3ce3d7d",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 207,
+        "target": [
+          300,
+          260,
+          360,
+          90
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 207).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t08.png",
+      "sha256": "6998fa45045011cf61ed87e1b995ce7ece4a39843c54e8413c07a6e91dd53c71",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 208,
+        "target": [
+          500,
+          500,
+          360,
+          90
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 208).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t09.png",
+      "sha256": "2abcd2f337f83072559151af85178b9cd0ed6830d9db30869346feb0302de480",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 209,
+        "target": [
+          300,
+          300,
+          500,
+          100
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 209).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t10.png",
+      "sha256": "77d55ab888331075524acd3f602af616a5d67baadd3201b8e86d2b8da7968369",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 210,
+        "target": [
+          360,
+          360,
+          420,
+          140
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 210).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t11.png",
+      "sha256": "f2b7103173e95a434cbcb04fbc41c56bea8cce69a142f15ab611a2c822eec7e0",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 211,
+        "target": [
+          240,
+          560,
+          380,
+          90
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 211).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t12.png",
+      "sha256": "20a4268e74a4f38c5bf38ef26230f4f256dfabad68d6323b50df3f1c1b517409",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 212,
+        "target": [
+          700,
+          240,
+          300,
+          90
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 212).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t13.png",
+      "sha256": "5cc618531ac45142f8c1f631ab6c45809e74787f1fe72ace72f81d84ca7bc5af",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 213,
+        "target": [
+          420,
+          280,
+          260,
+          220
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 213).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t14.png",
+      "sha256": "8ca9b7625c2f0c6e81fa6f2e53b7fcc5f23cd49b12309bde75fb1b306e0189c7",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 214,
+        "target": [
+          560,
+          380,
+          260,
+          220
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 214).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t15.png",
+      "sha256": "a54f2f61191f4f3141284996c88d2c9a891534571ab8646e91a0cbd55f235fef",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 215,
+        "target": [
+          320,
+          420,
+          440,
+          150
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 215).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-t16.png",
+      "sha256": "57d4732abd8554d0642874cad5121f68144670d650e6542118f708ac82e784cd",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 216,
+        "target": [
+          520,
+          160,
+          200,
+          420
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 216).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v01.png",
+      "sha256": "8a55aa6b5a8fc117b7167b4fd77ae58f2f62c43c1bb24ef2bfc2d700cb63abd5",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 101,
+        "target": [
+          420,
+          300,
+          340,
+          90
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 101).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v02.png",
+      "sha256": "e2fe7748d4c90b2267499f46318631203726f958e8425241e5b8742b99535d2f",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 102,
+        "target": [
+          300,
+          520,
+          360,
+          90
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 102).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v03.png",
+      "sha256": "50e2ab560b6d5bb262ce26f40245302dcc2e16a1177880d3c4c9f47c02524b67",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 103,
+        "target": [
+          380,
+          200,
+          400,
+          100
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 103).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v04.png",
+      "sha256": "84a5ff85be3583aebc8bf6a90e5c69cc9bc874f2ede01b3c0a0543263bdccb8a",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 104,
+        "target": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs without a green plank with a dark outline (seed 104).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v05.png",
+      "sha256": "e8322504ff83508230aea8a27bba3429d1b9d80929dafe75a19013290d03adfb",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 105,
+        "target": null
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs without a green plank with a dark outline (seed 105).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v06.png",
+      "sha256": "cb3dbc5c34d3488a1d3d0b7e3f7bd776abde30eb63c533fff61b1dd09ac187a5",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 106,
+        "target": [
+          520,
+          360,
+          240,
+          210
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 106).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v07.png",
+      "sha256": "e6c1fdb6796dd8031a45d307bb993484994226d4014b9be42d03c1a88394ea4c",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 107,
+        "target": [
+          200,
+          260,
+          340,
+          90
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 107).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v08.png",
+      "sha256": "cf719499dd01d4c7cf7f1cb378b41d93a84405919235659511a235fa2c9fe68e",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 108,
+        "target": [
+          760,
+          180,
+          100,
+          380
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 108).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v09.png",
+      "sha256": "e4a8414838a9da383460c2c76471506198b2703effcd1eafd564708e1d6391da",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 109,
+        "target": [
+          480,
+          340,
+          220,
+          200
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 109).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v10.png",
+      "sha256": "4724d4da73b86bd610c843123c714edc72fc92af8675e9d1d2c42bce102ae248",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 110,
+        "target": [
+          300,
+          150,
+          100,
+          380
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 110).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v11.png",
+      "sha256": "1044b4e06f3d7cd9aa5f607e1ce80ec0ef1684b4cb0e2c63aa8925d380df1d17",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 111,
+        "target": [
+          600,
+          300,
+          260,
+          220
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 111).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/board-v12.png",
+      "sha256": "3e184e118a514e1ad13c091ac86860d5cd85f6cae6a7b516a37bb09784dd9ce3",
+      "format": "PNG",
+      "width": 1200,
+      "height": 880,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_board",
+      "parameters": {
+        "seed": 112,
+        "target": [
+          300,
+          300,
+          440,
+          150
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented board of blue planks and green discs with a green plank with a dark outline (seed 112).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
