@@ -24,6 +24,7 @@ URGENT_LEVEL = 2.0
 DEFAULT_LIMITS = {"calls": 12, "inspections": 4, "recoveries": 3}
 REVIEW = "review"
 LOW_CONFIDENCE = "confidence below the threshold"
+NO_GATE = object()  # Distinct from every numeric cutoff, including certainty.
 FIXED_GOAL = "balanced"
 LEAVE = "leave_for_operator"
 
@@ -439,9 +440,14 @@ def validate_threshold(threshold, what="threshold"):
         raise ValueError(f"{what} must be between 0 and 1")
 
 
+def _validate_choice_gate(threshold):
+    if threshold is not NO_GATE:
+        validate_threshold(threshold)
+
+
 def resolve_choice(answer, candidates, threshold):
     """No proposal becomes a template without catalog, distribution and confidence checks."""
-    validate_threshold(threshold)
+    _validate_choice_gate(threshold)
     if not isinstance(answer, ChoiceAnswer):
         return REVIEW, "malformed answer"
     if set(answer.probabilities) != {*candidates, REVIEW} or answer.choice not in {
@@ -451,6 +457,8 @@ def resolve_choice(answer, candidates, threshold):
         return REVIEW, "answer outside permitted catalog"
     if answer.choice == REVIEW:
         return REVIEW, "explicit deferral"
+    if threshold is NO_GATE:
+        return REVIEW, "no validated confidence gate"
     if answer.confidence < threshold:
         return REVIEW, LOW_CONFIDENCE
     return answer.choice, "accepted"
@@ -475,7 +483,7 @@ def queue_snapshot_reviews(queue, split, rows, answers, threshold):
     that is already queued is refused before anything is written. Returns the resolver's choice
     and reason for every row, in order, and the Routed record of what was queued.
     """
-    validate_threshold(threshold)
+    _validate_choice_gate(threshold)
     rows = list(rows)
     unknown = [row.id for row in rows if row.fields["kind"] not in ("plan", "recovery")]
     if unknown:
@@ -560,7 +568,7 @@ def run_episode(seed, backend, threshold, noul_thresholds, *, limits=None, rule=
     public live request cap propagates and aborts the whole study instead. The fixed-schedule
     baseline makes no calls and inspects only after a window with a stall.
     """
-    validate_threshold(threshold)
+    _validate_choice_gate(threshold)
     configured = DEFAULT_LIMITS if limits is None else limits
     if set(configured) != set(DEFAULT_LIMITS):
         raise ValueError("limits must name calls, inspections and recoveries")

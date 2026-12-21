@@ -1182,3 +1182,56 @@ def test_only_recorded_replay_reports_capture_dates(mode, capsys):
     else:
         assert "Captured:" not in text
         assert "Live answers were not recorded" in text
+
+
+def test_unattainable_accuracy_defers_even_certain_choices(monkeypatch, capsys):
+    """Simulate a live backend that always picks the first legal option with certainty."""
+    import jev_cookbook
+    from jev_cookbook import style
+
+    def always_first(state, questions, rng):
+        answers = helpers.script(state, questions, rng)
+        name = "goal" if "goal" in questions else "recovery"
+        answers[name] = {k: float(k == state["permitted"][0]) for k in questions[name].criteria}
+        return answers
+
+    double = ScriptedBackend(always_first, helpers.SEED)
+    double.mode, double.model = "live", "offline-double"
+    monkeypatch.setattr(jev_cookbook, "get_backend", lambda **kwargs: double)
+    monkeypatch.setattr(style, "apply_style", lambda: None)
+    monkeypatch.setattr(style, "run_header", lambda *args, **kwargs: None)
+    monkeypatch.setattr(style, "show_answer", lambda answer: None)
+    monkeypatch.chdir(RECIPE)
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text(encoding="utf-8"))
+    cells = {c["id"]: "".join(c["source"]) for c in notebook["cells"]}
+    ns = {}
+    for name in ("setup", "state", "questions", "answer", "python-rule", "evaluation", "measured"):
+        exec(cells[name], ns)
+    text = capsys.readouterr().out
+    assert set(ns["val_confidence"]) == {1.0}
+    assert ns["threshold"] is ns["helpers"].NO_GATE
+    assert (
+        "no confidence gate reaches" in text and "validation raw-only view at the gate" not in text
+    )
+    assert "test pooled choices answered 0 of 12, coverage=0.0000" in text
+    assert "accuracy and risk are undefined" in text
+    assert "Live answers were not recorded" in text
+    assert len(ns["snapshot_reviews"]) == len(ns["validation"]) + len(ns["test"])
+    assert {e["reason"] for e in ns["queued_entries"]} == {"no validated confidence gate"}
+    run = ns["demo_run"]
+    assert {w["goal"] for w in run["windows"]} == {helpers.FIXED_GOAL}
+    assert run["reviews"] and all(
+        r["reason"] == "no validated confidence gate" for r in run["reviews"]
+    )
+    repairs = [r for w in run["windows"] for r in w["repairs"] if "action" in r]
+    assert repairs and all(r["action"] == helpers.LEAVE for r in repairs)
+    assert run["budgets"]["recoveries"]["used"] == 0
+    with pytest.raises(ValueError, match="between 0 and 1"):
+        helpers.triage({}, {"belt": helpers.NO_GATE, "power": 0.5})
+
+    def broken_selector(*args, **kwargs):
+        raise ValueError("bad confidence input")
+
+    ns["select_confidence_threshold"] = broken_selector
+    with pytest.raises(ValueError, match="bad confidence input"):
+        exec(cells["python-rule"], ns)
