@@ -1929,15 +1929,23 @@ def test_stored_answers_are_not_all_right():
 
 
 def test_the_notebook_selects_both_thresholds_by_target_accuracy_not_min_coverage():
-    # The value a test re-derives pins an objective only if no other objective reaches the same
-    # value on this pool, so the committed cell source is what pins it: both real
-    # select_confidence_threshold calls in the python-rule cell use target_accuracy=1.0.
+    # Two objectives can select the same cutoff. Read the actual calls so that
+    # an unchanged comment or print statement cannot hide a keyword swap.
     notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
     cell = next(c for c in notebook["cells"] if c.get("id") == "python-rule")
-    source = "".join(cell["source"])
-    assert source.count("select_confidence_threshold(") == 2
-    assert source.count("target_accuracy=1.0") == 2
-    assert "min_coverage" not in source
+    assert cell["cell_type"] == "code"
+    calls = [
+        node
+        for node in ast.walk(ast.parse("".join(cell["source"])))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "select_confidence_threshold"
+    ]
+    assert len(calls) == 2
+    assert len(calls[0].keywords) == 1
+    assert ast.unparse(calls[0].keywords[0]) == "target_accuracy=1.0"
+    assert len(calls[1].keywords) == 1
+    assert ast.unparse(calls[1].keywords[0]) == "target_accuracy=1.0"
 '''
 
 IMAGE_BUILD_FIXTURES_TEST = r'''"""build_fixtures.py follows the recipes/_template/build_fixtures.py pattern, with images: inputs
