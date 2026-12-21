@@ -14,9 +14,10 @@ next to nothing but the incident's own words in ``helpers.INCIDENTS``.
 The responses are synthetic and deliberately imperfect. An arm whose request does not hold the
 incident entry gets an unsure answer that cannot know the tag, cause or impact; an arm whose
 request holds it gets a confident answer, except where ``OVERRIDES`` authors a confident slip, an
-unsure answer or a misplaced rectangle. The overrides are spread over the three arms on purpose,
-so no arm is favoured by construction. The replay keys come from the same request builders the
-notebook uses, and cover the panel's bytes. See docs/fixtures.md and docs/vision.md.
+unsure answer or a misplaced rectangle. The three arms differ in both the number and the kinds of overrides.
+The resulting scores illustrate the pipeline and cannot rank the arms. The replay keys come from
+the same request builders the notebook uses and cover the panel's bytes. See docs/fixtures.md
+and docs/vision.md.
 
 Images are saved under the byte policy of docs/synthetic-images.md. Their bytes are part of the
 replay key of each request that carries them, so if a regenerated picture differs from the file
@@ -113,8 +114,8 @@ ROWS = [
     ("d01", "demo", "pump-cable", 301, 15_000, 5, 3, True, True),
 ]
 
-# Authored departures from "confident when the entry was sent", by (row, arm). Spread over the
-# three arms so that none is favoured by construction.
+# Authored departures from "confident when the entry was sent", by (row, arm).
+# The README gives the breakdown of these unequal counts by arm and split.
 OVERRIDES = {
     ("v01", "full"): "slip_severity",
     ("v02", "retrieved"): "unsure",
