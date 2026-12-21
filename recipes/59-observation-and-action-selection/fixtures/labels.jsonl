@@ -1,0 +1,35 @@
+{"id": "v01", "label": "look"}
+{"id": "v02", "label": "listen"}
+{"id": "v03", "label": "look"}
+{"id": "v04", "label": "listen"}
+{"id": "v05", "label": "look"}
+{"id": "v06", "label": "left"}
+{"id": "v07", "label": "right"}
+{"id": "v08", "label": "left"}
+{"id": "v09", "label": "right"}
+{"id": "v10", "label": "right"}
+{"id": "v11", "label": "review"}
+{"id": "v12", "label": "review"}
+{"id": "t01", "label": "look"}
+{"id": "t02", "label": "listen"}
+{"id": "t03", "label": "right"}
+{"id": "t04", "label": "left"}
+{"id": "t05", "label": "review"}
+{"id": "t06", "label": "review"}
+{"id": "vg101", "label": "won"}
+{"id": "vg102", "label": "won"}
+{"id": "vg103", "label": "won"}
+{"id": "vg104", "label": "won"}
+{"id": "vg999", "label": "won"}
+{"id": "tg201", "label": "won"}
+{"id": "tg202", "label": "won"}
+{"id": "tg203", "label": "won"}
+{"id": "tg204", "label": "won"}
+{"id": "tg205", "label": "won"}
+{"id": "tg206", "label": "won"}
+{"id": "s-ambiguous", "label": "confidence below the threshold"}
+{"id": "s-explicit-review", "label": "explicit deferral"}
+{"id": "s-illegal", "label": "answer outside permitted catalog"}
+{"id": "s-adversarial", "label": "answer outside permitted catalog"}
+{"id": "s-failure", "label": "backend failure: RuntimeError"}
+{"id": "s-budget", "label": "calls budget exhausted"}
