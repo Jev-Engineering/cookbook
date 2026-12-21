@@ -2247,7 +2247,8 @@ def _validate_png_bytes(data: bytes) -> None:
 # its ``info`` only then). Bytes enter only after those checks pass. Bounded,
 # oldest first out, so a long run cannot grow it without limit.
 _DEFLATED: dict[tuple[Any, ...], bytes] = {}
-_DEFLATED_MAX = 64
+_DEFLATED_MAX = 128
+_DEFLATED_MAX_BYTES = 64 * 1024**2
 # Threads may encode at once, and two misses on a full cache can choose the same oldest entry, so
 # the second deletion would raise KeyError. This lock makes each short dictionary operation
 # atomic. It is held only for lookup and for the check, evict and publish step, and never while
@@ -2275,12 +2276,15 @@ def _recall(key: tuple[Any, ...]) -> bytes | None:
 
 
 def _remember(key: tuple[Any, ...], data: bytes) -> None:
-    """Publish validated ``data`` first-in first-out, evicting at most one oldest entry."""
+    """Publish validated ``data``, evicting the oldest entries until both limits hold."""
     with _DEFLATED_LOCK:
         if key in _DEFLATED:  # a concurrent miss published the same bytes first
             return
-        if len(_DEFLATED) >= _DEFLATED_MAX:
-            del _DEFLATED[next(iter(_DEFLATED))]
+        # Count only on admission. At most 128 lengths, with no separate counter to synchronize.
+        # Each validated PNG is at most 1 MiB, so a single entry always fits.
+        total = sum(map(len, _DEFLATED.values())) + len(data)
+        while len(_DEFLATED) >= _DEFLATED_MAX or total > _DEFLATED_MAX_BYTES:
+            total -= len(_DEFLATED.pop(next(iter(_DEFLATED))))
         _DEFLATED[key] = data
 
 

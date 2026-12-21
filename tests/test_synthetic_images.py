@@ -964,6 +964,29 @@ def empty_deflate_cache(monkeypatch):
     return cache
 
 
+def test_png_cache_evicts_only_as_many_oldest_entries_as_the_payload_requires(empty_deflate_cache):
+    # Charge each key for its bytes, even when these synthetic entries share the same object.
+    mib = 1024**2
+    assert si.MAX_ASSET_BYTES == mib
+    assert si._DEFLATED_MAX == 128
+    assert si._DEFLATED_MAX_BYTES == 64 * mib
+    full = bytes(mib)
+    for index, size in enumerate((mib // 4, mib // 4, mib // 2)):
+        si._remember(("part", index), bytes(size))
+    keys = [("full", i) for i in range(64)]
+    for key in keys[:-1]:
+        si._remember(key, full)
+    cache = empty_deflate_cache
+    assert len(cache) == 66 and sum(map(len, cache.values())) == 64 * mib
+    assert si._recall(("part", 0)) is not None  # a hit keeps its FIFO position
+    si._remember(keys[0], full)  # a duplicate at the limit must not evict or reorder
+    assert len(cache) == 66
+    si._remember(keys[-1], full)  # all three small entries must go
+    assert list(cache) == keys
+    si._remember(("extra",), b"x")  # one byte over, one entry out
+    assert list(cache) == [*keys[1:], ("extra",)]
+
+
 def _tagged_and_clean_pair():
     clean = Image.new("RGB", (300, 300), (9, 8, 7))
     tagged = clean.copy()
@@ -1246,6 +1269,8 @@ def _guarded(name):
 
 for _name in (
     "get",
+    "pop",
+    "values",
     "__contains__",
     "__getitem__",
     "__setitem__",
@@ -1336,6 +1361,21 @@ def test_simultaneous_misses_of_one_image_at_capacity_evict_only_one_oldest(monk
     assert results == expected
     assert dict(dict.items(cache)) == {**dict.fromkeys(_OLD_KEYS[1:], b"old"), key: expected[0]}
     assert list(dict.keys(cache)) == [*_OLD_KEYS[1:], key]
+
+
+@pytest.mark.parametrize("same_image", [True, False])
+def test_simultaneous_misses_respect_the_png_payload_limit(monkeypatch, same_image):
+    images = [Image.new("RGB", (300, 300), (1, 2, n)) for n in (3, 3 if same_image else 4)]
+    # Space for exactly one of the new PNGs, regardless of publication order.
+    budget = max(len(si._save_png(image.copy())) for image in images)
+    monkeypatch.setattr(si, "_DEFLATED_MAX_BYTES", budget)
+    cache = _GuardedCache()
+    monkeypatch.setattr(si, "_DEFLATED", cache)
+    results, expected = _encode_simultaneously(monkeypatch, cache, images)
+    assert results == expected
+    by_key = {si._png_cache_key(im): data for im, data in zip(images, expected, strict=True)}
+    (key,) = cache
+    assert cache[key] == by_key[key]
 
 
 def test_the_guarded_cache_fails_a_length_check_made_without_the_lock():
