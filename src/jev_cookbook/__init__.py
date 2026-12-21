@@ -49,7 +49,7 @@ from .live import (
 from .questions import Box, Choice, Noul, Question, Score, question_from_dict
 from .recipe import load_helpers
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "Answer",
