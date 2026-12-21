@@ -1,0 +1,69 @@
+name: Windows release replay
+
+# The regular Notebooks workflow verifies Linux. This manual release check runs
+# the same committed examples on fresh Windows runners after main has passed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install the pinned offline environment
+        run: python -m pip install -e ".[ml]" -c .github/constraints-notebooks.txt
+      - name: Replay the release catalog and check the outputs
+        shell: python
+        env:
+          SHARD: ${{ matrix.shard }}
+          COUNT: ${{ strategy.job-total }}
+          PYTHONUTF8: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+          import sys
+          import tempfile
+
+          catalog = json.loads(Path("catalog/recipes.json").read_text(encoding="utf-8"))
+          slugs = [recipe["slug"] for recipe in catalog["recipes"]]
+          if len(set(slugs)) != 100:
+              raise SystemExit("The release requires 100 distinct catalog recipes.")
+          os.environ["PYTHONPATH"] = str(Path("tools/netguard").resolve())
+          shard, count = int(os.environ["SHARD"]), int(os.environ["COUNT"])
+          assigned = slugs[shard::count]
+          failed = []
+          for slug in assigned:
+              print(f"Checking {slug}", flush=True)
+              source = Path("recipes") / slug
+              with tempfile.TemporaryDirectory() as tmp:
+                  copy = Path(tmp) / "recipes" / slug
+                  shutil.copytree(source, copy)
+                  try:
+                      subprocess.run([sys.executable, "tools/execute_notebook.py", copy], check=True)
+                      subprocess.run([
+                          sys.executable, "tools/check_notebook_fresh.py",
+                          source / "notebook.ipynb", copy / "notebook.ipynb",
+                      ], check=True)
+                  except subprocess.CalledProcessError:
+                      failed.append(slug)
+          print(f"Matched {len(assigned) - len(failed)} of {len(assigned)} notebooks")
+          if failed:
+              raise SystemExit(f"Failed to replay {failed}")
