@@ -1,0 +1,707 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/cw-301.png",
+      "sha256": "1a8afff75e0f5ada1efed56d1b39ea874281f66701bd53bd5a96e62ef5a1df17",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-301",
+        "kind": "gate valve",
+        "tag": "V-204",
+        "situation": "normal",
+        "slot": 1,
+        "other_slot": 3,
+        "seed": 301
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-301 with a gate valve tagged V-204 in the 'normal' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-302.png",
+      "sha256": "67c1107d1ea7c272bb2be98c1b75d1630db70e0e9e023243e11a8e6f749392ce",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-302",
+        "kind": "pressure gauge",
+        "tag": "PI-302",
+        "situation": "normal",
+        "slot": 2,
+        "other_slot": 4,
+        "seed": 302
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-302 with a pressure gauge tagged PI-302 in the 'normal' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-303.png",
+      "sha256": "56fc6fcbca26859385ba903608e77e4a3bbaf1c91ed676fd66314ce631c574a0",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-303",
+        "kind": "check valve",
+        "tag": "CV-117",
+        "situation": "normal",
+        "slot": 5,
+        "other_slot": 1,
+        "seed": 303
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-303 with a check valve tagged CV-117 in the 'normal' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-304.png",
+      "sha256": "ab1f27b965fa2cba33290ba1ce800074423fcc9f7693dd889bccd047311f0af8",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-304",
+        "kind": "flange",
+        "tag": "FL-08",
+        "situation": "normal",
+        "slot": 3,
+        "other_slot": 0,
+        "seed": 304
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-304 with a flange tagged FL-08 in the 'normal' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-305.png",
+      "sha256": "20826a0f606379e5804f908aa025f008128cfbc1c3a068e6217223cc56a4e1d5",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-305",
+        "kind": "gate valve",
+        "tag": "V-311",
+        "situation": "absent",
+        "slot": 0,
+        "other_slot": 2,
+        "seed": 305
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-305 with a gate valve tagged V-311 in the 'absent' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-306.png",
+      "sha256": "6577d8d9b4897aec7ad741611c734473364b9512fcdccccf188c989b12be595c",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-306",
+        "kind": "pressure gauge",
+        "tag": "PI-115",
+        "situation": "absent",
+        "slot": 0,
+        "other_slot": 6,
+        "seed": 306
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-306 with a pressure gauge tagged PI-115 in the 'absent' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-307.png",
+      "sha256": "04cbedbb957231e5d2de842ef7b23d5ec5c451f53f0959ca8c6dbb660af15599",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-307",
+        "kind": "gate valve",
+        "tag": "V-122",
+        "situation": "lookalike",
+        "slot": 2,
+        "other_slot": 3,
+        "seed": 307
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-307 with a gate valve tagged V-122 in the 'lookalike' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-308.png",
+      "sha256": "6e8793eab323f1e8f6dacbfee90d2f908228b0fca759871bc13dead7a01edd43",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-308",
+        "kind": "check valve",
+        "tag": "CV-140",
+        "situation": "lookalike",
+        "slot": 6,
+        "other_slot": 7,
+        "seed": 308
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-308 with a check valve tagged CV-140 in the 'lookalike' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-309.png",
+      "sha256": "a6427422f8ec2b250d4092fdb3446f083eb87f0d16f7a01d643c66da2eb396d0",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-309",
+        "kind": "gate valve",
+        "tag": "V-415",
+        "situation": "overlap",
+        "slot": 4,
+        "other_slot": 1,
+        "seed": 309
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-309 with a gate valve tagged V-415 in the 'overlap' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-310.png",
+      "sha256": "c3cfdbc3e3824e145847849ee859a2e1ab34a8f7f0e0e85840bff6ae9d35c826",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-310",
+        "kind": "pressure gauge",
+        "tag": "PI-208",
+        "situation": "overlap",
+        "slot": 6,
+        "other_slot": 2,
+        "seed": 310
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-310 with a pressure gauge tagged PI-208 in the 'overlap' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-311.png",
+      "sha256": "e319eec35487b96e143d77c3bbc56f1f7cb3eb1c850c15f16e484545c6c493c8",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-311",
+        "kind": "flange",
+        "tag": "FL-12",
+        "situation": "duplicate",
+        "slot": 1,
+        "other_slot": 4,
+        "seed": 311
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-311 with a flange tagged FL-12 in the 'duplicate' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-312.png",
+      "sha256": "3d45f4f99c02334dc1f6acce8403f9e86ac97e3102aa631ad935fd40f2e72be0",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-312",
+        "kind": "check valve",
+        "tag": "CV-131",
+        "situation": "normal",
+        "slot": 3,
+        "other_slot": 5,
+        "seed": 312
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-312 with a check valve tagged CV-131 in the 'normal' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-401.png",
+      "sha256": "2aafdc8630159eb6be1b92c331d17c645f9a623ceed94f617ab22d2da7b80111",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-401",
+        "kind": "gate valve",
+        "tag": "V-230",
+        "situation": "normal",
+        "slot": 2,
+        "other_slot": 0,
+        "seed": 401
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-401 with a gate valve tagged V-230 in the 'normal' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-402.png",
+      "sha256": "78c81d8341d1fa1248afbf052bec83b411b2ad52e9273ce4434803daf6c67093",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-402",
+        "kind": "pressure gauge",
+        "tag": "PI-410",
+        "situation": "normal",
+        "slot": 1,
+        "other_slot": 5,
+        "seed": 402
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-402 with a pressure gauge tagged PI-410 in the 'normal' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-403.png",
+      "sha256": "46509b6b82b680566eb2492352b083ad95d0377c6450ba04b8d9dc38db9d5588",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-403",
+        "kind": "flange",
+        "tag": "FL-21",
+        "situation": "normal",
+        "slot": 6,
+        "other_slot": 3,
+        "seed": 403
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-403 with a flange tagged FL-21 in the 'normal' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-404.png",
+      "sha256": "4f2c5759ddf1f9dfc9532c824dac77788e7bf9209a43f7871cb4fa5c646d7a7c",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-404",
+        "kind": "check valve",
+        "tag": "CV-152",
+        "situation": "absent",
+        "slot": 0,
+        "other_slot": 4,
+        "seed": 404
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-404 with a check valve tagged CV-152 in the 'absent' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-405.png",
+      "sha256": "dcd6e8de8c8dd8085d9bddd225352f8a3675dbc8ec60160d9080d47340b6269f",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-405",
+        "kind": "pressure gauge",
+        "tag": "PI-122",
+        "situation": "absent",
+        "slot": 0,
+        "other_slot": 3,
+        "seed": 405
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-405 with a pressure gauge tagged PI-122 in the 'absent' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-406.png",
+      "sha256": "4ec3f6a66bbc0b6dc97900dccf12dc28f38ff86c0e02c9584f196f2b0e473139",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-406",
+        "kind": "gate valve",
+        "tag": "V-316",
+        "situation": "lookalike",
+        "slot": 5,
+        "other_slot": 6,
+        "seed": 406
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-406 with a gate valve tagged V-316 in the 'lookalike' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-407.png",
+      "sha256": "cf42c763e5728023818bc9a15c997abd797375578f45dd2b440b7302a39f87c3",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-407",
+        "kind": "check valve",
+        "tag": "CV-209",
+        "situation": "lookalike",
+        "slot": 3,
+        "other_slot": 4,
+        "seed": 407
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-407 with a check valve tagged CV-209 in the 'lookalike' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-408.png",
+      "sha256": "1938ba2e522d632a14d0dd0183fd39dfe0a67ed9dfceb797f82281ebf6b3b2c1",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-408",
+        "kind": "check valve",
+        "tag": "CV-118",
+        "situation": "overlap",
+        "slot": 1,
+        "other_slot": 6,
+        "seed": 408
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-408 with a check valve tagged CV-118 in the 'overlap' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-409.png",
+      "sha256": "b05b13e9eae28a71a2c76c5eecdbd6442a34cac8ea07338432b14f6a58f19b5d",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-409",
+        "kind": "flange",
+        "tag": "FL-30",
+        "situation": "overlap",
+        "slot": 7,
+        "other_slot": 2,
+        "seed": 409
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-409 with a flange tagged FL-30 in the 'overlap' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-410.png",
+      "sha256": "c37c936c82fcd69ade631a91dc8d1bbf9d5ef70d5151f5c07204f4b6024c3c7a",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-410",
+        "kind": "gate valve",
+        "tag": "V-127",
+        "situation": "duplicate",
+        "slot": 0,
+        "other_slot": 4,
+        "seed": 410
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-410 with a gate valve tagged V-127 in the 'duplicate' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-411.png",
+      "sha256": "00ec299bb28214f05c51967f31f9b97484435dae1ad0310986692bf3fd474020",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-411",
+        "kind": "pressure gauge",
+        "tag": "PI-305",
+        "situation": "duplicate",
+        "slot": 2,
+        "other_slot": 7,
+        "seed": 411
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-411 with a pressure gauge tagged PI-305 in the 'duplicate' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-412.png",
+      "sha256": "59385c021b318437e84b05b173955915e950e7e8a3136a90b1f7b4920f32d75b",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-412",
+        "kind": "flange",
+        "tag": "FL-17",
+        "situation": "normal",
+        "slot": 4,
+        "other_slot": 1,
+        "seed": 412
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-412 with a flange tagged FL-17 in the 'normal' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-501.png",
+      "sha256": "a995db70acd8573e7ef36b1add2c30575b5f428e7138454db915e91ab4333493",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-501",
+        "kind": "gate valve",
+        "tag": "V-118",
+        "situation": "normal",
+        "slot": 1,
+        "other_slot": 6,
+        "seed": 501
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-501 with a gate valve tagged V-118 in the 'normal' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/cw-502.png",
+      "sha256": "7d16e8d814ed855991a3f3766d563498170abb88b25cc226172f3a6efaccb17c",
+      "format": "PNG",
+      "width": 640,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_diagram",
+      "parameters": {
+        "drawing": "CW-502",
+        "kind": "pressure gauge",
+        "tag": "PI-220",
+        "situation": "absent",
+        "slot": 0,
+        "other_slot": 3,
+        "seed": 502
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented piping diagram CW-502 with a pressure gauge tagged PI-220 in the 'absent' situation.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
