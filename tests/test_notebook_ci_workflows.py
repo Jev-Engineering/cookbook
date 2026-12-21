@@ -784,6 +784,23 @@ def test_the_checkout_is_asserted_untouched_right_after_execution():
     assert "exit 1" in assertion
 
 
+def test_windows_release_replay_is_manual_read_only_and_runs_from_main():
+    body = code((WORKFLOWS / "release-replay.yml").read_text(encoding="utf-8"))
+    triggers = body.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+    assert triggers.strip() == "workflow_dispatch:"
+    assert "permissions:\n  contents: read\n" in body
+    assert body.count("permissions:") == 1
+    assert "persist-credentials: false" in body
+    assert "secrets." not in body
+    assert "jobs:\n  replay:\n    if: github.ref == 'refs/heads/main'\n" in body
+    assert "runs-on: windows-latest" in body
+    assert "actions/checkout@" in body and "ref:" not in body
+    assert 'os.environ["PYTHONPATH"] = str(Path("tools/netguard").resolve())' in body
+    assert "tools/execute_notebook.py" in body
+    assert "tools/check_notebook_fresh.py" in body
+    assert "continue-on-error" not in body
+
+
 def test_windows_soak_is_manual_only_and_never_a_required_check():
     """#328: the soak workflow starts only from a manual dispatch (never a push or pull request),
     runs the full suite on Windows, and ci.yml does not mention it."""
