@@ -65,7 +65,9 @@ confident false negative two hundredths below it; plus six low-confidence crosso
 `validation` that the shared confidence gate is chosen to catch. Its per-label precision and
 recall, the micro and
 macro F1, the exact-set match, and the [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and [risk](../../docs/glossary.md#risk) of the confidence gate check
-that the pipeline works; they say nothing about how Jev performs, how fast it is, or what it costs.
+that the pipeline works. Coverage is the fraction of all feedback–topic pairs for which the gate
+accepts a yes or no decision. Risk is the fraction of those decisions that disagree with the
+gold tags. These checks say nothing about how Jev performs, how fast it is, or what it costs.
 This recipe has no recorded fixtures.
 
 ## Pull request rules

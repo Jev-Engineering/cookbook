@@ -19,9 +19,11 @@ CONTRIBUTING.md section 4 keeps in Python's hands; every such response goes into
 `ReviewQueue` for a human adjudicator instead. The notebook shows both the settled and the
 model-assisted path on one pair of examples, then the rule, then an evaluation that reports how
 many responses never needed a call, agreement with the [gold label](../../docs/glossary.md#gold-label), a confusion matrix and
-per-class metrics, and the causes of `review` outcomes. It shows selective [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy)
-and [risk](../../docs/glossary.md#risk) side by side for the whole test split and the responses that reached Jev. On those
-same responses it compares the rule's decisions with each baseline.
+per-class metrics, and the causes of `review` outcomes. Compare all `test` responses with
+the subset sent to Jev. In each group, [coverage](../../docs/glossary.md#coverage) is the fraction that receive
+a final grade. Among grades issued in that group, [accuracy](../../docs/glossary.md#accuracy) is the fraction
+that agree with the gold label and [risk](../../docs/glossary.md#risk) is the fraction that disagree.
+The notebook also compares the rule with each baseline on the responses sent to Jev.
 
 ## Run it offline
 

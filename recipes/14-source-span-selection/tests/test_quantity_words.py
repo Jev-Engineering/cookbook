@@ -78,7 +78,7 @@ def test_there_are_three_model_free_baselines():
     _says(
         README,
         "and three model-free baselines (last span, first span",
-        "three model-free baselines, the",
+        "compares exact-match accuracy with three model-free baselines",
     )
 
 

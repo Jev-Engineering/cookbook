@@ -59,8 +59,9 @@ The offline run replays 40 hand-written (synthetic) CI log excerpts with synthet
 wrong on purpose: two on `test` are both wrong and confident enough to clear the gate, but only
 one of them, a dependency problem misread as a test regression, reaches the reported [risk](../../docs/glossary.md#risk) (1 of
 the 12 answered builds, `0.0833`) — the other confidently names `unknown`, a deferral that
-counts toward review rather than [coverage](../../docs/glossary.md#coverage) however confident it is. Its [accuracy](../../docs/glossary.md#accuracy), the confusion
-matrix, the action log and review queue contents, and the coverage, accuracy and risk the frozen
+counts toward review however confident it is. [Coverage](../../docs/glossary.md#coverage) is the share of all
+`test` builds the frozen rule assigns a substantive cause. Its [accuracy](../../docs/glossary.md#accuracy), the
+confusion matrix, the action log and review queue contents, and the coverage, accuracy and risk the frozen
 gate produces are checks that the pipeline works; they say nothing about how Jev performs, how
 fast it is, or what it costs.
 

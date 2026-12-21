@@ -77,10 +77,11 @@ it reports, here and in the notebook.
 The offline run replays synthetic answers written for this recipe, some wrong on purpose (a
 confidently wrong person match, a missed conflict, a missed relationship, an over-read "ended"),
 so its numbers check that the pipeline works and say nothing about how Jev performs, how fast it
-is, or what it costs. The evaluation covers update accuracy, [coverage](../../docs/glossary.md#coverage) and wrong writes on
-`validation` (a selection step) and `test` (read once), each proposition at its frozen threshold,
-the keyword baseline, the rollback test and the replay test. The graph, the people and the
-organisations are invented.
+is, or what it costs. On `validation` (a selection step) and `test` (read once), the notebook reports
+update accuracy, [coverage](../../docs/glossary.md#coverage) and wrong writes. Coverage is the share of all
+proposals resolved without review, including rejections and unmatched mentions. The evaluation
+also checks each proposition at its frozen threshold, the keyword baseline, rollback and replay.
+The graph, the people and the organisations are invented.
 
 ## Pull request rules
 

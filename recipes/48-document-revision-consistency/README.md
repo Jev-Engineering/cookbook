@@ -58,13 +58,19 @@ A recorded recipe states the model version the API returned, the capture date an
 it reports, here and in the notebook.
 
 The offline run replays synthetic answers written for this recipe, so its numbers check that the
-pipeline works and say nothing about how Jev performs. The evaluation covers: raw and
-gate-selective agreement between the revision `Choice` and gold on `test`; [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall)
-of the composed consistency flag (`introduces_new_fact` or `breaks_reference`) against gold,
-among the items stage two was actually asked about; task-level outcome [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and
-[risk](../../docs/glossary.md#risk) (`applied` / `kept_original` / [`review`](../../docs/glossary.md#review) against a flawless rule's own composed outcome,
-including the "full-path trap" of a confidently wrong candidate landing in the right outcome
-*class*); and a version-history test (`Store.history`/`rollback` after the demo walkthrough).
+pipeline works and say nothing about how Jev performs. On the test split we compare the
+raw revision `Choice` with gold, then measure agreement among choices that pass the gate.
+For candidates reaching stage two,
+[precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall)
+describe the combined consistency flag among items that clear both confidence checks.
+
+Task-level [coverage](../../docs/glossary.md#coverage) is the fraction of all test slots the rule
+answers (`applied` or `kept_original`). A [review](../../docs/glossary.md#review) leaves a slot
+unanswered. [Accuracy](../../docs/glossary.md#accuracy) and [risk](../../docs/glossary.md#risk)
+are the fractions of answered slots that are correct and incorrect respectively. Both are
+undefined if no slot is answered. An applied edit must also match the gold candidate. The demo
+checks version history and rollback separately.
+
 Every number above and in the notebook is a pipeline check, not a statement about Jev's quality,
 latency, or cost.
 

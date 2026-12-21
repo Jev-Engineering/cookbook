@@ -102,6 +102,42 @@ def test_the_four_demo_chunks_share_one_task():
     assert "All four chunks below are rated against the same task" in notebook_prose()
 
 
+def _printed_lines(cell_id):
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text(encoding="utf-8"))
+    cell = next(c for c in notebook["cells"] if c["id"] == cell_id)
+    return "".join("".join(o["text"]) for o in cell["outputs"]).splitlines()
+
+
+def test_the_rule_shows_three_of_the_four_demo_chunks():
+    names = [line.split(":")[0] for line in _printed_lines("python-rule") if ": level " in line]
+    assert names == ["not-relevant", "supporting", "needed"]
+    demo = {e.fields["chunk_id"] for e in load_inputs(RECIPE) if e.split == "demo"}
+    assert demo == {*names, "adversarial"}
+    assert (
+        "The rule below illustrates three of the earlier demo chunks, "
+        "`not-relevant`, `supporting` and `needed`."
+    ) in notebook_prose()
+
+
+def test_the_recall_table_counts_session_turns_among_the_test_rows():
+    examples = load_inputs(RECIPE)
+    validation = {e.fields["task_id"] for e in examples if e.split == "validation"}
+    test = {e.fields["task_id"] for e in examples if e.split == "test"}
+    turns = {line.split(":")[0] for line in _printed_lines("session") if line.startswith("s-t")}
+    assert validation == {f"v{i}" for i in range(1, 7)}
+    assert turns == {"s-t1", "s-t2", "s-t3"}
+    assert test == {"t1", "t2", "t3", "t4", *turns}
+    table = [
+        line.split()[0] for line in _printed_lines("evaluation-rule") if "policy recall" in line
+    ]
+    assert sorted(table) == sorted(validation | test)
+    assert (
+        "six validation tasks (`v1` through `v6`). The seven test rows comprise "
+        "four independent tasks (`t1` through `t4`) and three turns over order ORD-8800 "
+        "(`s-t1` through `s-t3`)"
+    ) in notebook_prose()
+
+
 def test_the_supporting_demo_chunk_is_a_deploy_three_days_ago():
     """The notebook says the supporting demo chunk is a clean deploy history three days ago."""
     chunk = next(e for e in load_inputs(RECIPE) if e.id == "d1-supporting").fields["chunk"]

@@ -72,8 +72,10 @@ passages: six benign look-alikes that use a domain's vocabulary ("cost",
 (stored 0.84 against thresholds of 0.80 and 0.79), and the frozen confidence gate, 0.6400,
 does not catch either one: both clear it with room to spare. The per-domain precision and
 recall, the micro and macro F1, the exact domain-set match, and the [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and [risk](../../docs/glossary.md#risk)
-of the confidence gate check that the pipeline works; they say nothing about how Jev performs,
-how fast it is, or what it costs. This recipe has no recorded fixtures.
+of the confidence gate check that the pipeline works. On each split, coverage is the share
+of all accessible passage and domain pairs that receive a yes or no decision. Risk is the
+share of those decisions that disagree with the gold domains. These synthetic checks say
+nothing about how Jev performs, how fast it is, or what it costs. This recipe has no recorded fixtures.
 
 ## Pull request rules
 

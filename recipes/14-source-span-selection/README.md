@@ -58,10 +58,15 @@ candidate span at all) with hand-written (synthetic) answers, several wrong on p
 across different span positions and branches: one in `validation` (`v20`, picking the first of
 two spans), and four in `test` (`t18`, a confident near-miss decoy the gate does not catch;
 `t19`/`t20`, each caught by the gate; `t21`, a wrong `not_stated` pick the gate is never applied
-to at all). Its exact-match accuracy, three model-free baselines, the [coverage](../../docs/glossary.md#coverage)/accuracy/[risk](../../docs/glossary.md#risk) the
-rule's own outcomes produce next to what answering everything would have scored, and the
-`not_stated`-versus-named [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall) check that the pipeline works; they say nothing
-about how Jev performs, how fast it is, or what it costs. This recipe has no recorded fixtures.
+to at all). On each split, [coverage](../../docs/glossary.md#coverage) is the share of scored documents
+that receive a supplier span or a final `not_stated`, including documents where Python finds
+no candidate. The share of these answers that disagree with the gold supplier or its absence
+is the rule's [risk](../../docs/glossary.md#risk).
+
+The notebook compares exact-match accuracy with three model-free baselines and the result of
+answering every document. It also reports `not_stated`-versus-named [precision](../../docs/glossary.md#precision)
+and [recall](../../docs/glossary.md#recall). These pipeline checks say nothing about how Jev
+performs, how fast it is, or what it costs. This recipe has no recorded fixtures.
 
 ## Pull request rules
 

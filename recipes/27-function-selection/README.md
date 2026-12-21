@@ -54,14 +54,16 @@ In live mode this notebook makes exactly **40** requests, each decided once. Set
 A recorded recipe states the model version the API returned, the capture date and N for every number
 it reports, here and in the notebook.
 
-The offline run replays 40 hand-written (synthetic) requests with synthetic answers, some wrong
-on purpose: one on `test` confidently names a real function other than the gold one, and because
-that wrong function's own schema happens to accept the arguments the request supplies, it is
-confidently, wrongly executed — the one `test` mistake the task-level [risk](../../docs/glossary.md#risk) (`0.0714`) reports.
-Its selection accuracy, the confusion matrix, the invalid-argument rejection rate, the action log
-and [review](../../docs/glossary.md#review) queue contents, and the [coverage](../../docs/glossary.md#coverage), accuracy and risk the frozen gate produces are
-checks that the pipeline works; they say nothing about how Jev performs, how fast it is, or what
-it costs.
+The offline run replays 40 synthetic requests. On `test`, a confident answer names the wrong
+function, but its schema accepts the supplied arguments, so Python simulates that call.
+Task-level [risk](../../docs/glossary.md#risk) is the fraction of answered requests with a wrong
+outcome or a wrong function. That mistake accounts for the reported `0.0714`.
+[Coverage](../../docs/glossary.md#coverage) is the fraction of all requests in the split that
+end in a simulated execution or a final `no_function` answer. Requests sent to
+[review](../../docs/glossary.md#review) count only in the denominator of coverage.
+These rates, selection accuracy, the confusion matrix, the invalid-argument rejection rate
+and the action and review logs check the pipeline. They say nothing about how Jev performs,
+how fast it is, or what it costs.
 
 ## Pull request rules
 

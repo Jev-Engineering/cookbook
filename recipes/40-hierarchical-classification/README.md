@@ -66,8 +66,10 @@ is confidently wrong at the department stage and happens to land on a topic that
 name with the correct answer's own topic, so comparing full paths rather than bare topic names is
 what keeps it from scoring as correct; one (`test`) has the right department and a confidently wrong
 topic inside it. Leaf accuracy, department-level accuracy, request counts and the risk-coverage
-curve this notebook reports check that the pipeline works; they say nothing about how Jev performs,
-how fast it is, or what it costs. This recipe has no recorded fixtures.
+curve check that the pipeline works. The curve plots the fraction of wrong answers among
+accepted decisions against the share of all test documents answered automatically.
+A confident `unclassified` counts as an answer, and a wrong department makes the whole
+path wrong. These checks say nothing about how Jev performs, how fast it is, or what it costs. This recipe has no recorded fixtures.
 
 ## Pull request rules
 

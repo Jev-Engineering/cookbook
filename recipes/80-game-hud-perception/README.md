@@ -8,7 +8,9 @@ Identify and locate a requested energy meter, card, action button, or enemy indi
 
 Before a game agent acts on a screenshot, it has to know that the element it wants is there, once, and where. One request per screenshot asks Jev a `Choice` (is the requested element there once, not at all, or more than once?) and a `Box` (where is it?). Python owns everything after that: it uses the rectangle only when the `Choice` confidently says `present` and the rectangle's own [confidence](../../docs/glossary.md#confidence) reaches its threshold, discards the rectangle for `absent`, sends `ambiguous` and every unconfident answer to [review](../../docs/glossary.md#review), and applies the game's rules, such as a card's cost against the player's energy, from its own game state.
 
-Both thresholds are chosen on `validation` and frozen, then the notebook reports once on `test`: the shared localization report with its denominators, task success, [coverage](../../docs/glossary.md#coverage) and [risk](../../docs/glossary.md#risk), and a Box alone baseline that trusts every rectangle. The screenshots are drawings of an invented, unbranded game made by `build_fixtures.py`, and every action is simulated: nothing touches a real game or sends an input.
+The notebook freezes both thresholds on `validation` and compares the rule once on `test` with a baseline that trusts every rectangle. Alongside localization and task success, it reports [coverage](../../docs/glossary.md#coverage), the fraction of all test screenshots that get a location or an absence decision, and [risk](../../docs/glossary.md#risk), the fraction of those decisions that are wrong. Reviewed screenshots count toward the total for coverage. They are excluded from risk, which is undefined if every screenshot goes to review. The notebook scores the presence `Choice` separately, before Python decides whether to use a rectangle.
+
+`build_fixtures.py` draws screenshots of an invented, unbranded game. The recipe simulates every action without sending input to a game.
 
 ## Run it offline
 

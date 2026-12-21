@@ -18,8 +18,11 @@ names (a passage that is on topic but does not settle the claim, a passage that 
 narrower version of the claim, a passage that shares the claim's keywords but is about something
 else), then an evaluation that checks the stored answers against a majority-label baseline chosen
 on `validation`, reports per-class [precision](../../docs/glossary.md#precision), [recall](../../docs/glossary.md#recall) and [F1](../../docs/glossary.md#f1) with `unresolved` discussed on its
-own, and the [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and [risk](../../docs/glossary.md#risk) the frozen threshold buys on `test`, including one
-answer that is confidently wrong on purpose.
+own. On `test`, [coverage](../../docs/glossary.md#coverage) is the fraction of all claim/passage pairs
+that meet the frozen confidence threshold, including accepted `unresolved` answers.
+Among those accepted pairs, [accuracy](../../docs/glossary.md#accuracy) is the fraction labelled correctly and
+[risk](../../docs/glossary.md#risk) is the fraction labelled incorrectly. The synthetic answers include
+a deliberately confident mistake.
 
 ## Run it offline
 

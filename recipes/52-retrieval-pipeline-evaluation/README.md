@@ -61,8 +61,10 @@ with each gate fitted to its configuration. The target applies to accepted valid
 The policy sends proposals below the configuration's frozen threshold to review. When no
 threshold meets the target, it sends every proposal of that configuration to review, even at
 confidence 1.0. An empty evidence set goes to review without a verdict request. The notebook also
-prints, as a side computation, each configuration's [coverage](../../docs/glossary.md#coverage) and [risk](../../docs/glossary.md#risk) under the full pipeline's
-threshold, the single threshold this recipe used before.
+applies the full pipeline's threshold to each verifier-enabled configuration for comparison.
+Its [coverage](../../docs/glossary.md#coverage) is the share of all test claims that get a verdict.
+Its [risk](../../docs/glossary.md#risk) is the fraction of those verdicts that disagree with gold.
+If the rule answers no claims, risk is undefined.
 
 ## Run it offline
 

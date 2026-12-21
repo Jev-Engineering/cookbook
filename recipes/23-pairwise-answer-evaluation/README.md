@@ -22,6 +22,10 @@ verdict (so the swap-and-gate pipeline's benefit is visible, not assumed), the o
 rate, and the [coverage](../../docs/glossary.md#coverage), accuracy, and [risk](../../docs/glossary.md#risk) `jev_cookbook.evaluation.evaluate_outcomes` computes
 from the rule's own decisions.
 
+Count each `test` comparison once across both orders. Coverage is the fraction of all
+comparisons with an accepted verdict, including agreed `insufficient_evidence`. Risk is the
+fraction of accepted verdicts that disagree with the human label.
+
 ## Run it offline
 
 From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds

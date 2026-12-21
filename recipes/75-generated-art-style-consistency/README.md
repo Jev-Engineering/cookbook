@@ -82,11 +82,12 @@ The offline run replays synthetic answers written for this recipe, about images 
 of them deliberately wrong or unsure, so its numbers check that the pipeline works (the tiles in the
 instructions, the per-criterion gates, the composed verdict, the review queue and the request
 accounting) and say nothing about how Jev performs, or about how it judges real artwork. The
-`validation` figures are a selection step. When a criterion's gate delivers at least one validation
-level, its objective forces every delivered level to be the gold level, which forces
-[accuracy](../../docs/glossary.md#accuracy) among the delivered validation verdicts to 1.0000 and
-[risk](../../docs/glossary.md#risk) to 0.0000, because a delivered verdict rests only on delivered
-levels. Not measured live.
+`validation` figures are a selection step. Each gate’s objective forces every delivered validation
+level to match gold. Because each verdict rests only on delivered levels, this forces
+[accuracy](../../docs/glossary.md#accuracy) among delivered validation verdicts to 1.0000 and
+[risk](../../docs/glossary.md#risk) to 0.0000 whenever the rule delivers a verdict. Risk is the
+share of those verdicts that disagree with the gold decision for the whole illustration.
+If every illustration goes to review, both rates are undefined. Not measured live.
 
 ## Pull request rules
 
@@ -114,7 +115,8 @@ pipeline check. The full contract is [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 In the notebook's `helpers.choose_gates` call, change `target_accuracy=1.0` to `0.8`. Restart the
 kernel and run the whole notebook offline so the request audit starts empty, and watch held-out
-[coverage](../../docs/glossary.md#coverage) and risk change. Compare the single text rubric in
+[coverage](../../docs/glossary.md#coverage) and risk change. Coverage is the share of all
+test illustrations that receive `on_brief` or `revise`. Compare the single text rubric in
 [Response clarity scoring](../03-response-clarity-scoring/) with the three image-illustrated
 rubrics here, and the reference images in a question's criteria in
 [Visual SKU recognition](../69-visual-sku-recognition/) with the tiles in each question's

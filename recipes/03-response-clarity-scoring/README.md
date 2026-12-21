@@ -15,8 +15,10 @@ on goes to an explicit [`review`](../../docs/glossary.md#review) outcome instead
 three typed answers up close (process-speak that names no outcome, a response written to try to
 steer its own score, and an immediately clear one), then the rule, then an evaluation that reports
 exact-level agreement and mean absolute error against the human rubric, the distribution over
-levels for a couple of `test` responses, and the [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and [risk](../../docs/glossary.md#risk) the frozen threshold
-buys.
+levels for a couple of `test` responses, and the effect of the frozen threshold.
+[Coverage](../../docs/glossary.md#coverage) is the share of all scored responses that clear the confidence threshold,
+including both `needs_edit` and `accepted`. Among those responses, [accuracy](../../docs/glossary.md#accuracy) measures how often
+the most likely level matches the rubric and [risk](../../docs/glossary.md#risk) measures how often it differs.
 
 ## Run it offline
 

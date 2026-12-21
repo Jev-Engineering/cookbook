@@ -16,8 +16,10 @@ word's own senses, always goes to an explicit [`review`](../../docs/glossary.md#
 result, whatever its confidence. The notebook shows three typed answers up close, all `demo`
 examples never reached into by the evaluation (a sentence too thin to decide a sense, a clear one,
 and one the stored answer gets wrong and confident), then the rule, then an evaluation that reports
-[accuracy](../../docs/glossary.md#accuracy) overall and per target word, and the [coverage](../../docs/glossary.md#coverage), accuracy and [risk](../../docs/glossary.md#risk) the frozen rule buys on
-`test`.
+[accuracy](../../docs/glossary.md#accuracy) overall and per target word for the raw choices.
+On `test`, [coverage](../../docs/glossary.md#coverage) is the share of all sentences that receive a sense without
+review. Among those assignments, accuracy is the fraction with the correct sense and
+[risk](../../docs/glossary.md#risk) is the fraction with the wrong sense.
 
 ## Run it offline
 

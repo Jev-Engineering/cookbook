@@ -62,15 +62,16 @@ hand-written (synthetic) answers, some wrong on purpose: several `validation` ca
 wrong at low confidence (so the confidence gate this notebook selects on `validation` is a real
 choice, not a vacuous one), and two `test` candidates — each written to advertise regression
 protection it does not actually have — are wrong *and* confident, above the gate this notebook
-freezes on `validation`, so the per-candidate selective-prediction numbers on `test` show a
-real, non-zero [risk](../../docs/glossary.md#risk) rather than a gate that happens to look perfect, and the task-level recall
-of the gold-relevant tests at the size budget, against the file-path-and-lexical baseline, shows
-a real, non-degenerate number rather than a perfect score the budget and the gate could not have
-produced any other way (several patches have more gold-relevant candidates than the budget can
-ever hold, and several others have a gold-relevant candidate stored at too low a confidence to
-be trusted). Exact agreement, mean absolute error, the [coverage](../../docs/glossary.md#coverage) of the frozen confidence gate,
-and the recall of the gold-relevant tests within the proposed suite all check that the pipeline
-works; they say nothing about how Jev performs, how fast it is, or what it costs. Every stored
+freezes on `validation`. [Risk](../../docs/glossary.md#risk) is the fraction of accepted
+`relevant` or `not_relevant` decisions that fall on the wrong side of the business cutoff.
+[Coverage](../../docs/glossary.md#coverage) is the fraction of all scored candidates in the
+split that receive either decision. A deferred candidate counts toward the total only.
+
+Task-level recall measures the share of gold-relevant tests in each patch that make it
+into the proposed suite. Some patches have more relevant candidates than the budget allows,
+and some relevant candidates go to [review](../../docs/glossary.md#review). Recall at that budget, the comparison with the file-path-and-lexical baseline, exact
+agreement and mean absolute error all check the pipeline. They say nothing about how Jev
+performs, how fast it is, or what it costs. Every stored
 answer was written from its [gold label](../../docs/glossary.md#gold-label) except the three deliberately adversarial ones, so the
 proposed suite reproduces that label wherever it decides a patch away from those; any margin
 over the baseline is a property of this fixture set, not a measurement of a real suite proposer.

@@ -21,8 +21,11 @@ could protect there), and sends anything else uncertain to an explicit [`review`
 of guessing. The notebook shows three typed answers up close (an item where two candidates both
 keep the meaning and only one matches the tone, an item where no candidate fits, and a
 `validation` item whose stored answer is simply wrong), then the rule, then an evaluation that
-reports top-1 [accuracy](../../docs/glossary.md#accuracy), `no_suitable_rewrite`'s own [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall), and a selective
-[coverage](../../docs/glossary.md#coverage), accuracy and [risk](../../docs/glossary.md#risk) computed from what the rule actually did.
+reports top-1 [accuracy](../../docs/glossary.md#accuracy), `no_suitable_rewrite`'s own [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall), and selective accuracy.
+On each scored split, [coverage](../../docs/glossary.md#coverage) is the share of items
+that receive a rewrite or keep the original. The share of those answers that disagree with
+the gold option is the rule's [risk](../../docs/glossary.md#risk). Items held for review
+count in the total for coverage and drop out of the risk calculation.
 
 ## Run it offline
 

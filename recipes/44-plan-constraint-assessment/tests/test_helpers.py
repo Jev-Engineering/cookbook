@@ -720,6 +720,41 @@ def test_the_gate_grid_measurement_can_detect_no_change_a_zero_gate_changes_noth
 # --------------------------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    ("last_gate", "expected"),
+    [
+        (0.1, "1 down, 0 up, 8 unchanged"),
+        (0.5, "0 down, 0 up, 9 unchanged"),
+        (0.9, "0 down, 1 up, 8 unchanged"),
+    ],
+)
+def test_sweep_reports_the_observed_direction_even_if_the_selector_regresses(
+    last_gate, expected, capsys
+):
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    source = next(cell["source"] for cell in notebook["cells"] if cell["id"] == "python-gate")
+
+    # Supply synthetic selector results to the real display cell, changing only its last point.
+    def choose(correct, confidence, *, min_coverage):
+        return last_gate if min_coverage == 1.0 else 0.5
+
+    exec(
+        "".join(source),
+        {
+            "helpers": helpers,
+            "val_examples": [],
+            "val_gold": {},
+            "val_noul": {},
+            "thresholds": {},
+            "pool_label_decisions": lambda *args: ([], [], []),
+            "select_confidence_threshold": choose,
+            "check": "",
+            "selection": "",
+        },
+    )
+    assert expected in capsys.readouterr().out
+
+
 def test_min_coverage_sweep_the_selector_actually_selects_and_the_direction_is_right():
     thresholds, _gate, backend, questions, examples, labels = _frozen()
     validation = [e for e in examples if e.split == "validation"]

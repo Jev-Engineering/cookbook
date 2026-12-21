@@ -45,7 +45,7 @@ Replay and validate that recorded study, execute the notebook genuinely, and rep
 
 ## What was and was not measured
 
-All stored distributions were written to exercise the harness. Numerical comparisons are pipeline checks of those fabricated answers, not evidence about either wording's model behavior. Review reduces [coverage](../../docs/glossary.md#coverage) and does not erase confident mistakes. A validation selective [accuracy](../../docs/glossary.md#accuracy) at its upper bound can arise because the target and the sparse fixture confidence ordering isolate correct rows; changing a retained answer to a confident error can reduce it. Held-out results use the composed rule, including Noul and Score review branches, and show explicit denominators.
+All stored distributions were written to exercise the harness. Numerical comparisons are pipeline checks of those fabricated answers, not evidence about either wording's model behavior. The composed rule’s [coverage](../../docs/glossary.md#coverage) is the share of all messages in the split that receive a route. Messages sent to review stay in the denominator even if the Noul or Score rule has already ruled out a route. A validation selective [accuracy](../../docs/glossary.md#accuracy) at its upper bound can arise because the target and the sparse fixture confidence ordering isolate correct rows; changing a retained answer to a confident error can reduce it. Held-out results use the composed rule, including Noul and Score review branches, and show explicit denominators.
 
 ## Pull request rules
 

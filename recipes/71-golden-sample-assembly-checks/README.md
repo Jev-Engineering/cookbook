@@ -81,11 +81,13 @@ images in the criteria, the threshold selection, the rule, the inspection list, 
 and the request accounting) and say nothing about how Jev performs, or about how it reads real
 inspection photographs. The `validation` figures are a selection step. When the policy decides at
 least one validation answer, its objective forces [accuracy](../../docs/glossary.md#accuracy) among
-decided answers to 1.0000 and [risk](../../docs/glossary.md#risk) to 0.0000 by construction. If
-every answer goes to review, both rates are undefined. On `test` the notebook reports exact
-agreement with the gold levels, agreement within one level and the mean absolute error of the
-expected score, each with its denominator, beside the rule's [coverage](../../docs/glossary.md#coverage),
-accuracy and risk. Not measured live.
+decided answers to 1.0000 and [risk](../../docs/glossary.md#risk) to 0.0000 by construction.
+Risk is the fraction of accepted ratings that miss the gold level, even when the inspection
+decision stays the same. If every answer goes to review, both rates are undefined. On `test` the notebook
+reports exact agreement with the gold levels, agreement within one level and the mean absolute
+error of the expected score, each with its denominator, beside the rule's [coverage](../../docs/glossary.md#coverage),
+accuracy and risk. Coverage is the share of all test assemblies that pass or go on the
+inspection list. Assemblies sent to review remain in the denominator. Not measured live.
 
 ## Pull request rules
 

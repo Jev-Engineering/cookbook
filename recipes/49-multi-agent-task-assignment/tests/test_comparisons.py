@@ -13,7 +13,9 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 
-from jev_cookbook import load_helpers
+from jev_cookbook import get_backend, load_helpers
+from jev_cookbook.evaluation import score_level, select_confidence_threshold
+from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
 from jev_cookbook.simulation import Budget
 
 RECIPE = Path(__file__).resolve().parent.parent
@@ -236,3 +238,43 @@ def test_the_comparison_prose_has_no_hard_coded_counts_or_winner():
     for stale in ("uncorrelated", "wins outright", "**wins**", "**ties**", "own convention"):
         assert stale not in text
     assert "honest ceiling" not in _source("baseline-sweep-md")
+
+
+def test_validation_sweep_counts_every_candidate_and_keeps_the_tied_minimum():
+    backend = get_backend(fixtures=responses_path(RECIPE))
+    questions = helpers.build_questions()
+    labels = load_labels(RECIPE)
+    rows = [e for e in load_inputs(RECIPE) if e.split == "validation"]
+    answers = [
+        backend.decide(helpers.build_state(e.fields), questions)["suitability"] for e in rows
+    ]
+    correct = [score_level(a) == labels[e.id] for a, e in zip(answers, rows, strict=True)]
+    confidence = [a.confidence for a in answers]
+    thresholds = sorted(set(confidence))
+    assert len(thresholds) == 6
+    assert [e.id for e, c in zip(rows, confidence, strict=True) if c == thresholds[-1]] == [
+        "v-wren-s2-api-implementation"
+    ]
+    counts = []
+    for gate in thresholds:
+        above = [ok for ok, c in zip(correct, confidence, strict=True) if c >= gate]
+        counts.append((sum(above), len(above)))
+    assert counts == [(34, 36), (32, 34), (30, 32), (25, 27), (8, 9), (0, 1)]
+    assert all(34 / 36 > hits / n for hits, n in counts[1:])
+
+    prose = _source("sweep-md")
+    assert "six distinct confidence values" in prose
+    assert "Both pairs tied at the minimum are correct" in prose
+    assert "two confidence tiers" not in prose and "one low-confidence validation pair" not in prose
+
+    lines = "".join(_cell("sweep-code")["outputs"][0]["text"]).splitlines()
+    expected = [
+        f"validation gate {t:.4f}: {hits}/{n} correct among accepted, "
+        f"accuracy {hits / n:.4f}{SELECTION}{CHECK}"
+        for t, (hits, n) in zip(thresholds, counts, strict=True)
+    ]
+    for floor in (0.1, 0.3, 0.5, 0.7, 0.8, 0.9, 0.95, 1.0):
+        chosen = select_confidence_threshold(correct, confidence, min_coverage=floor)
+        assert chosen == thresholds[0]
+        expected.append(f"  min_coverage {floor:.2f} -> threshold {chosen:.4f}{SELECTION}{CHECK}")
+    assert lines == expected
