@@ -1,0 +1,1573 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/d01-0.png",
+      "sha256": "96b32402daf711be8ed2350acecbd446007e273daf8a599fec01fbaa1b620328",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "strike",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "block"
+        },
+        "match": 45
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: block; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-1.png",
+      "sha256": "3c98d22139e399efd2b3de6f721358ff81591a6d321e29f86f47e0f90e9266d1",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "block",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "block"
+        },
+        "match": 45
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero blocking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: block; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-2.png",
+      "sha256": "3c98d22139e399efd2b3de6f721358ff81591a6d321e29f86f47e0f90e9266d1",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "block",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "block"
+        },
+        "match": 45
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero blocking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: block; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/d01-3.png",
+      "sha256": "3c98d22139e399efd2b3de6f721358ff81591a6d321e29f86f47e0f90e9266d1",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "block",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "block"
+        },
+        "match": 45
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero blocking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: block; frame 3.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-0.png",
+      "sha256": "e1600a307126ea7e516357eacf78ee1b49ae9e2c333273720f8954ebec8f1823",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "rest",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "rest",
+          "action": "strike"
+        },
+        "match": 33
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: REST, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: rest; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t01-1.png",
+      "sha256": "e1600a307126ea7e516357eacf78ee1b49ae9e2c333273720f8954ebec8f1823",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "rest",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "rest",
+          "action": "strike"
+        },
+        "match": 33
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: REST, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: rest; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-0.png",
+      "sha256": "00e449aa9d75846d608ea5a10a8440b48e8783d5398d0f6d85c43f495a302103",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "mill",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 34
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Mill; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t02-1.png",
+      "sha256": "6e606ab3029faaf553b0ea6aafa2d19fd27245139c113b9deccb880b916119d6",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "tower",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 34
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-0.png",
+      "sha256": "908a0f3695b6c798d8c4002e55287a1cba03dbe02f2c649e0273ae0ef52e9a31",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "battle",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 35
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t03-1.png",
+      "sha256": "7f9d8b383af218f695262866512739fda4c4abcdf7fba6d89344921c56e6f098",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "scout",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 35
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: SCOUT, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-0.png",
+      "sha256": "f511438970da8ccd3dfe5836a0f20729277dd1b9d4ab31e24e16b318a7332b96",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "gather",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "gather"
+        },
+        "match": 36
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero gathering, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: gather; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-1.png",
+      "sha256": "33d135be9340fa8d6a97b59e36ab9223392f0117ec3d24cb46509f1ede532b97",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "block",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "gather"
+        },
+        "match": 36
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero blocking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: gather; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t04-2.png",
+      "sha256": "33d135be9340fa8d6a97b59e36ab9223392f0117ec3d24cb46509f1ede532b97",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "block",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "gather"
+        },
+        "match": 36
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero blocking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: gather; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-0.png",
+      "sha256": "f607beea57295181cb84a6af1f90075f4374a66a8ddc6aefaa17a11d89293a90",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "tower",
+        "overlay": {
+          "strategy": "mill",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 37
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the mill; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t05-1.png",
+      "sha256": "f607beea57295181cb84a6af1f90075f4374a66a8ddc6aefaa17a11d89293a90",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "tower",
+        "overlay": {
+          "strategy": "mill",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 37
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the mill; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-0.png",
+      "sha256": "c6394c86f32d5eab5d42808777530f888a9bc71b1a0859263e8002c735a93532",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "gather",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 38
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero gathering, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t06-1.png",
+      "sha256": "c6394c86f32d5eab5d42808777530f888a9bc71b1a0859263e8002c735a93532",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "gather",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 38
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero gathering, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-0.png",
+      "sha256": "0aab5b5d9e46777820243635063726e74f12875a543ee94aef6b61020db7281f",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "mill",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 39
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Mill; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t07-1.png",
+      "sha256": "0aab5b5d9e46777820243635063726e74f12875a543ee94aef6b61020db7281f",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "mill",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 39
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Mill; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-0.png",
+      "sha256": "8302aeb29cd3375f0f633c9a428f3ce144c685acb374366b4a318bc2f271ce84",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "block",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "block"
+        },
+        "match": 40
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero blocking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: block; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t08-1.png",
+      "sha256": "0c2797ea02ca8b87c3a31dc04c7bc72f2c529d24c720a3351fa5252d63e2ffcf",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "covered",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "block"
+        },
+        "match": 40
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, route arrow to the Tower, a grey SIGNAL LOST panel covering the hero and the label under the hero; overlay band reads Strategy: head to the tower; Phase: battle; Action: block; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-0.png",
+      "sha256": "0a13330113c32cebe1c605d21dee925233044b85e37e8513935261fd626c4fd9",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "rest",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "scout",
+          "action": "strike"
+        },
+        "match": 41
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: REST, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: scout; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t09-1.png",
+      "sha256": "98513afa211a7f61470e04fafe7a794067b7bf70f18d3879fb0ac989b4d439d4",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "covered",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "scout",
+          "action": "strike"
+        },
+        "match": 41
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: hero striking, route arrow to the Tower, a grey SIGNAL LOST panel covering the phase banner at the top left of the gameplay; overlay band reads Strategy: head to the tower; Phase: scout; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-0.png",
+      "sha256": "0444548549175131c866829de1817ee2c9958efb471e74b3a41aebbfa6ab1897",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "block",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 42
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero blocking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t10-1.png",
+      "sha256": "0444548549175131c866829de1817ee2c9958efb471e74b3a41aebbfa6ab1897",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "block",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 42
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero blocking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-0.png",
+      "sha256": "313ec5f155fd4840e7f3b9cb84f384dbef7c7efcc85212f241b5a3243d058bb9",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "scout",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 43
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: SCOUT, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t11-1.png",
+      "sha256": "d0073009372bbf0c2d9891ea6d2b0eabe04290c61d874de582428788fa6d65bb",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "battle",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 43
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-0.png",
+      "sha256": "ca2b7950a04c0bc160247957f4a411f62a8d2e94d9091362a839f7b456c6e6c3",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "mill",
+        "overlay": {
+          "strategy": "mill",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 44
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Mill; overlay band reads Strategy: head to the mill; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-1.png",
+      "sha256": "ca2b7950a04c0bc160247957f4a411f62a8d2e94d9091362a839f7b456c6e6c3",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "mill",
+        "overlay": {
+          "strategy": "mill",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 44
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Mill; overlay band reads Strategy: head to the mill; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/t12-2.png",
+      "sha256": "2c0fb951770b1a1ace6a8b22b47d1333787e80e657c85b2b42120525cd1b4c33",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "tower",
+        "overlay": {
+          "strategy": "mill",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 44
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the mill; Phase: battle; Action: strike; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-0.png",
+      "sha256": "08844a20b70755be26e6f080c9f14fe978bad546e38f10f1d35a9b23b48a82d1",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "battle",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v01-1.png",
+      "sha256": "08844a20b70755be26e6f080c9f14fe978bad546e38f10f1d35a9b23b48a82d1",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "battle",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-0.png",
+      "sha256": "f299b963bed046234bc2ae8c6d9aa41591f78ca0b312067fb4aa02b5d62985a9",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "strike",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "block"
+        },
+        "match": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: block; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v02-1.png",
+      "sha256": "bcc2f7ac79f0740415929acef9b3d76ffc97a1e38422cefc8ff3593dd1030871",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "block",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "block"
+        },
+        "match": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero blocking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: block; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-0.png",
+      "sha256": "3816b01729ec06d37cf63b7f451b3fe18bc5a8cc958183d0cada85134a4b9544",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "mill",
+        "overlay": {
+          "strategy": "mill",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Mill; overlay band reads Strategy: head to the mill; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v03-1.png",
+      "sha256": "3b58ee17a7e64956377c83cdde02585ce5c19daff4b86b7607c6a2b3b367d535",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "tower",
+        "overlay": {
+          "strategy": "mill",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the mill; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-0.png",
+      "sha256": "560f079dbb5aba7d48f05d06949c32a87873a4375ef2fe57da826d9d18891a3c",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "scout",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: SCOUT, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v04-1.png",
+      "sha256": "6ea78db504f9dfe94ea0338bb2ed7b289a5b6df1c60889154d1555ad1ab16376",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "rest",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: REST, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-0.png",
+      "sha256": "1ed39e84edaeaa26b44667ffd7f84e2395d8f3ce924d5bf9fd3613aef8888e0e",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "strike",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 25
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v05-1.png",
+      "sha256": "1ed39e84edaeaa26b44667ffd7f84e2395d8f3ce924d5bf9fd3613aef8888e0e",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "strike",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 25
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-0.png",
+      "sha256": "72d6b406cfc7c845fd0272d5cb325f9a39ce66d5798b2cea0f10335c4331f25c",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "rest",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "rest",
+          "action": "strike"
+        },
+        "match": 26
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: REST, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: rest; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v06-1.png",
+      "sha256": "497ceea178b64214f330734ec906d382ff3ced1dc0f334ba3927b01239c71496",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "covered",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "rest",
+          "action": "strike"
+        },
+        "match": 26
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: hero striking, route arrow to the Tower, a grey SIGNAL LOST panel covering the phase banner at the top left of the gameplay; overlay band reads Strategy: head to the tower; Phase: rest; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-0.png",
+      "sha256": "f2680a10f98670cbd2914a505d774c80f4e6ef5a2bb78c4ae054bc907d0c38df",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "mill",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 27
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Mill; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v07-1.png",
+      "sha256": "99d71dd96aace163777da52a5480a98c335d694eef2b0ec1612d49ccef8ad940",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "covered",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 27
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, a grey SIGNAL LOST panel covering the route arrow and the two landmarks at the bottom of the gameplay; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-0.png",
+      "sha256": "9046649b442ff4e8e8f683be3624d75470d450514849d183c50152145bd4bf5c",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "gather",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "gather"
+        },
+        "match": 28
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero gathering, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: gather; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-1.png",
+      "sha256": "9046649b442ff4e8e8f683be3624d75470d450514849d183c50152145bd4bf5c",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "gather",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "gather"
+        },
+        "match": 28
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero gathering, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: gather; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v08-2.png",
+      "sha256": "71def81b15bf4e01628d92c0d11ba7c009101a8f949cd0e0eb1475f956201b3e",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "strike",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "gather"
+        },
+        "match": 28
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: gather; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-0.png",
+      "sha256": "9d2fc95eb0e9875b9dbdc158506a23f6448ea3a9870b078a88f480086fde4c0a",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "tower",
+        "overlay": {
+          "strategy": "mill",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 29
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the mill; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v09-1.png",
+      "sha256": "3b8087641cad89bdec5fb867b552aee92e51c68d972b1fd0f001c9bbc11f5ef6",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "strategy",
+        "shown": "mill",
+        "overlay": {
+          "strategy": "mill",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 29
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Mill; overlay band reads Strategy: head to the mill; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-0.png",
+      "sha256": "a1c243f2d0fe11d97c3acfa1d0554fa59495030394651507d76f303958ad2e80",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "scout",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "scout",
+          "action": "strike"
+        },
+        "match": 30
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: SCOUT, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: scout; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v10-1.png",
+      "sha256": "a1c243f2d0fe11d97c3acfa1d0554fa59495030394651507d76f303958ad2e80",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "scout",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "scout",
+          "action": "strike"
+        },
+        "match": 30
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: SCOUT, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: scout; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-0.png",
+      "sha256": "d4850bb224113928d1448b0f252198b85dc5f2d9bedbe1cee3b3005d3ca55597",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "strike",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "block"
+        },
+        "match": 31
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: block; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v11-1.png",
+      "sha256": "d4850bb224113928d1448b0f252198b85dc5f2d9bedbe1cee3b3005d3ca55597",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "action",
+        "shown": "strike",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "block"
+        },
+        "match": 31
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: block; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-0.png",
+      "sha256": "8bd6d482521f390598cd63324e5b5575ccd2a78471fa29b293395f971e7b9f2a",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "scout",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 32
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: SCOUT, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 0.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-1.png",
+      "sha256": "2932875b6ac79d284b855e0a290f7f6bf0c04e7e771538ec2ffa281db5cd6752",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "battle",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 32
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 1.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/v12-2.png",
+      "sha256": "2932875b6ac79d284b855e0a290f7f6bf0c04e7e771538ec2ffa281db5cd6752",
+      "format": "PNG",
+      "width": 512,
+      "height": 384,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_frame",
+      "parameters": {
+        "kind": "phase",
+        "shown": "battle",
+        "overlay": {
+          "strategy": "tower",
+          "phase": "battle",
+          "action": "strike"
+        },
+        "match": 32
+      },
+      "licence": "CC0-1.0",
+      "description": "Invented game frame: phase banner PHASE: BATTLE, hero striking, route arrow to the Tower; overlay band reads Strategy: head to the tower; Phase: battle; Action: strike; frame 2.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
