@@ -860,6 +860,10 @@ def plot_confusion_matrix(
         height = heading.get_window_extent(renderer).height
         heading.set_text("M")
         extra = height - heading.get_window_extent(renderer).height
+        if n_rows == n_cols:
+            # Size the one-line square for whole tick labels first. Otherwise the
+            # extra height can let a long column label fit by squeezing the matrix.
+            _grow_to_fit_text(fig, ax, None)
         heading.set_text(original)
         fig.set_figheight(fig.get_figheight() + extra / fig.dpi)
     if own_figure and n_rows != n_cols:

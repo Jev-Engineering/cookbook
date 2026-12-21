@@ -256,6 +256,22 @@ def test_a_square_title_too_tall_for_the_canvas_grows_the_figure_taller(title):
     assert fig.get_size_inches()[1] > INITIAL_SIDE
 
 
+def test_extra_title_lines_preserve_space_for_whole_column_labels():
+    def draw(title):
+        return style.plot_confusion_matrix(
+            [[11, 22], [33, 44]],
+            row_labels=SHORT_LABELS,
+            col_labels=["x" * 46 + suffix for suffix in ("1", "2")],
+            title=title,
+        )
+
+    reference = _matrix_px(draw("line"))
+    title = "line\nline"
+    lines, matrix = _assert_title_not_clipped(draw(title), title)
+    assert lines == title.split("\n")
+    assert matrix.width >= reference.width - 0.5
+
+
 def test_an_overwide_first_word_cannot_shrink_the_multiline_reference():
     title = "\n".join(["x" * 90] + ["line"] * 15)
     fig = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title=title)
