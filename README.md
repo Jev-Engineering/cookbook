@@ -284,7 +284,7 @@ Context-sensitive matching, scoring, or verification with candidate sets and exp
 | 75 | **Generated-art style consistency**<br>Score a generated illustration against separate art-direction criteria illustrated by a supplied moodboard, using explicit rubric levels and retaining each criterion score. | Visual criteria & reference matching | `Score` | [Open notebook](recipes/75-generated-art-style-consistency/notebook.ipynb) |
 | 76 | **Plant appearance matching**<br>Compare a plant photograph with labeled visual examples to suggest a candidate appearance group, including unknown for unsupported or ambiguous matches. | Visual criteria & reference matching | `Choice` | [Open notebook](recipes/76-plant-appearance-matching/notebook.ipynb) |
 | 85 | **Door state transition detection**<br>Classify a door as opened, closed, unchanged, or uncertain across chronologically ordered PNG or JPEG frames sampled by Python. | Multiframe & temporal understanding | `Choice` | [Open notebook](recipes/85-door-state-transition-detection/notebook.ipynb) |
-| 86 | **Object arrival/departure detection**<br>Determine whether a specified package, vehicle, or other object appeared, disappeared, remained, or is uncertain across ordered still frames of a scene. | Multiframe & temporal understanding | `Choice` | Coming soon · [#430](https://github.com/Jev-Engineering/cookbook/issues/430) |
+| 86 | **Object arrival/departure detection**<br>Determine whether a specified package, vehicle, or other object appeared, disappeared, remained, or is uncertain across ordered still frames of a scene. | Multiframe & temporal understanding | `Choice` | [Open notebook](recipes/86-object-arrival-departure-detection/notebook.ipynb) |
 
 #### Multimodal level 3 · Intermediate
 
