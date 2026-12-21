@@ -143,9 +143,10 @@ and an event object in the shared transition-label format, `{"transition": "jam"
 makes no event-time estimate, so gold omits `seconds`. A belt that cannot be judged from the
 frames has gold `indeterminate`, and its correct outcome is a review. All-sequence figures keep
 those rows; the shared transition metric counts a review as `uncertain`, so it reports the
-subset without them and prints the excluded denominator. The validation accepted accuracy at its
-perfect target is forced by the selection objectives; two stored, confidently wrong test answers
-(a shadow over the exit and steam that hides it) show that held-out risk can be nonzero.
+subset without them and prints the excluded denominator. The gate requires every pooled
+validation tag it accepts to be correct. A wrong rubric reading can still let an unreadable
+lane through. Two confidently wrong stored test answers (a shadow over the exit and steam
+that hides it) show that held-out risk can be nonzero.
 
 The gate is measured, not assumed. For each statement the notebook sweeps its probability over a
 401-point grid at the frozen thresholds and gate, with a readable partner (a confident no and the
@@ -154,7 +155,7 @@ gate and once with a gate of 0, and counts the changes on each side of that stat
 threshold. It prints two readable test sequences that the gate reviews although their tags are
 right (t05, `halted` 0.52 below 0.72; t12, `blocked` 0.60 below 0.64). On a copy of `validation`
 it gives the steam sequence v11 the answers of t10 (`blocked` 0.12, `halted` 0.30, rubric read at
-level 2): the tags are right and the pooled tag decisions stay as accurate, yet Python delivers
+level 2). Both tags are right, and the pooled tag error count stays the same. Python delivers
 `clear` for a belt whose gold is `indeterminate`, and validation accepted accuracy falls from 8
 of 8 to 8 of 9. The copy changes no stored answer, and every one of these figures is a synthetic
 pipeline check and, for the copy, a selection step.

@@ -236,9 +236,9 @@ def route(fields, result, thresholds, gate):
 
 
 GRID_POINTS = 401
-# The partner of a swept statement: a confident no (|2p - 1| = 0.9, far above any gate this
-# recipe selects), so only the swept statement can put a sequence under the gate.
-PARTNER_NOUL = 0.05
+# A fixed probability of zero gives the partner confidence 1 at every gate, including
+# a gate of 1. Only the swept statement can trigger a confidence review.
+PARTNER_NOUL = 0.0
 
 
 def sweep_answer(name, probability):

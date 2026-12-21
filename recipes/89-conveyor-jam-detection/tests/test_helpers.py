@@ -1412,12 +1412,23 @@ def test_the_sweep_partner_is_readable_and_confident(name):
     partner = partner_of(name)
     answer = helpers.sweep_answer(name, 0.9)
     assert answer[partner].noul == helpers.PARTNER_NOUL
-    assert noul_confidence([helpers.PARTNER_NOUL])[0] == pytest.approx(0.9)
+    assert noul_confidence([helpers.PARTNER_NOUL])[0] == 1.0
     assert noul_confidence([helpers.PARTNER_NOUL])[0] > gate
     assert helpers.evidence_level(answer) == 3
     outcome = helpers.route(fields(), answer, thresholds, gate)
     assert outcome.accepted is True
     assert outcome.tags == {name: True, partner: False}
+
+
+@pytest.mark.parametrize("name", ["blocked", "halted"])
+@pytest.mark.parametrize("gate", [0.96, 1.0])
+def test_only_the_swept_answer_can_fail_even_the_highest_gates(name, gate):
+    # A validation split with all its yes/no answers right at 0.98/0.02 selects 0.96.
+    # Neither endpoint should go to review because of the fixed partner.
+    thresholds = {key: 0.98 for key in helpers.PROPOSITIONS}
+    sweep = helpers.gate_sweep(fields(), name, thresholds, gate)
+    assert sweep.changed == tuple(p for p in grid() if noul_confidence([p])[0] < gate)
+    assert 0.0 not in sweep.changed and 1.0 not in sweep.changed
 
 
 @pytest.mark.parametrize("name", ["blocked", "halted"])
