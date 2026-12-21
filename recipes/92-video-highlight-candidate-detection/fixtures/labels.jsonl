@@ -1,0 +1,20 @@
+{"id": "v01", "label": {"windows": [{"reaction": 0, "scene_change": 0}, {"reaction": 0, "scene_change": 0}], "event": {"transition": "no_highlight"}}}
+{"id": "v02", "label": {"windows": [{"reaction": 0, "scene_change": 0}, {"reaction": 2, "scene_change": 0}], "event": {"transition": "highlight", "seconds": 3.5}}}
+{"id": "v03", "label": {"windows": [{"reaction": 0, "scene_change": 3}, {"reaction": 0, "scene_change": 0}], "event": {"transition": "highlight", "seconds": 1.0}}}
+{"id": "v04", "label": {"windows": [{"reaction": 0, "scene_change": 1}, {"reaction": 0, "scene_change": 1}], "event": {"transition": "no_highlight"}}}
+{"id": "v05", "label": {"windows": [{"reaction": 1, "scene_change": 0}, {"reaction": 1, "scene_change": 0}], "event": {"transition": "no_highlight"}}}
+{"id": "v06", "label": {"windows": [{"reaction": 2, "scene_change": 0}, {"reaction": 3, "scene_change": 0}], "event": {"transition": "highlight", "seconds": 1.5}}}
+{"id": "v07", "label": {"windows": [{"reaction": 0, "scene_change": 0}, {"reaction": 2, "scene_change": 0}], "event": {"transition": "highlight", "seconds": 3.0}}}
+{"id": "v08", "label": {"windows": [{"reaction": "indeterminate", "scene_change": "indeterminate"}, {"reaction": 0, "scene_change": 0}], "event": {"transition": "indeterminate"}}}
+{"id": "v09", "label": {"windows": [{"reaction": 0, "scene_change": 1}, {"reaction": 0, "scene_change": 1}], "event": {"transition": "no_highlight"}}}
+{"id": "v10", "label": {"windows": [{"reaction": 0, "scene_change": 0}, {"reaction": 3, "scene_change": 3}], "event": {"transition": "highlight", "seconds": 3.0}}}
+{"id": "t01", "label": {"windows": [{"reaction": 0, "scene_change": 0}, {"reaction": 0, "scene_change": 0}], "event": {"transition": "no_highlight"}}}
+{"id": "t02", "label": {"windows": [{"reaction": 3, "scene_change": 0}, {"reaction": 2, "scene_change": 0}], "event": {"transition": "highlight", "seconds": 0.5}}}
+{"id": "t03", "label": {"windows": [{"reaction": 0, "scene_change": 0}, {"reaction": 0, "scene_change": 3}], "event": {"transition": "highlight", "seconds": 2.5}}}
+{"id": "t04", "label": {"windows": [{"reaction": 0, "scene_change": 1}, {"reaction": 0, "scene_change": 1}], "event": {"transition": "no_highlight"}}}
+{"id": "t05", "label": {"windows": [{"reaction": 0, "scene_change": 2}, {"reaction": 0, "scene_change": 0}], "event": {"transition": "highlight", "seconds": 1.5}}}
+{"id": "t06", "label": {"windows": [{"reaction": 2, "scene_change": 0}, {"reaction": 2, "scene_change": 0}], "event": {"transition": "highlight", "seconds": 1.5}}}
+{"id": "t07", "label": {"windows": [{"reaction": 3, "scene_change": 0}, {"reaction": "indeterminate", "scene_change": "indeterminate"}], "event": {"transition": "highlight", "seconds": 0.5}}}
+{"id": "t08", "label": {"windows": [{"reaction": 1, "scene_change": 0}, {"reaction": 1, "scene_change": 0}], "event": {"transition": "no_highlight"}}}
+{"id": "t09", "label": {"windows": [{"reaction": 0, "scene_change": 0}, {"reaction": 0, "scene_change": 2}], "event": {"transition": "highlight", "seconds": 3.0}}}
+{"id": "t10", "label": {"windows": [{"reaction": 0, "scene_change": 1}, {"reaction": 0, "scene_change": 1}], "event": {"transition": "no_highlight"}}}

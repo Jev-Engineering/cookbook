@@ -1,7 +1,7 @@
 """Write assets/, assets-manifest.json and fixtures/ for recipe 98.
 
     python build_fixtures.py                     # from anywhere; it writes next to this file
-    python build_fixtures.py --force             # also overwrite a responses.json holding a recorded answer
+    python build_fixtures.py --force             # also overwrite a responses file holding a recorded answer
     python build_fixtures.py --overwrite-assets  # accept a picture that changed (replay keys change too)
 
 Every task is an invented maintenance record for an invented bottling line (built by
@@ -14,22 +14,32 @@ next to nothing but the incident's own words in ``helpers.INCIDENTS``.
 The responses are synthetic and deliberately imperfect. An arm whose request does not hold the
 incident entry gets an unsure answer that cannot know the tag, cause or impact; an arm whose
 request holds it gets a confident answer, except where ``OVERRIDES`` authors a confident slip, an
-unsure answer or a misplaced rectangle. The overrides are spread over the three arms on purpose,
-so no arm is favoured by construction. The replay keys come from the same request builders the
-notebook uses, and cover the panel's bytes. See docs/fixtures.md and docs/vision.md.
+unsure answer or a misplaced rectangle. The three arms differ in both the number and the kinds of overrides.
+The resulting scores illustrate the pipeline and cannot rank the arms. The replay keys come from
+the same request builders the notebook uses and cover the panel's bytes. See docs/fixtures.md
+and docs/vision.md.
 
 Images are saved under the byte policy of docs/synthetic-images.md. Their bytes are part of the
 replay key of each request that carries them, so if a regenerated picture differs from the file
 that is already there this script stops and writes nothing more, unless ``--overwrite-assets``
 accepts the change.
 
+There are two response files, one per comparison lane. ``responses.json`` is the live-capable
+``main`` lane's file. ``responses-saved.json`` is the ``saved`` lane's frozen snapshot. Both are
+written here from the same synthetic answer definitions (``arm_requests``), so in the committed
+run the two files hold identical answers. That equality is forced by how they are written and
+is not a finding about any method. The saved snapshot is never presented as newly recorded
+inference.
+
 Generating inputs and labels is kept separate from generating responses, on purpose: once
-responses.json holds even one recorded answer (provenance "recorded", captured from a real Jev
-call), running this script again must not silently replace it with a synthetic probability.
-inputs.jsonl and labels.jsonl are always rewritten from ROWS, because neither ever holds a
-model's answer; responses.json is rewritten only when it does not yet exist, holds only
-synthetic answers, or --force is given. Duplicate JSON keys or missing, contradictory,
-or unsupported answer provenance require --force too.
+either responses file holds even one recorded answer (provenance "recorded", captured from a
+real Jev call), running this script again must not silently replace it with a synthetic
+probability. inputs.jsonl and labels.jsonl are always rewritten from ROWS, because neither ever
+holds a model's answer. The two responses files are rewritten together, and only when each of
+them does not yet exist or holds only synthetic answers, or --force is given. If either one
+holds a recorded or unprovable answer, neither is written. Duplicate JSON keys or missing,
+contradictory, or unsupported answer provenance in either file require --force too, and so
+does --overwrite-assets, because a redrawn picture changes the replay keys of both files.
 """
 
 import argparse
@@ -51,6 +61,10 @@ from jev_cookbook import synthetic_images as si
 
 HERE = Path(__file__).resolve().parent
 helpers = load_helpers(HERE)
+
+MAIN_RESPONSES = "responses.json"
+SAVED_RESPONSES = "responses-saved.json"
+RESPONSES_FILES = (MAIN_RESPONSES, SAVED_RESPONSES)
 
 # What each incident entry says, read by hand from its words in helpers.INCIDENTS:
 # (cause, isolated before work, severity level 0-3).
@@ -100,8 +114,8 @@ ROWS = [
     ("d01", "demo", "pump-cable", 301, 15_000, 5, 3, True, True),
 ]
 
-# Authored departures from "confident when the entry was sent", by (row, arm). Spread over the
-# three arms so that none is favoured by construction.
+# Authored departures from "confident when the entry was sent", by (row, arm).
+# The README gives the breakdown of these unequal counts by arm and split.
 OVERRIDES = {
     ("v01", "full"): "slip_severity",
     ("v02", "retrieved"): "unsure",
@@ -379,6 +393,16 @@ def build_responses(rows, *, canvases=None, keys=None):
     return responses
 
 
+def build_saved_responses(rows, *, canvases=None):
+    """``{replay_key: stored response}`` for the saved lane's snapshot, with the images saved.
+
+    It is written from the same ``arm_requests`` definitions as ``build_responses``, so the
+    saved file holds the same synthetic answers for the same keys in the committed run, and
+    the equality is forced by construction. Always synthetic, like ``build_responses``.
+    """
+    return build_responses(rows, canvases=canvases)
+
+
 def _has_synthetic_provenance(entry) -> bool:
     """Prove the result and every answer synthetic without validating answer mathematics."""
     if not isinstance(entry, dict) or entry.get("model") != "synthetic":
@@ -446,12 +470,25 @@ def _unresolved_keys(inputs, responses_file: Path) -> list[str]:
     return [key for row in inputs for key in row["replay_keys"] if key not in data]
 
 
+def _protected(folder: Path) -> list[Path]:
+    """The responses files in ``folder`` that hold a recorded answer or cannot be proved synthetic.
+
+    Both lanes' files are checked by the same rule. A file that does not exist holds nothing to
+    protect, and one that cannot be read or has ambiguous JSON stops the script in
+    ``_is_recorded``.
+    """
+    return [folder / name for name in RESPONSES_FILES if _is_recorded(folder / name)]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Write this recipe's assets/ and fixtures/.")
     parser.add_argument(
         "--force",
         action="store_true",
-        help="overwrite responses.json even if recorded or its provenance cannot be checked",
+        help=(
+            "overwrite both responses files even if either is recorded or its provenance "
+            "cannot be checked"
+        ),
     )
     parser.add_argument(
         "--overwrite-assets",
@@ -461,14 +498,14 @@ def main() -> None:
     args = parser.parse_args()
     if not ROWS:
         raise SystemExit("ROWS in build_fixtures.py is empty")
-    responses_file = HERE / "fixtures" / "responses.json"
-    if args.overwrite_assets and not args.force and _is_recorded(responses_file):
+    if args.overwrite_assets and not args.force and (held := _protected(HERE / "fixtures")):
         # A redrawn picture changes the replay key of every request that carries it, which would
-        # orphan the recorded answers kept in responses.json; refuse before any file is touched.
+        # orphan the recorded answers kept in either responses file; refuse before any file is
+        # touched.
         raise SystemExit(
-            f"refusing --overwrite-assets: {responses_file} holds a recorded response or ambiguous provenance, and a "
-            "changed picture changes its replay keys (pass --force too to rewrite both); "
-            "nothing was written"
+            f"refusing --overwrite-assets: {', '.join(str(path) for path in held)} holds a "
+            "recorded response or ambiguous provenance, and a changed picture changes its "
+            "replay keys (pass --force too to rewrite both responses files); nothing was written"
         )
     # Retain only this run's canvases and keys; independent helper calls recompute them.
     canvases = []
@@ -494,26 +531,34 @@ def main() -> None:
     for name, rows in (("inputs.jsonl", inputs), ("labels.jsonl", labels)):
         text = "".join(json.dumps(row) + "\n" for row in rows)
         (folder / name).write_text(text, encoding="utf-8", newline="\n")
-    responses_file = folder / "responses.json"
-    if not args.force and _is_recorded(responses_file):
+    held = [] if args.force else _protected(folder)
+    if held:
         message = (
-            f"refusing to overwrite {responses_file}: it holds a recorded response or ambiguous provenance "
-            "(pass --force to overwrite it anyway)"
+            f"refusing to overwrite {', '.join(str(path) for path in held)}: it holds a "
+            "recorded response or ambiguous provenance (pass --force to overwrite it anyway). "
+            "Neither responses file was written."
         )
-        if _unresolved_keys(inputs, responses_file):
+        stale = [
+            folder / name for name in RESPONSES_FILES if _unresolved_keys(inputs, folder / name)
+        ]
+        if stale:
             message += (
-                "\ninputs.jsonl and labels.jsonl above were rewritten from ROWS; "
-                "responses.json was not, and at least one of the keys the rewritten inputs "
-                "ask for is missing from it. The three files are desynchronised until you "
-                "--force a rewrite or record the missing answers."
+                "\ninputs.jsonl and labels.jsonl above were rewritten from ROWS, "
+                "the responses files were not, and at least one of the keys the rewritten "
+                f"inputs ask for is missing from {', '.join(str(path) for path in stale)}. "
+                "The files are desynchronised until you --force a rewrite or record the "
+                "missing answers."
             )
         raise SystemExit(message)
     responses = build_responses(ROWS, canvases=canvases, keys=keys)
+    saved = build_saved_responses(ROWS, canvases=canvases)
     # dump_responses is the serialization the recorder writes with (top-level keys sorted, each
     # response keeping the field order DecisionResult.to_dict() emits), so a recording's diff
     # stays limited to the values that actually changed.
-    responses_file.write_text(dump_responses(responses), encoding="utf-8", newline="\n")
+    for name, data in ((MAIN_RESPONSES, responses), (SAVED_RESPONSES, saved)):
+        (folder / name).write_text(dump_responses(data), encoding="utf-8", newline="\n")
     print(f"wrote {len(inputs)} examples, {len(labels)} labels, {len(responses)} responses")
+    print(f"wrote {len(saved)} saved responses (a synthetic snapshot, never newly recorded)")
 
 
 if __name__ == "__main__":

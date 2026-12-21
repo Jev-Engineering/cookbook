@@ -50,6 +50,7 @@ INDETERMINATE = "indeterminate"
 INCONSISTENT = "inconsistent"
 READINGS = (*STAGES, UNKNOWN, INDETERMINATE, INCONSISTENT)
 REVIEW = "review"
+REVIEW_ALL = object()  # No validation cutoff reached the target. Never a numeric cutoff.
 REVIEW_REASONS = {
     INDETERMINATE: "a sampled frame shows no stage clearly",
     UNKNOWN: "a sampled frame matches no predefined stage",
@@ -183,6 +184,11 @@ def reading(answers):
     return read_stages(choices)
 
 
+def rate_text(value, denominator):
+    """Display a conditional accuracy or risk only when its denominator is positive."""
+    return f"{value:.4f}" if denominator else "undefined (denominator 0)"
+
+
 @dataclass(frozen=True)
 class Outcome:
     prediction: str
@@ -194,7 +200,7 @@ class Outcome:
 
 def route(fields, answers, threshold):
     """No answer can bypass time validation or turn a deferral into a recorded stage."""
-    if (
+    if threshold is not REVIEW_ALL and (
         isinstance(threshold, bool)
         or not isinstance(threshold, (int, float))
         or not math.isfinite(threshold)
@@ -212,6 +218,8 @@ def route(fields, answers, threshold):
         return Outcome(REVIEW, None, False, "no complete stage reading", None)
     if read not in STAGES:
         return Outcome(REVIEW, read, False, REVIEW_REASONS[read], None)
+    if threshold is REVIEW_ALL:
+        return Outcome(REVIEW, read, False, "no validated threshold", None)
     confidence = sequence_confidence(answers)
     if confidence is None or confidence < threshold:
         return Outcome(REVIEW, read, False, "confidence below the threshold", None)

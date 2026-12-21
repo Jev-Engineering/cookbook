@@ -126,6 +126,42 @@ def test_a_request_sends_one_image_once_and_keeps_the_capture_in_python():
     assert dict(profile.per_question) == dict.fromkeys(CONCERNS, 0)
 
 
+def notebook_cell_source(cell_id):
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    cell = next(c for c in notebook["cells"] if c.get("id") == cell_id)
+    return "".join(cell["source"])
+
+
+def test_every_screenshot_shows_its_capture_stamp_though_no_state_carries_it():
+    # Omitting the identifier as a structured field is not hiding it: the generator draws it as
+    # visible text, so Jev can read it in the image. Check every actual row, redrawn.
+    module = generator()
+    examples = {e.id: e for e in load_inputs(RECIPE)}
+    assert len(module.ROWS) == len(examples) == 41
+    for ident, _split, capture, base, changes, _answers in module.ROWS:
+        fields = examples[ident].fields
+        assert fields["capture"] == capture
+        state, _assets = helpers.build_request(fields)
+        assert list(state) == ["screenshot"]
+        assert capture not in json.dumps(state), ident
+        stamp = module.app_screen(base=base, capture=capture, changes=changes).objects["stamp"]
+        assert stamp.attrs["text"] == f"SCREEN {capture}", ident
+    assert examples["d01"].fields["capture"] == "A-3001"
+    assert module.app_screen(base="e", capture="A-3001").objects["stamp"].attrs["text"] == (
+        "SCREEN A-3001"
+    )
+
+
+def test_the_state_cell_discloses_the_visible_stamp_and_does_not_claim_the_image_hides_it():
+    source = notebook_cell_source("state-md")
+    assert "structured field" in source
+    assert "not in the state" in source
+    assert "SCREEN A-3001" in source  # what the demo screenshot visibly shows
+    assert "Jev can read that text" in source
+    # The earlier sentence put the identifier among the things that never reach the model.
+    assert "Python keeps the identifier for itself, and which changes" not in source
+
+
 def test_every_scene_can_be_redrawn_from_its_manifest_entry():
     # Every picture is drawn by a function in build_fixtures.py, which the emitted test that
     # reruns that script covers by comparing every fixture, manifest and image byte.
@@ -305,7 +341,14 @@ def test_queue_reviews_writes_only_the_reviews_of_the_test_split():
     queue = ReviewQueue()
     routed = helpers.queue_reviews(queue, [screening for screening, _gold in test.values()])
     assert routed.review_keys == ("A-2007", "A-2009")
-    assert [(item.item, item.reason) for item in queue.pending()] == [
+    pending = queue.pending()
+    expected = {
+        screening.capture: screening.result.to_dict()
+        for screening, _gold in test.values()
+        if screening.kind == "review"
+    }
+    assert {item.item["capture"]: item.answer for item in pending} == expected
+    assert [(item.item, item.reason) for item in pending] == [
         (
             {
                 "capture": "A-2007",
@@ -332,6 +375,60 @@ def test_the_fixture_set_covers_every_combination_and_every_decisive_concern():
         for concern in CONCERNS:
             assert any(r[concern] for r in rows) and not all(r[concern] for r in rows)
             assert any(concern in helpers.decisive_concerns(r) for r in rows), (split, concern)
+
+
+def test_the_combinations_cell_labels_every_validation_count_a_selection_step(capsys):
+    # Run the notebook's own cell over the committed rows and read what it prints.
+    check = " (a pipeline check, not a Jev result)"
+    selection = " (a selection step, not a reported result)"
+    labels = load_labels(RECIPE)
+    examples = load_inputs(RECIPE)
+    namespace = {
+        "Counter": Counter,
+        "helpers": helpers,
+        "examples": examples,
+        "labels": labels,
+        "check": check,
+        "selection": selection,
+    }
+    exec(notebook_cell_source("combinations"), namespace)
+    lines = capsys.readouterr().out.splitlines()
+
+    # The table mixes the two splits, so a line above it labels the validation column.
+    column_note = [line for line in lines if "validation column" in line]
+    assert column_note == [f"  the validation column counts the selection split{selection}{check}"]
+
+    codes = dict(zip(CONCERNS, "CLRO", strict=True))
+    expected = {
+        split: Counter(
+            "".join(codes[c] if labels[e.id][c] else "-" for c in CONCERNS)
+            for e in examples
+            if e.split == split
+        )
+        for split in ("validation", "test")
+    }
+    table = {}
+    for line in lines:
+        parts = line.split()
+        if len(parts) == 3 and len(parts[0]) == 4 and set(parts[0]) <= set("CLRO-"):
+            table[parts[0]] = (int(parts[1]), int(parts[2]))
+    assert len(table) == 16
+    assert sum(v for v, _t in table.values()) == sum(t for _v, t in table.values()) == 20
+    for name, (validation, test) in table.items():
+        assert (validation, test) == (expected["validation"][name], expected["test"][name])
+
+    for split in ("validation", "test"):
+        rows = [line for line in lines if line.startswith(f"{split} ")]
+        assert [line.split(":")[0] for line in rows] == [f"{split} {c}" for c in CONCERNS]
+        for line, concern in zip(rows, CONCERNS, strict=True):
+            chosen = [e for e in examples if e.split == split]
+            decisive = [e.id for e in chosen if concern in helpers.decisive_concerns(labels[e.id])]
+            assert f"decides the outcome in {len(decisive)}: {', '.join(decisive)}" in line
+            assert line.endswith(check)
+            if split == "validation":
+                assert line.endswith(f"{selection}{check}"), line
+            else:
+                assert selection not in line, line
 
 
 def test_the_named_hard_cases_are_in_both_scored_splits():

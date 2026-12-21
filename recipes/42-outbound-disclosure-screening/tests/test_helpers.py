@@ -16,6 +16,7 @@ import pytest
 from jev_cookbook import get_backend, load_helpers, replay_key
 from jev_cookbook.evaluation import (
     noul_confidence,
+    outcome_breakdown,
     pool_label_decisions,
     select_confidence_threshold,
     select_threshold,
@@ -478,6 +479,29 @@ def test_notebook_pins_the_confidence_gate_keyword_and_value():
     assert min_coverage is not None, "no min_coverage= keyword on select_confidence_threshold("
     # Value pin, independent of the keyword pin above: the exact coverage floor.
     assert min_coverage == pytest.approx(0.75)
+
+
+def test_gate_grid_reports_changes_with_each_ungated_verdict_as_denominator(capsys):
+    # With a gate of 0.5, only points strictly between 0.25 and 0.75 go to review.
+    scope = {
+        "helpers": helpers,
+        "outcome_breakdown": outcome_breakdown,
+        "threshold": {"contact": 0.5, "pricing": 0.75},
+        "min_confidence": 0.5,
+        "selection": "",
+        "check": "",
+    }
+    exec(_notebook_cell_source("gate-band"), scope)
+    output = capsys.readouterr().out
+    assert "contact (threshold 0.50), violates without gate: 100 of 201 changed" in output
+    assert "contact (threshold 0.50), clear without gate: 99 of 200 changed" in output
+    assert "pricing (threshold 0.75), violates without gate: 0 of 101 changed" in output
+    assert "pricing (threshold 0.75), clear without gate: 199 of 300 changed" in output
+
+    # Changing the grid size and removing the gate preserves the split at equality.
+    counts = scope["gate_effect"]("contact", 0.5, 0.0, n_points=5)
+    assert (counts[helpers.VIOLATES].total, counts[helpers.CLEAR].total) == (3, 2)
+    assert all(tally.wrong == 0 for tally in counts.values())
 
 
 def _decide_cache_guard_present(source):

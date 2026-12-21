@@ -104,7 +104,6 @@ def main():
         (folder / name).write_text(
             "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8", newline="\n"
         )
-    (folder / "responses.json").unlink(missing_ok=True)  # a scripted recipe has none
     print(
         f"wrote {len(inputs)} synthetic inputs, {len(labels)} labels, {len(SAFETY_CASES)} safety cases"
     )

@@ -1244,7 +1244,15 @@ def _guarded(name):
     return access
 
 
-for _name in ("get", "__contains__", "__getitem__", "__setitem__", "__delitem__", "__iter__"):
+for _name in (
+    "get",
+    "__contains__",
+    "__getitem__",
+    "__setitem__",
+    "__delitem__",
+    "__iter__",
+    "__len__",
+):
     setattr(_GuardedCache, _name, _guarded(_name))
 
 _OLD_KEYS = [("old", index) for index in range(si._DEFLATED_MAX)]
@@ -1328,6 +1336,54 @@ def test_simultaneous_misses_of_one_image_at_capacity_evict_only_one_oldest(monk
     assert results == expected
     assert dict(dict.items(cache)) == {**dict.fromkeys(_OLD_KEYS[1:], b"old"), key: expected[0]}
     assert list(dict.keys(cache)) == [*_OLD_KEYS[1:], key]
+
+
+def test_the_guarded_cache_fails_a_length_check_made_without_the_lock():
+    cache = _GuardedCache({"a": b"1"})
+    cache.lock = _OwnedLock()
+    with pytest.raises(AssertionError, match="__len__ ran without the cache lock"):
+        len(cache)
+    with cache.lock:
+        assert len(cache) == 1
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "fork") or not hasattr(os, "register_at_fork"), reason="needs POSIX fork hooks"
+)
+def test_child_can_use_the_png_cache_while_the_parent_holds_its_lock():
+    # Fork a single-threaded interpreter, never the test runner. Holding the lock ourselves
+    # reproduces a locked copy without racing another thread. Bound even a stuck child hook.
+    import subprocess
+
+    probe = """
+import os
+import signal
+import sys
+
+os.register_at_fork(after_in_child=lambda: signal.alarm(5))
+sys.path.insert(0, sys.argv[1])
+from jev_cookbook import synthetic_images as si
+
+lock = si._DEFLATED_LOCK
+with lock:
+    pid = os.fork()
+    if pid == 0:
+        result = 1
+        try:
+            assert si._DEFLATED_LOCK is not lock and lock.locked()
+            assert si._DEFLATED_LOCK.acquire(blocking=False)
+            si._DEFLATED_LOCK.release()
+            si._remember(("child",), b"child")
+            assert si._recall(("child",)) == b"child"
+            result = 0
+        finally:
+            os._exit(result)
+    _, status = os.waitpid(pid, 0)
+    assert os.waitstatus_to_exitcode(status) == 0, status
+    assert si._DEFLATED_LOCK is lock and lock.locked()
+assert si._recall(("child",)) is None
+"""
+    subprocess.run([sys.executable, "-I", "-c", probe, str(REPO / "src")], check=True, timeout=30)
 
 
 def png_pixels(data):

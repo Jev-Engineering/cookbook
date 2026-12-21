@@ -61,9 +61,11 @@ every one of the eight combinations the three concerns can take. Five `validatio
 sent to review by the shared confidence gate; on `test`, three patches — the lookalike written
 for each concern — clear the gate on all three concerns and are confidently wrong: each one's
 composed priority reads `routine` when the gold combination carries exactly that one concern.
-On `test` the composed code-review priority reports [coverage](../../docs/glossary.md#coverage) 0.8421, accuracy among answered 0.8125,
-and [risk](../../docs/glossary.md#risk) among answered 0.1875, and matches gold exactly on 0.8125 of the 16 patches it answers;
-each concern's own business rule (no gate) scores precision 1.0000, recall 0.8889 and F1 0.9412
+[Coverage](../../docs/glossary.md#coverage) is the fraction of all patches in the split
+that receive a priority. Each concern must clear the gate for the patch to count as answered.
+[Risk](../../docs/glossary.md#risk) is the fraction of those priorities that disagree with gold.
+On `test`, the rule answers 16 of 19 patches (coverage 0.8421) with accuracy 0.8125 and risk 0.1875.
+Each concern's own business rule (no gate) scores precision 1.0000, recall 0.8889 and F1 0.9412
 on the same split. These numbers, the threshold sweep, and the pooled confidence-only view check
 that the pipeline works; they say nothing about how Jev performs, how fast it is, or what it
 costs. This recipe has no recorded fixtures.

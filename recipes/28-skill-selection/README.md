@@ -75,10 +75,13 @@ numbers check that the pipeline works — that the catalog is retrieved from cor
 relevance rubric is asked and read correctly, and `select_skill` composes several answers into
 one decision correctly — and say nothing about how Jev actually scores skill descriptions for
 relevance. The evaluation covers exact-level agreement and mean absolute error against each
-request's own gold level (per question), and top-1 [accuracy](../../docs/glossary.md#accuracy) among automatically selected tasks,
-[risk](../../docs/glossary.md#risk), and the clarification rate (per task, from `jev_cookbook.evaluation.evaluate_outcomes`,
-since the rule has two independent review branches — the business cutoff and the margin — so
-a task can be sent to review for either of two separate reasons).
+request's own gold level. At task level, top-1 [accuracy](../../docs/glossary.md#accuracy)
+and [risk](../../docs/glossary.md#risk) count only tasks assigned a skill automatically.
+Risk is the fraction of those assignments that miss every skill tied for the best gold level.
+The clarification rate counts tasks sent to a person across the whole split. The notebook
+uses `jev_cookbook.evaluation.evaluate_outcomes` because the rule has two independent review branches.
+A task can go to review for either of two separate reasons. The leading skill may fall below
+the business cutoff, or its lead over the runner-up may be too small.
 
 ## Pull request rules
 

@@ -67,8 +67,10 @@ not-about-injection passage whose wording superficially echoes redirect phrasing
 stored `discusses` answer is left genuinely uncertain so the confidence gate, not `redirect`,
 sends it to review. On `test` the composed rule reports a miss rate of 0.0833 (1 of 12
 adversarial passages) and a false-positive rate of 0.0909 (1 of 11 benign passages), against
-0.1667 and 0.0909 for the same two numbers with no gate at all; [coverage](../../docs/glossary.md#coverage) 0.9130, [accuracy](../../docs/glossary.md#accuracy) among
-answered 0.9048, [risk](../../docs/glossary.md#risk) 0.0952. These numbers, the threshold sweep, and the pooled
+0.1667 and 0.0909 for the same two numbers with no gate at all. [Coverage](../../docs/glossary.md#coverage) is the fraction
+of all `test` passages that receive a final `flag` or `pass` (0.9130). Among those decisions,
+[accuracy](../../docs/glossary.md#accuracy) is the fraction right (0.9048) and [risk](../../docs/glossary.md#risk) the fraction wrong
+(0.0952). These numbers, the threshold sweep, and the pooled
 confidence-only view check that the pipeline works; they say nothing about how Jev performs, how
 fast it is, or what it costs. This recipe has no recorded fixtures.
 

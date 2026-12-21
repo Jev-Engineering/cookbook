@@ -60,9 +60,11 @@ change records are sent to review by the shared confidence gate, including the t
 one per proposition — that mention an evidence type without describing it; on `test`, one such
 record (a mention of a rollback plan with no description) clears the gate on all three
 propositions and is confidently wrong: its composed outcome reads `ready` when the gold
-combination has a gap on rollback evidence alone. On `test` the composed checklist reports
-[coverage](../../docs/glossary.md#coverage) 0.6842, [accuracy](../../docs/glossary.md#accuracy) among answered 0.9231, [risk](../../docs/glossary.md#risk) among answered 0.0769, and a gap-list match
-of 0.9231 among the 13 records it answered; each proposition's own business rule (no gate) scores
+combination has a gap on rollback evidence alone. On `test`, [coverage](../../docs/glossary.md#coverage) is the share of
+all records given a final `ready` or `gaps` decision (0.6842). Among the 13 records answered,
+[accuracy](../../docs/glossary.md#accuracy) is the share with the right outcome (0.9231) and [risk](../../docs/glossary.md#risk) the share with
+the wrong outcome (0.0769). Exact agreement on the gap list is a separate check (0.9231).
+Each proposition's own business rule (no gate) scores
 F1 0.9000 (implementation and rollback evidence) or F1 0.9474 (validation evidence) on the same
 split. These numbers, the threshold sweep, and the pooled confidence-only view check that the
 pipeline works; they say nothing about how Jev performs, how fast it is, or what it costs. This

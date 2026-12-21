@@ -17,9 +17,10 @@ answer a confidence check could protect there), and sends anything else uncertai
 [`review`](../../docs/glossary.md#review) outcome. The notebook shows three typed answers up close (a question that could be
 `change_email` or `password_reset`, a question no FAQ addresses, and a validation question whose
 stored answer is simply wrong), then the rule, then an evaluation that reports
-top-1 [accuracy](../../docs/glossary.md#accuracy), `no_match`'s own [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall), and a selective accuracy, [coverage](../../docs/glossary.md#coverage) and
-[risk](../../docs/glossary.md#risk) computed from what the rule itself did — not from reapplying a threshold the rule's
-`no_match` branch never uses.
+top-1 [accuracy](../../docs/glossary.md#accuracy) as well as `no_match`'s own [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall).
+On `test`, [coverage](../../docs/glossary.md#coverage) is the share of all questions that receive a stored FAQ answer
+or a final `no_match`. Among those decisions, selective accuracy is the fraction that agree
+with the gold option and [risk](../../docs/glossary.md#risk) is the fraction that disagree.
 
 ## Run it offline
 

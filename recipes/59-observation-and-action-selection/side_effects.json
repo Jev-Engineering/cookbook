@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "sites": {
+    "helpers.queue_snapshot_reviews": 1,
     "helpers.run_episode": 2
   }
 }

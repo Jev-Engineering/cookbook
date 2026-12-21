@@ -13,8 +13,8 @@ explained by time, by the excerpts sharing a name but describing two different e
 differing scope, or the named fallback, `not_conflicting`, for a pair that was never really in
 conflict. Python owns the state (including the computed temporal relationship), the
 [confidence gate](../../docs/glossary.md#confidence-gate) that decides which diagnoses are reported, and two zero-request baselines that show exactly
-where Jev earns its keep against cheaper alternatives — and where, on this recipe's own
-fixtures, a cheap feature beats it instead.
+how a name pattern gives away the entity label in these synthetic fixtures. Comparing the
+rules with the hand-written answers reveals a shortcut in the data.
 
 ## Run it offline
 

@@ -26,6 +26,30 @@ replay key of each request that carries them, so if a regenerated picture differ
 that is already there this script stops and writes nothing more, unless ``--overwrite-assets``
 accepts the change.
 
+Two kinds of image are saved, in one batch. The 29 boards are the pictures of the first requests.
+The crops are cut at run time from the decisions, so a dry pass first runs the same
+``helpers.verify`` on the boards still in memory (``helpers.planning``) to learn which crops the
+checks actually cut; each is saved once under ``assets/crops/``, named from its pixels alone
+(``helpers.crop_path``), with provenance that ``draw_crop`` rebuilds from its stored parameters.
+``preflight`` first checks every planned destination, boards included, and every crop that already
+has a saved file, with the same selection ``helpers.derived_asset`` applies at run time. Then one
+``si.write_assets`` call validates all of them before it writes any file. So a crop that would be
+refused later is refused before any PNG is written, on a noncanonical encoder as well. A folder
+where an image belongs, or a link whose target is missing on the file or on a folder above it, is
+refused in both modes, ``--overwrite-assets`` included. ``--overwrite-assets`` still replaces a
+regular file that has the wrong format or is corrupt. The notebook and the tests then find a
+crop's saved bytes by its pixels (``helpers.derived_asset``), so the replay keys hold on an
+encoder that writes other bytes for the same pixels.
+
+What is saved is the bytes for the crops of the current scripted checks only. The plan comes from
+ROWS alone and uses neither responses.json nor any live request. A recorded answer can lead to a
+different crop that no scripted check cuts. That crop has no saved file, so the local encoder
+writes its bytes and a replay key made on another encoder can miss. This script does not cut
+those crops or rebuild their bytes from responses.json, which holds answers and keys but no
+images. It also refuses to replace a recording. To keep such a request reproducible elsewhere,
+its exact PNG bytes must be kept separately when it is recorded, because the keys and answers
+alone cannot give them back. Nothing here does that.
+
 Generating inputs and labels is kept separate from generating responses, on purpose: once
 responses.json holds even one recorded answer (provenance "recorded", captured from a real Jev
 call), running this script again must not silently replace it with a synthetic probability.
@@ -37,6 +61,7 @@ or unsupported answer provenance require --force too.
 
 import argparse
 import json
+import stat
 from pathlib import Path
 
 from jev_cookbook import (
@@ -178,32 +203,141 @@ def draw_board(seed, target):
     return canvas
 
 
+def _target(row):
+    """The row's target plank as the JSON list ``draw_board`` takes, or ``None``."""
+    return None if row[3] is None else list(row[3])
+
+
 def draw(row):
     """The canvas of one row."""
-    return draw_board(row[2], None if row[3] is None else list(row[3]))
+    return draw_board(row[2], _target(row))
+
+
+def crop_canvas(seed, target, box, image):
+    """The canvas of the crop ``image`` cut around ``box`` on the board of ``seed`` and ``target``,
+    with the provenance ``draw_crop`` rebuilds it from. The pixels are ``image``'s, pasted."""
+    canvas = si.Canvas(image.width, image.height, "paper")
+    canvas.image.paste(image.convert("RGB"), (0, 0))
+    canvas.provenance(
+        "build_fixtures.py:draw_crop", {"seed": seed, "target": target, "box": list(box)}
+    )
+    return canvas
+
+
+def draw_crop(seed, target, box):
+    """One saved crop, rebuilt from its manifest parameters: the board ``draw_board(seed, target)``
+    with the helpers' own ``cut_crop`` around ``box`` (left, top, right, bottom in pixels)."""
+    board = draw_board(seed, target)
+    return crop_canvas(seed, target, box, helpers.cut_crop(board.image, tuple(box)).image)
+
+
+def board_description(row):
+    shown = "with" if row[3] is not None else "without"
+    return (
+        "An invented board of blue planks and green discs "
+        f"{shown} a green plank with a dark outline (seed {row[2]})."
+    )
+
+
+def crop_description(row, box):
+    return (
+        "A padded, enlarged crop around the rectangle "
+        f"{tuple(box)} of the invented board of seed {row[2]}, cut and scaled by the recipe's "
+        "helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that "
+        "rectangle."
+    )
+
+
+def cut_crops(rows, canvases):
+    """Every crop the checks actually cut, as ``(row index, helpers.Check)``, in the order the
+    requests are made. A dry pass of the one ``simulate`` (so of ``helpers.verify``, the scripted
+    answers and the gates chosen on validation) on the boards still in memory: nothing is read
+    from disk, and no saved crop is looked up, so stale files cannot block regenerating."""
+    pictures = {
+        image_path(row[0]): canvas.image for row, canvas in zip(rows, canvases, strict=True)
+    }
+    cut = []
+    with helpers.planning(pictures):
+        simulate(rows, canvases=canvases, crops=cut)
+    return cut
+
+
+def plan_images(rows, canvases, cut=None):
+    """The one batch for ``si.write_assets``: the board of every row, then each distinct crop
+    ``cut`` holds (``cut_crops`` when not given). A crop is named by its pixels, so a crop cut
+    twice is planned once, with the provenance of its first cut."""
+    if cut is None:
+        cut = cut_crops(rows, canvases)
+    images = [
+        (canvas, image_path(row[0]), board_description(row))
+        for row, canvas in zip(rows, canvases, strict=True)
+    ]
+    planned = set()
+    for index, check in cut:
+        path = helpers.crop_path(check.crop.image)
+        if path in planned:
+            continue
+        planned.add(path)
+        row = rows[index]
+        canvas = crop_canvas(row[2], _target(row), check.box, check.crop.image)
+        images.append((canvas, path, crop_description(row, check.box)))
+    return images
+
+
+def preflight(images, overwrite, folder):
+    """Refuse, before any file is saved, a saved crop that ``helpers.derived_asset`` would refuse
+    when it runs, and any destination that cannot take a file.
+
+    ``si.write_assets`` keeps an existing file with the same pixels on an encoder that is not the
+    canonical one, whatever its format. ``si.select_png_bytes``, which ``derived_asset`` applies,
+    also requires 8-bit RGB, so it refuses a transparent or 16-bit file. Applying it here to
+    every planned crop that has a saved file means no late refusal can follow a write.
+    ``overwrite`` replaces an existing regular file, so no saved PNG is read or checked then.
+
+    In both modes, every planned destination, board or crop, that is missing is checked for a
+    link whose target is missing, on the file or on a folder above it inside the recipe. Saving
+    would otherwise create that target. A link to something that exists is fine. An existing
+    destination that cannot be examined or is not a regular file is refused in both modes."""
+    for canvas, path, _description in images:
+        if not overwrite and path.startswith(helpers.CROP_FOLDER + "/"):
+            saved = helpers.saved_bytes(path, folder)  # also refuses a dangling link
+            if saved is not None:
+                si.select_png_bytes(si.encode_png(canvas.image), saved, label=path)
+            continue
+        try:
+            info = helpers.resolve_asset_path(path, root=folder).stat()
+        except FileNotFoundError:
+            helpers._refuse_dangling_link(folder, path)
+            continue
+        except OSError as error:
+            raise si.RegenerationMismatch(f"{path}: the saved evidence cannot be read") from error
+        if not stat.S_ISREG(info.st_mode):
+            raise si.RegenerationMismatch(f"{path}: the saved evidence is not a regular file")
+
+
+def write_plan(images, overwrite, *, folder=None):
+    """Validate every planned image and its provenance before saving any; return manifest
+    entries by path.
+
+    A validation error or ``si.RegenerationMismatch`` on any image, a late crop included, leaves
+    all destination PNGs unchanged. Installation is atomic per file, not a rollback transaction
+    for later I/O failures."""
+    root = HERE if folder is None else folder
+    preflight(images, overwrite, root)
+    written = si.write_assets(images, root, overwrite=overwrite)
+    for (_canvas, path, _description), (status, _entry) in zip(images, written, strict=True):
+        print(f"{status}: {path}")
+    return sorted((entry for _status, entry in written), key=lambda entry: entry["path"])
 
 
 def write_images(rows, overwrite, *, canvases=None):
-    """Validate every image and its provenance before saving; return manifest entries by path.
-
-    A validation error or ``si.RegenerationMismatch`` leaves all destination PNGs unchanged.
-    Installation is atomic per file, not a rollback transaction for later I/O failures."""
-    images = []
-    for row in rows:
-        path = image_path(row[0])
-        canvas = draw(row)
-        shown = "with" if row[3] is not None else "without"
-        description = (
-            "An invented board of blue planks and green discs "
-            f"{shown} a green plank with a dark outline (seed {row[2]})."
-        )
-        images.append((canvas, path, description))
-    written = si.write_assets(images, HERE, overwrite=overwrite)
-    for (canvas, path, _description), (status, _entry) in zip(images, written, strict=True):
-        print(f"{status}: {path}")
-        if canvases is not None:
-            canvases.append(canvas)
-    return sorted((entry for _status, entry in written), key=lambda entry: entry["path"])
+    """Plan the boards and every crop they lead to, then save them in one validated batch;
+    return manifest entries by path. ``canvases``, when a list, gets each row's board."""
+    boards = [draw(row) for row in rows]
+    entries = write_plan(plan_images(rows, boards), overwrite)
+    if canvases is not None:
+        canvases.extend(boards)
+    return entries
 
 
 def _fields(row):
@@ -283,8 +417,11 @@ class _ScriptedJev:
         return result
 
 
-def simulate(rows, *, canvases=None):
-    """Check every row as the notebook does; return ``(keys per row, responses per row)``."""
+def simulate(rows, *, canvases=None, crops=None):
+    """Check every row as the notebook does; return ``(keys per row, responses per row)``.
+
+    When ``crops`` is a list, each check's ``(row index, helpers.Check)`` is added to it as the
+    checks run, which is how ``cut_crops`` learns the crops without a second routing of its own."""
     if canvases is None:
         canvases = [draw(row) for row in rows]
     by_split = {}
@@ -297,8 +434,11 @@ def simulate(rows, *, canvases=None):
         for index in indices:
             jev = _ScriptedJev(rows[index], canvases[index])
             path = image_path(rows[index][0])
-            found.append(helpers.verify(jev, path, presence_gate, edge_gate))
+            result = helpers.verify(jev, path, presence_gate, edge_gate)
+            found.append(result)
             keys[index], responses[index] = jev.keys, jev.responses
+            if crops is not None:
+                crops.extend((index, check) for check in result.checks)
         return found
 
     validation = by_split.get("validation", [])
@@ -315,13 +455,14 @@ def simulate(rows, *, canvases=None):
     return keys, responses
 
 
-def build_inputs_and_labels(rows, *, canvases=None, keys=None):
+def build_inputs_and_labels(rows, *, canvases=None, keys=None, simulated=None):
     """``(inputs, labels)`` from ``rows``, with the images already saved. Neither ever holds a
     model's answer, so both are always safe to regenerate, even after ``responses.json`` has
-    been recorded. A gold Box label is derived from what was drawn."""
+    been recorded. A gold Box label is derived from what was drawn. ``simulated`` is a
+    ``simulate`` result to reuse instead of running the checks again."""
     if canvases is None:
         canvases = [draw(row) for row in rows]
-    row_keys, _responses = simulate(rows, canvases=canvases)
+    row_keys, _responses = simulate(rows, canvases=canvases) if simulated is None else simulated
     inputs, labels = [], []
     for index, row in enumerate(rows):
         ident, split = row[0], row[1]
@@ -335,10 +476,13 @@ def build_inputs_and_labels(rows, *, canvases=None, keys=None):
     return inputs, labels
 
 
-def build_responses(rows, *, canvases=None, keys=None):
+def build_responses(rows, *, canvases=None, keys=None, simulated=None):
     """``{replay_key: stored response}`` from ``rows``, with the images already saved. Always
-    synthetic: this script never calls Jev, so it can never produce a recorded response."""
-    row_keys, row_responses = simulate(rows, canvases=canvases)
+    synthetic: this script never calls Jev, so it can never produce a recorded response.
+    ``simulated`` is a ``simulate`` result to reuse instead of running the checks again."""
+    if simulated is None:
+        simulated = simulate(rows, canvases=canvases)
+    row_keys, row_responses = simulated
     if keys is not None and keys != row_keys:
         raise ValueError("the requests changed between writing inputs and responses")
     responses = {}
@@ -450,18 +594,31 @@ def main() -> None:
             f"refused: {error}\nnothing else was written; to accept the redrawn picture, run "
             "python build_fixtures.py --overwrite-assets (if fixtures/responses.json holds a "
             "recorded response, that is refused too unless you pass --force as well: "
-            "python build_fixtures.py --overwrite-assets --force)"
+            "python build_fixtures.py --overwrite-assets --force). A broken link or a folder "
+            "where an image belongs cannot be repaired that way, so fix it separately first"
         ) from None
     # Later steps index canvases[index] by row, so write_images must add one per row, in order.
     assert len(canvases) == len(ROWS), "write_images must add exactly one canvas per row, in order"
+    # The saved boards and crops now exist, so this one run of the checks finds each crop's saved
+    # bytes, as the notebook and the tests do, and its keys are the ones the fixtures keep. Both
+    # builders below reuse it, so the checks run once here (the dry pass before the writes was
+    # the other). The preflight already refused a saved crop the lookup would reject, before any
+    # PNG was written, so a refusal here is a backstop that still stops the manifest and every
+    # fixture from being written.
+    try:
+        simulated = simulate(ROWS, canvases=canvases)
+    except si.RegenerationMismatch as error:
+        raise SystemExit(
+            f"refused: {error}\nthe manifest and fixtures were not written; replace the saved "
+            "crop deliberately with python build_fixtures.py --overwrite-assets"
+        ) from None
     manifest = {"schema": 1, "assets": entries}
     (HERE / "assets-manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     folder = HERE / "fixtures"
     folder.mkdir(exist_ok=True)
-    keys = []
-    inputs, labels = build_inputs_and_labels(ROWS, canvases=canvases, keys=keys)
+    inputs, labels = build_inputs_and_labels(ROWS, canvases=canvases, simulated=simulated)
     for name, rows in (("inputs.jsonl", inputs), ("labels.jsonl", labels)):
         text = "".join(json.dumps(row) + "\n" for row in rows)
         (folder / name).write_text(text, encoding="utf-8", newline="\n")
@@ -479,7 +636,7 @@ def main() -> None:
                 "--force a rewrite or record the missing answers."
             )
         raise SystemExit(message)
-    responses = build_responses(ROWS, canvases=canvases, keys=keys)
+    responses = build_responses(ROWS, canvases=canvases, simulated=simulated)
     # dump_responses is the serialization the recorder writes with (top-level keys sorted, each
     # response keeping the field order DecisionResult.to_dict() emits), so a recording's diff
     # stays limited to the values that actually changed.

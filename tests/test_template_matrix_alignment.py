@@ -21,13 +21,14 @@ converging the published recipes on one formula is the rest of #217 and is not d
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
 from pathlib import Path
 
 import pytest
 
-from jev_cookbook.evaluation import confusion_matrix
+from jev_cookbook.evaluation import ConfusionMatrix, confusion_matrix
 
 REPO = Path(__file__).resolve().parent.parent
 TEMPLATE_NOTEBOOK = REPO / "recipes" / "_template" / "notebook.ipynb"
@@ -45,17 +46,33 @@ class _Helpers:
         self.NONE = labels[-1]
 
 
-def run_cell(source: str, labels: list[str], per_cell: int, capsys) -> list[str]:
+LARGE_COUNT = 100_000
+
+
+def run_cell(source: str, labels: list[str], per_cell: int, capsys, plots=None) -> list[str]:
     """Run the template cell with ``per_cell`` examples of each gold label predicted correctly,
-    and return the printed lines (the matrix block only)."""
-    gold = [label for label in labels for _ in range(per_cell)]
+    and return the printed lines (the matrix block only).
+
+    A count above ``LARGE_COUNT`` is not built as lists. One example per label goes through the
+    real ``confusion_matrix`` and its integer result is scaled with ``dataclasses.replace``, so
+    the matrix keeps its type, labels and shape. Pass a list as ``plots`` to receive the
+    arguments of each plot call."""
+    sample = 1 if per_cell > LARGE_COUNT else per_cell
+    gold = [label for label in labels for _ in range(sample)]
+
+    def scaled_confusion_matrix(gold, predicted, labels=None):
+        real = confusion_matrix(gold, predicted, labels=labels)
+        return dataclasses.replace(real, matrix=real.matrix * (per_cell // sample))
+
+    plots = [] if plots is None else plots
     namespace = {
-        "confusion_matrix": confusion_matrix,
-        "plot_confusion_matrix": lambda *args, **kwargs: None,
+        "confusion_matrix": confusion_matrix if sample == per_cell else scaled_confusion_matrix,
+        "plot_confusion_matrix": lambda *args, **kwargs: plots.append((args, kwargs)),
         "helpers": _Helpers(labels),
         "test_gold": gold,
         "test_answers": list(gold),
-        "test_examples": gold,
+        # Only the large count needs a range, which keeps the example count at constant space.
+        "test_examples": range(per_cell * len(labels)) if sample != per_cell else gold,
         "check": "",
     }
     exec(compile(source, "<template evaluation-matrix>", "exec"), namespace)
@@ -89,11 +106,23 @@ CASES = {
 @pytest.mark.parametrize("case", CASES)
 def test_the_template_matrix_aligns(case, capsys):
     labels, per_cell = CASES[case]
-    lines = run_cell(matrix_cell_source(), labels, per_cell, capsys)
+    plots = []
+    lines = run_cell(matrix_cell_source(), labels, per_cell, capsys, plots)
     assert len(lines) == 2 + len(labels)
     assert misalignments(lines, len(labels)) == []
+    assert lines[0] == "Test confusion matrix, gold rows by predicted columns:"
+    assert lines[1].split() == ["predicted", "->", *labels]
     # Every count is present in full: nothing was truncated to fit.
     assert all(str(per_cell) in row for row in lines[2:])
+    # The printed cells are the real ones: every label's examples sit on the diagonal.
+    for index, row in enumerate(lines[2:]):
+        assert row.split()[:2] == ["gold", labels[index]]
+        counts = [int(token) for token in row.split()[2:]]
+        assert counts == [per_cell if column == index else 0 for column in range(len(labels))]
+    [(args, kwargs)] = plots
+    assert type(args[0]) is ConfusionMatrix
+    assert args[0].labels == labels
+    assert kwargs["title"] == f"Test split, {per_cell * len(labels)} examples"
 
 
 def test_the_harness_reports_the_old_label_width_only_sizing(capsys):
@@ -109,3 +138,11 @@ def test_the_harness_reports_the_old_label_width_only_sizing(capsys):
     # ... and the mutation is harmless where the old formula was correct.
     labels, per_cell = CASES["single digit counts, short labels"]
     assert misalignments(run_cell(mutated, labels, per_cell, capsys), len(labels)) == []
+    # The original width bug must still show up on the scaled eight-digit count.
+    labels, per_cell = CASES["count wider than the longest of longer labels"]
+    widths = [len(label) for label in labels]
+    assert max(widths) == 7 and widths.count(7) == 2 and len(str(per_cell)) == 8
+    assert misalignments(run_cell(source, labels, per_cell, capsys), len(labels)) == []
+    lines = run_cell(mutated, labels, per_cell, capsys)
+    assert misalignments(lines, len(labels)), "\n".join(lines)
+    assert all(str(per_cell) in row for row in lines[2:])

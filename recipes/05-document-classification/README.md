@@ -15,7 +15,9 @@ threshold goes to an explicit [`review`](../../docs/glossary.md#review) outcome 
 shows three typed answers up close, including two genuinely borderline documents and one hard case
 this recipe gets wrong on purpose, then the rule, then an evaluation that reports [accuracy](../../docs/glossary.md#accuracy), a
 confusion matrix, per-class [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall) with the one confusable pair discussed on its own,
-and the [coverage](../../docs/glossary.md#coverage), accuracy and [risk](../../docs/glossary.md#risk) the frozen threshold buys.
+and the effect of the frozen threshold on `test`. [Coverage](../../docs/glossary.md#coverage) is the fraction of all documents
+that receive a type. Among those documents, accuracy is the fraction correctly classified and
+[risk](../../docs/glossary.md#risk) is the fraction assigned the wrong type.
 
 ## Run it offline
 

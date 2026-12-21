@@ -243,16 +243,19 @@ came with them:
   either or both axes. `ConfusionMatrix` does not change: it stays one
   vocabulary, so its "gold option / predicted option" wording stays true, and a two-vocabulary
   table is not a `ConfusionMatrix`. Abbreviation is judged on each axis on its own. A
-  table's own figure starts from its cell counts and grows when text runs past the figure
-  edge; text that already fits keeps the figure's size. A rectangular figure grows for its
+  table's own figure starts from its cell counts and grows as needed to fit the text and
+  keep the matrix readable. A rectangular figure grows for its
   tick labels, axis labels and title. A square figure grows for its whole row and column
-  labels (and axis labels), and its matrix axes stay square. A square figure's title that
+  labels (and axis labels), and its matrix axes stay square. Whole tick labels that
+  would take more than half the width or height get extra space so the cell counts
+  remain readable. A square figure's title that
   would run past the figure edge is wrapped at word boundaries above the matrix: the figure
   grows taller by the extra lines, so the matrix is never shrunk and the title is never
   truncated, and a single word too long for the figure widens it instead
-  ([#683](https://github.com/Jev-Engineering/cookbook/issues/683)). A title that already fits
-  stays on one line and the figure keeps its size. When an `ax` is supplied, its caller
-  controls the figure size.
+  ([#683](https://github.com/Jev-Engineering/cookbook/issues/683)). Explicit line breaks
+  are kept. They get the same extra height as wrapped lines so the title fits above the
+  matrix without crowding the numbers together. A one-line title that fits leaves the
+  figure size unchanged. When an `ax` is supplied, its caller controls the figure size.
 - Abbreviating a label past 14 characters stays the default presentation. Wrapping or
   rotating every long label would move each committed matrix that has one (recipe 47 among
   them); only an axis on which abbreviation would merge two different labels gives it up.

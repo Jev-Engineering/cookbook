@@ -68,10 +68,12 @@ ambiguous reports, low confidence, adversarial quoted instructions and an obstru
 
 The notebook selects thresholds on validation, freezes the configuration, and evaluates the test
 split once. It prints the fixed seed, tick/restart/request budgets, all-row response appropriateness,
-selective [accuracy](../../docs/glossary.md#accuracy) and [coverage](../../docs/glossary.md#coverage), the restart-feasible subset and disagreements with an always-hold
-baseline under identical controller conditions. Baseline coverage is one by construction, and its
-agreement is fixed by the gold hold share. Zero interlock violations are forced by the Python
-invariant; they are not evidence of model quality or real-equipment safety.
+selective [accuracy](../../docs/glossary.md#accuracy) and [coverage](../../docs/glossary.md#coverage).
+Coverage is the fraction of scenarios ending in an automatic restart or hold. The notebook reports
+it over the full test split and again over the restart-feasible subset. It also shows disagreements
+with an always-hold baseline under identical controller conditions. Baseline coverage is one by
+construction, and its agreement is fixed by the gold hold share. Zero interlock violations are
+forced by the Python invariant; they are not evidence of model quality or real-equipment safety.
 
 Tests exercise the same named `run_case` side-effect function, pin literal trajectories and review
 notes, check fixture regeneration, and enumerate finite interlock/action partitions. The state-space

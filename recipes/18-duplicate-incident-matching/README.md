@@ -18,8 +18,11 @@ this recipe's central trap; a ticket that matches nothing; and a `validation` ti
 answer falls into the trap and gets it wrong), then the rule and its one simulated action (an
 `ActionLog` entry recording a link, never executed), a sweep of the [confidence gate](../../docs/glossary.md#confidence-gate) so the choice
 of cut-off can be checked rather than taken on faith, then an evaluation that reports top-1 match
-[accuracy](../../docs/glossary.md#accuracy), and [coverage](../../docs/glossary.md#coverage), [risk](../../docs/glossary.md#risk) and the false-merge rate taken from
-`jev_cookbook.evaluation.evaluate_outcomes` and the rule's own outcomes.
+[accuracy](../../docs/glossary.md#accuracy). On `test`, [coverage](../../docs/glossary.md#coverage) is the
+share of all tickets resolved with a link or a final `no_duplicate`. The share of these
+decisions that are wrong is the rule's [risk](../../docs/glossary.md#risk). This includes
+missed duplicates as well as incorrect links. The false-merge rate counts mistakes among
+linked tickets alone.
 
 ## Run it offline
 

@@ -1,0 +1,991 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/photo-d01.png",
+      "sha256": "9db0ce12ad74e647f342e5cc32993e0038b64ac37836bc937162b6923cdc3848",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "figurine",
+        "colour": "blue",
+        "mark": "dot",
+        "cover": null,
+        "condition": "board",
+        "dx": 7,
+        "dy": -2,
+        "seed": 50,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a blue figurine with a white dot mark, drawn under 'board' conditions (seed 50).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t01.png",
+      "sha256": "7fd6a14b5c1b22465a09a48cf0ee27017a19342fc94aefd57dec029f6b04e168",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "dot",
+        "cover": null,
+        "condition": "far",
+        "dx": -15,
+        "dy": 3,
+        "seed": 31,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a red token with a white dot mark, drawn under 'far' conditions (seed 31).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t02.png",
+      "sha256": "ebf026d306b2ffbe29135fec86be3ec9c7558fceb85cef4e7c2a2bf54e6b8c06",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "ring",
+        "cover": null,
+        "condition": "table",
+        "dx": -19,
+        "dy": -14,
+        "seed": 32,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a red token with a white ring mark, drawn under 'table' conditions (seed 32).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t03.png",
+      "sha256": "e9cf07ddd162195a1a316d79df6b588fb2ea2adb8d56b22e0362eade746ae0aa",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "tile",
+        "colour": "teal",
+        "mark": "cross",
+        "cover": null,
+        "condition": "noisy",
+        "dx": -14,
+        "dy": 7,
+        "seed": 33,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a teal tile with a white cross mark, drawn under 'noisy' conditions (seed 33).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t04.png",
+      "sha256": "4d945b6109ee57d67f1d128f082f984be142f5c14010cdd7ec144c95be23a781",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "figurine",
+        "colour": "blue",
+        "mark": "dot",
+        "cover": null,
+        "condition": "dim",
+        "dx": -16,
+        "dy": 8,
+        "seed": 34,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a blue figurine with a white dot mark, drawn under 'dim' conditions (seed 34).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t05.png",
+      "sha256": "6414b0f76ae4a49f80f9cf3f3d6630944a8229a04934ec486fa2e3bfea8a5956",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "card",
+        "colour": "purple",
+        "mark": "triangle",
+        "cover": null,
+        "condition": "board",
+        "dx": -4,
+        "dy": 15,
+        "seed": 35,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a purple card with a white triangle mark, drawn under 'board' conditions (seed 35).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t06.png",
+      "sha256": "24dcc16c3d9f1e0eb6102d34946902320b355082026e0765ed9a92a7e605f115",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "tile",
+        "colour": "green",
+        "mark": "bars",
+        "cover": null,
+        "condition": "far",
+        "dx": 24,
+        "dy": 14,
+        "seed": 36,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a green tile with a white bars mark, drawn under 'far' conditions (seed 36).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t07.png",
+      "sha256": "821a5fea0d840fa51284e4c23c58556bff3aa163178ca71a6024835ffd5d68ec",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "dot",
+        "cover": null,
+        "condition": "dim",
+        "dx": 19,
+        "dy": 9,
+        "seed": 37,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a red token with a white dot mark, drawn under 'dim' conditions (seed 37).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t08.png",
+      "sha256": "e02c36277bb75a17d9b4dfb1d1423ff06cfbd8704d79ec5fddea256db35fd2fc",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "ring",
+        "cover": null,
+        "condition": "noisy",
+        "dx": -15,
+        "dy": -13,
+        "seed": 38,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a red token with a white ring mark, drawn under 'noisy' conditions (seed 38).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t09.png",
+      "sha256": "e7179cdf1ac0299e9c868497d52f22761e0fdafbcb7e757095f975bfda65185b",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "card",
+        "colour": "purple",
+        "mark": "dot",
+        "cover": null,
+        "condition": "table",
+        "dx": -4,
+        "dy": 10,
+        "seed": 39,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a purple card with a white dot mark, drawn under 'table' conditions (seed 39).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t10.png",
+      "sha256": "4f57a5536e852460948a6fbf4f1f04b473e15960e907c2fa61381ec4b5ac5df4",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "figurine",
+        "colour": "red",
+        "mark": "dot",
+        "cover": null,
+        "condition": "board",
+        "dx": 15,
+        "dy": 7,
+        "seed": 40,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a red figurine with a white dot mark, drawn under 'board' conditions (seed 40).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t11.png",
+      "sha256": "3a791bb7a1b30beda2a5a52a0c3aa24957a37e9ffef594cd4c1ce56a59076c3f",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "green",
+        "mark": "triangle",
+        "cover": null,
+        "condition": "noisy",
+        "dx": 17,
+        "dy": 10,
+        "seed": 41,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a green token with a white triangle mark, drawn under 'noisy' conditions (seed 41).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t12.png",
+      "sha256": "c1e18095f633e4eb89a70dc04ba0ed5ae83babd9345bc9b237b4fbdf4714de92",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "ring",
+        "cover": "mark",
+        "condition": "board",
+        "dx": 23,
+        "dy": 0,
+        "seed": 42,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a red token with a white ring mark, a grey marker covering its mark, drawn under 'board' conditions (seed 42).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t13.png",
+      "sha256": "8e3a2480560767dfe1674dbcc93111722e6684afce2902967ac74b0b42ea0a48",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "dot",
+        "cover": "mark",
+        "condition": "far",
+        "dx": -16,
+        "dy": 0,
+        "seed": 43,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a red token with a white dot mark, a grey marker covering its mark, drawn under 'far' conditions (seed 43).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t14.png",
+      "sha256": "b70c11c3d40338c890edfaceb2f6311facaac29a64e35b30306ef166497f1fe9",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "card",
+        "colour": "purple",
+        "mark": "triangle",
+        "cover": "mark",
+        "condition": "table",
+        "dx": -17,
+        "dy": 11,
+        "seed": 44,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a purple card with a white triangle mark, a grey marker covering its mark, drawn under 'table' conditions (seed 44).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-t15.png",
+      "sha256": "707a573dfa9fc1c1615792c56e19604359ba86a6908a225b0eda110d61760036",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "figurine",
+        "colour": "blue",
+        "mark": "dot",
+        "cover": "edge",
+        "condition": "noisy",
+        "dx": 20,
+        "dy": 1,
+        "seed": 45,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a blue figurine with a white dot mark, a grey marker covering one side of it, drawn under 'noisy' conditions (seed 45).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v01.png",
+      "sha256": "3e266fd1ed1af94d7ffba9f6cff6f868775203fceba07f3f623be1cecc16a031",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "dot",
+        "cover": null,
+        "condition": "table",
+        "dx": -16,
+        "dy": 15,
+        "seed": 11,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a red token with a white dot mark, drawn under 'table' conditions (seed 11).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v02.png",
+      "sha256": "e0d25bec71886c4ff79feeb0a88c29320af00ce756119f53dbb7d7199188af22",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "ring",
+        "cover": null,
+        "condition": "dim",
+        "dx": 5,
+        "dy": -16,
+        "seed": 12,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a red token with a white ring mark, drawn under 'dim' conditions (seed 12).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v03.png",
+      "sha256": "0644fccac8a838cda06e0aa8426aca2d5fbd7d2530adaa26fc51a0f65223e888",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "tile",
+        "colour": "teal",
+        "mark": "cross",
+        "cover": null,
+        "condition": "board",
+        "dx": 20,
+        "dy": -10,
+        "seed": 13,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a teal tile with a white cross mark, drawn under 'board' conditions (seed 13).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v04.png",
+      "sha256": "0c6c2c88346237f500fc7ad6f5645987c1b1332f128028e025a2f9b3f40ec97c",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "figurine",
+        "colour": "blue",
+        "mark": "dot",
+        "cover": null,
+        "condition": "far",
+        "dx": 2,
+        "dy": -16,
+        "seed": 14,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a blue figurine with a white dot mark, drawn under 'far' conditions (seed 14).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v05.png",
+      "sha256": "900da8777850378e821e90d6842d75d2a3349b1efc6b69fd6898a3875cd1ac8f",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "card",
+        "colour": "purple",
+        "mark": "triangle",
+        "cover": "edge",
+        "condition": "noisy",
+        "dx": -24,
+        "dy": 12,
+        "seed": 15,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a purple card with a white triangle mark, a grey marker covering one side of it, drawn under 'noisy' conditions (seed 15).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v06.png",
+      "sha256": "a144915b674d5758a75450a6e299746a19916c3628509a70f60ba1ef7e38e04c",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "tile",
+        "colour": "green",
+        "mark": "bars",
+        "cover": null,
+        "condition": "dim",
+        "dx": -1,
+        "dy": -3,
+        "seed": 16,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a green tile with a white bars mark, drawn under 'dim' conditions (seed 16).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v07.png",
+      "sha256": "c506f471686b9feb865644437749b6c8398ca524198763a8dc2ca7fea8e81124",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "dot",
+        "cover": null,
+        "condition": "board",
+        "dx": 10,
+        "dy": -15,
+        "seed": 17,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a red token with a white dot mark, drawn under 'board' conditions (seed 17).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v08.png",
+      "sha256": "f4195273e6c603318c9bd93ce695c88bdbc46557fe4acd0d1035d515cc464e13",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "ring",
+        "cover": null,
+        "condition": "far",
+        "dx": -23,
+        "dy": 2,
+        "seed": 18,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a red token with a white ring mark, drawn under 'far' conditions (seed 18).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v09.png",
+      "sha256": "07d8dfe22581462a9bcc1ff842cd2f62cefa681c489b94531382321090ad961e",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "amber",
+        "mark": "cross",
+        "cover": null,
+        "condition": "table",
+        "dx": -9,
+        "dy": 10,
+        "seed": 19,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a amber token with a white cross mark, drawn under 'table' conditions (seed 19).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v10.png",
+      "sha256": "18b80c43198732ee9d1c35aabc4740d94951d2cba8d0b8bdf62ecb35694ac19e",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "tile",
+        "colour": "teal",
+        "mark": "bars",
+        "cover": null,
+        "condition": "board",
+        "dx": 23,
+        "dy": 1,
+        "seed": 20,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a teal tile with a white bars mark, drawn under 'board' conditions (seed 20).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v11.png",
+      "sha256": "2a6af3ffd99727c63064c9b745647bb5be97bd2317218efb931361713ad87110",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "dot",
+        "cover": "mark",
+        "condition": "table",
+        "dx": -8,
+        "dy": -14,
+        "seed": 21,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a red token with a white dot mark, a grey marker covering its mark, drawn under 'table' conditions (seed 21).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/photo-v12.png",
+      "sha256": "132e80e07cf4fd4fc5085512d2b2e7c99d9efbc7451da3e67c9f8e1a0c6c2f60",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "tile",
+        "colour": "teal",
+        "mark": "cross",
+        "cover": "mark",
+        "condition": "dim",
+        "dx": -15,
+        "dy": 11,
+        "seed": 22,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented game piece, a teal tile with a white cross mark, a grey marker covering its mark, drawn under 'dim' conditions (seed 22).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-bakum.png",
+      "sha256": "da1eb7c2b3adb1d975511c5ef8e5d51c5cb90baf2c035f6fdd78f869b3fb7d4c",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "card",
+        "colour": "purple",
+        "mark": "triangle",
+        "cover": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference image of the invented piece category BAKUM: a purple card with a white triangle mark, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-domox.png",
+      "sha256": "3a4774b3c9a436ce48479f15a44bcd480c1bf0213d448b37b4dc69f0ee511cc3",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "tile",
+        "colour": "teal",
+        "mark": "cross",
+        "cover": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference image of the invented piece category DOMOX: a teal tile with a white cross mark, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-notun.png",
+      "sha256": "a334b57d5287ef6eb5326fd786846aca8f2b0562f69e2b986684689b89884da7",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "ring",
+        "cover": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference image of the invented piece category NOTUN: a red token with a white ring mark, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-ragos.png",
+      "sha256": "eb76d477076c0d2202bb7fb23dc2f7e2f12fc9a2234119235a17f15eaa8e0eb4",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "tile",
+        "colour": "green",
+        "mark": "bars",
+        "cover": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference image of the invented piece category RAGOS: a green tile with a white bars mark, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-sefa.png",
+      "sha256": "5f49bfcfd951737960c96291bad251fe89309259b45596c042e8b9061209d98f",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "token",
+        "colour": "red",
+        "mark": "dot",
+        "cover": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference image of the invented piece category SEFA: a red token with a white dot mark, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference-vikan.png",
+      "sha256": "d3becd1cae485d63533211e97f124bc5372c33865c5b2dd8ebeffa6a98982708",
+      "format": "PNG",
+      "width": 320,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_piece",
+      "parameters": {
+        "form": "figurine",
+        "colour": "blue",
+        "mark": "dot",
+        "cover": null,
+        "condition": "reference",
+        "dx": 0,
+        "dy": 0,
+        "seed": 0,
+        "piece": true
+      },
+      "licence": "CC0-1.0",
+      "description": "The reference image of the invented piece category VIKAN: a blue figurine with a white dot mark, centred, in even light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}

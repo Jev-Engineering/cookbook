@@ -4,12 +4,21 @@ Run emitted and committed test functions against disposable recipe copies. Mutat
 run only after a successful builder CLI invocation with --force; build_responses and
 ordinary/refused runs retain their original behavior. No notebook or service runs.
 The #489 support module supplies source discovery and author-TODO completion only.
+
+Each published copy's successful run is its native test_build_fixtures_separates_inputs_labels_from_responses.
+Here the usage and whitespace mutations each run on a disposable copy and prove on their own
+that the real guard rejects the fault at its byte restoration assertion.
+Each one also checks that the original ordinary bytes equal the restored bytes before the fault.
+Run both together from the repository root with
+
+    pytest tests/test_fixture_force_byte_contract.py recipes/[0-9]*/tests/test_build_fixtures.py -k "test_fixture_force_byte_contract or test_build_fixtures_separates_inputs_labels_from_responses"
 """
 
 import importlib.util
 import json
 import runpy
 import shutil
+import traceback
 from pathlib import Path
 
 import pytest
@@ -23,6 +32,12 @@ MUTATIONS = ("usage", "whitespace")
 GUARD_NAME = "test_build_fixtures_separates_inputs_labels_from_responses"
 GUARD_FILE = "test_build_fixtures.py"
 MARKER = "force-501-before-mutation.bin"
+ORIGINAL = "force-501-original-bytes.bin"
+GUARD_ASSERTION = "assert responses.read_bytes() == synthetic_bytes"
+ADJUNCT_NAME = "test_force_restores_the_exact_synthetic_bytes"
+ADJUNCT_ASSERTION = (
+    "assert responses.read_bytes() == dump_responses(module.build_responses(module.ROWS)).encode()"
+)
 FIXTURE_FILES = ("inputs.jsonl", "labels.jsonl", "responses.json")
 
 
@@ -54,9 +69,19 @@ def _plant_force_only_mutation(source, mutation):
         "\n# Synthetic --force-only fault injected by the #501 regression.\n"
         "if __name__ == '__main__':\n"
         "    import sys as _force_501_sys\n"
-        "    if '--force' in _force_501_sys.argv[1:]:\n"
+        "    _force_501_path = HERE / 'fixtures' / 'responses.json'\n"
+        "    if '--force' not in _force_501_sys.argv[1:]:\n"
+        # A repeated ordinary success keeps the first original bytes. Only FileExistsError is
+        # tolerated, so the injector cannot change the CLI result or fake an expected refusal.
+        "        try:\n"
+        f"            _force_501_sidecar = open(HERE / {ORIGINAL!r}, 'xb')\n"
+        "        except FileExistsError:\n"
+        "            pass\n"
+        "        else:\n"
+        "            with _force_501_sidecar:\n"
+        "                _force_501_sidecar.write(_force_501_path.read_bytes())\n"
+        "    else:\n"
         "        from jev_cookbook import dump_responses as _force_501_dump\n"
-        "        _force_501_path = HERE / 'fixtures' / 'responses.json'\n"
         "        _force_501_raw = _force_501_path.read_bytes()\n"
         f"        (HERE / {MARKER!r}).write_bytes(_force_501_raw)\n"
     )
@@ -93,6 +118,9 @@ def _assert_force_mutation_happened(work, mutation):
     assert len(markers) == 1, "the real fixture test did not complete its forced builder call"
     marker = markers[0]
     before = marker.read_bytes()
+    sidecar = marker.parent / ORIGINAL
+    assert sidecar.is_file(), "the ordinary run did not capture the original response bytes"
+    assert sidecar.read_bytes() == before, "the forced run did not restore the original bytes"
     after = (marker.parent / "fixtures" / "responses.json").read_bytes()
     assert after != before, "negative control did not change the forced output bytes"
     original, changed = json.loads(before), json.loads(after)
@@ -110,10 +138,24 @@ def _assert_force_mutation_happened(work, mutation):
         assert next(iter(changed.values()))["usage"]["input_tokens"] == 501
 
 
-def _assert_real_test_rejects_mutation(source, work, mutation, **test_arguments):
+def _assert_rejected_at_restoration(failure, source, test_file, test_name, assertion):
+    """A bare AssertionError has no message, so compare its innermost frame: file, function, text."""
+    frame = traceback.extract_tb(failure.__traceback__)[-1]
+    assert Path(frame.filename) == source / "tests" / test_file, (
+        f"rejected outside the copied guard file: {frame.filename}"
+    )
+    assert frame.name == test_name, f"rejected in {frame.name}, not {test_name}"
+    assert (frame.line or "").strip() == assertion, (
+        f"rejected at {frame.line!r}, not the byte restoration assertion"
+    )
+
+
+def _assert_real_test_rejects_mutation(
+    source, work, mutation, test_file=GUARD_FILE, test_name=GUARD_NAME, assertion=GUARD_ASSERTION
+):
     failure = None
     try:
-        _call_real_test(source, work, **test_arguments)
+        _call_real_test(source, work, test_file, test_name)
     except AssertionError as error:
         failure = error
     _assert_force_mutation_happened(work, mutation)
@@ -121,6 +163,7 @@ def _assert_real_test_rejects_mutation(source, work, mutation, **test_arguments)
         f"{source.name}: real fixture guard accepted changed --force {mutation} bytes "
         "although every model/provenance stayed synthetic"
     )
+    _assert_rejected_at_restoration(failure, source, test_file, test_name, assertion)
 
 
 @pytest.fixture(scope="module", params=("template", "replay", "replay-images"))
@@ -151,15 +194,14 @@ def test_template_and_generated_force_guards_reject_changed_synthetic_bytes(
 
 
 @pytest.mark.parametrize("published", SUPPORT.PUBLISHED_REPLAY_BUILDERS, ids=lambda path: path.name)
-@pytest.mark.parametrize("mutation", (None, *MUTATIONS), ids=("unchanged", *MUTATIONS))
+@pytest.mark.parametrize("mutation", MUTATIONS)
 def test_every_published_force_guard_checks_its_own_bytes(published, tmp_path, mutation):
-    """Discovery pins all 50 baseline replay recipes and includes new published copies."""
+    """Discovery pins all 50 baseline replay recipes and includes new published copies.
+
+    The unchanged run is each copy's native test, so only the two faults run here."""
     source = _copy_source(published, tmp_path / published.name)
-    if mutation is None:
-        _call_real_test(source, tmp_path / "guard-work")
-    else:
-        _plant_force_only_mutation(source, mutation)
-        _assert_real_test_rejects_mutation(source, tmp_path / "guard-work", mutation)
+    _plant_force_only_mutation(source, mutation)
+    _assert_real_test_rejects_mutation(source, tmp_path / "guard-work", mutation)
 
 
 @pytest.mark.parametrize("flags", ([], ["--force"]), ids=("default", "force"))
@@ -207,9 +249,10 @@ def test_recipe51_existing_adjunct_still_discriminates(tmp_path, mutation):
         tmp_path / "51-stalled-loop-detection",
         adjunct,
     )
-    arguments = {"test_file": adjunct, "test_name": "test_force_restores_the_exact_synthetic_bytes"}
     if mutation is None:
-        _call_real_test(source, tmp_path / "guard-work", **arguments)
+        _call_real_test(source, tmp_path / "guard-work", adjunct, ADJUNCT_NAME)
     else:
         _plant_force_only_mutation(source, mutation)
-        _assert_real_test_rejects_mutation(source, tmp_path / "guard-work", mutation, **arguments)
+        _assert_real_test_rejects_mutation(
+            source, tmp_path / "guard-work", mutation, adjunct, ADJUNCT_NAME, ADJUNCT_ASSERTION
+        )

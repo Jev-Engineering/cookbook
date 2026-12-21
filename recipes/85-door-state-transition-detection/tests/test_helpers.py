@@ -12,13 +12,15 @@ from PIL import Image
 from jev_cookbook import (
     AuditedBackend,
     ChoiceAnswer,
+    DecisionResult,
     Provenance,
+    ReplayBackend,
     get_backend,
     load_helpers,
     replay_key,
 )
 from jev_cookbook.evaluation import select_confidence_threshold
-from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
+from jev_cookbook.fixtures import load_inputs, load_labels, load_responses, responses_path
 from jev_cookbook.simulation import ActionLog, ReviewQueue
 from jev_cookbook.vision import (
     AssetPathError,
@@ -115,7 +117,7 @@ def test_deferral_and_foreign_options_never_pass(choice):
     assert not helpers.route(fields(), SimpleNamespace(choice=choice, confidence=1), 0).accepted
 
 
-@pytest.mark.parametrize("threshold", [-0.01, 1.01, float("nan"), float("inf"), True])
+@pytest.mark.parametrize("threshold", [-0.01, 1.01, float("nan"), float("inf"), True, None])
 def test_invalid_threshold_raises(threshold):
     with pytest.raises(ValueError, match="between 0 and 1"):
         helpers.route(fields(), answer("opened"), threshold)
@@ -267,6 +269,67 @@ def test_stored_answers_are_not_all_right():
         and helpers.route(e.fields, test_answers[e.id], threshold).accepted
     ]
     assert wrong_and_confident == ["t10"]
+
+
+@pytest.mark.parametrize("validation", ["uncertain", "tied", "replay"])
+def test_review_all_keeps_the_demo_separate_and_finishes_the_audit(validation, monkeypatch, capsys):
+    """Exercise the notebook with no candidates, no feasible cutoff or no test acceptances."""
+    monkeypatch.chdir(RECIPE)
+    records = load_responses(RECIPE)
+
+    def result(choice, probability):
+        return DecisionResult({"transition": answer(choice, probability)}, "synthetic")
+
+    # Tied confidence 1.0 keeps mistakes even at the highest possible cutoff.
+    # With a valid replay cutoff, give the demo and test weak answers instead.
+    reply = result("unchanged", 0.4 if validation == "replay" else 1.0)
+    for e in examples():
+        if e.split == "validation" and validation == "replay":
+            continue
+        uncertain = e.split == "validation" and validation == "uncertain"
+        (key,) = e.replay_keys
+        records[key] = (result("uncertain", 1.0) if uncertain else reply).to_dict()
+    monkeypatch.setattr("jev_cookbook.get_backend", lambda **_: ReplayBackend(records))
+    monkeypatch.setattr("jev_cookbook.style.apply_style", lambda: None)
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    cells = {c["id"]: "".join(c["source"]) for c in notebook["cells"]}
+    scope = {}
+    for cell in ("setup", "state", "answer", "python-rule", "python-routing"):
+        exec(cells[cell], scope)
+    assert [row["item"]["example"] for row in scope["reviews"].to_dicts()] == ["d01"]
+    for cell in ("evaluation-test", "evaluation-error", "audit"):
+        exec(cells[cell], scope)
+
+    output = capsys.readouterr().out
+    if validation == "replay":
+        assert "frozen threshold=0.7333" in output
+        reason = "confidence below the threshold"
+    else:
+        assert len(scope["named"]) == (0 if validation == "uncertain" else 12)
+        assert scope["threshold"] is scope["helpers"].REVIEW_ALL
+        assert scope["val_metrics"].n_answered == 0
+        assert "frozen threshold=none" in output
+        assert "Validation accepted accuracy=1 is forced" not in output
+        reason = "no validated threshold"
+    assert scope["model_metrics"].coverage == 0
+    assert scope["baseline_metrics"].n_answered == 12
+    assert scope["actions"].to_dicts() == []
+    queued = scope["reviews"].to_dicts()
+    assert [row["item"]["example"] for row in queued] == [
+        e.id for e in examples() if e.split == "test"
+    ]
+    assert all(
+        row["reason"] == reason and row["answer"] == reply["transition"].to_dict() for row in queued
+    )
+    assert "Pending reviews from test N=12: 12" in output
+    assert "accepted accuracy=undefined (denominator 0), risk=undefined (denominator 0)" in output
+    assert "label-only accuracy/answered=undefined (denominator 0)" in output
+    assert scope["backend"].audit_json() in output
+    assert (
+        scope["session"].requests
+        == scope["backend"].audit()["distinct_requests"]
+        == helpers.request_cap()
+    )
 
 
 def test_notebook_objective_is_target_accuracy():

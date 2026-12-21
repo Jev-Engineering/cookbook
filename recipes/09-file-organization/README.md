@@ -16,8 +16,11 @@ Python only renders a dry-run preview table of proposed destinations, with a low
 no-match proposal left in an `unsorted` row. The notebook shows three typed answers up close (a
 file with conflicting signal, a nearly textless one, and one whose file name is misleading), then
 the rule, then an evaluation that reports [accuracy](../../docs/glossary.md#accuracy) against the gold folder, a confusion matrix
-across all five options, per-option [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall), and the [coverage](../../docs/glossary.md#coverage), accuracy and [risk](../../docs/glossary.md#risk) the
-frozen threshold produces.
+across all five options, and per-option [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall).
+For the dry run on `test`, [coverage](../../docs/glossary.md#coverage) is the fraction of all files the rule places
+in a real folder. Among placed files, accuracy is the fraction in the correct folder and
+[risk](../../docs/glossary.md#risk) is the fraction in the wrong folder. Files left `unsorted` count towards
+the total file count but never enter the placement error rate.
 
 ## Run it offline
 

@@ -14,6 +14,7 @@ import re
 import shutil
 import stat
 import struct
+import sys
 import zlib
 from fractions import Fraction
 from pathlib import Path
@@ -142,7 +143,7 @@ def test_questions_are_built_by_python():
         "`tile_1`, `tile_2`, `tile_3` and `tile_4` are four overlapping parts of one picture. "
         "The target is a small red triangle pointing up; a red triangle pointing down, a blue "
         "triangle pointing up, a red square or a red circle is not the target. Which part shows "
-        "the whole target? If two parts both show all of it, either one is right."
+        "the whole target? Any part that shows all of it is a valid choice."
     )
     assert tile["criteria"] == {
         "tile_1": "The top left part, `tile_1`, shows the whole of the target.",
@@ -736,43 +737,116 @@ def test_an_unknown_closeup_of_a_committed_board_is_encoded_fresh_and_writes_not
     assert sorted((RECIPE / "assets").rglob("*")) == before
 
 
-def refuse_dangling_links_on_planned_destinations(planned, folder):
+MISSING_LINK = "behind a link to something that is missing"  # the message of the file checks
+
+
+def refuse_a_dangling_board(module, board, root, overwrite):
+    """Not a test itself. A planned board that is a link to nothing, in a real ``assets`` folder.
+    No folder is linked, so only the file check in ``preflight`` can refuse it."""
+    (root / "assets").mkdir(parents=True)
+    missing = root / "missing-board.png"
+    (root / board[1]).symlink_to(missing)
+    before = sorted(root.rglob("*"))
+    with pytest.raises(si.RegenerationMismatch, match=MISSING_LINK) as caught:
+        module.write_plan([board], overwrite, folder=root)
+    assert type(caught.value) is si.RegenerationMismatch  # not a folder or listing refusal
+    assert str(caught.value).startswith(f"{board[1]}: ")
+    assert not missing.exists() and sorted(root.rglob("*")) == before
+
+
+def refuse_a_dangling_piece(module, piece, root, overwrite):
+    """Not a test itself. A planned tile that is a link to nothing, in a real ``assets/derived``."""
+    (root / helpers.DERIVED_FOLDER).mkdir(parents=True)
+    missing = root / "missing-piece.png"
+    (root / piece[1]).symlink_to(missing)
+    before = sorted(root.rglob("*"))
+    with pytest.raises(si.RegenerationMismatch, match=MISSING_LINK) as caught:
+        module.write_plan([piece], overwrite, folder=root)
+    assert type(caught.value) is si.RegenerationMismatch
+    assert str(caught.value).startswith(f"{piece[1]}: ")
+    assert not missing.exists() and sorted(root.rglob("*")) == before
+
+
+def refuse_a_dangling_folder_above_a_file(module, image, folder_name, root, overwrite):
+    """Not a test itself. ``preflight`` called directly, since ``write_plan`` refuses a linked
+    folder first. ``folder_name`` is a link to nothing above the planned ``image`` file."""
+    (root / folder_name).parent.mkdir(parents=True, exist_ok=True)
+    missing = root / "missing-folder"
+    (root / folder_name).symlink_to(missing, target_is_directory=True)
+    with pytest.raises(si.RegenerationMismatch, match=MISSING_LINK) as caught:
+        module.preflight([image], overwrite, root)
+    assert type(caught.value) is si.RegenerationMismatch
+    assert str(caught.value).startswith(f"{image[1]}: ")
+    assert not missing.exists()
+
+
+def refuse_dangling_links_on_planned_destinations(planned, folder, monkeypatch):
     """Not a test itself: called by a test that has already seen symbolic links work here."""
     module, canvases, cuts = planned
     images = module.plan_images(module.ROWS, canvases, cuts)
     board, piece = images[0], images[len(module.ROWS)]
     for overwrite in (False, True):
-        root = folder / f"overwrite-{overwrite}"
-        (root / "assets").mkdir(parents=True)
-        missing_folder, missing_file = root / "missing-derived", root / "missing-board.png"
-        (root / helpers.DERIVED_FOLDER).symlink_to(missing_folder, target_is_directory=True)
-        (root / board[1]).symlink_to(missing_file)
-        before = sorted(root.rglob("*"))
-        for planned_image in ([piece], [board]):  # a cut under a dangling folder, a dangling board
-            with pytest.raises(si.RegenerationMismatch, match="missing"):
-                module.write_plan(planned_image, overwrite, folder=root)
-            assert not missing_folder.exists() and not missing_file.exists()
-            assert sorted(root.rglob("*")) == before
+        refuse_a_dangling_board(module, board, folder / f"board-{overwrite}", overwrite)
+        refuse_a_dangling_piece(module, piece, folder / f"piece-{overwrite}", overwrite)
+        refuse_a_dangling_folder_above_a_file(
+            module, piece, helpers.DERIVED_FOLDER, folder / f"derived-{overwrite}", overwrite
+        )
+        refuse_a_dangling_folder_above_a_file(
+            module, board, "assets", folder / f"assets-{overwrite}", overwrite
+        )
+
+    # Disabling the file check must fail the board case, so it is not satisfied by another
+    # refusal. The board then reaches the save, which is stubbed to report it.
+    def saved_anyway(*_args, **_kwargs):
+        raise RuntimeError("would have saved")
+
+    with monkeypatch.context() as broken:
+        broken.setattr(module.helpers, "_refuse_dangling_link", lambda *_args: None)
+        broken.setattr(si, "write_assets", saved_anyway)
+        with pytest.raises(RuntimeError, match="would have saved"):
+            refuse_a_dangling_board(module, board, folder / "board-unchecked", False)
 
 
-def refuse_to_walk_a_linked_derived_folder(planned, folder):
-    """Not a test itself: called by a test that has already seen symbolic links work here."""
+def refuse_to_walk_a_linked_output_folder(planned, folder, monkeypatch, link_name, target_exists):
+    """Not a test itself: called by a test that has already seen symbolic links work here.
+    ``link_name`` (``assets`` or ``assets/derived``) is a link, to a folder inside the recipe
+    that exists or to one that is missing. Either is refused as a link, before anything is listed
+    behind it, and the message does not advise ``--overwrite-assets``."""
     module, canvases, cuts = planned
     piece = module.plan_images(module.ROWS, canvases, cuts)[len(module.ROWS)]
     for overwrite in (False, True):
-        root = folder / f"overwrite-{overwrite}"
-        (root / "assets").mkdir(parents=True)
-        real = root / "real-derived"
-        real.mkdir()
-        (real / "unlisted.png").write_bytes(b"kept as evidence")
-        (root / helpers.DERIVED_FOLDER).symlink_to(real, target_is_directory=True)
+        root = folder / f"{link_name.replace('/', '-')}-{target_exists}-{overwrite}"
+        (root / link_name).parent.mkdir(parents=True)
+        real = root / "real-folder"
+        if target_exists:
+            real.mkdir()
+            (real / "unlisted.png").write_bytes(b"kept as evidence")
+        (root / link_name).symlink_to(real, target_is_directory=True)
         before = sorted(root.rglob("*"))
-        with pytest.raises(si.RegenerationMismatch, match="link") as caught:
-            module.write_plan([piece], overwrite, folder=root)
-        # The folder was refused as a link, not listed, so nothing behind it was walked.
+        listed, real_scandir = [], os.scandir
+
+        def recording(path, *args, listed=listed, real_scandir=real_scandir, **kwargs):
+            listed.append(Path(path))
+            return real_scandir(path, *args, **kwargs)
+
+        with monkeypatch.context() as watching:
+            watching.setattr(os, "scandir", recording)
+            with pytest.raises(module.UnwritableAssetFolder) as caught:
+                module.write_plan([piece], overwrite, folder=root)
+        message = str(caught.value)
+        # The right folder was refused, as a link and not as a listing or a dangling file.
+        assert caught.value.name == link_name
+        assert message.startswith(f"{link_name}: is a link")
+        assert "Replace it with a real folder" in message and "do not change this" in message
+        assert MISSING_LINK not in message
         assert not isinstance(caught.value, module.UnlistedDerivedAssets)
+        # The link and its target were never listed, and nothing changed.
+        assert root / link_name not in listed and real not in listed
         assert sorted(root.rglob("*")) == before
-        assert (real / "unlisted.png").read_bytes() == b"kept as evidence"
+        if target_exists:
+            assert (real / "unlisted.png").read_bytes() == b"kept as evidence"
+        else:
+            assert not real.exists()
 
 
 def test_a_saved_file_that_leaves_the_recipe_is_refused(tmp_path, monkeypatch, planned):
@@ -833,9 +907,14 @@ def test_a_saved_file_that_leaves_the_recipe_is_refused(tmp_path, monkeypatch, p
     assert helpers.saved_bytes("assets/derived/none.png") is None
     assert helpers.saved_bytes("assets/none.png") is None
     # The builder's plan refuses a dangling link on a planned destination, creating nothing.
-    refuse_dangling_links_on_planned_destinations(planned, tmp_path / "plans")
-    # And it never walks a linked folder to look for unlisted files.
-    refuse_to_walk_a_linked_derived_folder(planned, tmp_path / "walks")
+    refuse_dangling_links_on_planned_destinations(planned, tmp_path / "plans", monkeypatch)
+    # And it never walks a linked output folder to look for unlisted files. The notebook reads
+    # through such a link, but the builder writes into these folders, so it refuses them.
+    for link_name in ("assets", helpers.DERIVED_FOLDER):
+        for target_exists in (True, False):
+            refuse_to_walk_a_linked_output_folder(
+                planned, tmp_path / "walks", monkeypatch, link_name, target_exists
+            )
 
 
 def test_a_name_on_the_way_to_missing_evidence_that_cannot_be_examined_is_refused(
@@ -1195,8 +1274,8 @@ def test_a_reparse_point_or_a_file_for_the_derived_folder_is_refused_before_any_
     def opened(*_args, **_kwargs):
         raise AssertionError("no planned PNG may be opened or examined first")
 
-    monkeypatch.setattr(helpers, "saved_bytes", opened)
-    monkeypatch.setattr(helpers, "resolve_asset_path", opened)
+    monkeypatch.setattr(module.helpers, "saved_bytes", opened)
+    monkeypatch.setattr(module.helpers, "resolve_asset_path", opened)
     before = sorted(tmp_path.rglob("*"))
     # A Windows junction is a directory that carries the reparse bit, simulated on any platform.
     real_lstat = Path.lstat
@@ -1220,6 +1299,199 @@ def test_a_reparse_point_or_a_file_for_the_derived_folder_is_refused_before_any_
     with pytest.raises(si.RegenerationMismatch, match="is a file, not a folder"):
         module.write_plan([piece], overwrite, folder=tmp_path)
     assert derived.read_bytes() == b"a file"
+
+
+NO_TAG = object()  # the result carries no st_reparse_tag at all
+REPARSE_BIT = stat.FILE_ATTRIBUTE_REPARSE_POINT
+
+
+def lstat_with_windows_fields(monkeypatch, path, **fields):
+    """Make ``Path.lstat`` of ``path`` report a directory with the given Windows fields, as an
+    ``os.stat_result`` would on Windows, on any platform. Nothing on disk changes."""
+    real_lstat = Path.lstat
+
+    def lstat(self, *args, **kwargs):
+        info = real_lstat(self, *args, **kwargs)
+        if self != path:
+            return info
+        return SimpleNamespace(st_mode=info.st_mode, **fields)
+
+    monkeypatch.setattr(Path, "lstat", lstat)
+
+
+@pytest.fixture(scope="module")
+def planned_images(planned):
+    """The full plan, built once for the module from ``planned``."""
+    module, canvases, cuts = planned
+    return module.plan_images(module.ROWS, canvases, cuts)
+
+
+@pytest.fixture(scope="module")
+def planned_piece(planned, planned_images):
+    """``(the first planned piece, its PNG bytes)``, encoded once and shared read-only."""
+    piece = planned_images[len(planned[0].ROWS)]
+    return piece, si.encode_png(piece[0].image)
+
+
+def derived_folder_with_one_extra(planned_image, png, root):
+    """``assets/derived`` holding the planned file and one extra, which only a listing can find."""
+    derived = root / helpers.DERIVED_FOLDER
+    derived.mkdir(parents=True)
+    (root / planned_image[1]).write_bytes(png)
+    (derived / "zz-extra.png").write_bytes(b"extra evidence")
+    return derived
+
+
+@pytest.mark.parametrize(
+    "tag",
+    [
+        pytest.param(0xA000000C, id="symlink"),
+        pytest.param(0xA0000003, id="junction"),
+        pytest.param(0xA000001D, id="wsl-symlink-name-surrogate"),
+        pytest.param(0x20000042, id="reserved-name-surrogate"),
+        pytest.param(NO_TAG, id="missing-tag"),
+        pytest.param(None, id="tag-is-none"),
+        pytest.param(0, id="zero"),
+        pytest.param(-1, id="negative"),
+        pytest.param(2**32, id="over-32-bits"),
+        pytest.param(True, id="bool"),
+        pytest.param("0xA000000C", id="text"),
+    ],
+)
+@pytest.mark.parametrize("overwrite", [False, True])
+def test_a_reparse_point_that_may_redirect_is_refused_without_being_listed(
+    planned, planned_piece, tmp_path, monkeypatch, tag, overwrite
+):
+    module = planned[0]
+    piece, png = planned_piece
+    derived = derived_folder_with_one_extra(piece, png, tmp_path)
+    before = sorted(tmp_path.rglob("*"))
+    fields = {"st_file_attributes": REPARSE_BIT}
+    if tag is not NO_TAG:
+        fields["st_reparse_tag"] = tag
+    lstat_with_windows_fields(monkeypatch, derived, **fields)
+    listed, real_scandir = [], os.scandir
+
+    def recording(path, *args, **kwargs):
+        listed.append(Path(path))
+        return real_scandir(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "scandir", recording)
+    with pytest.raises(module.UnwritableAssetFolder) as caught:
+        module.write_plan([piece], overwrite, folder=tmp_path)
+    assert caught.value.name == helpers.DERIVED_FOLDER
+    assert str(caught.value).startswith(f"{helpers.DERIVED_FOLDER}: is a link")
+    assert derived not in listed  # never entered, so never followed
+    monkeypatch.undo()
+    assert sorted(tmp_path.rglob("*")) == before
+
+
+@pytest.mark.parametrize(
+    ("attributes", "tag"),
+    [
+        pytest.param(REPARSE_BIT, 0x9000701A, id="onedrive-files-on-demand"),
+        pytest.param(REPARSE_BIT, 0x9000001A, id="cloud-root"),
+        pytest.param(REPARSE_BIT, 0x80000013, id="deduplicated-volume"),
+        pytest.param(0x10, NO_TAG, id="plain-directory-attributes"),
+    ],
+)
+@pytest.mark.parametrize("overwrite", [False, True])
+def test_a_reparse_point_that_holds_no_redirect_is_read_as_the_folder_it_is(
+    planned, planned_piece, tmp_path, monkeypatch, attributes, tag, overwrite
+):
+    module = planned[0]
+    piece, png = planned_piece
+    derived = derived_folder_with_one_extra(piece, png, tmp_path)
+    fields = {"st_file_attributes": attributes}
+    if tag is not NO_TAG:
+        fields["st_reparse_tag"] = tag
+    lstat_with_windows_fields(monkeypatch, derived, **fields)
+    monkeypatch.setattr(si, "write_assets", lambda *_a, **_k: pytest.fail("nothing is written"))
+    # It is listed like any folder, so the extra file is found and named, not mistaken for a link.
+    assert module.unlisted_assets([piece], tmp_path) == [f"{helpers.DERIVED_FOLDER}/zz-extra.png"]
+    with pytest.raises(module.UnlistedDerivedAssets) as caught:
+        module.write_plan([piece], overwrite, folder=tmp_path)
+    assert caught.value.paths == (f"{helpers.DERIVED_FOLDER}/zz-extra.png",)
+
+
+# What an unlisted entry is, by the sorted paths the plan after a change leaves behind. A board
+# is left directly under assets/ when an id in ROWS changes, for example d01 to d02. A tile or
+# close-up is left under assets/derived/ when a scripted crop changes.
+STALE_ENTRIES = {
+    "source-board": ("assets/board-d02.png",),
+    "derived-file": ("assets/derived/aa-old.png",),
+    "mixed": (
+        "assets/board-a00.png",
+        "assets/board-d02.png",
+        "assets/derived/aa-old.png",
+        "assets/derived/zz-old.png",
+        "assets/old-folder",
+    ),
+}
+
+
+@pytest.mark.parametrize("overwrite", [False, True])
+@pytest.mark.parametrize("case", STALE_ENTRIES)
+def test_stale_boards_and_pieces_are_listed_in_sorted_order_and_refused_before_any_write(
+    planned, planned_images, tmp_path, tmp_path_factory, monkeypatch, case, overwrite
+):
+    module = planned[0]
+    aside = tmp_path_factory.mktemp("moved-aside")  # outside the recipe folder
+    shutil.copyfile(RECIPE / "build_fixtures.py", tmp_path / "build_fixtures.py")
+    images = planned_images
+    assert module.unlisted_assets(images, RECIPE) == []  # the committed plan leaves nothing behind
+    renamed = [images[0], images[len(module.ROWS)]]  # the plan after the change
+    (tmp_path / helpers.DERIVED_FOLDER).mkdir(parents=True)
+    for canvas, path, _description in renamed:  # the planned files are already saved
+        (tmp_path / path).write_bytes(si.encode_png(canvas.image))
+    expected = STALE_ENTRIES[case]
+    for name in reversed(expected):  # created out of sorted order
+        stale = tmp_path / name
+        if name.endswith("folder"):
+            stale.mkdir()
+            (stale / "inner.png").write_bytes(b"never listed")
+        else:
+            stale.write_bytes(b"old evidence of " + name.encode())
+    before = {}
+    for number, path in enumerate(sorted(p for p in tmp_path.rglob("*") if p.is_file())):
+        os.utime(path, ns=(10**18 + number, 10**18 + number))  # a time no write would repeat
+        before[path] = (path.read_bytes(), path.stat().st_mtime_ns)
+    tree = sorted(tmp_path.rglob("*"))
+    monkeypatch.setattr(si, "write_assets", lambda *_a, **_k: pytest.fail("nothing is written"))
+    with pytest.raises(module.UnlistedDerivedAssets) as caught:
+        module.write_plan(renamed, overwrite, folder=tmp_path)
+    assert caught.value.paths == expected
+    assert module.unlisted_assets(renamed, tmp_path) == list(expected)  # the same on every run
+    message = str(caught.value)
+    assert all(path in message for path in expected) and "inner.png" not in message
+    assert sorted(tmp_path.rglob("*")) == tree  # nothing was added, removed or renamed
+    for path, (data, mtime) in before.items():
+        assert (path.read_bytes(), path.stat().st_mtime_ns) == (data, mtime), path
+    # Moving every listed entry aside, as the message says, leaves a plan that builds.
+    for name in expected:
+        shutil.move(tmp_path / name, aside / Path(name).name)
+        assert (aside / Path(name).name).exists()
+    assert module.unlisted_assets(renamed, tmp_path) == []
+    monkeypatch.undo()
+    entries = module.write_plan(renamed, overwrite, folder=tmp_path)
+    assert [entry["path"] for entry in entries] == sorted(path for _c, path, _d in renamed)
+    if case == "mixed":
+        assert (aside / "old-folder" / "inner.png").read_bytes() == b"never listed"
+
+
+def test_a_linked_output_folder_is_refused_by_main_without_advising_an_overwrite(monkeypatch):
+    module = builder()
+
+    def refuse(*_args, **_kwargs):
+        raise module.UnwritableAssetFolder(helpers.DERIVED_FOLDER, "is a link.")
+
+    monkeypatch.setattr(module, "write_images", refuse)
+    monkeypatch.setattr(sys, "argv", ["build_fixtures.py"])
+    with pytest.raises(SystemExit) as caught:
+        module.main()
+    text = str(caught.value)
+    assert text.startswith(f"refused: {helpers.DERIVED_FOLDER}: is a link.")
+    assert "do not change this" in text and "to accept the redrawn" not in text
 
 
 def test_a_missing_or_exactly_planned_derived_folder_has_nothing_unlisted(planned, tmp_path):

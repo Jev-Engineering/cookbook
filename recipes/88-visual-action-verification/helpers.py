@@ -68,6 +68,7 @@ GOLD_TO_EXPECTED = {
     INDETERMINATE: UNCERTAIN,
 }
 REVIEW = "review"
+REVIEW_ALL = object()  # No validation cutoff reached the target. Never a numeric cutoff.
 LOW_CONFIDENCE = "confidence below the threshold"
 MAX_FRAMES = 3
 MAX_SETTLE_SECONDS = 2.0
@@ -270,6 +271,11 @@ def certainty(result, exempt=()):
     return min(noul_confidence(gated))
 
 
+def rate_text(value, denominator):
+    """Display a conditional accuracy or risk only when its denominator is positive."""
+    return f"{value:.4f}" if denominator else "undefined (denominator 0)"
+
+
 @dataclass(frozen=True)
 class Outcome:
     prediction: str
@@ -284,7 +290,7 @@ def verify(fields, result, threshold, *, exempt=(), recipe_dir=None):
     ``exempt`` names questions left out of the confidence gate; the notebook uses it only to
     measure what the gate on each question changes.
     """
-    if (
+    if threshold is not REVIEW_ALL and (
         isinstance(threshold, bool)
         or not isinstance(threshold, (int, float))
         or not math.isfinite(threshold)
@@ -302,6 +308,8 @@ def verify(fields, result, threshold, *, exempt=(), recipe_dir=None):
     if any(result[name].noul == 0.5 for name in QUESTION_NAMES):
         return Outcome(REVIEW, False, "a statement is exactly undecided", None)
     confidence = certainty(result, exempt)
+    if threshold is REVIEW_ALL:
+        return Outcome(REVIEW, False, "no validated threshold", None)
     if confidence < threshold:
         return Outcome(REVIEW, False, LOW_CONFIDENCE, None)
     sampled = sample_frames(fields)

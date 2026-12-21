@@ -108,13 +108,22 @@ printed by the audit line at the end of the notebook.
 - **N:** 12 `validation` and 12 `test` sequences are scored (25 in the fixtures; the sampling
   `demo` is not scored).
 
-Figures are synthetic pipeline checks: 12 validation sequences
-select and freeze the gate and baseline; 12 test sequences evaluate the frozen rules once;
-one sampling demo remains unscored. Raw classification includes `indeterminate` gold. [Coverage](../../docs/glossary.md#coverage) and [risk](../../docs/glossary.md#risk) use
-actual Python outcomes: every uncertain answer or answer below the inclusive confidence gate
-goes to review. Reviews retain source paths/timestamps, selected evidence, the typed answer
+These synthetic pipeline checks use 12 validation sequences to select and freeze the gate and
+baseline, then 12 test sequences to evaluate the frozen rules once. The sampling demo remains
+unscored. Raw classification includes `indeterminate` gold. [Coverage](../../docs/glossary.md#coverage)
+is the fraction of all test sequences for which the rule accepts a door observation.
+[Risk](../../docs/glossary.md#risk) is the fraction of accepted observations with the wrong
+event label. It is undefined if the rule accepts none.
+
+The `Choice` rule sends every `uncertain` answer and any answer below the confidence threshold
+to review. Reviews retain source paths and timestamps, selected evidence, the typed answer
 and actual reason. Accepted observations exist only in an in-memory `ActionLog`, with
 `executed=False`.
+
+If validation has no eligible answers or no cutoff reaches 100% accepted validation
+[accuracy](../../docs/glossary.md#accuracy), Python sends all door observations to review.
+Coverage is then zero, and accepted accuracy and risk are undefined. The demo stays out of the
+test log and review queue. Raw predictions and the pixel baseline are still scored.
 
 [Gold labels](../../docs/glossary.md#gold-label) use `{"transition": "opened"}` objects. This classification task makes no event-time
 estimate, so gold omits `seconds`. Gold names are resolved transitions, as the shared label
@@ -123,8 +132,10 @@ correct answer for it is the option `uncertain`. All-sequence classification/rev
 retain those examples; the shared transition metric counts `uncertain` as a review outcome, so
 it reports the subset without them and prints the excluded `indeterminate` denominator. Both the Choice rule and pixel baseline remain beside
 held-out metrics. Sampling, chronological order, uncertain policy and denominators accompany
-the figures. The validation accepted [accuracy](../../docs/glossary.md#accuracy) at its perfect target is forced by that selection
-objective; the stored, confidently wrong shadow answer (t10) shows that held-out risk can be nonzero.
+the figures.
+In this replay the cutoff meets the target by construction, so accepted validation
+accuracy is perfect. The stored, confidently wrong shadow
+answer (t10) shows why held-out risk can still be nonzero.
 
 No exact transition instant, unobserved cycle, real-camera reliability, latency, cost or model
 quality is measured.

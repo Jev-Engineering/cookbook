@@ -881,3 +881,14 @@ glossary, an external URL, a bare path in prose and an HTML `<a href>`. Every re
 
 The commands that reproduce a job on one recipe, including the network guard and the scope check,
 are in [development.md](development.md#running-ci-on-one-recipe).
+
+## Windows release replay
+
+For a release, wait for the Linux checks on `main` and run
+`gh workflow run release-replay.yml --ref main`. The
+[Windows release replay](../.github/workflows/release-replay.yml) workflow divides the
+100 catalog recipes across four fresh Windows runners. Each runner installs the pinned
+notebook dependencies, enables the offline network guard and executes each assigned
+notebook in a temporary copy. It compares the result with the committed notebook using
+the same freshness checker as the Linux workflow. Check that all four jobs match all
+25 notebooks and that the run's commit is the release candidate.

@@ -14,13 +14,20 @@ from PIL import Image
 from jev_cookbook import (
     AuditedBackend,
     ChoiceAnswer,
+    DecisionResult,
     Provenance,
+    ReplayBackend,
     get_backend,
     load_helpers,
     replay_key,
 )
-from jev_cookbook.evaluation import select_confidence_threshold, transition_metrics
+from jev_cookbook.evaluation import (
+    evaluate_outcomes,
+    select_confidence_threshold,
+    transition_metrics,
+)
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
+from jev_cookbook.frames import frame_intervals
 from jev_cookbook.simulation import ActionLog, ReviewQueue
 from jev_cookbook.vision import AssetPathError, load_frames, resolve_asset_path
 
@@ -187,7 +194,7 @@ def test_incomplete_or_foreign_answers_never_pass(bad):
     assert outcome.reason == "no complete stage reading"
 
 
-@pytest.mark.parametrize("threshold", [-0.01, 1.01, float("nan"), float("inf"), True])
+@pytest.mark.parametrize("threshold", [None, -0.01, 1.01, float("nan"), float("inf"), True])
 def test_invalid_threshold_raises(threshold):
     with pytest.raises(ValueError, match="between 0 and 1"):
         helpers.route(fields(), answers("base", "posts", "bridge"), threshold)
@@ -481,8 +488,6 @@ def test_unknown_or_malformed_gold_is_not_silently_normalized(bad):
 
 
 def test_transition_metrics_resolved_subset_keeps_all_sequence_review_denominators():
-    from jev_cookbook.evaluation import evaluate_outcomes
-
     # A policy test, not a notebook executor: freeze only on validation, then derive the
     # route flags and label-only pairs from the same held-out fixture answers.
     labels = load_labels(RECIPE)
@@ -571,3 +576,94 @@ def test_live_capture_dates_read_answers_through_the_result_mapping():
     calls = [ast.unparse(n.func) for n in ast.walk(tree) if isinstance(n, ast.Call)]
     assert "result.answers.values" in calls
     assert "result.values" not in calls  # DecisionResult deliberately has no values()
+
+
+@pytest.mark.parametrize("case", ["conflict", "empty", "below", "replay"])
+def test_validation_gate_keeps_test_reviews_separate_and_finishes_audit(case, monkeypatch, capsys):
+    """Tied, fully confident mistakes defeat every cutoff. Hard refusals leave no candidates."""
+    monkeypatch.chdir(RECIPE)
+    items = examples()
+    labels = load_labels(RECIPE)
+    stage = "unknown" if case == "empty" else "base"
+    reply = DecisionResult(
+        {k: answer(stage, 0.5 if case == "below" else 1.0) for k in helpers.question_names(3)},
+        "synthetic",
+    )
+    replay = ReplayBackend.from_json(responses_path(RECIPE))
+    validation = {key for e in items if e.split == "validation" for key in e.replay_keys}
+
+    def decide(state, questions, *, assets):
+        # A valid gate can also refuse every test answer.
+        if case == "replay" or (
+            case == "below" and replay_key(state, questions, assets=assets) in validation
+        ):
+            return replay.decide(state, questions, assets=assets)
+        return reply
+
+    backend = AuditedBackend(SimpleNamespace(decide=decide, mode="synthetic"), label="main")
+    session = helpers.Session(backend, RECIPE)
+    demo = next(e for e in items if e.split == "demo")
+    scope = {
+        "examples": items,
+        "labels": labels,
+        "gold_reading": {k: helpers.decode_gold(v)[0] for k, v in labels.items()},
+        "backend": backend,
+        "session": session,
+        "demo": demo,
+        "demo_answers": session.answers(demo),
+        "check": "",
+        "selection": "",
+        "policy": "",
+        "helpers": helpers,
+        "select_confidence_threshold": select_confidence_threshold,
+        "evaluate_outcomes": evaluate_outcomes,
+        "transition_metrics": transition_metrics,
+        "frame_intervals": frame_intervals,
+        "ActionLog": ActionLog,
+        "ReviewQueue": ReviewQueue,
+    }
+    cells = {
+        c["id"]: "".join(c["source"])
+        for c in json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))["cells"]
+    }
+    for name in ("python-rule", "python-routing", "evaluation-test", "audit"):
+        exec(cells[name], scope)
+    output = capsys.readouterr().out
+    assert backend.audit_json() in output
+    assert session.requests == backend.audit()["distinct_requests"] == helpers.request_cap()
+    queued = scope["reviews"].to_dicts()
+    if case in ("replay", "below"):
+        assert scope["threshold"] == pytest.approx(0.664, abs=1e-4)
+        if case == "replay":
+            assert scope["model_metrics"].n_answered == 5
+            assert all(row["item"].get("example") != demo.id for row in queued)
+            return
+        reason = "confidence below the threshold"
+    else:
+        assert scope["threshold"] is helpers.REVIEW_ALL
+        assert len(scope["named"]) == (0 if case == "empty" else 12)
+        assert scope["val_metrics"].n_answered == 0
+        assert "frozen threshold=none" in output
+        assert "Validation accepted accuracy=1 is forced" not in output
+        reason = (
+            "no validated threshold"
+            if case == "conflict"
+            else helpers.REVIEW_REASONS[helpers.UNKNOWN]
+        )
+    assert scope["model_metrics"].n_answered == 0
+    assert scope["actions"].to_dicts() == []
+    assert [row["item"]["example"] for row in queued] == [e.id for e in items if e.split == "test"]
+    assert all(
+        row["reason"] == reason and row["answer"] == reply.to_dict()["answers"] for row in queued
+    )
+    assert "accepted accuracy=undefined (denominator 0), risk=undefined (denominator 0)" in output
+    assert "label-only accuracy/answered=undefined (denominator 0)" in output
+
+    if case == "conflict":
+
+        def invalid(*args, **kwargs):
+            raise ValueError("invalid confidence")
+
+        scope["select_confidence_threshold"] = invalid
+        with pytest.raises(ValueError, match="invalid confidence"):
+            exec(cells["python-rule"], scope)

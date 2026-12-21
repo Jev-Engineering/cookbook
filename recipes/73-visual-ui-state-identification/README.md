@@ -87,8 +87,10 @@ of them deliberately wrong or unsure, so its numbers check that the pipeline wor
 scaling, the example images in the criteria, the threshold selection, the rule, the review queue and
 the request accounting) and say nothing about how Jev performs, or about how it reads real
 interfaces. The `validation` figures are a selection step. When the policy delivers at least one
-validation answer, its objective forces [accuracy](../../docs/glossary.md#accuracy) among delivered answers to 1.0000 and [risk](../../docs/glossary.md#risk) to
-0.0000. If every answer goes to review, both rates are undefined. Not measured live.
+validation answer, its objective forces [accuracy](../../docs/glossary.md#accuracy) among
+delivered answers to 1.0000 and [risk](../../docs/glossary.md#risk) to 0.0000. Risk is the fraction
+of delivered states that mislabel the cropped button. If every answer
+goes to review, both rates are undefined. Not measured live.
 
 ## Pull request rules
 
@@ -116,7 +118,8 @@ check. The full contract is [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 In the notebook's validation step, change `target_accuracy=1.0` to `0.8`. Restart the kernel
 and run the whole notebook offline so the request audit starts empty. Watch held-out [coverage](../../docs/glossary.md#coverage)
-and risk rise. Compare the example images in criteria here with the product references in
+and risk rise. Coverage is the share of all test crops that receive a listed state.
+Compare the example images in criteria here with the product references in
 [Visual SKU recognition](../69-visual-sku-recognition/), read a whole screen for an error in
 [Screenshot error-state recognition](../61-screenshot-error-state-recognition/), and follow the
 simulated review pattern in [Abstention and review queues](../38-abstention-and-review-queues/).

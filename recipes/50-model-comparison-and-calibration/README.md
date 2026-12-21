@@ -8,29 +8,26 @@ Compare Jev and alternative decision backends on identical labeled tasks, calibr
 
 A harness that sends the same vendor compliance statement to three decision backends through one
 typed interface (`jev_cookbook.backends.Backend`): Jev, and two fabricated decision adapters,
-`atlas-compact` and `northstar-7b`. Every statement gets one always-sent request — a `Choice`
-category and two `Noul` propositions, asked together — and, only when the category answer calls
-for it, a dependent second request: a `Score` rubric rating how specific the statement is.
-Python combines the typed answers into one outcome, and each backend is calibrated separately,
-on its own validation answers, never on a value borrowed from another backend.
+`atlas-compact` and `northstar-7b`. Each request carries a `Choice` category, two `Noul`
+propositions and a `Score` rating for specificity. The rubric is known in advance. Python
+ignores the rating on `other` and uses it only when the category passes its gate and both
+propositions are confidently true.
 
-**The calibration step is inert on these fixtures, and the notebook says so.** The fixtures are
-synthetic and hand-written, and every stored `validation` answer is correct (the `category` and
-both `Noul` propositions, for all three backends). With no validation error the selection has no
-[accuracy](../../docs/glossary.md#accuracy) to trade against [coverage](../../docs/glossary.md#coverage), so each selected threshold is simply the lowest confidence
-observed on validation: the `min_coverage` floors do not bind, and `target_accuracy=1.0` would
-select the same values. What the run does show is that the three backends sit on different
-confidence scales, so a threshold cannot be borrowed from one backend for another. On recorded
-answers with real validation errors the floor can bind and the objective can matter; this
-recipe does not show that, and says nothing about how real Jev answers behave.
+**The calibration step is inert on these fixtures.** Each backend selects its own thresholds.
+During validation, [coverage](../../docs/glossary.md#coverage) is the fraction of answers passing
+a candidate cutoff. The category gate counts statements and the proposition gate counts
+individual propositions. [Risk](../../docs/glossary.md#risk) is the fraction of passing answers
+that are wrong, undefined if none pass. All answers used for calibration are correct on these
+synthetic fixtures (the `category` and both `Noul` propositions, for all three backends).
+That leaves no [accuracy](../../docs/glossary.md#accuracy) to trade against coverage.
+The tie-break picks the lowest observed confidence and the `min_coverage` floors do no work.
+Even `target_accuracy=1.0` would pick the same cutoffs. But the three backends sit on different
+confidence scales, so the cutoffs differ. With real validation errors the objective can matter.
 
-**This recipe draws no comparison.** No live run has been recorded for it, so every number
-the notebook prints is a pipeline check on synthetic fixtures:
-proof that the harness wires the questions, dispatches them identically to all three backends,
-and turns the typed answers into a composed outcome without crashing. It is not evidence that
-any one backend is more accurate, faster, or cheaper than another — see "What was and was not
-measured" below for exactly what that means and this section's "Switch to live" for how a real
-comparison would be produced.
+**What the run shows.** The synthetic answers check that the harness sends the questions
+identically to all three backends and routes their answers. They cannot tell us which
+backend is more accurate, faster or cheaper. See “Switch to live” for the recording process
+and “What was and was not measured” for the limits of the comparison.
 
 ## Run it offline
 
@@ -63,67 +60,49 @@ of this repository), or record answers with the recorder described in
 and always runs offline.
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **41** requests, each decided once when every live answer matches the committed one, and up to **46** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=46` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more. Declared replay-only lanes (`atlas-compact` 40; `northstar-7b` 41) count logical replay calls separately; they make no live requests and add nothing to the live total or cap. Their source labels describe saved answers, not new inference.
+In live mode this notebook makes exactly **23** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=23` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more. Declared replay-only lanes (`atlas-compact` 23; `northstar-7b` 23) count logical replay calls separately; they make no live requests and add nothing to the live total or cap. Their source labels describe saved answers, not new inference.
 <!-- request-budget:end -->
 
 Each lane is audited beneath its memo wrapper, so repeated table reads reuse the same answer.
 The declaration separates live-capable calls from replay-only calls; the final audit records
 both, preserving each saved lane's own provenance. The request cap applies to `jev` alone,
-including retries and timed-out attempts. Live answers may take a different follow-up path
-than the stored answers. Never put a key in a notebook or a fixture.
+including retries and timed-out attempts. A live run is exploratory and unrecorded.
+Never put a key in a notebook or a fixture.
 
-**What would actually be measured.** A recorded run would answer the same requests from the real
-API (a recorded run writes one response per request it actually makes), with a pinned model (`jev-1.13.0`, never an alias) and the UTC date of the
-call, and the recorder would write those responses into `fixtures/responses.json` in place of
-the synthetic ones there now. The notebook's questions, state, and calibration code would not
-change at all — only the backend. Reporting a real comparison after that would still need a
-second step this recipe does not take: recording `atlas-compact` and `northstar-7b` from their
-own real APIs is out of scope here (they are fabricated stand-ins, not real services this
-repository can reach), so a live run of this recipe can only ever produce a recorded number for
-`jev` alone, never a three-way comparison.
+**Recording answers.** To produce evidence for `jev`, use the recorder with a pinned model
+version and the same questions. Keep the returned model and capture date with the answers.
+Replaying those answers would change the label on `jev`'s rows to `(recorded)`.
+The fabricated adapters have no real service to call, so their synthetic answers cannot
+support a comparison between models.
 
 ## What was and was not measured
 
 - **Mode:** synthetic, for all three backends (offline replay of hand-written answers). Not
-  measured live. Every printed number carries the label of the backend that produced it, derived
-  from that backend's own mode: recording `jev` would relabel `jev`'s rows and leave
-  `atlas-compact`'s and `northstar-7b`'s saying what they are, because this recipe never calls
-  either of them live.
+  measured live. Each backend's metric rows carry its own mode label.
 - **Model, capture date:** not applicable; no answer in this run came from a model. A recorded
   recipe names the model the API returned and the capture date or dates.
 - **N:** 10 `validation` and 10 `test` examples are scored, per backend (3 `demo` examples are
   shown but never scored). Four quantities this recipe's evaluation mixes, named separately so
   none is read as another:
   - **Input rows:** 10 per scored split (20 total; 23 with the 3 `demo` rows).
-  - **Requests** (distinct `(state, questions)` pairs, `len(fixtures/responses.json)`): 41, for
-    `jev` alone — one per row for request A (23), plus one more for each of the 18 rows whose
-    design asks a second request. Because every backend is dispatched through
-    `helpers.MemoisingBackend`, each distinct request is forwarded to the backend exactly once,
-    so this is also the number of `decide()` calls a live run would bill — as a floor, with
-    retried and timed-out attempts on top and up to 46 if the live gate asks request B more
-    often than the stored design does (see "Switch to live"). The notebook's cell under
-    "What a live run of this notebook would cost" prints and asserts both counts; this bullet
-    quotes that cell rather than standing on its own. The saved lanes declare their own
-    exercised inventories: atlas skips the follow-up for its own `other` answer on `t03`,
-    while northstar follows the same request path as Jev. Neither saved lane is ever called live.
-  - **Questions:** 3 in every request A (`category`, `verifiable`, `names_control`) plus 1 in
-    every request B (`specificity`). The gold design asks request B on 8 of 10 rows in each
-    scored split, for 10 × 3 + 8 × 1 = 38 questions per split under gold, but a backend's own
-    path can ask a different count: `jev` and `northstar-7b` both ask request B on the same 8
-    rows their own `category` answers name as the gold design does, on both splits, while
-    `atlas-compact` asks it on only 7 of the 10 `test` rows (37 questions), one fewer, because
-    its one wrong `test` answer (`t03`) names `other` instead of `business_continuity` — see
-    the notebook's "The composition boundary" for exactly this row.
+  - **Requests** per backend are 23 distinct `(state, questions)` pairs. The notebook's
+    “Request and question counts” section checks each lane's forwarded calls against its
+    inventory. A plot or table that rereads a statement reuses the same answer.
+  - **Questions** per backend total 92. Each statement gets 4 answers (`category`,
+    `verifiable`, `names_control` and `specificity`). See “The composition boundary” for
+    the demo statements and “The disagreement on `t03`” for the test statement where
+    `atlas-compact` returns `other` instead of `business_continuity`. All lanes answer the
+    specificity question even on the fallback path.
   - **Task-level units:** 10 per scored split (one composed `triage` outcome per row; this
     recipe groups nothing, so this equals the input-row count).
 
-**The harness ran and produced tables; none of those cells is evidence about any model's
-quality, latency, or cost.** Every accuracy, coverage, and [risk](../../docs/glossary.md#risk) number above is a pipeline
-check: proof that the questions got asked, dispatched identically across backends, and turned
-into a composed outcome, on fixtures written for this recipe. Latency and cost are not printed
-anywhere in the notebook: a replay backend's "latency" is a dict lookup and its "cost" is zero
-because nothing was billed, and printing either would read as a measurement of something it
-is not. No ranking, no winner, no margin, and no "beats" appears anywhere in this recipe.
+The test table separates raw category accuracy from the category gate and the composed
+rule. For each policy, coverage counts accepted statements over the entire split and risk
+counts category errors among the accepted statements. There is no [gold label](../../docs/glossary.md#gold-label)
+for the final routing decision, so we cannot score that decision against a known outcome.
+
+**These are synthetic pipeline checks.** The notebook reports no latency or cost figures.
+A local replay reads a dictionary and makes no billable calls.
 
 ## Pull request rules
 

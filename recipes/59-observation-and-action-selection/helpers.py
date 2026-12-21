@@ -6,7 +6,7 @@ from copy import deepcopy
 
 from jev_cookbook import BudgetExceeded as LiveBudgetExceeded
 from jev_cookbook import Choice, ChoiceAnswer
-from jev_cookbook.simulation import Budget, ReviewQueue, Simulator
+from jev_cookbook.simulation import Budget, ReviewQueue, Simulator, fill_review_queue
 
 SEED = 59
 CHECKPOINTS = 3
@@ -179,6 +179,41 @@ def resolve(answer, candidates, threshold):
     if answer.confidence < threshold:
         return REVIEW, LOW_CONFIDENCE
     return answer.choice, "accepted"
+
+
+def queue_snapshot_reviews(queue, split, rows, answers, threshold):
+    """Resolve every scored snapshot answer and queue each deferral once with its actual reason.
+
+    The answers were requested already, so this makes no request and takes no backend. Each
+    deferred snapshot becomes one entry in the shared queue, carrying its id, its split, its
+    public state, the typed answer and the reason `resolve` returned for it. Passing the same
+    queue for each split keeps the queue ids running on. A snapshot id that is already queued is
+    refused before anything is written. Returns the resolver's `(choice, reason)` for every row,
+    in order, and the `Routed` record of what was queued.
+    """
+    queued = {
+        entry["item"]["example"]
+        for entry in queue.to_dicts()
+        if isinstance(entry["item"], dict) and "example" in entry["item"]
+    }
+    repeated = [row.id for row in rows if row.id in queued]
+    if repeated:
+        raise ValueError(f"snapshots already queued: {repeated}")
+    outcomes = [resolve(answers[row.id], row.fields["permitted"], threshold) for row in rows]
+    routed = fill_review_queue(
+        queue,
+        list(zip(rows, outcomes, strict=True)),
+        needs_review=lambda pair: pair[1][0] == REVIEW,
+        item=lambda pair: {
+            "example": pair[0].id,
+            "split": split,
+            "state": build_state(pair[0].fields),
+        },
+        reason=lambda pair: pair[1][1],
+        answer=lambda pair: answers[pair[0].id],
+        key=lambda pair: pair[0].id,
+    )
+    return outcomes, routed
 
 
 def run_episode(seed, backend, threshold, *, limits=None, rule=False):

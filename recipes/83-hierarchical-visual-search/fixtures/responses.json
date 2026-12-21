@@ -23,7 +23,34 @@
       }
     }
   },
-  "114692512cc6ec1a5019afb6ca891f6596afacd9fb897d76da534b94a95b8735": {
+  "0d19a52d3184172b713cb55b4346847a5770cc0659f80ce4a0c5be243b9fc8fc": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "tile": {
+        "type": "choice",
+        "choice": "no_match",
+        "probabilities": {
+          "tile_1": 0.019999999999999997,
+          "tile_2": 0.019999999999999997,
+          "tile_3": 0.019999999999999997,
+          "tile_4": 0.019999999999999997,
+          "no_match": 0.9,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "139bd37d37474b1216674677a4919783d254b1f48d404f6ecc2a4145f27f9ecb": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -34,41 +61,14 @@
         "type": "choice",
         "choice": "tile_3",
         "probabilities": {
-          "tile_1": 0.08,
-          "tile_2": 0.08,
-          "tile_3": 0.6,
-          "tile_4": 0.08,
-          "no_match": 0.08,
-          "uncertain": 0.08
+          "tile_1": 0.06000000000000001,
+          "tile_2": 0.06000000000000001,
+          "tile_3": 0.7,
+          "tile_4": 0.06000000000000001,
+          "no_match": 0.06000000000000001,
+          "uncertain": 0.06000000000000001
         },
-        "confidence": 0.52,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "127e043006fa265e330743c7032a810f43a002fe4db80d3c8960e01767793162": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "tile": {
-        "type": "choice",
-        "choice": "tile_1",
-        "probabilities": {
-          "tile_1": 0.95,
-          "tile_2": 0.010000000000000009,
-          "tile_3": 0.010000000000000009,
-          "tile_4": 0.010000000000000009,
-          "no_match": 0.010000000000000009,
-          "uncertain": 0.010000000000000009
-        },
-        "confidence": 0.94,
+        "confidence": 0.64,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -101,88 +101,7 @@
       }
     }
   },
-  "1b8b1088738023b2cc7f94e89ea13d282140dba698980d5d5dd3cfd51e10495f": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "tile": {
-        "type": "choice",
-        "choice": "no_match",
-        "probabilities": {
-          "tile_1": 0.05,
-          "tile_2": 0.05,
-          "tile_3": 0.05,
-          "tile_4": 0.05,
-          "no_match": 0.75,
-          "uncertain": 0.05
-        },
-        "confidence": 0.7000000000000001,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "1c23df09f0afd47fc31878518629551ecfd1f3f5c946b0bdb2947261b25c5010": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "tile": {
-        "type": "choice",
-        "choice": "tile_1",
-        "probabilities": {
-          "tile_1": 0.8,
-          "tile_2": 0.039999999999999994,
-          "tile_3": 0.039999999999999994,
-          "tile_4": 0.039999999999999994,
-          "no_match": 0.039999999999999994,
-          "uncertain": 0.039999999999999994
-        },
-        "confidence": 0.76,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "225eab1a08f034dc16b79892386087079118c9aab7f1c5410cf93f9aac0a98ad": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "tile": {
-        "type": "choice",
-        "choice": "uncertain",
-        "probabilities": {
-          "tile_1": 0.09,
-          "tile_2": 0.09,
-          "tile_3": 0.09,
-          "tile_4": 0.09,
-          "no_match": 0.09,
-          "uncertain": 0.55
-        },
-        "confidence": 0.4600000000000001,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "2901bd2de0110c1cec393ddf4d2a6d3f0e2996c5191f7f990d3b5c3fa7ca6b19": {
+  "1bf69f74774e7dd4e620a0b82aede44b41924ddca1582529c863db934cdc9a4c": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -193,14 +112,14 @@
         "type": "choice",
         "choice": "tile_4",
         "probabilities": {
-          "tile_1": 0.019999999999999997,
-          "tile_2": 0.019999999999999997,
-          "tile_3": 0.019999999999999997,
-          "tile_4": 0.9,
-          "no_match": 0.019999999999999997,
-          "uncertain": 0.019999999999999997
+          "tile_1": 0.025000000000000022,
+          "tile_2": 0.025000000000000022,
+          "tile_3": 0.2,
+          "tile_4": 0.7,
+          "no_match": 0.025000000000000022,
+          "uncertain": 0.025000000000000022
         },
-        "confidence": 0.88,
+        "confidence": 0.64,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -233,33 +152,6 @@
       }
     }
   },
-  "2ad7db1d92c05b4079179fa85153fbc2907eb5a89b564f6eadc7ba52ced85f69": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "tile": {
-        "type": "choice",
-        "choice": "tile_1",
-        "probabilities": {
-          "tile_1": 0.85,
-          "tile_2": 0.030000000000000006,
-          "tile_3": 0.030000000000000006,
-          "tile_4": 0.030000000000000006,
-          "no_match": 0.030000000000000006,
-          "uncertain": 0.030000000000000006
-        },
-        "confidence": 0.82,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
   "32815faeec7e9df8ab23b4e5b0bd4777f7426a2a0c1e30cb93e7fe748cb67b20": {
     "model": "synthetic",
     "usage": {
@@ -276,6 +168,33 @@
           "right": 0.6090909090909091
         },
         "confidence": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "38756c44e5e9e25c685988abf169732feb48ecb07ac7c1063d1c8c2854e6edf6": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "tile": {
+        "type": "choice",
+        "choice": "no_match",
+        "probabilities": {
+          "tile_1": 0.09,
+          "tile_2": 0.09,
+          "tile_3": 0.09,
+          "tile_4": 0.09,
+          "no_match": 0.55,
+          "uncertain": 0.09
+        },
+        "confidence": 0.4600000000000001,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -308,7 +227,7 @@
       }
     }
   },
-  "454b5a309cc4b5f19f63201926ce0f99f9f80f04f4ea88d00f85cbaec87e14dd": {
+  "50b35ae46d336c9425e10d4fe5419622b1202511cf1f6799b9525d844ce0d563": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -317,16 +236,43 @@
     "answers": {
       "tile": {
         "type": "choice",
-        "choice": "tile_4",
+        "choice": "tile_1",
         "probabilities": {
-          "tile_1": 0.025000000000000022,
-          "tile_2": 0.025000000000000022,
-          "tile_3": 0.2,
-          "tile_4": 0.7,
-          "no_match": 0.025000000000000022,
-          "uncertain": 0.025000000000000022
+          "tile_1": 0.95,
+          "tile_2": 0.010000000000000009,
+          "tile_3": 0.010000000000000009,
+          "tile_4": 0.010000000000000009,
+          "no_match": 0.010000000000000009,
+          "uncertain": 0.010000000000000009
         },
-        "confidence": 0.64,
+        "confidence": 0.94,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "53a976eae9bae5694e0afbcbef33b32e96cc09dde680be72bab33c34a4323a8b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "tile": {
+        "type": "choice",
+        "choice": "tile_2",
+        "probabilities": {
+          "tile_1": 0.42,
+          "tile_2": 0.5,
+          "tile_3": 0.020000000000000018,
+          "tile_4": 0.020000000000000018,
+          "no_match": 0.020000000000000018,
+          "uncertain": 0.020000000000000018
+        },
+        "confidence": 0.4,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -383,7 +329,7 @@
       }
     }
   },
-  "58541c496851e3a79c455fad74e6513e2b0415444a4ca952bbdf77f6860dac22": {
+  "5a33eda32dad74a9596ceb088ea0ed686ea1d50014f345639bccb42b6a38ac28": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -394,14 +340,14 @@
         "type": "choice",
         "choice": "tile_1",
         "probabilities": {
-          "tile_1": 0.9,
-          "tile_2": 0.019999999999999997,
-          "tile_3": 0.019999999999999997,
-          "tile_4": 0.019999999999999997,
-          "no_match": 0.019999999999999997,
-          "uncertain": 0.019999999999999997
+          "tile_1": 0.78,
+          "tile_2": 0.044,
+          "tile_3": 0.044,
+          "tile_4": 0.044,
+          "no_match": 0.044,
+          "uncertain": 0.044
         },
-        "confidence": 0.88,
+        "confidence": 0.7360000000000001,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -434,33 +380,6 @@
       }
     }
   },
-  "5db2f759e45b90fc92bcf067d869873f0415f70612195b86ac372d4a7799b3f6": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "tile": {
-        "type": "choice",
-        "choice": "uncertain",
-        "probabilities": {
-          "tile_1": 0.08,
-          "tile_2": 0.08,
-          "tile_3": 0.08,
-          "tile_4": 0.08,
-          "no_match": 0.08,
-          "uncertain": 0.6
-        },
-        "confidence": 0.52,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
   "5ede495ea18c4ed9cf14edffcfb2003fe19d927f11025ad2b83097ff8df9855b": {
     "model": "synthetic",
     "usage": {
@@ -485,60 +404,6 @@
       }
     }
   },
-  "5ef60f8643773fb0d7ee7d8d54311d6880a83e66bd210ae09ad60fa8d54d7099": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "tile": {
-        "type": "choice",
-        "choice": "tile_2",
-        "probabilities": {
-          "tile_1": 0.42,
-          "tile_2": 0.5,
-          "tile_3": 0.020000000000000018,
-          "tile_4": 0.020000000000000018,
-          "no_match": 0.020000000000000018,
-          "uncertain": 0.020000000000000018
-        },
-        "confidence": 0.4,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "64a33c4a53ab30a4867f28d54bfb4130bf47f0598736aa1f707700f53a743b51": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "tile": {
-        "type": "choice",
-        "choice": "no_match",
-        "probabilities": {
-          "tile_1": 0.019999999999999997,
-          "tile_2": 0.019999999999999997,
-          "tile_3": 0.019999999999999997,
-          "tile_4": 0.019999999999999997,
-          "no_match": 0.9,
-          "uncertain": 0.019999999999999997
-        },
-        "confidence": 0.88,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
   "6e355f7d2ef9feeb714425f2528ab3b29671135a79085046cfe44240ba36a766": {
     "model": "synthetic",
     "usage": {
@@ -555,6 +420,33 @@
           "right": 0.648
         },
         "confidence": 0.7,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6f8cfbfa6822c349a6f8901f3965e137f74469ca2d0f7264e6ce15c74a5fcd54": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "tile": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "tile_1": 0.09,
+          "tile_2": 0.09,
+          "tile_3": 0.09,
+          "tile_4": 0.09,
+          "no_match": 0.09,
+          "uncertain": 0.55
+        },
+        "confidence": 0.4600000000000001,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -611,7 +503,7 @@
       }
     }
   },
-  "7b91fb263586dccfecb4de55aea8e267db05f8aa9fdebeb96695ad3cd661812e": {
+  "798526e801471600bccf89aaa448af12a177ae32d72e0284543242207436270c": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -620,16 +512,16 @@
     "answers": {
       "tile": {
         "type": "choice",
-        "choice": "tile_2",
+        "choice": "tile_4",
         "probabilities": {
-          "tile_1": 0.039999999999999994,
-          "tile_2": 0.8,
-          "tile_3": 0.039999999999999994,
-          "tile_4": 0.039999999999999994,
-          "no_match": 0.039999999999999994,
-          "uncertain": 0.039999999999999994
+          "tile_1": 0.019999999999999997,
+          "tile_2": 0.019999999999999997,
+          "tile_3": 0.019999999999999997,
+          "tile_4": 0.9,
+          "no_match": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
         },
-        "confidence": 0.76,
+        "confidence": 0.88,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -686,7 +578,7 @@
       }
     }
   },
-  "8bdf36582ca44e97b36f252da06b8ea900bdd90e4bd9b93083a16ca3b509f737": {
+  "912ab53ebe4d299655f5045b5c756e5bdb0cb54f76607d4ae3db769d8464f48e": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -697,14 +589,14 @@
         "type": "choice",
         "choice": "no_match",
         "probabilities": {
-          "tile_1": 0.09,
-          "tile_2": 0.09,
-          "tile_3": 0.09,
-          "tile_4": 0.09,
-          "no_match": 0.55,
-          "uncertain": 0.09
+          "tile_1": 0.05,
+          "tile_2": 0.05,
+          "tile_3": 0.05,
+          "tile_4": 0.05,
+          "no_match": 0.75,
+          "uncertain": 0.05
         },
-        "confidence": 0.4600000000000001,
+        "confidence": 0.7000000000000001,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -737,7 +629,7 @@
       }
     }
   },
-  "9d92625a7cce7d7ca3afc5c440c264540950cc00cb6c5309f265c806dca2f636": {
+  "a1e5942c0b036a5804ea63b36a8307dfaff7cb57602c955f0df4168df93d6f8a": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -746,16 +638,70 @@
     "answers": {
       "tile": {
         "type": "choice",
-        "choice": "tile_3",
+        "choice": "tile_2",
         "probabilities": {
-          "tile_1": 0.01399999999999999,
-          "tile_2": 0.01399999999999999,
-          "tile_3": 0.93,
-          "tile_4": 0.01399999999999999,
-          "no_match": 0.01399999999999999,
-          "uncertain": 0.01399999999999999
+          "tile_1": 0.039999999999999994,
+          "tile_2": 0.8,
+          "tile_3": 0.039999999999999994,
+          "tile_4": 0.039999999999999994,
+          "no_match": 0.039999999999999994,
+          "uncertain": 0.039999999999999994
         },
-        "confidence": 0.916,
+        "confidence": 0.76,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a2b2a7ae0d02126a920c5e88d7687a15cc007e32dd4e7f53923392b92ad411a0": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "tile": {
+        "type": "choice",
+        "choice": "no_match",
+        "probabilities": {
+          "tile_1": 0.076,
+          "tile_2": 0.076,
+          "tile_3": 0.076,
+          "tile_4": 0.076,
+          "no_match": 0.62,
+          "uncertain": 0.076
+        },
+        "confidence": 0.544,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "aa01e6523df5ce36413f614747a59a619e921413de51c5e0bab4b043b158f352": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "tile": {
+        "type": "choice",
+        "choice": "uncertain",
+        "probabilities": {
+          "tile_1": 0.08,
+          "tile_2": 0.08,
+          "tile_3": 0.08,
+          "tile_4": 0.08,
+          "no_match": 0.08,
+          "uncertain": 0.6
+        },
+        "confidence": 0.52,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -788,60 +734,6 @@
       }
     }
   },
-  "b320c6c7a12d5bbc244eae472ce69b0f8ccd9bffbad37cedb2155143a95f4c99": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "tile": {
-        "type": "choice",
-        "choice": "tile_3",
-        "probabilities": {
-          "tile_1": 0.06000000000000001,
-          "tile_2": 0.06000000000000001,
-          "tile_3": 0.7,
-          "tile_4": 0.06000000000000001,
-          "no_match": 0.06000000000000001,
-          "uncertain": 0.06000000000000001
-        },
-        "confidence": 0.64,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
-  "c69d58498a61c1455c66c66b0489fa3fdb5c4c521d0a829251fcdf079ab0b912": {
-    "model": "synthetic",
-    "usage": {
-      "input_tokens": null,
-      "output_tokens": null
-    },
-    "answers": {
-      "tile": {
-        "type": "choice",
-        "choice": "tile_1",
-        "probabilities": {
-          "tile_1": 0.78,
-          "tile_2": 0.044,
-          "tile_3": 0.044,
-          "tile_4": 0.044,
-          "no_match": 0.044,
-          "uncertain": 0.044
-        },
-        "confidence": 0.7360000000000001,
-        "provenance": {
-          "source": "synthetic",
-          "model": null,
-          "date": null
-        }
-      }
-    }
-  },
   "c786ee807c62bc8d9b09d008d2ef92a320bde61c873a274ea2fed2aa1704fd71": {
     "model": "synthetic",
     "usage": {
@@ -866,7 +758,7 @@
       }
     }
   },
-  "ca88387efb4a165d11d040d6f763f7fa92f2974bd16b60ba9c3e3bf4d444ecc4": {
+  "c8ba7a524a05e6f4e5f7d0b040c1bfe7599d817f1284beda317d43eb39143dac": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -941,6 +833,33 @@
       }
     }
   },
+  "e4cec7c699c4210fad892c114b247f45d62dca6b327a71a511f1164a90193547": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "tile": {
+        "type": "choice",
+        "choice": "tile_3",
+        "probabilities": {
+          "tile_1": 0.08,
+          "tile_2": 0.08,
+          "tile_3": 0.6,
+          "tile_4": 0.08,
+          "no_match": 0.08,
+          "uncertain": 0.08
+        },
+        "confidence": 0.52,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
   "e555a29938010afe5eb1eb704244b992a373b5c8054913cd4942cc7ca009326d": {
     "model": "synthetic",
     "usage": {
@@ -989,7 +908,7 @@
       }
     }
   },
-  "f44467e5817e4f083136a2d3378969c6dce96ca99371fee015c0b91385bb8e36": {
+  "f00ac5ea4d4871bdebb78c420a788ff3a6d86504673c9258d3d64ca762af0bbf": {
     "model": "synthetic",
     "usage": {
       "input_tokens": null,
@@ -998,16 +917,70 @@
     "answers": {
       "tile": {
         "type": "choice",
-        "choice": "no_match",
+        "choice": "tile_1",
         "probabilities": {
-          "tile_1": 0.076,
-          "tile_2": 0.076,
-          "tile_3": 0.076,
-          "tile_4": 0.076,
-          "no_match": 0.62,
-          "uncertain": 0.076
+          "tile_1": 0.8,
+          "tile_2": 0.039999999999999994,
+          "tile_3": 0.039999999999999994,
+          "tile_4": 0.039999999999999994,
+          "no_match": 0.039999999999999994,
+          "uncertain": 0.039999999999999994
         },
-        "confidence": 0.544,
+        "confidence": 0.76,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f5195243d7262614ae1ad0e15429d218c45c6d26e89c8645c87250d879e6f23b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "tile": {
+        "type": "choice",
+        "choice": "tile_1",
+        "probabilities": {
+          "tile_1": 0.85,
+          "tile_2": 0.030000000000000006,
+          "tile_3": 0.030000000000000006,
+          "tile_4": 0.030000000000000006,
+          "no_match": 0.030000000000000006,
+          "uncertain": 0.030000000000000006
+        },
+        "confidence": 0.82,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f70cc1ac23c1cecfbfd1b8cd9368c61fb7065cca1f385df839e33d21ef2f18c4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "tile": {
+        "type": "choice",
+        "choice": "tile_1",
+        "probabilities": {
+          "tile_1": 0.9,
+          "tile_2": 0.019999999999999997,
+          "tile_3": 0.019999999999999997,
+          "tile_4": 0.019999999999999997,
+          "no_match": 0.019999999999999997,
+          "uncertain": 0.019999999999999997
+        },
+        "confidence": 0.88,
         "provenance": {
           "source": "synthetic",
           "model": null,
@@ -1056,6 +1029,33 @@
           "right": 0.2609375
         },
         "confidence": 0.8,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "fa85d1baa4f2780763514a098554ede1943c8c468150e7a2b8a46b7821bf5e00": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "tile": {
+        "type": "choice",
+        "choice": "tile_3",
+        "probabilities": {
+          "tile_1": 0.01399999999999999,
+          "tile_2": 0.01399999999999999,
+          "tile_3": 0.93,
+          "tile_4": 0.01399999999999999,
+          "no_match": 0.01399999999999999,
+          "uncertain": 0.01399999999999999
+        },
+        "confidence": 0.916,
         "provenance": {
           "source": "synthetic",
           "model": null,

@@ -1,0 +1,873 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/crop-d01.png",
+      "sha256": "d5bdccf10cd246ac059e70a21dbff471a625126ad2851d3750286271cf1ac491",
+      "format": "PNG",
+      "width": 744,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "open_switch",
+        "cut": null,
+        "condition": "clean",
+        "turn": 0,
+        "cx": 695,
+        "cy": 572,
+        "scale": 110,
+        "seed": 50
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: an open switch symbol, drawn under 'clean' conditions (seed 50).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t01.png",
+      "sha256": "ffff5152546b90d22bfb94fa42fc664761ea42d8ec734b697b96c0e49b4a83f9",
+      "format": "PNG",
+      "width": 280,
+      "height": 738,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "resistor",
+        "cut": null,
+        "condition": "grid",
+        "turn": 90,
+        "cx": 680,
+        "cy": 490,
+        "scale": 90,
+        "seed": 31
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a resistor symbol, turned a quarter turn, drawn under 'grid' conditions (seed 31).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t02.png",
+      "sha256": "e189eb844e41a2c9b47750eeb2c12b7ce59c06ab6a1947dba8809a626470a808",
+      "format": "PNG",
+      "width": 280,
+      "height": 740,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "capacitor",
+        "cut": null,
+        "condition": "clean",
+        "turn": 90,
+        "cx": 784,
+        "cy": 552,
+        "scale": 90,
+        "seed": 32
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a capacitor symbol, turned a quarter turn, drawn under 'clean' conditions (seed 32).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t03.png",
+      "sha256": "28486754229a48c9accb8b73a15282dba3b5c39624fa2b5102fa21e5f14e84ff",
+      "format": "PNG",
+      "width": 738,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "open_switch",
+        "cut": null,
+        "condition": "clean",
+        "turn": 0,
+        "cx": 558,
+        "cy": 422,
+        "scale": 90,
+        "seed": 33
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: an open switch symbol, drawn under 'clean' conditions (seed 33).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t04.png",
+      "sha256": "fca4eee98bea7c4b03fab5f20803d16ea947dd159e428096b62dcb103c2cfc17",
+      "format": "PNG",
+      "width": 445,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "ground",
+        "cut": null,
+        "condition": "scan",
+        "turn": 90,
+        "cx": 556,
+        "cy": 476,
+        "scale": 90,
+        "seed": 34
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a ground symbol, turned a quarter turn, drawn under 'scan' conditions (seed 34).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t05.png",
+      "sha256": "a23a19f5b9103bb5be8cb580ab0db9c0c543abb04cd10765d3877710cd943934",
+      "format": "PNG",
+      "width": 396,
+      "height": 396,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "junction",
+        "cut": null,
+        "condition": "clean",
+        "turn": 90,
+        "cx": 599,
+        "cy": 577,
+        "scale": 110,
+        "seed": 35
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a junction symbol, turned a quarter turn, drawn under 'clean' conditions (seed 35).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t06.png",
+      "sha256": "abc0ca9b00a02f02d8674495a253ccba91433b127843a46e9b9c22a41465c1f9",
+      "format": "PNG",
+      "width": 324,
+      "height": 325,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "crossing",
+        "cut": null,
+        "condition": "grid",
+        "turn": 0,
+        "cx": 876,
+        "cy": 426,
+        "scale": 90,
+        "seed": 36
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a crossing symbol, drawn under 'grid' conditions (seed 36).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t07.png",
+      "sha256": "39d4598f7195df15cf6c32bbca58934912e039d83a34ef0fa224d1d9130f5771",
+      "format": "PNG",
+      "width": 360,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "crossing",
+        "cut": null,
+        "condition": "scan",
+        "turn": 0,
+        "cx": 712,
+        "cy": 459,
+        "scale": 100,
+        "seed": 37
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a crossing symbol, drawn under 'scan' conditions (seed 37).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t08.png",
+      "sha256": "3d4d723f9d53e4bf93ff55af15cbdcfc3a50a162f94b9e88b56e0ee688092750",
+      "format": "PNG",
+      "width": 280,
+      "height": 744,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "battery",
+        "cut": null,
+        "condition": "grid",
+        "turn": 90,
+        "cx": 597,
+        "cy": 483,
+        "scale": 110,
+        "seed": 38
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a battery symbol, turned a quarter turn, drawn under 'grid' conditions (seed 38).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t09.png",
+      "sha256": "4bf8734cae80089bd64dbb587f82b6e6fefc26c4edae7d29daf5440942a8a81b",
+      "format": "PNG",
+      "width": 280,
+      "height": 743,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "inductor",
+        "cut": null,
+        "condition": "clean",
+        "turn": 90,
+        "cx": 716,
+        "cy": 438,
+        "scale": 100,
+        "seed": 39
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: an inductor symbol, turned a quarter turn, drawn under 'clean' conditions (seed 39).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t10.png",
+      "sha256": "d3795dfb8ac66423d39c09cf9721fe62355a2f0e284ff0a8c05c1c96f6157cf1",
+      "format": "PNG",
+      "width": 747,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "diode",
+        "cut": null,
+        "condition": "grid",
+        "turn": 0,
+        "cx": 601,
+        "cy": 549,
+        "scale": 80,
+        "seed": 40
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a diode symbol, drawn under 'grid' conditions (seed 40).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t11.png",
+      "sha256": "f10bc90d47ffd2fa2c69bc92d2ad1c5763c18545eb31f86feebebb61388bd8b2",
+      "format": "PNG",
+      "width": 740,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "capacitor",
+        "cut": "body",
+        "condition": "clean",
+        "turn": 0,
+        "cx": 720,
+        "cy": 424,
+        "scale": 90,
+        "seed": 41
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge cutting off its body: a capacitor symbol, drawn under 'clean' conditions (seed 41).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t12.png",
+      "sha256": "88ab2a4ad65f97648eabbab49ed32e094d985ffe0b7fb1bdf31a67c5580e2fe5",
+      "format": "PNG",
+      "width": 360,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "crossing",
+        "cut": "body",
+        "condition": "grid",
+        "turn": 90,
+        "cx": 738,
+        "cy": 537,
+        "scale": 100,
+        "seed": 42
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge cutting off its body: a crossing symbol, turned a quarter turn, drawn under 'grid' conditions (seed 42).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t13.png",
+      "sha256": "e3d94651a43da8d10357cd6586ece335fb7322a652af9551cfd4d946cbc216a9",
+      "format": "PNG",
+      "width": 744,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "resistor",
+        "cut": "lead",
+        "condition": "scan",
+        "turn": 0,
+        "cx": 613,
+        "cy": 432,
+        "scale": 110,
+        "seed": 43
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the symbol with one lead cut by the crop edge: a resistor symbol, drawn under 'scan' conditions (seed 43).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t14.png",
+      "sha256": "772cb297a89b3d9843b1819538f1e9b565f02bac9f064a86a13b5ded67632e8d",
+      "format": "PNG",
+      "width": 445,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "ground",
+        "cut": "body",
+        "condition": "clean",
+        "turn": 90,
+        "cx": 687,
+        "cy": 554,
+        "scale": 90,
+        "seed": 44
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge running through its bars: a ground symbol, turned a quarter turn, drawn under 'clean' conditions (seed 44).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t15.png",
+      "sha256": "5d952fbc8bf9e4299f3b7fe6aaadd6d5db96a1aede240b8401da732c21a7dea0",
+      "format": "PNG",
+      "width": 324,
+      "height": 324,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "junction",
+        "cut": null,
+        "condition": "bold",
+        "turn": 0,
+        "cx": 563,
+        "cy": 462,
+        "scale": 90,
+        "seed": 45
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a junction symbol, drawn under 'bold' conditions (seed 45).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-t16.png",
+      "sha256": "afc75d61156968744de877b5ad6ea09afca0c17a6802183e983f1fd162ad29a9",
+      "format": "PNG",
+      "width": 280,
+      "height": 744,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "open_switch",
+        "cut": null,
+        "condition": "grid",
+        "turn": 90,
+        "cx": 579,
+        "cy": 534,
+        "scale": 110,
+        "seed": 46
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: an open switch symbol, turned a quarter turn, drawn under 'grid' conditions (seed 46).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v01.png",
+      "sha256": "9f641a43549e7c50b248ab5e2e90f56c361da6907670ab93d4fe46acdf5d870f",
+      "format": "PNG",
+      "width": 738,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "resistor",
+        "cut": null,
+        "condition": "clean",
+        "turn": 0,
+        "cx": 557,
+        "cy": 493,
+        "scale": 90,
+        "seed": 11
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a resistor symbol, drawn under 'clean' conditions (seed 11).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v02.png",
+      "sha256": "ba25ad2d4d4fe2e39a644c3ecc0706088f8b930dc9b165a32e8e23f3241565e4",
+      "format": "PNG",
+      "width": 741,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "capacitor",
+        "cut": null,
+        "condition": "grid",
+        "turn": 0,
+        "cx": 588,
+        "cy": 513,
+        "scale": 100,
+        "seed": 12
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a capacitor symbol, drawn under 'grid' conditions (seed 12).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v03.png",
+      "sha256": "d1190d5b20db3decf5036cd5acfd301f63ed07b1f5dddf26a594736f85805c99",
+      "format": "PNG",
+      "width": 280,
+      "height": 747,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "open_switch",
+        "cut": null,
+        "condition": "scan",
+        "turn": 90,
+        "cx": 672,
+        "cy": 531,
+        "scale": 80,
+        "seed": 13
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: an open switch symbol, turned a quarter turn, drawn under 'scan' conditions (seed 13).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v04.png",
+      "sha256": "2fc0c85782ca5e4da2dc0e6263e239de0146200642d1dbd964e93c0eab6c97ac",
+      "format": "PNG",
+      "width": 280,
+      "height": 445,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "ground",
+        "cut": null,
+        "condition": "clean",
+        "turn": 0,
+        "cx": 711,
+        "cy": 531,
+        "scale": 100,
+        "seed": 14
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a ground symbol, drawn under 'clean' conditions (seed 14).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v05.png",
+      "sha256": "278b04ddf7d4cd24fbf71c00b1cccd6d6d113cc7e02c755c14d1e16a9e3ce2b4",
+      "format": "PNG",
+      "width": 396,
+      "height": 397,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "junction",
+        "cut": null,
+        "condition": "grid",
+        "turn": 0,
+        "cx": 838,
+        "cy": 493,
+        "scale": 110,
+        "seed": 15
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a junction symbol, drawn under 'grid' conditions (seed 15).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v06.png",
+      "sha256": "1b8fe5062223089b09c95c3fb6e39ff1a0d34e6245f8036f0be35ac003ffc8da",
+      "format": "PNG",
+      "width": 289,
+      "height": 289,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "crossing",
+        "cut": null,
+        "condition": "clean",
+        "turn": 90,
+        "cx": 606,
+        "cy": 435,
+        "scale": 80,
+        "seed": 16
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a crossing symbol, turned a quarter turn, drawn under 'clean' conditions (seed 16).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v07.png",
+      "sha256": "6ea3dbb59f1a002da3eb841e82bf2a8bc3ed830831a3d81f6392490e8d4a23bd",
+      "format": "PNG",
+      "width": 740,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "battery",
+        "cut": null,
+        "condition": "clean",
+        "turn": 0,
+        "cx": 787,
+        "cy": 425,
+        "scale": 80,
+        "seed": 17
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a battery symbol, drawn under 'clean' conditions (seed 17).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v08.png",
+      "sha256": "ff9fc4998e3a4d7e85c9bd54a28f291bb2a4e282a2392b0247101e0959e8af8d",
+      "format": "PNG",
+      "width": 741,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "inductor",
+        "cut": null,
+        "condition": "grid",
+        "turn": 0,
+        "cx": 853,
+        "cy": 490,
+        "scale": 100,
+        "seed": 18
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: an inductor symbol, drawn under 'grid' conditions (seed 18).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v09.png",
+      "sha256": "fc420094054a426aed98735e8d169a304c0e6f1122d7f42016199d5e90b66fe3",
+      "format": "PNG",
+      "width": 740,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "resistor",
+        "cut": "body",
+        "condition": "grid",
+        "turn": 0,
+        "cx": 846,
+        "cy": 470,
+        "scale": 90,
+        "seed": 19
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge cutting off its body: a resistor symbol, drawn under 'grid' conditions (seed 19).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v10.png",
+      "sha256": "4e866e6cc63dec1bc093e568d50e6a905153cb2cb09a96962ba0797a5cdfe57b",
+      "format": "PNG",
+      "width": 396,
+      "height": 397,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "junction",
+        "cut": "body",
+        "condition": "clean",
+        "turn": 0,
+        "cx": 658,
+        "cy": 501,
+        "scale": 110,
+        "seed": 20
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge cutting off its body: a junction symbol, drawn under 'clean' conditions (seed 20).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v11.png",
+      "sha256": "e021049012ccaf98d134b1cde646ff7d8f62f9af25e2992aabe2fdabfa21a79d",
+      "format": "PNG",
+      "width": 280,
+      "height": 449,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "ground",
+        "cut": "body",
+        "condition": "scan",
+        "turn": 0,
+        "cx": 656,
+        "cy": 575,
+        "scale": 110,
+        "seed": 21
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the symbol with the crop edge running through its bars: a ground symbol, drawn under 'scan' conditions (seed 21).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v12.png",
+      "sha256": "093bdf56611b9d89cdecad386d9111190a07644bfe412cb35c2426442b66a0bf",
+      "format": "PNG",
+      "width": 280,
+      "height": 744,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "capacitor",
+        "cut": "lead",
+        "condition": "clean",
+        "turn": 90,
+        "cx": 795,
+        "cy": 559,
+        "scale": 110,
+        "seed": 22
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the symbol with one lead cut by the crop edge: a capacitor symbol, turned a quarter turn, drawn under 'clean' conditions (seed 22).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v13.png",
+      "sha256": "90e783025caf8e3d39749f0f277808400451c3095494df1196cc33b1486e28ec",
+      "format": "PNG",
+      "width": 741,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "open_switch",
+        "cut": null,
+        "condition": "bold",
+        "turn": 0,
+        "cx": 814,
+        "cy": 516,
+        "scale": 100,
+        "seed": 23
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: an open switch symbol, drawn under 'bold' conditions (seed 23).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crop-v14.png",
+      "sha256": "b280209d1c6b5fd9ace257ae1658982ed078ce45d49274b00f1fc216b0a78fc2",
+      "format": "PNG",
+      "width": 741,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "shape": "diode",
+        "cut": null,
+        "condition": "scan",
+        "turn": 0,
+        "cx": 810,
+        "cy": 565,
+        "scale": 100,
+        "seed": 24
+      },
+      "licence": "CC0-1.0",
+      "description": "A crop of an invented schematic sheet showing the whole symbol: a diode symbol, drawn under 'scan' conditions (seed 24).",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}

@@ -33,12 +33,20 @@ file is saved, with the stricter selection ``helpers.derived_asset`` applies at 
 notebook and the tests then find a saved file's bytes by its pixels, so the replay keys hold on
 an encoder that writes other bytes for the same pixels.
 
-A file under ``assets/derived/`` that the complete plan does not name (an old PNG after a change
-to a scripted crop, or any other entry) makes this script refuse before it writes anything, with
-or without ``--overwrite-assets`` or ``--force``. It lists the unlisted paths in sorted order and
-neither removes nor changes them. To recover, move them aside outside the recipe folder, keeping
-them as evidence, then run this script again. The folder is read once per run, without following
-a link or junction. A missing folder is a clean rebuild, and a link in its place is refused.
+An entry under ``assets/`` that the complete plan does not name makes this script refuse before it
+writes anything, with or without ``--overwrite-assets`` or ``--force``. That covers an old PNG
+under ``assets/derived/`` after a change to a scripted crop, an old board directly under
+``assets/`` after a change to the ids in ROWS, and any other entry. It lists the unlisted paths in
+sorted order and neither removes nor changes them. To recover, move them aside outside the recipe
+folder, keeping them as evidence, then run this script again. Each folder is read once per run,
+without following a link or junction. A missing folder is a clean rebuild.
+
+``assets/`` and ``assets/derived/`` are written to, so each must be a real folder. A symbolic
+link, a Windows junction or any reparse point that may redirect, in the place of either one, is
+refused even when it points at an existing folder inside the recipe, and neither flag changes
+that. Only a Windows reparse point that holds no redirect, such as a cloud-sync placeholder, is
+read as a folder. The notebook can read through a link within the recipe. To regenerate,
+replace the link with a real folder inside the recipe first.
 
 What is saved is the bytes for the tiles and close-ups of the current scripted searches only. The
 plan comes from ROWS, not from responses.json or from any live request. A recorded answer can
@@ -46,7 +54,7 @@ lead to a close-up that no scripted search cuts. That cut has no saved file, so 
 writes its bytes and a replay key made on another encoder can miss. This script does not cut
 those close-ups or rebuild their bytes from responses.json, which holds answers and keys but no
 images. It also refuses to replace a recording. To keep such a close-up portable, save the
-original request PNGs separately when recording. Nothing here does that.
+original request PNGs separately with the opt-in ``record_search.py`` companion.
 
 Generating inputs and labels is kept separate from generating responses, on purpose: once
 responses.json holds even one recorded answer (provenance "recorded", captured from a real Jev
@@ -88,6 +96,7 @@ DECOY_SHAPES = (  # look-alikes: (kind, colour, direction)
     ("ellipse", "red", None),
 )
 GATE_ACCURACY = 1.0  # the notebook's target_accuracy for both gates
+ASSETS_FOLDER = "assets"  # the folder of the boards, with ``helpers.DERIVED_FOLDER`` inside it
 
 # (id, split, drawing seed, target (x, y, width, height) in pixels or None, the tile answer's
 # probabilities (the rest is shared evenly by the other options), what the two rectangles are
@@ -407,10 +416,14 @@ def preflight(images, overwrite, folder):
     every planned tile and close-up means no late refusal can follow a write. ``overwrite``
     replaces an existing regular file, so no saved PNG is read or checked then.
 
+    This function checks individual files. Before calling it, ``write_plan`` refuses links and
+    redirects at ``assets`` and ``assets/derived``, even when the linked folder is in the recipe.
+
     In both modes, every planned destination, board or cut, that is missing is checked for a link
     whose target is missing, on the file or on a folder above it inside the recipe. Saving would
-    otherwise create that target. A link to something that exists is fine. An existing
-    destination that cannot be examined or is not a regular file is refused in both modes."""
+    otherwise create that target. A file link to something that exists is not refused here. An
+    existing destination that cannot be examined or is not a regular file is refused in both
+    modes."""
     for canvas, path, _description in images:
         if not overwrite and path.startswith(helpers.DERIVED_FOLDER + "/"):
             saved = helpers.saved_bytes(path, folder)  # also refuses a dangling link
@@ -429,8 +442,8 @@ def preflight(images, overwrite, folder):
 
 
 class UnlistedDerivedAssets(si.RegenerationMismatch):
-    """Files under ``assets/derived/`` that the complete plan does not name. ``paths`` holds them
-    as sorted recipe-relative names with forward slashes."""
+    """Entries under ``assets/`` that the complete plan does not name, old boards and old tiles or
+    close-ups alike. ``paths`` holds them as sorted recipe-relative names with forward slashes."""
 
     def __init__(self, paths):
         self.paths = tuple(paths)
@@ -442,22 +455,50 @@ class UnlistedDerivedAssets(si.RegenerationMismatch):
         )
 
 
+class UnwritableAssetFolder(si.RegenerationMismatch):
+    """``assets`` or ``assets/derived`` is a link, a reparse point that may redirect, or a file.
+    ``name`` holds that recipe-relative path. The message says how to recover, and it does not
+    advise ``--overwrite-assets``, which changes nothing here."""
+
+    def __init__(self, name, problem):
+        self.name = name
+        super().__init__(
+            f"{name}: {problem} Nothing was written, removed or changed. Replace it with a real "
+            "folder inside the recipe, then run python build_fixtures.py again. "
+            "--overwrite-assets and --force do not change this."
+        )
+
+
+# Windows reparse tags. A tag with the name-surrogate bit set stands for another named entity,
+# so it redirects, like the two named below. Cloud-sync and deduplication tags do not.
+_REPARSE_TAG_MOUNT_POINT = 0xA0000003
+_REPARSE_TAG_SYMLINK = 0xA000000C
+_REPARSE_NAME_SURROGATE = 0x20000000
+
+
 def _is_linked(info):
-    """Is this ``lstat`` result a symbolic link or, on Windows, any reparse point (a junction
-    included)? ``st_file_attributes`` exists on Windows only."""
-    reparse = getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
-    return stat.S_ISLNK(info.st_mode) or bool(reparse)
+    """Is this ``lstat`` result a link that may redirect? That is a symbolic link or, on Windows,
+    a reparse point that is a symbolic link or junction, has the name-surrogate bit, or has a
+    tag that is missing, not an integer or outside 1 to 0xFFFFFFFF, so it fails closed. A
+    reparse point with any other tag, such as a cloud-sync placeholder, holds no redirect. The
+    tag is read from the result and nothing is followed. ``st_file_attributes`` and
+    ``st_reparse_tag`` exist on Windows only."""
+    if stat.S_ISLNK(info.st_mode):
+        return True
+    if not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        return False
+    tag = getattr(info, "st_reparse_tag", None)
+    if type(tag) is not int or not 0 < tag <= 0xFFFFFFFF:
+        return True
+    redirects = (_REPARSE_TAG_SYMLINK, _REPARSE_TAG_MOUNT_POINT)
+    return tag in redirects or bool(tag & _REPARSE_NAME_SURROGATE)
 
 
-def unlisted_derived(images, folder):
-    """The entries of ``assets/derived/`` under ``folder`` that no planned path names, as sorted
-    recipe-relative paths. The folder is listed once, flat, and nothing in it is opened, so a
-    subdirectory is named and never entered. A missing ``assets`` or ``assets/derived`` is a
-    clean rebuild. A link or reparse point (never followed, its target is not examined) or a
-    file on the way is refused, because the folder cannot be checked without following it.
-    Nothing is created or changed."""
-    planned = {path for _canvas, path, _description in images}
-    parts = helpers.DERIVED_FOLDER.split("/")
+def _checked_folder(folder, parts):
+    """The path of the folder ``parts`` (names from ``folder`` down) or ``None`` when it or a
+    folder above it is missing. Each name is read with ``lstat``, never followed. A link or
+    reparse point that may redirect, or a file where a folder belongs, raises
+    ``UnwritableAssetFolder``, so nothing behind it is listed. Nothing is created or changed."""
     current = Path(folder)
     for depth, part in enumerate(parts, 1):
         current = current / part
@@ -465,27 +506,69 @@ def unlisted_derived(images, folder):
         try:
             info = current.lstat()
         except FileNotFoundError:
-            return []
+            return None
         except OSError as error:
             raise si.RegenerationMismatch(f"{name}: the saved evidence cannot be read") from error
         if _is_linked(info):
-            raise si.RegenerationMismatch(
-                f"{name}: is a link, whether or not its target is missing, so the files under "
-                f"{helpers.DERIVED_FOLDER}/ cannot be checked without following it"
+            raise UnwritableAssetFolder(
+                name,
+                "is a link or a reparse point that may redirect, whether or not its target "
+                f"exists, so the output under {ASSETS_FOLDER}/ cannot be checked or written "
+                "without following it.",
             )
         if not stat.S_ISDIR(info.st_mode):
-            raise si.RegenerationMismatch(
-                f"{name}: is a file, not a folder, so the files under "
-                f"{helpers.DERIVED_FOLDER}/ cannot be checked"
+            raise UnwritableAssetFolder(
+                name,
+                f"is a file, not a folder, so the output under {ASSETS_FOLDER}/ cannot be "
+                "checked or written.",
             )
+    return current
+
+
+def _entries(directory, name):
+    """The recipe-relative paths of the entries of ``directory`` (listed once, flat, never
+    opened, so a subfolder is named and not entered) under the recipe-relative ``name``."""
     try:
-        with os.scandir(current) as entries:
-            found = [f"{helpers.DERIVED_FOLDER}/{entry.name}" for entry in entries]
+        with os.scandir(directory) as entries:
+            return [f"{name}/{entry.name}" for entry in entries]
     except OSError as error:
-        raise si.RegenerationMismatch(
-            f"{helpers.DERIVED_FOLDER}: the saved evidence cannot be read"
-        ) from error
-    return sorted(path for path in found if path not in planned)
+        raise si.RegenerationMismatch(f"{name}: the saved evidence cannot be read") from error
+
+
+def unlisted_derived(images, folder):
+    """The entries of ``assets/derived/`` under ``folder`` that no planned path names, as sorted
+    recipe-relative paths. A missing ``assets`` or ``assets/derived`` is a clean rebuild. A link
+    or file on the way is refused, because the folder cannot be checked without following it."""
+    planned = {path for _canvas, path, _description in images}
+    directory = _checked_folder(folder, helpers.DERIVED_FOLDER.split("/"))
+    if directory is None:
+        return []
+    return sorted(
+        path for path in _entries(directory, helpers.DERIVED_FOLDER) if path not in planned
+    )
+
+
+def unlisted_boards(images, folder):
+    """The entries directly under ``assets/`` that no planned path names, as sorted
+    recipe-relative paths. This is where an old board is left when an id in ROWS changes.
+    ``assets/derived`` is not listed here, since ``unlisted_derived`` reads it."""
+    planned = {path for _canvas, path, _description in images}
+    directory = _checked_folder(folder, [ASSETS_FOLDER])
+    if directory is None:
+        return []
+    return sorted(
+        path
+        for path in _entries(directory, ASSETS_FOLDER)
+        if path not in planned and path != helpers.DERIVED_FOLDER
+    )
+
+
+def unlisted_assets(images, folder):
+    """Every entry under ``assets/`` that no planned path names, old boards and old tiles or
+    close-ups together, as sorted recipe-relative paths. Nothing is opened, followed, created or
+    changed. A link, a reparse point that may redirect, or a file where ``assets`` or
+    ``assets/derived`` belongs raises ``UnwritableAssetFolder`` first."""
+    return sorted(unlisted_boards(images, folder) + unlisted_derived(images, folder))
 
 
 def write_plan(images, overwrite, *, folder=None):
@@ -494,13 +577,15 @@ def write_plan(images, overwrite, *, folder=None):
 
     A validation error or ``si.RegenerationMismatch`` on any image, a late tile or close-up
     included, leaves all destination PNGs unchanged. So does ``UnlistedDerivedAssets``, raised
-    in both modes when ``assets/derived/`` holds an entry the plan does not name, which is
-    neither removed nor changed. Installation is atomic per file, not a rollback transaction
-    for later I/O failures."""
+    in both modes when ``assets/`` or ``assets/derived/`` holds an entry the plan does not name,
+    which is neither removed nor changed. So does ``UnwritableAssetFolder``, raised in both
+    modes for a link, a reparse point that may redirect, or a file where either folder belongs.
+    Installation is atomic per file, not a rollback transaction for later I/O failures."""
     root = HERE if folder is None else folder
-    # The listing comes first. It refuses a linked folder before any PNG behind it is opened, and
-    # it names unlisted files before preflight can advise an overwrite for a corrupt tile.
-    unlisted = unlisted_derived(images, root)
+    # The listing comes first. It refuses a linked output folder before any PNG behind it is
+    # opened, and it names unlisted files before preflight can advise an overwrite for a corrupt
+    # tile. Those folder checks are separate from the per-file checks in preflight.
+    unlisted = unlisted_assets(images, root)
     if unlisted:
         raise UnlistedDerivedAssets(unlisted)
     preflight(images, overwrite, root)
@@ -783,7 +868,7 @@ def main() -> None:
     canvases = []
     try:
         entries = write_images(ROWS, args.overwrite_assets, canvases=canvases)
-    except UnlistedDerivedAssets as error:
+    except (UnlistedDerivedAssets, UnwritableAssetFolder) as error:
         raise SystemExit(f"refused: {error}") from None
     except si.RegenerationMismatch as error:
         raise SystemExit(

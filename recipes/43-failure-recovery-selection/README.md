@@ -62,8 +62,9 @@ gold recovery label; the confidence-only [selective-prediction](../../docs/gloss
 the budget-enforced system actually did (`retry`/`alternative_method` counted as answered,
 `escalate` — chosen or forced — and any low-confidence answer counted as [review](../../docs/glossary.md#review)); and two
 zero-request baselines (always answer `retry`; a budget-only heuristic that reads the retry and
-alternative-method budget already used but nothing else) reported at the same cost-and-accuracy
-footing as Jev's own answers.
+alternative-method budget already used but nothing else). The comparison shows raw [accuracy](../../docs/glossary.md#accuracy),
+the fraction of tasks answered and accuracy on answered tasks beside each policy's request
+count. All answers in the committed run are synthetic.
 
 ## Pull request rules
 

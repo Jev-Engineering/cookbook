@@ -265,6 +265,32 @@ def test_keyword_overlap_baseline_does_not_beat_jev_on_test():
     assert jev_accuracy > overlap_accuracy
 
 
+@pytest.mark.parametrize(
+    ("raw_correct", "expected"), [(12, "-0.0625"), (13, "+0.0000"), (14, "+0.0625")]
+)
+def test_notebook_compares_choices_with_keyword_overlap_even_for_ties_and_losses(
+    raw_correct, expected, capsys
+):
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    source = next(cell["source"] for cell in notebook["cells"] if cell["id"] == "baselines")
+    test = [e for e in load_inputs(RECIPE) if e.split == "test"]
+    labels = load_labels(RECIPE)
+    # The heuristic gets 13 of 16 right. Vary only the accuracy of the raw choices.
+    exec(
+        "".join(source),
+        {
+            "helpers": helpers,
+            "test": test,
+            "test_gold": [labels[e.id] for e in test],
+            "raw_accuracy": raw_correct / len(test),
+            "check": " (synthetic)",
+        },
+    )
+    assert capsys.readouterr().out.splitlines()[-1] == (
+        f"Test accuracy difference (raw choices minus keyword/overlap): {expected} (synthetic)"
+    )
+
+
 def test_keyword_overlap_baseline_predicts_superseding_on_an_explicit_correction_cue():
     fields = {
         "topic": "x",

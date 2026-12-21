@@ -21,6 +21,7 @@ size is counted in characters and UTF-8 bytes with ``vision.context_size``, neve
 import hashlib
 import io
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -62,6 +63,10 @@ ROOT = Path(__file__).resolve().parent
 MODEL = "jev-1.14.0"
 
 ARMS = ("full", "retrieved", "staged")
+LANES = ("main", "saved")  # the live-capable lane, and the replay-only snapshot lane
+RUN_MODES = ("synthetic", "scripted", "recorded", "live")
+OFFLINE_MODES = ("synthetic", "scripted")
+PIPELINE_CHECK = " (a pipeline check, not a Jev result)"
 DECISIONS = ("cause", "isolated", "severity", "component")
 LOCATED, ABSENT, REVIEW = "located", "absent", "review"  # what localization_report counts
 GATED = "confidence below the threshold"
@@ -659,6 +664,19 @@ def decide_task(answers: dict[str, Any], policy: Policy) -> Decided:
     return Decided(cause, isolated, severity, location, reasons)
 
 
+def located_boxes(decided: dict[str, Decided]) -> dict[str, dict[str, float]]:
+    """The rectangles that may be drawn, which are those a frozen policy accepted and nothing else.
+
+    ``decided`` maps a label (an arm) to its ``Decided``. An absent tag and a review draw nothing,
+    so the raw rectangle a model returned for them never reaches an annotation.
+    """
+    return {
+        label: outcome.location.box
+        for label, outcome in decided.items()
+        if outcome.location.kind == LOCATED and outcome.location.box is not None
+    }
+
+
 def select_policy(tasks, runs, labels, min_coverage: float = 0.5) -> Policy:
     """Freeze one arm's five gates on its validation answers.
 
@@ -705,22 +723,67 @@ def select_policy(tasks, runs, labels, min_coverage: float = 0.5) -> Policy:
     return Policy(cause, isolated, severity, presence, box)
 
 
+def run_held_out(backend: Any, tasks, arm: str, policy: Policy) -> dict[str, ArmRun]:
+    """Send the held-out ``test`` requests of one arm, and only once its policy is frozen.
+
+    The policy is a required, frozen ``Policy``, so no ``test`` request can be made before
+    ``select_policy`` has produced one from validation. Anything else is refused before the
+    backend is called. It sends exactly the requests ``run_arm`` sends and no more.
+    """
+    if not isinstance(policy, Policy):
+        raise TypeError("held-out requests need the frozen Policy chosen on validation")
+    if not tasks or any(task.split != "test" for task in tasks):
+        raise ValueError("run_held_out takes test examples only")
+    return {task.id: run_arm(backend, task.fields, arm) for task in tasks}
+
+
 def _selective(accepted, correct) -> dict[str, Any]:
+    """Coverage, accuracy and risk of what the rule answered, from its own accept/review outcomes.
+
+    Accuracy and risk are ``None`` when nothing was answered, because a rate over zero answers
+    is undefined. Coverage is then 0.0 and every task is a review.
+    """
     report = evaluate_outcomes(accepted, correct)
+    right = sum(1 for taken, ok in zip(accepted, correct, strict=True) if taken and ok)
+    answered = report.n_answered
     return {
         "N": len(correct),
-        "answered": report.n_answered,
-        "reviewed": len(correct) - report.n_answered,
+        "answered": answered,
+        "reviewed": len(correct) - answered,
         "coverage": report.coverage,
-        "answered_accuracy": report.accuracy,
+        "answered_correct": right,
+        "answered_accuracy": report.accuracy if answered else None,
+        "risk": report.risk if answered else None,
     }
+
+
+def selective_text(figures: dict[str, Any]) -> str:
+    """One line for a ``Choice`` or ``Noul`` figure, coverage beside risk on the answered tasks.
+
+    Counts come first so each rate has its denominator beside it. When nothing was answered the
+    line says so instead of printing a rate over zero answers.
+    """
+    answered, total = figures["answered"], figures["N"]
+    head = (
+        f"answered {answered}/{total}, review {figures['reviewed']}/{total}, "
+        f"coverage {figures['coverage']:.4f}"
+    )
+    if not answered:
+        return f"{head}, accuracy and risk on answered: undefined, nothing was answered"
+    right = figures["answered_correct"]
+    return (
+        f"{head}, accuracy on answered {figures['answered_accuracy']:.4f} ({right}/{answered}), "
+        f"risk on answered {figures['risk']:.4f} ({answered - right}/{answered})"
+    )
 
 
 def summarize(tasks, runs, decided, labels) -> dict[str, Any]:
     """Every figure for one arm on one split, with the denominators that go beside it.
 
-    ``runs`` and ``decided`` map task ids to the arm's ``ArmRun`` and ``Decided``. Every task is
-    in every denominator: a review stays a review, and an absent tag stays in the Box report.
+    ``runs`` and ``decided`` map task ids to the arm's ``ArmRun`` and ``Decided``. Coverage for
+    ``cause`` and ``isolated`` counts every task, while accuracy and risk use only the tasks
+    answered for each question. The severity metrics are also on the tasks answered for
+    severity. A review stays in the counts, and an absent tag still counts in the Box report.
     """
     gold = [labels[task.id] for task in tasks]
     answers = [runs[task.id].answers for task in tasks]
@@ -758,25 +821,102 @@ def summarize(tasks, runs, decided, labels) -> dict[str, Any]:
 
 
 def evidence_reach(tasks, runs) -> int:
-    """How many of ``tasks`` had the incident entry in the request that the arm decided on."""
+    """How many of ``tasks`` had the incident entry in the request that the arm decided on.
+
+    For the full and retrieved arms this is fixed by Python alone. For the staged arm it depends
+    on the section its first request's answer named, so it moves with that answer.
+    """
     return sum(evidence_sent(task.fields, runs[task.id].requests[-1]) for task in tasks)
 
 
-def resources(tasks, runs) -> dict[str, int]:
-    """What one arm sent over ``tasks``: requests, image copies, characters and UTF-8 bytes.
+def workload_table(tasks) -> str:
+    """One line per task of what Python knows before any request, such as size and entry position.
 
-    Characters and bytes come from ``vision.context_size`` and are counted on this machine.
-    They are not tokens: a token count exists only as the ``usage`` of a recorded response.
+    Built from the tasks' fields alone, so the notebook can print it for the tasks it is allowed
+    to look at now and for the held-out tasks only after the gates are frozen.
     """
-    totals = {"requests": 0, "image_copies": 0, "characters": 0, "utf8_bytes": 0}
+    lines = ["id   split       characters  sections  entry in  entry at  keywords find it"]
     for task in tasks:
-        for request in runs[task.id].requests:
+        record = build_record(task.fields)
+        text = record.text
+        where = text.index(record.evidence_text) / len(text)
+        found = any(t == record.evidence_text for _s, _p, t in retrieve(record))
+        part = record.sections[record.evidence[0]].ident
+        lines.append(
+            f"{task.id:<4} {task.split:<11} {len(text):>10}  {len(record.sections):>8}  {part:>8}"
+            f"  {where:>8.2f}  {'yes' if found else 'no'}"
+        )
+    return "\n".join(lines)
+
+
+def request_rows(tasks, runs) -> list[dict[str, Any]]:
+    """One row per request one arm sent, both stages of a staged task included.
+
+    Characters and UTF-8 bytes come from ``vision.context_size``. Image copies, the distinct
+    image bytes (each image once, the upload) and the expanded bytes (every copy) come from the
+    shared ``vision.image_request_profile``. Bytes are encoded file sizes, not tokens.
+    """
+    rows = []
+    for task in tasks:
+        run = runs[task.id]
+        for index, request in enumerate(run.requests):
             size = context_size(request.state, request.questions)
             profile = image_request_profile(request.state, request.questions, request.assets)
-            totals["requests"] += 1
-            totals["image_copies"] += profile.copies
-            totals["characters"] += size["characters"]
-            totals["utf8_bytes"] += size["utf8_bytes"]
+            rows.append(
+                {
+                    "task": task.id,
+                    "arm": run.arm,
+                    "stage": ("first", "second")[index] if run.arm == "staged" else "only",
+                    "characters": size["characters"],
+                    "utf8_bytes": size["utf8_bytes"],
+                    "image_copies": profile.copies,
+                    "distinct_bytes": profile.distinct_bytes,
+                    "expanded_bytes": profile.expanded_bytes,
+                }
+            )
+    return rows
+
+
+def request_table(rows) -> str:
+    """``request_rows`` as an aligned text table, one line per request."""
+    rows = list(rows)
+    columns = list(rows[0]) if rows else []
+    cells = [[str(row[column]) for column in columns] for row in rows]
+    widths = [
+        max(len(column), *(len(values[i]) for values in cells)) for i, column in enumerate(columns)
+    ]
+    textual = {"task", "arm", "stage"}
+
+    def line(values):
+        return "  ".join(
+            value.ljust(width) if column in textual else value.rjust(width)
+            for column, value, width in zip(columns, values, widths, strict=True)
+        ).rstrip()
+
+    return "\n".join([line(columns), *map(line, cells)])
+
+
+def resources(tasks, runs) -> dict[str, int]:
+    """Totals of what one arm sent over ``tasks``, from ``request_rows``.
+
+    Characters and bytes come from ``vision.context_size`` and the image figures from
+    ``vision.image_request_profile``, all counted on this machine. Each request is counted on its
+    own, so an image sent in two requests adds its bytes twice. They are not tokens: a token count
+    exists only as the ``usage`` of a recorded response.
+    """
+    totals = {
+        "requests": 0,
+        "image_copies": 0,
+        "distinct_bytes": 0,
+        "expanded_bytes": 0,
+        "characters": 0,
+        "utf8_bytes": 0,
+    }
+    for row in request_rows(tasks, runs):
+        totals["requests"] += 1
+        for name in totals:
+            if name != "requests":
+                totals[name] += row[name]
     return totals
 
 
@@ -825,6 +965,86 @@ def largest_request(tasks, runs) -> dict[str, int]:
         for request in runs[task.id].requests
     ]
     return max(sizes, key=lambda size: size["characters"])
+
+
+def evidence_label(*modes: str) -> str:
+    """The label that goes beside a figure built from answers that came from ``modes``.
+
+    A synthetic or scripted answer makes a figure a pipeline check, so one such mode among
+    several gives the pipeline-check label to the whole line. A line that mixes a recorded
+    lane with a synthetic one therefore never reads as a result. A recorded or live figure
+    takes no label here because the run header names its mode. An unknown mode is an error,
+    so a misspelled mode cannot drop the label.
+    """
+    if not modes:
+        raise ValueError("evidence_label needs at least one run mode")
+    for mode in modes:
+        if mode not in RUN_MODES:
+            raise ValueError(f"unknown run mode {mode!r}, the modes are {list(RUN_MODES)}")
+    return PIPELINE_CHECK if any(mode in OFFLINE_MODES for mode in modes) else ""
+
+
+def answers_identical(left, right) -> bool:
+    """Whether two lanes hold exactly the same stored answers for one arm, task by task.
+
+    ``left`` and ``right`` map task ids to ``ArmRun``. Every result of every request is
+    compared, with its model, usage and answers, so a lane that answered one question
+    differently is not identical, and neither is one that took another staged path.
+    """
+    if set(left) != set(right):
+        return False
+    for ident, run in left.items():
+        other = right[ident]
+        if len(run.results) != len(other.results):
+            return False
+        pairs = zip(run.results, other.results, strict=True)
+        if any(a.to_dict() != b.to_dict() for a, b in pairs):
+            return False
+    return True
+
+
+def lane_disclosure(modes: Mapping[str, str], identical: bool) -> list[str]:
+    """What the notebook says about its lanes, from each lane's own mode and whether their
+    answers are identical. Every path ends by saying that no comparison between the lanes is
+    drawn, and none of them states anything about the real quality of a method or a model.
+    """
+    for mode in modes.values():
+        evidence_label(mode)
+    offline = [lane for lane, mode in modes.items() if mode in OFFLINE_MODES]
+    live = [lane for lane, mode in modes.items() if mode == "live"]
+    if len(offline) == len(modes) and identical:
+        lines = [
+            "Every lane replayed synthetic answers and the answers of the lanes are identical, "
+            "so their figures match by construction.",
+            "The saved lane is a frozen pipeline control. The equality is forced, it is not a "
+            "finding, and it says nothing about the real quality of any method.",
+        ]
+    elif len(offline) == len(modes):
+        lines = [
+            "Every lane replayed synthetic answers, but the answers of the lanes differ.",
+            "A gap between their figures comes from how the synthetic answers were written, "
+            "and it says nothing about the real quality of any method.",
+        ]
+    elif offline:
+        lines = [
+            f"The lanes mix answer sources, with {', '.join(offline)} on synthetic or "
+            "scripted answers.",
+            "A synthetic lane is a pipeline control, so a figure that includes it carries the "
+            "pipeline-check label and is never set beside another lane's figures as a result.",
+        ]
+    elif live:
+        lines = [
+            f"Lane {', '.join(live)} answered through the API during this run, so it is not "
+            "saved evidence.",
+            "A live answer is not newly recorded inference until it is captured with its model "
+            "string and date, and a replay-only lane never makes a paid call.",
+        ]
+    else:
+        lines = [
+            "Every lane replayed recorded answers.",
+            "Each lane's figures stand alone with its own model string, capture date and N.",
+        ]
+    return [*lines, "The notebook draws no comparison between the lanes."]
 
 
 def open_image(path: str) -> Image.Image:

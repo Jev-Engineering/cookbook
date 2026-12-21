@@ -57,10 +57,11 @@ A recorded recipe states the model version the API returned, the capture date an
 it reports, here and in the notebook.
 
 The offline run replays synthetic answers written for this recipe, so its numbers check that the
-pipeline works, not how Jev performs. The evaluation covers: raw per-question label [accuracy](../../docs/glossary.md#accuracy)
-against the gold outcome; the confidence-gated [selective-prediction](../../docs/glossary.md#selective-prediction) view ([coverage](../../docs/glossary.md#coverage), accuracy and
-[risk](../../docs/glossary.md#risk) of "answer when confidence clears the threshold `select_confidence_threshold` chose on
-`validation`"); a confusion matrix among the four outcomes on `test`; the store invariants
+pipeline works, not how Jev performs. Raw label [accuracy](../../docs/glossary.md#accuracy) checks each choice against gold. In the
+[selective-prediction](../../docs/glossary.md#selective-prediction) view, [coverage](../../docs/glossary.md#coverage)
+is the fraction of all `test` pairs that clear the [confidence gate](../../docs/glossary.md#confidence-gate) chosen on `validation`.
+[Risk](../../docs/glossary.md#risk) is the fraction of those accepted pairs assigned the wrong
+relationship. The notebook also covers a confusion matrix among the four outcomes on `test`, the store invariants
 `helpers.reconcile` is built to hold (a below-gate answer writes nothing; `corroborating` and
 `superseding` keep the superseded value reachable in history; `contradicting` leaves the live
 value untouched and records a conflict; the write log alone reconstructs the final snapshot) —
@@ -71,8 +72,8 @@ exactly-balanced, four-way test split both sit at exactly 0.2500 by arithmetic a
 structural floor, not two independent comparisons, since no constant prediction can ever score
 otherwise on a balanced pool. The third, `helpers.keyword_overlap_baseline`, is not constant —
 it earns its answer from the statements' own text (an explicit correction cue, then word
-overlap with the existing memory) — and is the one capable of actually tying or beating Jev; on
-`test` it does not (0.8125 against Jev's 0.9375).
+overlap with the existing memory). On this synthetic `test` split it scores 0.8125 against
+0.9375 for the raw replayed choices.
 
 ## Pull request rules
 

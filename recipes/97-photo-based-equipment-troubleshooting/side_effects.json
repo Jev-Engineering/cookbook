@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "sites": {
+    "helpers.dispatch": 2
+  },
+  "not_side_effects": {
+    "build_library": "generates the service library text from the fixture's parameters in memory; nothing is written",
+    "evidence_links": "reads the generated library and the photograph reference to list what the selection was checked against; nothing is written"
+  }
+}

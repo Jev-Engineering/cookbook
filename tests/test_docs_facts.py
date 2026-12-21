@@ -426,6 +426,56 @@ def test_per_item_order_claims_match_recipe_source():
     _permutation_facts(section, _recipe_sources())
 
 
+_DOCUMENTED_SOURCE = re.compile(r"\|\s*`(recipes/[^`|]+\.(?:py|ipynb))`\s*\|")
+
+
+def _documented_sources(section):
+    """Read only the files the inventory lists, after bounding each documented path."""
+    sources = {}
+    for line in _visible_table_lines(section):
+        match = _DOCUMENTED_SOURCE.match(line.strip())
+        if not match:
+            continue
+        relative = match[1]
+        if relative in sources:
+            continue
+        # ROOT is already resolved, so equality rejects symlinks and aliases in any parent.
+        path = ROOT / relative
+        assert (
+            "\\" not in relative
+            and ".." not in relative.split("/")
+            and path.resolve(strict=True) == path
+        ), f"unsafe documented path: {relative}"
+        sources[relative] = path.read_text(encoding="utf-8")
+    assert sources, "the inventory lists no recipe source"
+    return sources
+
+
+@pytest.fixture(scope="module")
+def documented_inventory():
+    section = _section(
+        (ROOT / "docs/fixtures.md").read_text(encoding="utf-8"), "Per-item option order"
+    )
+    return section, _documented_sources(section)
+
+
+def test_permutation_mutation_baseline_passes_on_the_documented_sources(documented_inventory):
+    section, sources = documented_inventory
+    _permutation_facts(section, sources)
+
+
+_MUTATION_REASONS = {
+    "predates": r"stale predates-helper claim",
+    "predates_between_blocks": r"stale predates-helper claim",
+    "unlisted": r"permutation recipe inventory: .*imports=.*99-undocumented",
+    "unlisted_notebook": r"permutation recipe inventory: .*imports=.*99-undocumented",
+    "missing_function": r"missing named function .*build_fixtures\.py:missing_function",
+    "wrong_helper": r"shuffled_candidates does not call attributed helper stable_permutation",
+    "unsupported_helper": r"unknown attributed helper: random\.shuffle",
+    "malformed_row": r"malformed permutation inventory row",
+}
+
+
 @pytest.mark.parametrize(
     "mutation",
     [
@@ -439,11 +489,10 @@ def test_per_item_order_claims_match_recipe_source():
         "malformed_row",
     ],
 )
-def test_permutation_fact_mutations_are_observed(mutation):
-    section = _section(
-        (ROOT / "docs/fixtures.md").read_text(encoding="utf-8"), "Per-item option order"
-    )
-    sources = _recipe_sources()
+def test_permutation_fact_mutations_are_observed(mutation, documented_inventory):
+    original, documented = documented_inventory
+    section = original
+    sources = dict(documented)
     if mutation == "predates":
         section += "\nRecipe 12 predates this helper and migrates separately.\n"
     elif mutation == "predates_between_blocks":
@@ -471,7 +520,8 @@ def test_permutation_fact_mutations_are_observed(mutation):
             "`shuffled_candidates` | `stable_shuffle`",
             "`shuffled_candidates` | `stable_permutation`",
         )
-    with pytest.raises(AssertionError):
+    assert (section, sources) != (original, documented), "the mutation changed nothing"
+    with pytest.raises(AssertionError, match=_MUTATION_REASONS[mutation]):
         _permutation_facts(section, sources)
 
 

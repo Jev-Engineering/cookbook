@@ -2,7 +2,7 @@
 
 **Recipe 38** · Level 3 (Intermediate) · Decision type: `Choice`
 
-Route uncertain ticket classifications to [review](../../docs/glossary.md#review) using thresholds selected from validation examples and measure [accuracy](../../docs/glossary.md#accuracy) versus [coverage](../../docs/glossary.md#coverage) on a held-out set.
+Route uncertain ticket classifications to [review](../../docs/glossary.md#review) using thresholds selected from validation examples and measure [accuracy](../../docs/glossary.md#accuracy) versus [coverage](../../docs/glossary.md#coverage) on a held-out set. Coverage is the fraction of all test tickets routed automatically.
 
 ## What it teaches
 
@@ -12,8 +12,9 @@ confidence threshold from `validation` examples, routes a confident, queue-namin
 automatically, and sends everything else — a low-confidence answer, or the fallback outright,
 whatever its confidence — to a simulated review queue. The notebook reports the frozen rule on
 `test` two ways: a plain per-question classification accuracy that ignores abstention, and the
-coverage, accuracy and [risk](../../docs/glossary.md#risk) of the composed routing decision, plus the full risk-coverage curve
-swept across every observed confidence.
+coverage, accuracy and [risk](../../docs/glossary.md#risk) of the composed routing decision.
+Risk is the fraction of automatic routes that send a ticket to the wrong queue. The
+risk-coverage curve sweeps only answers that name a real queue.
 
 ## Run it offline
 

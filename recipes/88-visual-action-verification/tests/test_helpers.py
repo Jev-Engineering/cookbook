@@ -16,6 +16,7 @@ from jev_cookbook import (
     DecisionResult,
     NoulAnswer,
     Provenance,
+    ReplayBackend,
     get_backend,
     load_helpers,
     replay_key,
@@ -26,6 +27,7 @@ from jev_cookbook.evaluation import (
     transition_metrics,
 )
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
+from jev_cookbook.frames import frame_intervals
 from jev_cookbook.simulation import ActionLog, ReviewQueue
 from jev_cookbook.vision import resolve_asset_path
 
@@ -98,7 +100,7 @@ def frozen_threshold(session):
     labels = load_labels(RECIPE)
     validation = [e for e in examples() if e.split == "validation"]
     results = {e.id: session.decide(e) for e in validation}
-    named = [e for e in validation if helpers.compose(results[e.id]) != helpers.UNCERTAIN]
+    named = [e for e in validation if helpers.verify(e.fields, results[e.id], 0.0).accepted]
     return select_confidence_threshold(
         [helpers.compose(results[e.id]) == helpers.expected_outcome(labels[e.id]) for e in named],
         [helpers.certainty(results[e.id]) for e in named],
@@ -547,7 +549,7 @@ def test_exempt_changes_only_the_gate_never_the_composition():
             assert helpers.certainty(answer, exempt=(name,)) >= helpers.certainty(answer)
 
 
-@pytest.mark.parametrize("threshold", [-0.01, 1.01, float("nan"), float("inf"), True, "0.5"])
+@pytest.mark.parametrize("threshold", [None, -0.01, 1.01, float("nan"), float("inf"), True, "0.5"])
 def test_invalid_threshold_raises(threshold):
     with pytest.raises(ValueError, match="between 0 and 1"):
         helpers.verify(fields(), result(0.9, 0.1, 0.1, 0.1), threshold)
@@ -877,7 +879,7 @@ def test_stored_answers_are_not_all_right():
     labels = load_labels(RECIPE)
     validation = [e for e in examples() if e.split == "validation"]
     results = {e.id: session.decide(e) for e in validation}
-    named = [e for e in validation if helpers.compose(results[e.id]) != helpers.UNCERTAIN]
+    named = [e for e in validation if helpers.verify(e.fields, results[e.id], 0.0).accepted]
     threshold = select_confidence_threshold(
         [helpers.compose(results[e.id]) == helpers.expected_outcome(labels[e.id]) for e in named],
         [helpers.certainty(results[e.id]) for e in named],
@@ -1149,3 +1151,88 @@ def test_notebook_gate_effect_cell_compares_verify_with_and_without_exempt():
     assert {"exempt": "(name,)"} in keywords
     for call in calls:
         assert ast.unparse(call.args[2]) == "threshold"
+
+
+@pytest.mark.parametrize("case", ["conflict", "empty", "below", "replay"])
+def test_validation_gate_keeps_test_reviews_separate_and_finishes_audit(case, monkeypatch, capsys):
+    """Tied, fully confident mistakes defeat every cutoff. Hard refusals leave no candidates."""
+    monkeypatch.chdir(RECIPE)
+    items = examples()
+    labels = load_labels(RECIPE)
+    probability = {"empty": 0.5, "below": 0.55}.get(case, 1.0)
+    reply = result(probability, 0, 0, 0)
+    replay = ReplayBackend.from_json(responses_path(RECIPE))
+    validation = {key for e in items if e.split == "validation" for key in e.replay_keys}
+
+    def decide(state, questions, *, assets):
+        # A valid gate can also refuse every test answer.
+        if case == "replay" or (
+            case == "below" and replay_key(state, questions, assets=assets) in validation
+        ):
+            return replay.decide(state, questions, assets=assets)
+        return reply
+
+    backend = AuditedBackend(SimpleNamespace(decide=decide, mode="synthetic"), label="main")
+    session = helpers.Session(backend, RECIPE)
+    demo = next(e for e in items if e.split == "demo")
+    scope = {
+        "examples": items,
+        "labels": labels,
+        "expected": {k: helpers.expected_outcome(v) for k, v in labels.items()},
+        "backend": backend,
+        "session": session,
+        "demo": demo,
+        "demo_result": session.decide(demo),
+        "check": "",
+        "selection": "",
+        "policy": "",
+        "helpers": helpers,
+        "select_confidence_threshold": select_confidence_threshold,
+        "evaluate_outcomes": evaluate_outcomes,
+        "transition_metrics": transition_metrics,
+        "frame_intervals": frame_intervals,
+        "ActionLog": ActionLog,
+        "ReviewQueue": ReviewQueue,
+    }
+    cells = {
+        c["id"]: "".join(c["source"])
+        for c in json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))["cells"]
+    }
+    for name in ("python-rule", "gate-effect", "python-routing", "evaluation-test", "audit"):
+        exec(cells[name], scope)
+    output = capsys.readouterr().out
+    assert backend.audit_json() in output
+    assert session.requests == backend.audit()["distinct_requests"] == helpers.request_cap()
+    queued = scope["reviews"].to_dicts()
+    if case in ("replay", "below"):
+        assert scope["threshold"] == pytest.approx(0.56, abs=1e-4)
+        if case == "replay":
+            assert scope["model_metrics"].n_answered == 9
+            assert all(row["item"].get("example") != demo.id for row in queued)
+            return
+        reason = "confidence below the threshold"
+    else:
+        assert scope["threshold"] is helpers.REVIEW_ALL
+        assert len(scope["named"]) == (0 if case == "empty" else 12)
+        assert scope["val_metrics"].n_answered == 0
+        assert "frozen threshold=none" in output
+        assert "Validation accepted accuracy=1 is forced" not in output
+        assert "Gate effects are undefined" in output
+        reason = (
+            "no validated threshold" if case == "conflict" else "a statement is exactly undecided"
+        )
+    assert scope["model_metrics"].n_answered == 0
+    assert scope["actions"].to_dicts() == []
+    assert [row["item"]["example"] for row in queued] == [e.id for e in items if e.split == "test"]
+    assert all(row["reason"] == reason and row["answer"] == reply.to_dict() for row in queued)
+    assert "accepted accuracy=undefined (denominator 0), risk=undefined (denominator 0)" in output
+    assert "label-only accuracy/answered=undefined (denominator 0)" in output
+
+    if case == "conflict":
+
+        def invalid(*args, **kwargs):
+            raise ValueError("invalid confidence")
+
+        scope["select_confidence_threshold"] = invalid
+        with pytest.raises(ValueError, match="invalid confidence"):
+            exec(cells["python-rule"], scope)

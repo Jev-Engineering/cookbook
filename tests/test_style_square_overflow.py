@@ -134,6 +134,7 @@ def test_short_square_keeps_its_size_and_png_when_growth_is_unneeded(monkeypatch
         actual_png = full_canvas_png(actual)
         with monkeypatch.context() as control:
             control.setattr(style, "_grow_to_fit_text", lambda *args: None)
+            control.setattr(style, "_wrap_square_title", lambda *args: False)
             unchanged = _square(SHORT_LABELS, SHORT_LABELS, normalize=normalize)
             unchanged_png = full_canvas_png(unchanged)
     assert actual.get_size_inches() == pytest.approx([INITIAL_SIDE, INITIAL_SIDE])
@@ -230,6 +231,72 @@ def test_a_square_title_word_too_long_to_wrap_widens_the_figure_instead_of_split
     assert fig.get_size_inches()[0] > INITIAL_SIDE
 
 
+@pytest.mark.parametrize(
+    "title",
+    [
+        "\n".join(["example"] * 18),
+        "\n".join(["line"] * 35),
+        " ".join(["prediction"] * 110),
+    ],
+    ids=["fits-by-squeezing-matrix", "explicit-line-breaks", "many-wrapped-words"],
+)
+def test_a_square_title_too_tall_for_the_canvas_grows_the_figure_taller(title):
+    """Keep the title inside the saved figure and leave room for all four counts (#683)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        fig = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title=title)
+        short = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title="Synthetic square matrix")
+        lines, matrix = _assert_title_not_clipped(fig, title)
+        reference = _matrix_px(short)
+    if "\n" in title:
+        assert lines == title.split("\n")
+    assert matrix.width == pytest.approx(matrix.height, abs=1.0)
+    assert matrix.width >= reference.width - 0.5
+    assert fig.get_size_inches()[0] == pytest.approx(INITIAL_SIDE)
+    assert fig.get_size_inches()[1] > INITIAL_SIDE
+
+
+@pytest.mark.parametrize("length", [43, 45, 46])
+@pytest.mark.parametrize("line_count", [2, 18])
+def test_extra_title_lines_preserve_space_for_whole_column_labels(length, line_count):
+    def draw(title):
+        return style.plot_confusion_matrix(
+            [[11, 22], [33, 44]],
+            row_labels=SHORT_LABELS,
+            col_labels=["x" * length + suffix for suffix in ("1", "2")],
+            title=title,
+        )
+
+    _, reference = _assert_title_not_clipped(draw("line"), "line")
+    title = "\n".join(["line"] * line_count)
+    lines, matrix = _assert_title_not_clipped(draw(title), title)
+    assert lines == title.split("\n")
+    assert matrix.width >= reference.width - 0.5
+
+
+@pytest.mark.parametrize("axis", ["rows", "columns", "both"])
+def test_whole_ticks_leave_space_for_counts_even_when_the_ticks_alone_fit(axis):
+    labels = ["x" * 52 + suffix for suffix in ("1", "2", "3")]
+    short = ["a", "b", "c"]
+    fig = style.plot_confusion_matrix(
+        np.full((3, 3), 1234),
+        row_labels=short if axis == "columns" else labels,
+        col_labels=short if axis == "rows" else labels,
+        title="line\nline",
+    )
+    _assert_title_not_clipped(fig, "line\nline")
+
+
+def test_an_overwide_first_word_cannot_shrink_the_multiline_reference():
+    title = "\n".join(["x" * 90] + ["line"] * 15)
+    fig = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title=title)
+    short = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title="Synthetic square matrix")
+    lines, matrix = _assert_title_not_clipped(fig, title)
+    assert lines == title.split("\n")
+    assert matrix.width >= _matrix_px(short).width - 0.5
+    assert fig.get_size_inches()[0] > INITIAL_SIDE
+
+
 def test_a_square_title_that_fits_stays_on_one_line_and_keeps_the_figure():
     title = "A title that fits inside the figure"
     fig = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title=title)
@@ -246,6 +313,28 @@ def test_disabling_the_wrap_reddens_the_saved_title_clip_check(monkeypatch):
     assert fig.get_size_inches() == pytest.approx([INITIAL_SIDE, INITIAL_SIDE])
     with pytest.raises(AssertionError, match="cut off"):
         _assert_title_not_clipped(fig, LONG_TITLE)
+
+
+@pytest.mark.parametrize("columns, lines", [(3, 18), (2, 35)])
+def test_explicit_lines_keep_the_matrix_readable_without_excess_height(columns, lines):
+    def draw(title):
+        return style.plot_confusion_matrix(
+            np.ones((2, columns)),
+            row_labels=SHORT_LABELS,
+            col_labels=list("abc")[:columns],
+            title=title,
+        )
+
+    short = draw("line")
+    reference = _matrix_px(short)
+    title = "\n".join(["line"] * lines)
+    fig = draw(title)
+    actual, matrix = _assert_title_not_clipped(fig, title)
+    assert actual == title.split("\n")
+    assert matrix.height >= reference.height - 0.5
+    # Allow for layout margins, but never reserve the extra lines twice.
+    height = _left_title(fig).get_window_extent(fig.canvas.get_renderer()).height
+    assert fig.bbox.height - short.bbox.height <= 1.5 * height
 
 
 def test_a_rectangular_table_still_grows_for_its_title():

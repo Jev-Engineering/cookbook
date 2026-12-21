@@ -1,10 +1,13 @@
 """Tests for recipe 70's helpers. They load the helpers by file path."""
 
 import ast
+import contextlib
 import importlib.util
 import inspect
+import io
 import itertools
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -12,7 +15,12 @@ import pytest
 
 from jev_cookbook import Noul, NoulAnswer, Provenance, get_backend, load_helpers, replay_key
 from jev_cookbook import synthetic_images as si
-from jev_cookbook.evaluation import noul_confidence, select_confidence_threshold
+from jev_cookbook.evaluation import (
+    evaluate_outcomes,
+    noul_confidence,
+    outcome_breakdown,
+    select_confidence_threshold,
+)
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
 from jev_cookbook.simulation import ReviewQueue
 from jev_cookbook.vision import image_request_profile
@@ -278,8 +286,15 @@ def test_queue_reviews_writes_only_the_reviews_of_the_test_split():
     queue = ReviewQueue()
     routed = helpers.queue_reviews(queue, [finding for finding, _gold in test.values()])
     assert routed.review_keys == ("A-2005", "A-2006", "A-2009", "A-2012")
+    pending = queue.pending()
+    expected = {
+        finding.asset: finding.result.to_dict()
+        for finding, _gold in test.values()
+        if finding.kind == "review"
+    }
+    assert {item.item["asset"]: item.answer for item in pending} == expected
     reason = "confidence below the threshold"
-    assert [(item.item, item.reason) for item in queue.pending()] == [
+    assert [(item.item, item.reason) for item in pending] == [
         (
             {
                 "asset": "A-2005",
@@ -439,6 +454,158 @@ def test_the_next_steps_exercise_lets_the_filled_emblem_through():
     ]
     assert wrong == ["t04", "t09"]
     assert test["t09"][0].kind == "conforms"
+
+
+def notebook_source(cell_id):
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    cell = next(c for c in notebook["cells"] if c.get("id") == cell_id)
+    return "".join(cell["source"])
+
+
+def run_notebook_cell(cell_id, namespace):
+    """Run a committed notebook cell as it is written, and return what it printed."""
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        exec(compile(notebook_source(cell_id), f"notebook cell {cell_id}", "exec"), namespace)
+    return out.getvalue()
+
+
+def sweep_tallies(policy):
+    """``{(proposition, side): (changed, total)}`` printed by the notebook's real grid cell.
+
+    The cell's `if reportable:` part needs the test split, so it is switched off: only the
+    synthetic grid runs, with ``policy`` standing in for the frozen one.
+    """
+    namespace = {
+        "NoulAnswer": NoulAnswer,
+        "Provenance": Provenance,
+        "helpers": helpers,
+        "thresholds": dict(policy.thresholds),
+        "policy": policy,
+        "outcome_breakdown": outcome_breakdown,
+        "evaluate_outcomes": evaluate_outcomes,
+        "Counter": Counter,
+        "reportable": False,
+    }
+    printed = run_notebook_cell("gate", namespace)
+    pattern = re.compile(r"^(\w+): gate changes (\d+) of (\d+) outcomes (.+) \(synthetic grid")
+    tallies = {}
+    for line in printed.splitlines():
+        match = pattern.match(line)
+        assert match, line
+        tallies[match[1], match[4]] = (int(match[2]), int(match[3]))
+    return tallies, namespace
+
+
+def test_the_grid_at_the_frozen_gate_keeps_its_committed_counts():
+    policy = frozen_policy()
+    tallies, namespace = sweep_tallies(policy)
+    above, below = "at or above its business threshold", "below its business threshold"
+    assert tallies == {
+        ("colour_deviation", above): (56, 169),
+        ("colour_deviation", below): (119, 232),
+        ("emblem_deviation", above): (0, 65),
+        ("emblem_deviation", below): (175, 336),
+        ("name_deviation", above): (120, 233),
+        ("name_deviation", below): (55, 168),
+    }
+    assert namespace["clear_no"].noul == 0.0
+
+
+def test_a_sure_no_is_trusted_at_every_gate_but_a_weak_no_is_not():
+    # The unswept propositions of the grid must never be what sends an entry to review. A
+    # probability of 0.05 has confidence 0.90, so at a gate of 0.95 it is unsure itself.
+    sure = answers(**dict.fromkeys(PROPOSITIONS, 0.0))
+    for gate in (0.0, 0.44, 0.95, 1.0):
+        policy = helpers.Policy(dict.fromkeys(PROPOSITIONS, 0.5), gate)
+        assert helpers.decide("grid", sure, policy).kind == "conforms"
+    high = helpers.Policy(dict.fromkeys(PROPOSITIONS, 0.5), 0.95)
+    assert helpers.decide("grid", answers(), high).kind == "review"
+
+
+def test_at_a_high_synthetic_gate_the_grid_changes_only_the_unsure_entries():
+    # An attainable target accuracy of 0.95 gives a gate of 0.95 (a synthetic stand-in, not a
+    # selection). An answer is trusted at 0.95 when its probability is at most 0.025 or at least
+    # 0.975: steps 0 to 10 and 390 to 400 of the 401, which is 22 entries, endpoints included,
+    # so 379 change. Step 10 and step 390 sit exactly on the gate in floating point.
+    thresholds = frozen_policy().thresholds
+    gate = 0.95
+    assert helpers.confidence_of(10 / 400) >= gate
+    assert helpers.confidence_of(390 / 400) >= gate
+    assert helpers.confidence_of(9 / 400) >= gate > helpers.confidence_of(11 / 400)
+    policy = helpers.Policy(thresholds, gate)
+    tallies, namespace = sweep_tallies(policy)
+    above, below = "at or above its business threshold", "below its business threshold"
+    assert tallies == {
+        ("colour_deviation", above): (158, 169),
+        ("colour_deviation", below): (221, 232),
+        ("emblem_deviation", above): (54, 65),
+        ("emblem_deviation", below): (325, 336),
+        ("name_deviation", above): (222, 233),
+        ("name_deviation", below): (157, 168),
+    }
+    for proposition in PROPOSITIONS:
+        sides = [tallies[proposition, above], tallies[proposition, below]]
+        assert sum(changed for changed, _ in sides) == 379, proposition
+        assert sum(total for _, total in sides) == 401, proposition
+    # The endpoints are delivered, not reviewed, for the last proposition the cell swept ...
+    unchanged = namespace["unchanged"]
+    assert len(unchanged) == 401 and unchanged[0] and unchanged[400]
+    # ... and for each of the three, against the same rule outside the cell.
+    ungated = helpers.Policy(thresholds, 0.0)
+    for proposition in PROPOSITIONS:
+        for step, kind in ((0, "conforms"), (400, "does_not_conform")):
+            row = answers(**dict.fromkeys(PROPOSITIONS, 0.0))
+            row[proposition] = noul(step / 400)
+            assert helpers.decide("grid", row, policy).kind == kind
+            assert helpers.decide("grid", row, ungated).kind == kind
+
+
+def test_the_combination_tables_label_every_validation_only_line_a_selection_step():
+    selection = " (a selection step, not a reported result)"
+    check = " (a pipeline check, not a Jev result)"
+    namespace = {
+        "examples": load_inputs(RECIPE),
+        "labels": load_labels(RECIPE),
+        "helpers": helpers,
+        "Counter": Counter,
+        "selection": selection,
+        "check": check,
+    }
+    lines = run_notebook_cell("combinations", namespace).splitlines()
+    validation = [line for line in lines if line.startswith("validation ")]
+    held_out = [line for line in lines if line.startswith("test ")]
+    assert len(validation) == len(held_out) == 3
+    assert all(line.endswith(selection + check) for line in validation)
+    assert all(line.endswith(check) and selection not in line for line in held_out)
+    header = next(line for line in lines if "the validation column" in line)
+    assert header.endswith(selection + check)
+
+
+def test_the_identifier_is_withheld_as_a_field_but_printed_in_the_picture():
+    # The structured identifier never enters the request; the asset's own pixels do show it
+    # (build_fixtures.displayed_asset prints it at the bottom), and the state text says both.
+    demo = next(e for e in load_inputs(RECIPE) if e.id == "d01")
+    assert (demo.fields["asset"], demo.fields["displayed"]) == (
+        "A-3001",
+        "assets/displayed-d01.png",
+    )
+    state, questions, _assets = helpers.build_request(demo.fields)
+    assert list(state) == ["displayed"]
+    assert "A-3001" not in json.dumps(state)
+    assert all("A-3001" not in q.instructions for q in questions.values())
+    module = generator()
+    kwargs = {"position": 0, "background": "paper", "changes": ("letter_changed",)}
+    first = module.displayed_asset(asset="A-3001", **kwargs).image
+    second = module.displayed_asset(asset="A-3002", **kwargs).image
+    strip = (0, module.ASSET_HEIGHT - 24, module.ASSET_WIDTH, module.ASSET_HEIGHT)
+    above = (0, 0, module.ASSET_WIDTH, module.ASSET_HEIGHT - 40)
+    assert first.crop(strip).tobytes() != second.crop(strip).tobytes()
+    assert first.crop(above).tobytes() == second.crop(above).tobytes()
+    text = notebook_source("state-md")
+    assert "neither reaches the model" not in text
+    assert "A-3001" in text and "displayed-d01.png" in text
+    assert "withholds the identifier as a structured field" in text
 
 
 def test_no_scene_is_shared_between_the_scored_splits():

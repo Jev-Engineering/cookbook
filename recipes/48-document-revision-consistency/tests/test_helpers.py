@@ -12,6 +12,7 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -197,6 +198,60 @@ def test_the_noul_band_is_symmetric_about_one_half():
             decisions_high = helpers.decide_consistency({FACT: high, REF: 0.0}, THRESHOLDS, gate)
             assert decisions_low[FACT].confidence == pytest.approx(decisions_high[FACT].confidence)
             assert decisions_low[FACT].confidence == pytest.approx(noul_confidence([low])[0])
+
+
+def _notebook_code():
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    return {
+        cell["id"]: "".join(cell["source"])
+        for cell in notebook["cells"]
+        if cell["cell_type"] == "code"
+    }
+
+
+@pytest.mark.parametrize(("gate", "expected_changes"), [(0.0, 0), (0.5, 50**2 - 26**2)])
+def test_band_uses_the_frozen_gate_and_counts_actual_changes(gate, expected_changes, capsys):
+    # At gate 0.5 only p <= 0.25 clears both checks on each unflagged axis.
+    # This leaves 26 points of the original 50, counting zero and the boundary.
+    code = _notebook_code()
+    assert list(code).index("evaluation-consistency-validation") < list(code).index("noul-band")
+    scope = {
+        "helpers": helpers,
+        "_THRESHOLDS": THRESHOLDS,
+        "consistency_gate": gate,
+        "check": "",
+    }
+    exec(code["noul-band"], scope)
+    output = capsys.readouterr().out
+    assert f"band at gate={gate:.4f}:" in output
+    assert f"outcomes the gate changed: {expected_changes} of 10201" in output
+    assert scope["reject_side_changed"] == expected_changes
+    assert scope["accept_side_changed"] == 0
+
+
+def test_each_revision_comparison_uses_its_own_baseline(capsys):
+    # Force a tie with longest and a loss to word overlap on the same two rows.
+    scope = {
+        "helpers": helpers,
+        "test_gold_revision": [C1, C1],
+        "test": [
+            SimpleNamespace(
+                fields={
+                    "candidates": {C1: text, C2: "unrelated words", C3: "other"},
+                    "paragraph_before": "shared",
+                    "paragraph_after": "topic",
+                }
+            )
+            for text in ("shared", "shared topic with details")
+        ],
+        "raw_choice_accuracy": 0.5,
+        "check": "",
+    }
+    exec(_notebook_code()["baselines-revision"], scope)
+    output = capsys.readouterr().out
+    assert "difference (raw stage one minus longest): +0.0000" in output
+    assert "difference (raw stage one minus word overlap): -0.5000" in output
+    assert "beats" not in output and "stronger" not in output
 
 
 def test_the_gate_grid_measurement_reaches_both_a_changed_and_an_unchanged_point():

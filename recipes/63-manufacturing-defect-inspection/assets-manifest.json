@@ -1,0 +1,1154 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/unit-d01.png",
+      "sha256": "f12d7642b6085d7d346772c0d7a4b2b56b38a2d1f78a8d2560165e0a04bd0516",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "e",
+        "serial": "4301",
+        "defects": [
+          "scratch_fine",
+          "screw_missing"
+        ],
+        "seed": 6342
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'e', drawn with: scratch_fine, screw_missing.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t01.png",
+      "sha256": "7bd0f8ef35878c27a2743e6e240a103262e7e397067e4cc020d3cc6a458732c1",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "c",
+        "serial": "4201",
+        "defects": [],
+        "seed": 6321
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'c', drawn with: no defect.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t02.png",
+      "sha256": "f591b00a3711beec4e4b0c1b5ace1eb92942e3f608e962721dcd3e8859d5a4be",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "d",
+        "serial": "4202",
+        "defects": [
+          "corner_shadow"
+        ],
+        "seed": 6322
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'd', drawn with: corner_shadow.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t03.png",
+      "sha256": "ec8de62894a5ff016b37ee751e45b0f143c05f62260bd1e5d5de680611d54645",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "c",
+        "serial": "4203",
+        "defects": [
+          "glare_streak"
+        ],
+        "seed": 6323
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'c', drawn with: glare_streak.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t04.png",
+      "sha256": "d618ed53da4b7242a14888f75cac0d5671a6db4db10b1587863158c1a8a63c7b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "d",
+        "serial": "4204",
+        "defects": [
+          "scratch_medium"
+        ],
+        "seed": 6324
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'd', drawn with: scratch_medium.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t05.png",
+      "sha256": "7bfd6fc9ca615a68286a0a90b035d7749adc9f3fa1a02216c682423162d0c28b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "c",
+        "serial": "4205",
+        "defects": [
+          "scratch_long"
+        ],
+        "seed": 6325
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'c', drawn with: scratch_long.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t06.png",
+      "sha256": "9122e3ae522961d2d23acd39baf2194b0bf32309cf856cd34d1e7e9321c1d9c6",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "d",
+        "serial": "4206",
+        "defects": [
+          "scratch_boundary"
+        ],
+        "seed": 6326
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'd', drawn with: scratch_boundary.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t07.png",
+      "sha256": "0af42741e52a22e19713f47d004554dfbd320fdc1071cd45aac492133c3276f6",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "c",
+        "serial": "4207",
+        "defects": [
+          "dent_wide"
+        ],
+        "seed": 6327
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'c', drawn with: dent_wide.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t08.png",
+      "sha256": "e4646fa20d5012e7386b1974bf6c55633ecd9c6ddb7e2587873d3de652a86559",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "d",
+        "serial": "4208",
+        "defects": [
+          "dent_large"
+        ],
+        "seed": 6328
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'd', drawn with: dent_large.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t09.png",
+      "sha256": "bc7a2f5c5c897d1630b6b8f00e44452818e1fe51c176a2cd6367861ded57b31c",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "c",
+        "serial": "4209",
+        "defects": [
+          "connector_missing"
+        ],
+        "seed": 6329
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'c', drawn with: connector_missing.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t10.png",
+      "sha256": "3f3fbeb7b21a8217144f95e3a90df40ad7fe08fb354fbd98b0d1a37d4bf2b8e5",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "d",
+        "serial": "4210",
+        "defects": [
+          "connector_reversed"
+        ],
+        "seed": 6330
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'd', drawn with: connector_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t11.png",
+      "sha256": "412fc60c6defe6f30fc4e3843f56eeefddda816f389709591941b6f9b28b512d",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "c",
+        "serial": "4211",
+        "defects": [
+          "scratch_fine",
+          "dent_wide"
+        ],
+        "seed": 6331
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'c', drawn with: scratch_fine, dent_wide.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t12.png",
+      "sha256": "2dd0cdd0eec81f6b8d0c24c8e24de688715b19cab24006307a18f04334e9c0a1",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "d",
+        "serial": "4212",
+        "defects": [
+          "scratch_long",
+          "screw_missing"
+        ],
+        "seed": 6332
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'd', drawn with: scratch_long, screw_missing.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t13.png",
+      "sha256": "968171a1dfd1b9f3ead77413142a543b3d939261fae888f228e0fc3ba50ab64b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "c",
+        "serial": "4213",
+        "defects": [
+          "scratch_fine",
+          "connector_reversed"
+        ],
+        "seed": 6333
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'c', drawn with: scratch_fine, connector_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t14.png",
+      "sha256": "aa9ee4eb921f14816da19c2f3351d48a44f0d96d484abd00138d17ed79d8b772",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "d",
+        "serial": "4214",
+        "defects": [
+          "dent_shallow",
+          "screw_missing"
+        ],
+        "seed": 6334
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'd', drawn with: dent_shallow, screw_missing.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t15.png",
+      "sha256": "d690c620a51b8b68af9613d034fb2885ba98c41f3801776806d15b6726f32920",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "c",
+        "serial": "4215",
+        "defects": [
+          "dent_wide",
+          "cover_reversed"
+        ],
+        "seed": 6335
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'c', drawn with: dent_wide, cover_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t16.png",
+      "sha256": "ee4067c33a380d29afd56dd8cd44ac550556e78503dda10b936c5a7439610825",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "d",
+        "serial": "4216",
+        "defects": [
+          "connector_missing",
+          "cover_reversed"
+        ],
+        "seed": 6336
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'd', drawn with: connector_missing, cover_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t17.png",
+      "sha256": "9c6223af1fb0630f43b9fbf5da2a286124b158e20c6561ff0a6e78a562e8d31a",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "c",
+        "serial": "4217",
+        "defects": [
+          "scratch_medium",
+          "dent_shallow",
+          "connector_missing"
+        ],
+        "seed": 6337
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'c', drawn with: scratch_medium, dent_shallow, connector_missing.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t18.png",
+      "sha256": "3059d8f1eecd90bef6872a7800723d1548ee0f0b97be66b12515b9d910c8356b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "d",
+        "serial": "4218",
+        "defects": [
+          "scratch_fine",
+          "dent_large",
+          "cover_reversed"
+        ],
+        "seed": 6338
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'd', drawn with: scratch_fine, dent_large, cover_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t19.png",
+      "sha256": "7e11f58d4d356761d755613fb01e27b790893eb1891bdf07eeb94ba5a193215b",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "c",
+        "serial": "4219",
+        "defects": [
+          "scratch_boundary",
+          "screw_missing",
+          "connector_reversed"
+        ],
+        "seed": 6339
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'c', drawn with: scratch_boundary, screw_missing, connector_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t20.png",
+      "sha256": "8eb3c9d4325abd1fb9ce121d9b344719ed0fc4872eab0e4488e704f4cea530ea",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "d",
+        "serial": "4220",
+        "defects": [
+          "dent_wide",
+          "screw_missing",
+          "cover_reversed"
+        ],
+        "seed": 6340
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'd', drawn with: dent_wide, screw_missing, cover_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-t21.png",
+      "sha256": "2f159f0cea8e07387db25ab39fd2bc3a24e1ba8f81be0d95224282615da1d503",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "c",
+        "serial": "4221",
+        "defects": [
+          "scratch_medium",
+          "dent_shallow",
+          "connector_missing",
+          "cover_reversed"
+        ],
+        "seed": 6341
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'c', drawn with: scratch_medium, dent_shallow, connector_missing, cover_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v01.png",
+      "sha256": "0de153f357e301a3281ba6172d10b5c8912a179efbc0bb6c17e52fb1644c7738",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "a",
+        "serial": "4101",
+        "defects": [],
+        "seed": 6300
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'a', drawn with: no defect.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v02.png",
+      "sha256": "0b5d41b9d2602a53abdacbde5e375d3168c385eb956cf113855453bb59e570c6",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "b",
+        "serial": "4102",
+        "defects": [
+          "glare_streak"
+        ],
+        "seed": 6301
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'b', drawn with: glare_streak.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v03.png",
+      "sha256": "f24d57cd81fe09bac14c1845bd2d31f26563b7bd367d69b8ef0d3a912f089f00",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "a",
+        "serial": "4103",
+        "defects": [
+          "corner_shadow"
+        ],
+        "seed": 6302
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'a', drawn with: corner_shadow.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v04.png",
+      "sha256": "b3f85923dbe8c9ce191c44afa188f1c4ce4f96435e37536146268d7db652b30e",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "b",
+        "serial": "4104",
+        "defects": [
+          "scratch_fine"
+        ],
+        "seed": 6303
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'b', drawn with: scratch_fine.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v05.png",
+      "sha256": "10f48ca2746e2cd693e1179560e1b567288b30e282b7e00a3ef48dee13a0fa91",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "a",
+        "serial": "4105",
+        "defects": [
+          "scratch_long"
+        ],
+        "seed": 6304
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'a', drawn with: scratch_long.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v06.png",
+      "sha256": "07866105a8f664dd1001fb403ed64d08f7b12ceaa4c545777d60c8d219041434",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "b",
+        "serial": "4106",
+        "defects": [
+          "scratch_boundary"
+        ],
+        "seed": 6305
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'b', drawn with: scratch_boundary.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v07.png",
+      "sha256": "2563cec12754591fea550c79340a62e470c9ae7d7038d2f21e20b78f66f94a5f",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "a",
+        "serial": "4107",
+        "defects": [
+          "dent_large"
+        ],
+        "seed": 6306
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'a', drawn with: dent_large.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v08.png",
+      "sha256": "28bfdc8642cda22e8c76408e2db2f98dbc2c8586b68183f6235871a077c9fbe7",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "b",
+        "serial": "4108",
+        "defects": [
+          "dent_shallow"
+        ],
+        "seed": 6307
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'b', drawn with: dent_shallow.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v09.png",
+      "sha256": "cb4b7273c97e6fa21a74f678fe1ecb8a9bb6dd7f6e4a0ddbc87323fb161f37f7",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "a",
+        "serial": "4109",
+        "defects": [
+          "screw_missing"
+        ],
+        "seed": 6308
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'a', drawn with: screw_missing.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v10.png",
+      "sha256": "6b164fb9ce7700d797e2ce88944ab72165b8dcdf9562cee2eba35c9888746e6d",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "b",
+        "serial": "4110",
+        "defects": [
+          "cover_reversed"
+        ],
+        "seed": 6309
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'b', drawn with: cover_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v11.png",
+      "sha256": "9c10742982647096900bc9d2d450441f9da9419e042292f46a8423c22a469052",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "a",
+        "serial": "4111",
+        "defects": [
+          "scratch_medium",
+          "dent_shallow"
+        ],
+        "seed": 6310
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'a', drawn with: scratch_medium, dent_shallow.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v12.png",
+      "sha256": "69c9e6079e6e42c76d4583f68325ec09117bb9d6e35e30971d6636aa657f577c",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "b",
+        "serial": "4112",
+        "defects": [
+          "scratch_fine",
+          "screw_missing"
+        ],
+        "seed": 6311
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'b', drawn with: scratch_fine, screw_missing.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v13.png",
+      "sha256": "30b6c88fbabe7efce1897dda6c0635bb1f3f2343a5b1d1d3eaf652cee90191f4",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "a",
+        "serial": "4113",
+        "defects": [
+          "scratch_medium",
+          "cover_reversed"
+        ],
+        "seed": 6312
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'a', drawn with: scratch_medium, cover_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v14.png",
+      "sha256": "db18a2a1556d5eff97d4dc6b5bcc786c87ae202a3aa2ec586ea7e28e15a0e52d",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "b",
+        "serial": "4114",
+        "defects": [
+          "dent_wide",
+          "connector_missing"
+        ],
+        "seed": 6313
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'b', drawn with: dent_wide, connector_missing.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v15.png",
+      "sha256": "2bffe29ea1c5da174c7f2e66708c8da3d61539852e0296355686cb7c20082482",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "a",
+        "serial": "4115",
+        "defects": [
+          "dent_shallow",
+          "connector_reversed"
+        ],
+        "seed": 6314
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'a', drawn with: dent_shallow, connector_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v16.png",
+      "sha256": "569d1bbc7450e6b9217018ab4a94f519d0eb4fabc11004f96a7e943669912516",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "b",
+        "serial": "4116",
+        "defects": [
+          "screw_missing",
+          "cover_reversed"
+        ],
+        "seed": 6315
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'b', drawn with: screw_missing, cover_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v17.png",
+      "sha256": "32b6671b5c6130efa0756bdd53fbc54b11a3aa71c47e7f3095735c1e32552464",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "a",
+        "serial": "4117",
+        "defects": [
+          "scratch_fine",
+          "dent_wide",
+          "screw_missing"
+        ],
+        "seed": 6316
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'a', drawn with: scratch_fine, dent_wide, screw_missing.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v18.png",
+      "sha256": "afe3454ba79dd31e7645bafca497a46b9480d42d4cc3357c5efc4e5cf91a1b67",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "b",
+        "serial": "4118",
+        "defects": [
+          "scratch_boundary",
+          "dent_shallow",
+          "cover_reversed"
+        ],
+        "seed": 6317
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'b', drawn with: scratch_boundary, dent_shallow, cover_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v19.png",
+      "sha256": "bd17275001c28582561f5e6f5f519b0bd81cbbb789ed22ee5058299ac184c06c",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "a",
+        "serial": "4119",
+        "defects": [
+          "scratch_medium",
+          "connector_missing",
+          "cover_reversed"
+        ],
+        "seed": 6318
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'a', drawn with: scratch_medium, connector_missing, cover_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v20.png",
+      "sha256": "c22458269a0e7f1ecd3759df9f1d174f7d3e3db63001a0a427ed34d28aaea875",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "b",
+        "serial": "4120",
+        "defects": [
+          "dent_shallow",
+          "screw_missing",
+          "connector_reversed"
+        ],
+        "seed": 6319
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'b', drawn with: dent_shallow, screw_missing, connector_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/unit-v21.png",
+      "sha256": "6360f333fbda0b964c9750383cab7981581eb8ac41e8a2b6c75b0d9831f767d3",
+      "format": "PNG",
+      "width": 480,
+      "height": 360,
+      "origin": "generated",
+      "generator": "build_fixtures.py:unit_photo",
+      "parameters": {
+        "base": "a",
+        "serial": "4121",
+        "defects": [
+          "scratch_fine",
+          "dent_wide",
+          "screw_missing",
+          "cover_reversed"
+        ],
+        "seed": 6320
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented manufactured unit, base 'a', drawn with: scratch_fine, dent_wide, screw_missing, cover_reversed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}

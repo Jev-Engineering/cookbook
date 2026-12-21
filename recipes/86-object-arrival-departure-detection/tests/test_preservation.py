@@ -9,7 +9,9 @@ covered by the exact canonical scaffold tests. Negative controls use disposable 
 import copy
 import hashlib
 import importlib.util
+import io
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -17,7 +19,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from jev_cookbook import dump_responses
+from jev_cookbook import dump_responses, synthetic_images
 from jev_cookbook.vision import resolve_asset_path
 
 RECIPE = Path(__file__).resolve().parent.parent
@@ -92,7 +94,7 @@ def test_every_manifest_entry_redraws_the_original_pixels():
     manifest = json.loads((RECIPE / "assets-manifest.json").read_text("utf-8"))
     assert len(manifest["assets"]) == 77
     assert {e["path"] for e in manifest["assets"]} == {
-        str(p.relative_to(RECIPE)) for p in (RECIPE / "assets").iterdir()
+        p.relative_to(RECIPE).as_posix() for p in (RECIPE / "assets").iterdir()
     }
     for entry in manifest["assets"]:
         assert entry["generator"] == "build_fixtures.py:draw_frame"
@@ -260,3 +262,148 @@ def test_explicit_mode_preserves_malformed_evidence_before_any_write(tmp_path):
     assert refused.returncode != 0
     assert "nothing was written" in refused.stderr
     assert snapshot(folder) == before
+
+
+def first_sequence(module):
+    """The first row's asset file names, so no test hardcodes a row."""
+    ident, _split, kinds, *_ = module.ROWS[0]
+    return [f"{ident}-{i}.png" for i in range(len(kinds))]
+
+
+def copy_assets(folder, *names):
+    (folder / "assets").mkdir(exist_ok=True)
+    for name in names:
+        shutil.copyfile(RECIPE / "assets" / name, folder / "assets" / name)
+
+
+def recompressed(picture):
+    """Save the picture again at compression level 1: the same RGB pixels in other PNG bytes."""
+    with Image.open(io.BytesIO(picture.read_bytes())) as original:
+        buffer = io.BytesIO()
+        original.save(buffer, format="PNG", compress_level=1)
+    picture.write_bytes(buffer.getvalue())
+    return buffer.getvalue()
+
+
+def test_equal_pixels_in_other_bytes_keep_the_file_and_hash_the_selected_bytes(
+    tmp_path, monkeypatch
+):
+    """A scratch copy of one actual row, with a noncanonical environment forced so the result
+    does not depend on the Pillow running the test. The retained bytes are the bytes in the
+    folder, the manifest hash describes them, nothing is rewritten and each file is read once."""
+    folder = copy_generator(tmp_path)
+    module = load_module_at(folder / "build_fixtures.py", "parcel_generator_equivalent_bytes")
+    names = first_sequence(module)
+    copy_assets(folder, *names)
+    picture = folder / "assets" / names[0]
+    committed = picture.read_bytes()
+    planted = recompressed(picture)
+    assert planted != committed
+    assert synthetic_images.png_pixels_equal(planted, committed)
+    manifest = {
+        e["path"]: e
+        for e in json.loads((RECIPE / "assets-manifest.json").read_text("utf-8"))["assets"]
+    }
+    monkeypatch.setattr(synthetic_images, "bytes_are_canonical", lambda: False)
+    reads = []
+    real_read_bytes = Path.read_bytes
+
+    def counting_read_bytes(self):
+        if self.parent.name == "assets":
+            reads.append(self.name)
+        return real_read_bytes(self)
+
+    def refused_write_bytes(self, data):
+        raise AssertionError(f"unexpected write of {self}")
+
+    with monkeypatch.context() as guard:
+        guard.setattr(Path, "read_bytes", counting_read_bytes)
+        guard.setattr(Path, "write_bytes", refused_write_bytes)
+        entries = {e["path"]: e for e in module.build_assets(module.ROWS[:1])}
+    assert sorted(reads) == names
+    assert picture.read_bytes() == planted
+    first = f"assets/{names[0]}"
+    assert entries[first]["sha256"] == hashlib.sha256(planted).hexdigest()
+    assert entries[first]["sha256"] != manifest[first]["sha256"]
+    assert {**entries[first], "sha256": manifest[first]["sha256"]} == manifest[first]
+    for name in names[1:]:
+        assert entries[f"assets/{name}"] == manifest[f"assets/{name}"]
+
+    # Explicit replacement still writes the script's own serialization and hashes it.
+    replaced = {e["path"]: e for e in module.build_assets(module.ROWS[:1], overwrite=True)}
+    buffer = io.BytesIO()
+    module.draw_frame(**manifest[first]["parameters"]).save(buffer, format="PNG")
+    assert picture.read_bytes() == buffer.getvalue()
+    assert replaced[first]["sha256"] == hashlib.sha256(buffer.getvalue()).hexdigest()
+
+
+@pytest.mark.parametrize(
+    ("case", "canonical", "reason"),
+    [
+        ("same pixels, other bytes", True, "canonical encoder"),
+        ("different picture", False, "pixels differ"),
+        ("unreadable committed bytes", False, "cannot be read as an image"),
+    ],
+)
+def test_a_refused_picture_leaves_the_earlier_files_unwritten(
+    tmp_path, monkeypatch, case, canonical, reason
+):
+    """Refusal comes after the first frame was prepared and before any write, so that frame,
+    absent from the folder, is not created and every existing file keeps its bytes."""
+    folder = copy_generator(tmp_path)
+    module = load_module_at(folder / "build_fixtures.py", "parcel_generator_late_refusal")
+    names = first_sequence(module)
+    copy_assets(folder, *names[1:])
+    later = folder / "assets" / names[-1]
+    if case == "different picture":
+        Image.new("RGB", (480, 360), "white").save(later)
+    elif case == "unreadable committed bytes":
+        later.write_bytes(b"not a png")
+    else:
+        recompressed(later)
+    monkeypatch.setattr(synthetic_images, "bytes_are_canonical", lambda: canonical)
+    before = snapshot(folder)
+    with pytest.raises(ValueError, match="--overwrite-assets") as refused:
+        module.build_assets(module.ROWS[:1])
+    assert reason in str(refused.value)
+    assert not (folder / "assets" / names[0]).exists()
+    assert snapshot(folder) == before
+
+
+def test_an_unreadable_committed_path_is_a_clear_refusal(tmp_path):
+    folder = copy_generator(tmp_path)
+    module = load_module_at(folder / "build_fixtures.py", "parcel_generator_unreadable")
+    (folder / "assets" / first_sequence(module)[0]).mkdir(parents=True)
+    before = snapshot(folder)
+    with pytest.raises(ValueError, match="cannot read assets/"):
+        module.build_assets(module.ROWS[:1])
+    assert snapshot(folder) == before
+
+
+def test_main_writes_lf_text_where_the_default_newline_is_crlf(tmp_path, monkeypatch):
+    """Windows writes CRLF for a text file unless the call sets newline="\\n". Simulate that
+    default, then run main(): every generated text file must still be the committed bytes."""
+    folder = copy_generator(tmp_path)
+    shutil.copytree(RECIPE / "assets", folder / "assets")
+    module = load_module_at(folder / "build_fixtures.py", "parcel_generator_crlf")
+    real_write_text = Path.write_text
+
+    def windows_write_text(self, data, encoding=None, errors=None, newline=None):
+        if newline is None:
+            data, newline = data.replace("\n", "\r\n"), "\n"
+        return real_write_text(self, data, encoding=encoding, errors=errors, newline=newline)
+
+    monkeypatch.setattr(Path, "write_text", windows_write_text)
+    probe = tmp_path / "probe.txt"
+    probe.write_text("a\n", encoding="utf-8")
+    assert probe.read_bytes() == b"a\r\n"
+    probe.write_text("a\n", encoding="utf-8", newline="\n")
+    assert probe.read_bytes() == b"a\n"
+    monkeypatch.setattr(sys, "argv", [str(folder / "build_fixtures.py")])
+    module.main()
+    for name in ("inputs.jsonl", "labels.jsonl", "responses.json"):
+        generated, committed = (root / "fixtures" / name for root in (folder, RECIPE))
+        assert generated.read_bytes() == committed.read_bytes()
+    assert (folder / "assets-manifest.json").read_bytes() == (
+        RECIPE / "assets-manifest.json"
+    ).read_bytes()

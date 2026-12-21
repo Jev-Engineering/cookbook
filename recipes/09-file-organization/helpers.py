@@ -123,22 +123,13 @@ def selection_signal(answers: Any, gold: Any) -> tuple[list[bool], list[float]]:
     """``(correct, confidence)`` for choosing a threshold with ``select_confidence_threshold``,
     built only from answers that name a real folder.
 
-    ``select_confidence_threshold`` assumes one confidence number gates everything, which fits
-    a rule with a single cutoff (the pattern ``docs/fixtures.md`` and recipe 01 use) but not
-    this recipe's two-part rule: an ``unsorted`` answer is never placed, however confident Jev
-    is that nothing else fits, so it has no real confidence a selector could use. Excluding
-    every ``unsorted`` answer here removes it from the search entirely, so the candidates the
-    selector sees are always real confidences; a target loose enough to accept any accuracy
-    still cannot freeze anything ``propose_destination`` would reject. This changes no accuracy
-    or coverage number at or above a real threshold: an ``unsorted`` answer is already never
-    placed at any threshold, so leaving it out of the search changes only which numbers the
-    search is allowed to propose, not what a real threshold would select.
-
-    Report against the rule's own outcomes with :func:`jev_cookbook.evaluation.evaluate_outcomes`,
-    not a confidence signal (``docs/evaluation.md``, "Selective prediction"): this recipe's rule
-    has a review branch beyond the confidence gate, so a function that only ever compares a
-    confidence against a threshold cannot see the ``unsorted`` branch. Only the threshold
-    *selection* step needs this narrower signal.
+    An ``unsorted`` answer always goes to review. Exclude it from the candidate cutoffs:
+    the selector should only consider confidences of proposals the rule could place.
+    At a fixed cutoff this exclusion preserves the set of placed files and the accuracy
+    among them. The selector's coverage, however, uses only real folder proposals as its
+    denominator. For placement coverage, pass the outcomes of ``propose_destination`` for
+    every file to :func:`jev_cookbook.evaluation.evaluate_outcomes`. That denominator
+    includes ``unsorted`` answers as well as proposals below the cutoff.
     """
     pairs = [(a, g) for a, g in zip(answers, gold, strict=True) if a.choice != UNSORTED]
     correct = [a.choice == g for a, g in pairs]

@@ -13,7 +13,9 @@ threshold chosen on `validation` and then frozen. Anything below the threshold g
 [`review`](../../docs/glossary.md#review) outcome instead of being reported as a result. The notebook shows three typed answers up
 close (a genuinely mixed review, a very short one, and a sarcastic one), then the rule, then an
 evaluation that reports [accuracy](../../docs/glossary.md#accuracy), a confusion matrix, per-class [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall) with `mixed`
-discussed on its own, and the [coverage](../../docs/glossary.md#coverage) and accuracy the frozen threshold buys.
+discussed on its own, and the effect of the frozen threshold on `test`.
+[Coverage](../../docs/glossary.md#coverage) is the share of all scored reviews that receive a sentiment label.
+Accuracy among those reviews measures how often that label is correct.
 
 ## Run it offline
 

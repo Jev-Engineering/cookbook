@@ -112,14 +112,23 @@ distinct images summed over the requests, the `images` and `distinct_images` tot
 - **N:** 12 `validation` and 12 `test` sequences are scored (25 in the fixtures; the sampling
   `demo` is not scored).
 
-Figures are synthetic pipeline checks: 12 validation sequences select and freeze the gate and
-baseline; 12 test sequences evaluate the frozen rules once; one sampling demo remains unscored.
-Raw classification includes the review readings. [Coverage](../../docs/glossary.md#coverage)
-and [risk](../../docs/glossary.md#risk) use actual Python outcomes: every `unknown`,
-`indeterminate` or `inconsistent` reading, and every stage reading below the inclusive
-confidence gate, goes to review. Reviews retain source paths and timestamps, the sampled
-evidence, the typed answers and the actual reason. Accepted stage notes exist only in an
-in-memory `ActionLog`, with `executed=False`.
+These synthetic pipeline checks use 12 validation sequences to select and freeze the gate and
+baseline, then 12 test sequences to evaluate the frozen rules once. The sampling demo remains
+unscored. Raw classification includes the review readings. [Coverage](../../docs/glossary.md#coverage)
+is the fraction of all test sequences that get an accepted stage note. [Risk](../../docs/glossary.md#risk)
+is the fraction of accepted notes that name the wrong stage. It is undefined if no note is accepted.
+
+The `Choice` rule sends every `unknown`, `indeterminate` or `inconsistent` reading to review.
+It also sends a stage reading to review if any sampled frame falls below the confidence
+threshold. Reviews retain source paths and timestamps, the sampled evidence, the typed
+answers and the actual reason. Accepted stage notes exist only in an in-memory `ActionLog`,
+with `executed=False`.
+
+If no stage reading is eligible or no cutoff reaches the validation target, Python sends
+every sequence to review.
+The request count stays the same. With no accepted answers, coverage is zero and both
+accepted [accuracy](../../docs/glossary.md#accuracy) and risk are undefined. Demo records stay separate from the test log
+and review queue.
 
 [Gold labels](../../docs/glossary.md#gold-label) use `{"transition": "bridge"}` objects. This
 classification task makes no stage-time estimate, so gold omits `seconds`. A sequence that cannot

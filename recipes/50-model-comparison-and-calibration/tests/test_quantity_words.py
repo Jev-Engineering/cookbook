@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 from jev_cookbook import load_helpers
-from jev_cookbook.fixtures import load_labels
+from jev_cookbook.fixtures import load_inputs, load_labels
 
 RECIPE = Path(__file__).resolve().parent.parent
 helpers = load_helpers(RECIPE)
@@ -52,11 +52,14 @@ def test_the_harness_has_three_backends_two_of_them_fabricated():
     prose = _markdown()
     assert "to three decision backends: Jev, and two fabricated decision adapters" in prose
     assert "No cell below ranks the three backends" in prose
-    assert "Three backends answer identically" in prose
-    assert "the other two are fabricated decision adapters" in prose
+    assert "Three backends use the same interface" in prose
+    assert "The other two are fabricated decision adapters" in prose
     assert "for all three backends and both" in prose
     assert "propositions for all three." in prose
     assert "the three backends sit on different confidence scales" in prose
+    assert "The other two backends' rows" in prose
+    assert "all three backends at once" in prose
+    assert "all three in a live run" in prose
     assert "the other two backends' matrices" in prose
     assert "ranks the three backends; each is a pipeline check" in prose
     readme = _readme()
@@ -68,35 +71,33 @@ def test_the_harness_has_three_backends_two_of_them_fabricated():
     assert "synthetic, for all three backends" in readme
 
 
-def test_request_a_asks_three_questions_two_of_them_noul_propositions():
-    questions = helpers.build_questions_a()
+def test_each_request_asks_four_questions_two_of_them_noul_propositions():
+    questions = helpers.build_questions()
     nouls = [name for name, q in questions.items() if q.type == "noul"]
-    assert len(questions) == 3
+    assert len(questions) == 4
     assert nouls == ["verifiable", "names_control"]
     assert len(nouls) == 2
     prose = _markdown()
-    assert "three independent judgments about one statement" in prose
-    assert "and two `Noul` propositions" in prose
-    assert "and two [`Noul`]" in prose
-    assert "the two `Noul` propositions" in prose
-    assert "category and two `Noul` propositions" in _readme()
+    assert "four independent judgments about one statement in one request" in prose
+    assert "category, two `Noul` propositions" in prose
+    assert "The two [`Noul`]" in prose
+    assert "category, two `Noul` propositions" in _readme()
 
 
 def test_the_category_question_has_four_options():
     assert len(helpers.CATEGORIES) == 4
-    assert len(helpers.build_questions_a()["category"].criteria) == 4
-    assert "over the four [compliance categories]" in _markdown()
+    assert len(helpers.build_questions()["category"].criteria) == 4
+    assert "among the four [compliance categories]" in _markdown()
 
 
-def test_one_task_is_at_most_two_requests():
-    """Request A (always) and request B (only when the category calls for it)."""
-    builders = sorted(name for name in dir(helpers) if name.startswith("build_questions_"))
-    assert builders == ["build_questions_a", "build_questions_b"]
-    assert len(builders) == 2
-    assert set(helpers.build_questions_a()).isdisjoint(helpers.build_questions_b())
-    prose = _markdown()
-    assert "Two requests make up one task" in prose
-    assert "at most two (request A always, request B at most once)" in prose
+def test_one_request_per_statement_and_lane():
+    examples = load_inputs(RECIPE)
+    assert len(examples) == 23
+    assert all(len(e.replay_keys) == 1 for e in examples)
+    assert len(helpers.build_questions()) * len(examples) == 92
+    assert "One request per statement" in _markdown()
+    assert "per backend are 23 distinct" in _readme()
+    assert "per backend total 92" in _readme()
 
 
 def test_two_thresholds_are_chosen_per_backend():

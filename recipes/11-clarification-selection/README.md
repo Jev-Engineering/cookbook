@@ -18,10 +18,11 @@ anything else uncertain to an explicit [`review`](../../docs/glossary.md#review)
 three typed answers up close (a task that could plausibly need two different follow-ups, a task
 that needs none of them, and a validation task whose stored answer is simply wrong), then the
 rule, then an evaluation that reports the [accuracy](../../docs/glossary.md#accuracy) of the selected follow-up across all seven
-options, the coarser accuracy of the ask-or-proceed decision underneath it, and a [coverage](../../docs/glossary.md#coverage),
-accuracy and [risk](../../docs/glossary.md#risk) computed from what the rule itself did — not from reapplying a [confidence gate](../../docs/glossary.md#confidence-gate)
-the rule's `no_clarification_needed` branch never uses. The 40 stored answers in `fixtures/` are
-all synthetic.
+options and the coarser accuracy of the ask-or-proceed decision. On `test`,
+[coverage](../../docs/glossary.md#coverage) is the share of all tasks where Python asks a question that passes the
+[confidence gate](../../docs/glossary.md#confidence-gate) or proceeds without a question. Among those decisions, [risk](../../docs/glossary.md#risk) is the
+share that disagree with the gold option. Asking the wrong question counts as an error
+even when the task needs clarification. The 40 stored answers in `fixtures/` are all synthetic.
 
 ## Run it offline
 

@@ -60,9 +60,8 @@ plan (`t09-adversarial-data`), two confidently wrong answers wrongly reject clea
 (`t12-falsepositive-vendor`, `t13-falsepositive-budget`; the budget one is a synthetic misread of a check Python computed correctly), and two low-confidence plans go to
 review regardless of which way their [gold label](../../docs/glossary.md#gold-label) actually falls. Both are gated on the `budget`
 readback of a bucket Python computed exactly, and so is the third gated plan, the validation plan
-`v13-gated-clear` (`v14-gated-violation`, written as a gated case at 0.47, sits exactly on the band's
-lower edge, so it passes the gate and resolves `ineligible`):
-no answer about prose (vendor or data handling) is gated in these fixtures, so the review path is
+`v13-gated-clear`. The probability for `v14-gated-violation` sits on the band's lower edge at
+0.47, so it passes the gate and resolves `ineligible`. No answer about prose (vendor or data handling) is gated in these fixtures, so the review path is
 exercised without showing a judgment Jev would be unsure of when the computed buckets are used
 directly. The plan prose Jev reads still carries qualitative budget and timeline remarks ("on
 track", "some risk of a small overage"), with no raw date or amount, some of which contradict the
@@ -70,7 +69,9 @@ computed bucket. The [business thresholds](../../docs/glossary.md#business-thres
 confidence gate and its measured (not derived) effect on outcomes, the per-constraint [precision](../../docs/glossary.md#precision)
 and [recall](../../docs/glossary.md#recall), the plan-level [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and [risk](../../docs/glossary.md#risk), the named hard case, and the three
 zero-request baseline comparisons are all checks that the pipeline works; they say nothing about
-how Jev performs, how fast it is, or what it costs.
+how Jev performs, how fast it is, or what it costs. Plan-level coverage counts eligible and
+ineligible decisions as a fraction of all plans. Risk is the fraction of those decisions that
+disagree with gold. Plans sent to review count only in the coverage denominator.
 
 The coverage/risk plot compares `reject_all`, the mechanism and `approve_all` as separate,
 unconnected policy points. They use different decision rules rather than successive thresholds

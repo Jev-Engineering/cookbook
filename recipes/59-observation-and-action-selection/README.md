@@ -20,18 +20,24 @@ labels, and it does no arithmetic, legality enumeration, timing calculation or s
 The shared `Simulator` rejects illegal transitions. The named `helpers.run_episode` boundary
 charges the shared `Budget` before calls and transitions, validates the returned catalog, and
 queues uncertain, explicit or failed answers for [review](../../docs/glossary.md#review) before
-any further transition. Empty and singleton catalogs belong to Python. The baseline uses the same
+any further transition. The scored snapshot resolver queues each deferred snapshot once through
+`helpers.queue_snapshot_reviews`, with its id and the reason the resolver returned, and it reuses
+the answers already requested so it adds no request. Empty and singleton catalogs belong to
+Python. The baseline uses the same
 games and observation, action and step horizons, and needs no backend calls. Review and budget
 prefixes are terminal controller outcomes, never successful games. The backend's whole-study live
 request cap propagates and stops the study; it is kept separate from the per-game budgets and
 from ordinary backend failures, which go to review.
 
-The [confidence gate](../../docs/glossary.md#confidence-gate) is chosen on synthetic validation snapshots with the shared selector. Its
-objective, the resulting gate, the game seeds, budgets and frozen settings are printed. Validation
-games are labelled selection checks; test decisions and games are each played once, after the
-settings are frozen. A confidently wrong direction remains possible: the synthetic script
-deliberately misreads a negated clue. Zero illegal moves is a Python invariant, not evidence of
-model quality.
+The [confidence gate](../../docs/glossary.md#confidence-gate) is chosen on synthetic validation
+snapshots with the shared selector. Its objective is a target of 0.85 on raw Choice
+[accuracy](../../docs/glossary.md#accuracy), which compares each answer's `choice` with the
+[gold label](../../docs/glossary.md#gold-label) and counts an explicit `review` choice as a class
+like any direction. That objective is raw-only and does not score the actions that execute. The resulting gate, the game seeds, budgets
+and frozen settings are printed. Validation games are labelled selection checks. Test decisions
+and games are each played once, after the settings are frozen. A confidently wrong direction
+remains possible because the synthetic script deliberately misreads a negated clue. Zero illegal
+moves is a Python invariant, not evidence of model quality.
 
 ## Run it offline
 
@@ -44,7 +50,10 @@ python tools/execute_notebook.py recipes/59-observation-and-action-selection
 pytest recipes/59-observation-and-action-selection
 ```
 
-The notebook runs from this folder with no network and no API key. A seeded script in `helpers.py` answers (there are no stored responses): see [docs/simulation.md](../../docs/simulation.md). `python build_fixtures.py` rewrites the inputs and labels from the rows it defines.
+The notebook runs from this folder with no network or API key. A seeded script in
+`helpers.py` answers each request. See [docs/simulation.md](../../docs/simulation.md).
+`python build_fixtures.py` writes only the inputs and labels. It leaves any existing
+response file untouched.
 
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
@@ -84,15 +93,27 @@ it reports, here and in the notebook.
 
 The offline run computes its answers with a seeded script written for this recipe, so its numbers
 check that the pipeline works and say nothing about Jev's quality, calibration, latency or cost.
-The evaluation covers decision [accuracy](../../docs/glossary.md#accuracy) and selective outcomes on the snapshots, terminal game
-outcomes and win fractions over complete trajectories, illegal moves, and the same figures for the
-baseline. The validation games deliberately include a chosen negation stress seed, where the
-scripted policy loses a complete game and the baseline wins; that is a selection demonstration,
-not random or unseen stress. Perfect baseline snapshot accuracy is fixed by the authored clue
-grammar and its [gold labels](../../docs/glossary.md#gold-label); a paraphrase outside that grammar can lower it. The seeded games can
-repeat public states, so a held-out seed is not evidence of generalization to new games. The
-safety probes (ambiguous, explicit deferral, out-of-catalog, adversarial, failed backend and
-exhausted budget) are exercised by the tests, not scored.
+The evaluation prints raw-choice and executed snapshot figures and each line says which it is. The
+raw-choice accuracy is raw-only because an explicit `review` choice counts as a class, so a
+confident `review` on a gold review row counts as correct although nothing executes. The executed
+figures come from the resolver and are the N, the number answered, the number deferred, then
+[coverage](../../docs/glossary.md#coverage) (the fraction of all decision snapshots in the split
+that were answered), answered-subset accuracy and [risk](../../docs/glossary.md#risk) (the fraction
+wrong among the executed actions). Answered here means an action was executed, so a review or
+deferral is not answered. The gate itself is selected on the raw validation choices, where an
+explicit `review` choice is a raw choice and not an executed action. The separate raw-choice
+risk-coverage curve on the test snapshots also measures raw choices, which may include `review`,
+so it differs from the executed figures. The evaluation also covers terminal game outcomes and win
+fractions over complete trajectories, illegal moves, and the same figures for the baseline. The
+baseline's raw-choice accuracy counts its deferrals on gold review rows as correct, so only its
+executed figures are comparable with the typed policy's executed figures. The validation games
+deliberately include a chosen negation stress seed, where the scripted policy loses a complete game
+and the baseline wins. That is a selection demonstration, not random or unseen stress. Perfect
+baseline raw-choice accuracy is fixed by the authored clue grammar and its gold labels, and a
+paraphrase outside that grammar can lower it. The seeded games can repeat public states, so a
+held-out seed is not evidence of generalization to new games. The safety probes (ambiguous,
+explicit deferral, out-of-catalog, adversarial, failed backend and exhausted budget) are exercised
+by the tests, not scored.
 
 ## Pull request rules
 

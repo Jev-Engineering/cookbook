@@ -17,8 +17,10 @@ with `jev_cookbook.simulation.ReviewQueue`, for the refund workflow) or left alo
 business threshold alone. The notebook shows four typed answers up close (a clear request, a
 policy question that only mentions refunds, a message the thresholds get wrong on purpose, and
 one genuinely ambiguous enough to land in review), then the rule and the queue it builds, then
-an evaluation that reports [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall) across the full threshold sweep and the real,
-non-zero [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and [risk](../../docs/glossary.md#risk) the frozen [confidence gate](../../docs/glossary.md#confidence-gate) carries on `test`.
+an evaluation that reports [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall) across the full threshold sweep.
+On `test`, [coverage](../../docs/glossary.md#coverage) is the share of all messages that pass the frozen
+[confidence gate](../../docs/glossary.md#confidence-gate), whether flagged or left unflagged. Among those decisions,
+[accuracy](../../docs/glossary.md#accuracy) is the fraction that are right and [risk](../../docs/glossary.md#risk) is the fraction that are wrong.
 
 ## Run it offline
 

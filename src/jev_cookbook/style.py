@@ -784,14 +784,16 @@ def plot_confusion_matrix(
     Passing explicit ``labels`` together with both axis overrides raises ``ValueError``;
     implicit labels from a matrix object may be overridden on both axes.
     A table's own figure (when ``ax`` is not given) is sized from its cell counts and then
-    grown, and a figure whose text already fits keeps its size. A rectangular figure grows
+    grown as needed to fit the text and keep the matrix readable. A rectangular figure grows
     for its tick labels, axis labels and title. A square figure grows for its whole row and
-    column labels (and the axis labels), and its axes stay square. A square figure's title
+    column labels (and the axis labels), and its axes stay square. Whole tick labels get
+    extra space if they would take over half the width or height. A square figure's title
     that would run past the figure edge is wrapped at word boundaries above the matrix, and
     the figure grows taller by the extra lines, so the matrix is never shrunk and the title
     is never truncated; a single word too long for the figure widens it instead (#683,
-    https://github.com/Jev-Engineering/cookbook/issues/683). A title that already fits is
-    left on one line, and the figure keeps its size.
+    https://github.com/Jev-Engineering/cookbook/issues/683). Explicit line breaks are kept.
+    They get the same extra height as wrapped lines, even when the title fits on the canvas
+    by squeezing the matrix. A one-line title that fits leaves the figure size unchanged.
 
     A label longer than 14 characters is abbreviated to its first 11 plus ``...``. If that
     would make two different labels on an axis render as the same tick, no label on that axis
@@ -851,6 +853,20 @@ def plot_confusion_matrix(
         for spine in ax.spines.values():
             spine.set_visible(True)
         heading = ax.set_title(title) if title else None
+    if own_figure and heading is not None and "\n" in heading.get_text():
+        # Reserve the extra line heights before constrained layout can squeeze the
+        # matrix to make room for them or give up on a very tall title.
+        renderer = FigureCanvasAgg(fig).get_renderer()
+        original = heading.get_text()
+        height = heading.get_window_extent(renderer).height
+        heading.set_text("M")
+        extra = height - heading.get_window_extent(renderer).height
+        if n_rows == n_cols:
+            # Size the one-line square for whole tick labels first. Otherwise the
+            # extra height can let a long column label fit by squeezing the matrix.
+            _grow_to_fit_text(fig, ax, None)
+        heading.set_text(original)
+        fig.set_figheight(fig.get_figheight() + extra / fig.dpi)
     if own_figure and n_rows != n_cols:
         _grow_to_fit_text(fig, ax, heading)
     elif own_figure:
@@ -911,16 +927,22 @@ def _wrap_words(text: str, fits: Any) -> str:
 
 
 def _wrap_square_title(
-    fig: Figure, ax: Axes, heading: Text, rounds: int = 8, pad_px: float = 2.0
+    fig: Figure, ax: Axes, heading: Text, rounds: int = 12, pad_px: float = 2.0
 ) -> bool:
     """Wrap a square table's title above the matrix so it fits inside ``fig`` (#683).
 
-    Returns ``False``, and changes nothing, when the one-line title already fits. Otherwise
-    the title is wrapped at word boundaries to the width between its left end and the
-    figure's right edge, the figure grows taller until the matrix is at least as large as it
-    was with a one-line title (constrained layout reserves the top margin for the wrapped
-    lines), and grows wider only if a single word is wider than the figure allows. The
-    matrix axes keep their equal aspect throughout.
+    Returns ``False``, and changes nothing, when a one-line title already fits the figure.
+    Otherwise the title is wrapped at word boundaries to the width between its left
+    end and the figure's right edge. Line breaks already in the title are kept, and a word is
+    never split.
+
+    The vertical rule is the same for wrapped lines and explicit line breaks.
+    The figure grows taller until the whole title sits inside the canvas,
+    above the matrix, and the matrix is at least as large as it was with a one-line title.
+    Height is judged from the title's own extent, not from the layout engine's matrix size,
+    because a collapsed layout can leave the matrix at stale dimensions while the title runs
+    past the top. The figure grows wider only if a single word is wider than the figure
+    allows. The matrix axes keep their equal aspect throughout.
     """
     original = heading.get_text()
     if not original.strip():
@@ -947,11 +969,17 @@ def _wrap_square_title(
     try:
         renderer = settle()
         box = heading.get_window_extent(renderer)
-        if box.x0 >= 0.0 and box.x1 <= fig.bbox.width:
+        inside_x = 0.0 <= box.x0 and box.x1 <= fig.bbox.width
+        inside_y = 0.0 <= box.y0 and box.y1 <= fig.bbox.height
+        # Explicit lines can fit only because constrained layout shrank the matrix
+        # until its annotations overlap. Check them against the one-line size below.
+        if inside_x and inside_y and "\n" not in original:
             return False
-        # The matrix size to keep: the axes as laid out under a title one line tall that fits
-        # (its first word). An over-wide one-line title can already have squeezed the axes.
+        # Measure against one line that fits. Even the first word can be wide
+        # enough to squeeze the reference matrix, so use a short stand-in then.
         heading.set_text(original.split()[0])
+        if heading.get_window_extent(renderer).x1 > fig.bbox.width:
+            heading.set_text("M")
         renderer = settle()
         reference = ax.get_window_extent(renderer)
         target_w, target_h = reference.width, reference.height
@@ -972,13 +1000,27 @@ def _wrap_square_title(
             # The axes keep an equal aspect, so a matrix squeezed by the taller top margin is
             # short by the same amount on both sides; only more height gives it back.
             short = max(0.0, target_w - matrix.width, target_h - matrix.height)
-            if over_x <= 0.0 and short <= 0.5:
+            # The title's own extent decides the height, since a collapsed layout can leave
+            # the matrix at stale dimensions while the title runs past the top. It must lie
+            # inside the canvas and above the matrix.
+            over_y = max(
+                0.0,
+                box.y1 - (fig.bbox.height - pad_px),
+                pad_px - box.y0,
+                matrix.y1 - box.y0,
+            )
+            if over_x <= 0.0 and over_y <= 0.0 and short <= 0.5:
                 return True
             w, h = fig.get_size_inches()
-            if short > 0.5:
-                # Height first: a squeezed matrix also moves the title's left end, so the
-                # title is wrapped again once the matrix has its size back.
-                fig.set_size_inches(w, h + (short + pad_px) / fig.dpi)
+            if (short > 0.5 and over_x <= 0.0) or over_y > 0.0:
+                # A word sticking out sideways can squeeze the matrix too. Let the
+                # width adjustment below handle that before adding height for a
+                # short matrix. Vertical overflow always needs room immediately.
+                extra = max(
+                    short + pad_px if short > 0.5 else 0.0,
+                    2 * (over_y + pad_px) if over_y > 0.0 else 0.0,
+                )
+                fig.set_size_inches(w, h + extra / fig.dpi)
                 rewrapped = False
             elif not rewrapped:
                 # The wrap was measured before the last layout moved the title; wrap again
@@ -1012,7 +1054,8 @@ def _grow_to_fit_text(
     engine directly avoids a full draw, including a draw of every annotation, when the
     initial figure already fits. The annotations' layout flags are restored before returning.
     """
-    labels = [*ax.get_xticklabels(), *ax.get_yticklabels(), ax.xaxis.label, ax.yaxis.label]
+    rows, cols = ax.get_yticklabels(), ax.get_xticklabels()
+    labels = [*cols, *rows, ax.xaxis.label, ax.yaxis.label]
     if heading is not None:
         labels.append(heading)
     annotations = [(text, text.get_in_layout()) for text in ax.texts]
@@ -1022,6 +1065,30 @@ def _grow_to_fit_text(
     FigureCanvasAgg(fig)
     layout = fig.get_layout_engine()
     try:
+        # A whole tick label can fit by squeezing the matrix until the counts
+        # overlap. Reserve at least half of each side for the square and its
+        # other decorations, including when the columns are rotated.
+        if len(rows) == len(cols):
+            renderer = fig.canvas.get_renderer()
+            width = max(
+                (
+                    t.get_window_extent(renderer).width
+                    for t in rows
+                    if len(t.get_text()) > _TICK_WIDTH
+                ),
+                default=0,
+            )
+            height = max(
+                (
+                    t.get_window_extent(renderer).height
+                    for t in cols
+                    if len(t.get_text()) > _TICK_WIDTH
+                ),
+                default=0,
+            )
+            if 2 * width > fig.bbox.width or 2 * height > fig.bbox.height:
+                w, h = fig.get_size_inches()
+                fig.set_size_inches(max(w, 2 * width / fig.dpi), max(h, 2 * height / fig.dpi))
         for _ in range(rounds):
             with warnings.catch_warnings():
                 # An intermediate size can be too small for constrained layout; grow again.

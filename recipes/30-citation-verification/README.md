@@ -63,11 +63,15 @@ In live mode this notebook makes exactly **33** requests, each decided once. Set
 
 The offline run replays 40 invented claim/citation pairs with hand-written (synthetic) answers for
 the 33 whose citation resolves, several wrong on purpose, including two wrong *and* confident on
-`test` (`t-c5-wrong`, `t-u3-wrongpassage`) so the frozen [confidence gate](../../docs/glossary.md#confidence-gate)'s numbers show a real,
-non-zero [risk](../../docs/glossary.md#risk) rather than a guarantee that happens to hold. Its [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy), risk,
-flag/keep agreement and per-class precision/recall/F1 check that the pipeline works; they say
-nothing about how Jev performs, how fast it is, or what it costs. This recipe has no recorded
-fixtures.
+`test` (`t-c5-wrong`, `t-u3-wrongpassage`). Both errors pass the frozen
+[confidence gate](../../docs/glossary.md#confidence-gate).
+[Risk](../../docs/glossary.md#risk) is the fraction of decided claims with a wrong verdict.
+[Coverage](../../docs/glossary.md#coverage) is the fraction of all claims in a split that
+receive a verdict. Both measures include the claims Python marks `unsupported` because
+their citations do not resolve. The notebook also reports rates for resolved citations alone.
+These measures, [accuracy](../../docs/glossary.md#accuracy), flag/keep agreement and per-class
+precision/recall/F1 check that the pipeline works. They say nothing about how Jev performs,
+how fast it is, or what it costs. This recipe has no recorded fixtures.
 
 ## Pull request rules
 

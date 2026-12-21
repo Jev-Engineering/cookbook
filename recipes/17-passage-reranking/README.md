@@ -21,6 +21,10 @@ the [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.
 and top-1 accuracy — comparing the reranked order against the lexical baseline's order on every
 query in both splits.
 
+Coverage is the share of all query–passage pairs in a scored split that clear the gate.
+Risk is the share of accepted pairs whose most likely rubric level differs from the gold
+level. A passage sent to [review](../../docs/glossary.md#review) still participates in the ranking.
+
 ## Run it offline
 
 From the repository root, in an environment with `pip install -e ".[dev,ml]"` (the `ml` extra adds

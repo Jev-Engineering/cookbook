@@ -32,11 +32,11 @@ from typing import Any
 
 from PIL import Image
 
-from jev_cookbook import Choice, ChoiceAnswer
+from jev_cookbook import Choice, ChoiceAnswer, DecisionResult
 from jev_cookbook import synthetic_images as si
-from jev_cookbook.evaluation import evaluate_outcomes, select_confidence_threshold
+from jev_cookbook.evaluation import evaluate_outcomes, select_confidence_threshold, sum_usage
 from jev_cookbook.simulation import ReviewQueue, Routed, fill_review_queue
-from jev_cookbook.vision import image_asset, image_reference, resolve_asset_path
+from jev_cookbook.vision import image_asset, image_reference, resolve_asset_path, run_record
 
 # The recipe folder. The image paths in fixtures/inputs.jsonl are relative to it.
 ROOT = Path(__file__).resolve().parent
@@ -106,6 +106,85 @@ def check_arms(arms: Sequence[Arm]) -> dict[str, str]:
     if len(live) != 1:
         raise ValueError(f"exactly one arm can go live, got {live}")
     return {arm.label: arm.model for arm in arms}
+
+
+LANE_MODES = ("synthetic", "scripted", "recorded", "live")
+
+
+def lane_row(label: str, mode: str, results: Iterable[DecisionResult]) -> dict[str, Any]:
+    """One accounting row for a whole lane, built from every result the lane returned.
+
+    ``results`` are the lane's decided results, all of them (validation, test and demo), so the
+    identity of the lane is checked across every row and never from the demo alone. No call is
+    made. A synthetic or scripted lane must hold only synthetic answers and gets a row with no
+    model, tokens or date. A recorded or live lane must hold only recorded answers, all from one
+    returned model and all captured on one date, and its row takes that model and that date from
+    the answers themselves, never from the caller. Input and output tokens are the sums over every
+    result, and are ``None`` when any response left them out. Latency and cost are ``None``,
+    because nothing here measured them. ``ValueError`` is raised for a mode that contradicts the
+    answers, for more than one returned model or capture date, and for a lane with no results.
+    """
+    if mode not in LANE_MODES:
+        raise ValueError(f"lane {label!r} has mode {mode!r}, not one of {LANE_MODES}")
+    results = list(results)
+    if not results:
+        raise ValueError(f"lane {label!r} has no results")
+    for result in results:
+        if not isinstance(result, DecisionResult):
+            raise TypeError(f"lane {label!r} holds {type(result).__name__}, not a DecisionResult")
+    sources = {result.source for result in results}
+    if len(sources) > 1:
+        raise ValueError(f"lane {label!r} mixes {sorted(sources)} answers")
+    if mode in ("synthetic", "scripted"):
+        if sources != {"synthetic"}:
+            raise ValueError(f"lane {label!r} is {mode!r} but holds recorded answers")
+        return {"label": label, **run_record(results[0], mode=mode, n=len(results))}
+    if sources != {"recorded"}:
+        raise ValueError(f"lane {label!r} is {mode!r} but holds synthetic answers")
+    models = sorted({result.model for result in results})
+    if len(models) > 1:
+        raise ValueError(f"lane {label!r} was answered by more than one model, {models}")
+    dates = sorted({result.recorded_date for result in results})
+    if len(dates) > 1:
+        raise ValueError(f"lane {label!r} was captured on more than one date, {dates}")
+    row = {
+        "label": label,
+        **run_record(results[0], mode=mode, capture_date=dates[0], n=len(results)),
+    }
+    usage = sum_usage([result.usage for result in results])
+    row["input_tokens"] = None if usage.requests_missing_input else usage.input_tokens
+    row["output_tokens"] = None if usage.requests_missing_output else usage.output_tokens
+    return row
+
+
+def comparison_rows(
+    modes: Mapping[str, str], results: Mapping[str, Iterable[DecisionResult]]
+) -> list[dict[str, Any]]:
+    """One ``lane_row`` per lane, in the order of ``modes``, from results already decided.
+
+    ``modes`` maps each lane's label to its mode and ``results`` maps the same labels to the
+    lane's results. The rows are meant for ``jev_cookbook.vision.model_comparison``, which keeps
+    its own refusals for synthetic rows, mismatched models and identical returned models.
+    """
+    if set(modes) != set(results):
+        raise ValueError(f"modes name {sorted(modes)} but results name {sorted(results)}")
+    return [lane_row(label, modes[label], results[label]) for label in modes]
+
+
+def refuse_exploratory(rows: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """The rows as a new list, or ``ValueError`` when any lane is an exploratory live run.
+
+    A live run in this recipe is exploratory, so its figures are withheld until they are
+    recorded and evaluated, and a model comparison is not drawn from it.
+    """
+    table = [dict(row) for row in rows]
+    live = [row.get("label") for row in table if row.get("mode") == "live"]
+    if live:
+        raise ValueError(
+            f"lane {live[0]!r} is an exploratory live run, so the comparison is withheld "
+            "until the answers are recorded"
+        )
+    return table
 
 
 # ----------------------------------------------------------------------------- the labelled tasks
@@ -468,6 +547,8 @@ def disagreements(
 
     The two lists must cover the same captures in the same order, one lane each: a comparison is
     on identical tasks. Different means a different chosen option or a different outcome kind.
+    Every outcome in ``first`` must come from one lane and every outcome in ``second`` from
+    another, so a list that mixes lanes or swaps them for some examples is refused.
     """
     first, second = list(first), list(second)
     if len(first) != len(second):
@@ -480,6 +561,10 @@ def disagreements(
             raise ValueError(f"both outcomes for {a.capture!r} come from {a.arm!r}")
         if (a.choice, a.kind) != (b.choice, b.kind):
             rows.append((a.capture, a, b))
+    for name, outcomes in (("first", first), ("second", second)):
+        lanes = sorted({o.arm for o in outcomes})
+        if len(lanes) > 1:
+            raise ValueError(f"the {name} list mixes lanes {lanes}, so the arms are swapped")
     return rows
 
 

@@ -1,4 +1,4 @@
-"""Recipe 50's lane inventories: each arm stores exactly the requests its own policy reaches.
+"""Recipe 50's lane inventories: each lane answers the full request for every statement.
 
 These tests live apart from ``test_build_fixtures.py``, which the recipe guard holds
 byte-identical to the scaffold, so the three-arm generator and inventory checks sit here."""
@@ -8,6 +8,19 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
+
+from jev_cookbook import (
+    AuditedBackend,
+    FixtureError,
+    ReplayBackend,
+    ReplayMiss,
+    load_helpers,
+    replay_key,
+)
+from jev_cookbook.evaluation import score_level
+from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
 
 RECIPE = Path(__file__).resolve().parent.parent
 
@@ -41,58 +54,75 @@ def test_the_generator_reproduces_every_committed_lane_file(tmp_path):
 
 
 def test_each_arm_stores_exactly_its_policy_reachable_requests():
-    """No padded request-B answer for an arm whose own category skips it.
-
-    Shared per-arm validation and the notebook audit must agree with the executed policy.
-    """
-    from jev_cookbook import AuditedBackend, ReplayBackend, load_helpers, replay_key
-    from jev_cookbook.fixtures import load_inputs
-
     helpers = load_helpers(RECIPE)
+    questions = helpers.build_questions()
     module = load_module_at(RECIPE / "build_fixtures.py", "recipe50_policy_inventory")
-    observed_counts = {}
+    examples = load_inputs(RECIPE)
+    declared = {key for e in examples for key in e.replay_keys}
+    assert len(examples) == len(declared) == 23
+    assert module.BACKEND_TAGS == {"jev": None, "atlas-compact": "atlas", "northstar-7b": "north"}
     for name, tag in module.BACKEND_TAGS.items():
-        filename = "responses.json" if tag is None else f"responses-{tag}.json"
-        committed = json.loads((RECIPE / "fixtures" / filename).read_text("utf-8"))
-        generated = module.build_responses(module.ROWS, name)
-        assert committed == generated
-        lane = AuditedBackend(ReplayBackend(committed), label=name, replay_only=True)
-        observed = set()
-        for example in load_inputs(RECIPE):
+        path = responses_path(RECIPE, tag=tag)
+        committed = json.loads(path.read_text("utf-8"))
+        assert committed == module.build_responses(module.ROWS, name)
+        assert set(committed) == declared
+        audit = AuditedBackend(ReplayBackend(committed), label=name, replay_only=tag is not None)
+        lane = helpers.MemoisingBackend(audit)
+        for example in examples:
             state = helpers.build_state(example.fields)
-            questions_a = helpers.build_questions_a()
-            answer = lane.decide(state, questions_a)["category"]
-            observed.add(replay_key(state, questions_a))
-            if helpers.needs_followup(answer):
-                questions_b = helpers.build_questions_b()
-                lane.decide(state, questions_b)
-                observed.add(replay_key(state, questions_b))
-        declared = {
-            key
-            for example in load_inputs(RECIPE)
-            for file, keys in example.replay_lanes
-            if file == filename
-            for key in keys
-        }
-        assert set(committed) == observed == declared
-        assert {call["replay_key"] for call in lane.audit()["calls"]} == observed
-        observed_counts[name] = len(observed)
-    assert observed_counts == {"jev": 41, "atlas-compact": 40, "northstar-7b": 41}
+            result = lane.decide(state, questions)
+            assert result is lane.decide(state, questions)
+            assert set(result.answers) == {"category", "verifiable", "names_control", "specificity"}
+            assert result.to_dict() == committed[replay_key(state, questions)]
+        assert lane.calls == lane.requests == lane.repeats == 23
+        assert lane.components == 92
+        assert audit.audit()["calls"] == [
+            {"replay_key": key, "returned": True}
+            for e in examples
+            for key in dict(e.replay_lanes)[path.name]
+        ]
 
 
-def test_atlas_t03_other_does_not_store_an_unreachable_followup():
-    from jev_cookbook import load_helpers, replay_key
-
+def test_the_new_ratings_on_other_do_not_add_or_change_gold_labels():
     helpers = load_helpers(RECIPE)
-    module = load_module_at(RECIPE / "build_fixtures.py", "recipe50_t03_inventory")
-    t03 = next(row for row in module.ROWS if row["id"] == "t03")
-    state = helpers.build_state(
-        {"statement": t03["statement"], "resubmission": t03["resubmission"]}
-    )
-    key_a = replay_key(state, helpers.build_questions_a())
-    key_b = replay_key(state, helpers.build_questions_b())
-    atlas = module.build_responses(module.ROWS, "atlas-compact")
-    assert atlas[key_a]["answers"]["category"]["choice"] == "other"
-    assert key_b not in atlas
-    for name in ("jev", "northstar-7b"):
-        assert key_b in module.build_responses(module.ROWS, name)
+    labels = load_labels(RECIPE)
+    assert "d02" not in labels
+    assert labels["t03"]["category"] == "business_continuity"
+    assert labels["t03"]["specificity"] == 1
+    for tag in (None, "atlas", "north"):
+        lane = ReplayBackend.from_json(responses_path(RECIPE, tag=tag))
+        ignored = {}
+        for example in load_inputs(RECIPE):
+            answers = lane.decide(helpers.build_state(example.fields), helpers.build_questions())
+            if answers["category"].choice == "other":
+                ignored[example.id] = score_level(answers["specificity"])
+        expected = {"d02": 0, "v04": 0, "v10": 0, "t04": 0, "t09": 0}
+        assert all("specificity" not in labels[key] for key in expected if key != "d02")
+        if tag == "atlas":
+            expected["t03"] = 1
+        assert ignored == expected
+
+
+@pytest.mark.parametrize("tag", [None, "atlas", "north"])
+def test_separate_old_requests_cannot_answer_the_combined_request(tag):
+    helpers = load_helpers(RECIPE)
+    example = next(e for e in load_inputs(RECIPE) if e.id == "d01")
+    state = helpers.build_state(example.fields)
+    questions = helpers.build_questions()
+    key = replay_key(state, questions)
+    result = json.loads(responses_path(RECIPE, tag=tag).read_text("utf-8"))[key]
+    # Recreate the two well-formed responses that the old split questions would have returned.
+    stale = {}
+    for names in (("category", "verifiable", "names_control"), ("specificity",)):
+        old_questions = {name: questions[name] for name in names}
+        old_answers = {name: result["answers"][name] for name in names}
+        old_key = replay_key(state, old_questions)
+        stale[old_key] = {**result, "answers": old_answers}
+        assert ReplayBackend(stale).decide(state, old_questions).to_dict() == stale[old_key]
+    with pytest.raises(ReplayMiss) as miss:
+        ReplayBackend(stale).decide(state, questions)
+    assert miss.value.key == key
+    # Moving an incomplete response under the new key must also fail.
+    for partial in stale.values():
+        with pytest.raises(FixtureError, match="differ from questions"):
+            ReplayBackend({key: partial}).decide(state, questions)

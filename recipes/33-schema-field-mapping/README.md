@@ -55,14 +55,19 @@ In live mode this notebook makes exactly **35** requests, each decided once. Set
 A recorded recipe states the model version the API returned, the capture date and N for every number
 it reports, here and in the notebook.
 
-The committed run replays 35 invented source fields with hand-written (synthetic) answers, some
-wrong on purpose: a deliberately unconfident mistake (caught by the [confidence gate](../../docs/glossary.md#confidence-gate), on
-`validation`) is caught by Python's validation, and so is a one-to-one collision, one on each
-split — which is not itself one of the wrong answers, but two fields proposing the same target,
-neither of them identifiable as the wrong one from its own answer; a confident mistake on `test` that neither mechanism catches is
-not, which is where this recipe's non-zero [risk](../../docs/glossary.md#risk) on `test` comes from. Its mapping accuracy, the
-field- and task-level [coverage](../../docs/glossary.md#coverage)/accuracy/risk, and the number of conflicts caught check that the
-pipeline works; they say nothing about how Jev performs, how fast it is, or what it costs.
+The committed run replays 35 invented source fields with hand-written synthetic answers.
+The [confidence gate](../../docs/glossary.md#confidence-gate) catches a low-confidence
+mistake on `validation`. Each split also contains a conflict that the
+individual checks miss. The cause is a collision between proposals, with valid types
+but two fields proposing the same target. Python sends both to [review](../../docs/glossary.md#review).
+
+After all checks, [coverage](../../docs/glossary.md#coverage) is the share of all fields
+or all batches in a split that Python accepts. A batch needs an accepted answer for every
+field. [Risk](../../docs/glossary.md#risk) is the fraction of accepted fields or batches
+with a wrong mapping. On `test`, the confident mistake on `sku_note` slips through and
+makes its entire batch wrong. These rates, mapping accuracy and the count of conflicts
+caught check the pipeline. They say nothing about how Jev performs, how fast it is, or
+what it costs.
 
 ## Pull request rules
 

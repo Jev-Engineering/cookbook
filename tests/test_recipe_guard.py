@@ -3006,8 +3006,8 @@ def test_the_citations_recipe_17_carried_are_found_where_they_were_written(tmp_p
     )
     _edit_markdown(
         folder,
-        'in the cell under "Python\'s part" that prints `chosen confidence gate, frozen from here on` (',
-        'in the `python-rule` cell, under "Python\'s part" (',
+        "In **Python's part**, change `target_accuracy=1.0`",
+        "In the `python-rule` cell, change `target_accuracy=1.0`",
     )
     hits = _recipe_cell_id_citations(folder)
     assert len(hits) == 2, hits
@@ -4947,7 +4947,10 @@ def _inbound_next_steps_links() -> dict[str, set[str]]:
     return inbound
 
 
-INBOUND_NEXT_STEPS_LINKS = _inbound_next_steps_links()
+@pytest.fixture(scope="session")
+def inbound_next_steps_links() -> dict[str, set[str]]:
+    """The published inbound link map, built only for a run that selects the audit."""
+    return _inbound_next_steps_links()
 
 
 def test_inbound_next_steps_audit_rejects_a_mid_notebook_only_link(tmp_path, monkeypatch):
@@ -4969,15 +4972,17 @@ def test_inbound_next_steps_audit_rejects_a_mid_notebook_only_link(tmp_path, mon
     notebook = recipe_dir(source) / "notebook.ipynb"
     cells = {"cells": [explanation, next_steps]}
     notebook.write_text(json.dumps(cells), encoding="utf-8")
-    monkeypatch.setitem(globals(), "INBOUND_NEXT_STEPS_LINKS", _inbound_next_steps_links())
-    test_every_recipe_is_linked_from_some_other_recipes_next_steps(target)
+    test_every_recipe_is_linked_from_some_other_recipes_next_steps(
+        target, _inbound_next_steps_links()
+    )
 
     explanation["source"].append(next_steps["source"].pop())
     next_steps["source"].extend(["## Appendix\n", "\n", link])
     notebook.write_text(json.dumps(cells), encoding="utf-8")
-    monkeypatch.setitem(globals(), "INBOUND_NEXT_STEPS_LINKS", _inbound_next_steps_links())
     with pytest.raises(AssertionError, match="02-target: no other published recipe's Next steps"):
-        test_every_recipe_is_linked_from_some_other_recipes_next_steps(target)
+        test_every_recipe_is_linked_from_some_other_recipes_next_steps(
+            target, _inbound_next_steps_links()
+        )
 
 
 @pytest.mark.parametrize(
@@ -5055,7 +5060,9 @@ See [the neighbouring recipe][recipe].
 # Inbound targets must be published in the catalog.
 @pytest.mark.catalog_audit
 @pytest.mark.parametrize("recipe", guarded("next_steps_inbound_links", skip_template="Unpublished"))
-def test_every_recipe_is_linked_from_some_other_recipes_next_steps(recipe):
+def test_every_recipe_is_linked_from_some_other_recipes_next_steps(
+    recipe, inbound_next_steps_links
+):
     """G1(f) clause 2 (issue #76 comment 6079429778): "every published recipe is the target of
     at least one other recipe's Next steps" (R21) -- a per-recipe, per-check case exactly like
     ``next_steps_links_exist`` (see the module docstring's scope decisions), computed once over
@@ -5072,7 +5079,7 @@ def test_every_recipe_is_linked_from_some_other_recipes_next_steps(recipe):
     ``Scope`` check), so it cannot add a backlink to itself from an older recipe either. The
     check is therefore run by hand at each wave close-out, after the sweep that adds the
     missing backlinks: ``pytest -m catalog_audit tests/test_recipe_guard.py``."""
-    assert INBOUND_NEXT_STEPS_LINKS[recipe["slug"]], (
+    assert inbound_next_steps_links[recipe["slug"]], (
         f"{recipe['slug']}: no other published recipe's Next steps links ../{recipe['slug']}/"
     )
 

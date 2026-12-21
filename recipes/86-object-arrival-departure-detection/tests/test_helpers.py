@@ -12,13 +12,15 @@ from PIL import Image
 from jev_cookbook import (
     AuditedBackend,
     ChoiceAnswer,
+    DecisionResult,
     Provenance,
+    ReplayBackend,
     get_backend,
     load_helpers,
     replay_key,
 )
 from jev_cookbook.evaluation import select_confidence_threshold
-from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
+from jev_cookbook.fixtures import load_inputs, load_labels, load_responses, responses_path
 from jev_cookbook.simulation import ActionLog, ReviewQueue
 from jev_cookbook.vision import (
     AssetPathError,
@@ -123,7 +125,7 @@ def test_deferral_and_foreign_options_never_pass(choice):
     assert not helpers.route(fields(), SimpleNamespace(choice=choice, confidence=1), 0).accepted
 
 
-@pytest.mark.parametrize("threshold", [-0.01, 1.01, float("nan"), float("inf"), True])
+@pytest.mark.parametrize("threshold", [-0.01, 1.01, float("nan"), float("inf"), True, None])
 def test_invalid_threshold_raises(threshold):
     with pytest.raises(ValueError, match="between 0 and 1"):
         helpers.route(fields(), answer("appeared"), threshold)
@@ -286,6 +288,67 @@ def test_stored_answers_are_not_all_right():
     assert wrong_and_confident == ["t05"]
 
 
+@pytest.mark.parametrize("validation", ["uncertain", "tied", "replay"])
+def test_review_all_keeps_the_demo_separate_and_finishes_the_audit(validation, monkeypatch, capsys):
+    """Exercise the notebook with no candidates, no feasible cutoff or no test acceptances."""
+    monkeypatch.chdir(RECIPE)
+    records = load_responses(RECIPE)
+
+    def result(choice, probability):
+        return DecisionResult({"presence": answer(choice, probability)}, "synthetic")
+
+    # Tied confidence 1.0 keeps mistakes even at the highest possible cutoff.
+    # With a valid replay cutoff, give the demo and test weak answers instead.
+    reply = result("remained", 0.4 if validation == "replay" else 1.0)
+    for e in examples():
+        if e.split == "validation" and validation == "replay":
+            continue
+        uncertain = e.split == "validation" and validation == "uncertain"
+        (key,) = e.replay_keys
+        records[key] = (result("uncertain", 1.0) if uncertain else reply).to_dict()
+    monkeypatch.setattr("jev_cookbook.get_backend", lambda **_: ReplayBackend(records))
+    monkeypatch.setattr("jev_cookbook.style.apply_style", lambda: None)
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    cells = {c["id"]: "".join(c["source"]) for c in notebook["cells"]}
+    scope = {}
+    for cell in ("setup", "state", "answer", "python-rule", "python-routing"):
+        exec(cells[cell], scope)
+    assert [row["item"]["example"] for row in scope["reviews"].to_dicts()] == ["d01"]
+    for cell in ("evaluation-test", "evaluation-error", "audit"):
+        exec(cells[cell], scope)
+
+    output = capsys.readouterr().out
+    if validation == "replay":
+        assert "frozen threshold=0.6267" in output
+        reason = "confidence below the threshold"
+    else:
+        assert len(scope["named"]) == (0 if validation == "uncertain" else 12)
+        assert scope["threshold"] is scope["helpers"].REVIEW_ALL
+        assert scope["val_metrics"].n_answered == 0
+        assert "frozen threshold=none" in output
+        assert "Validation accepted accuracy=1 is forced" not in output
+        reason = "no validated threshold"
+    assert scope["model_metrics"].coverage == 0
+    assert scope["baseline_metrics"].n_answered == 11
+    assert scope["actions"].to_dicts() == []
+    queued = scope["reviews"].to_dicts()
+    assert [row["item"]["example"] for row in queued] == [
+        e.id for e in examples() if e.split == "test"
+    ]
+    assert all(
+        row["reason"] == reason and row["answer"] == reply["presence"].to_dict() for row in queued
+    )
+    assert "Pending reviews from test N=12: 12" in output
+    assert "accepted accuracy=undefined (denominator 0), risk=undefined (denominator 0)" in output
+    assert "label-only accuracy/answered=undefined (denominator 0)" in output
+    assert scope["backend"].audit_json() in output
+    assert (
+        scope["session"].requests
+        == scope["backend"].audit()["distinct_requests"]
+        == helpers.request_cap()
+    )
+
+
 def test_notebook_objective_is_target_accuracy():
     notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
     cell = next(c for c in notebook["cells"] if c.get("id") == "python-rule")
@@ -395,6 +458,32 @@ def test_one_hidden_middle_frame_counts_as_remained_in_criteria_and_gold():
     assert {row[0] for row in rows if row[2] == "POP"} == {"v06", "t06"}
 
 
+def test_held_out_screen_timing_is_described_against_the_real_rows():
+    """Only t07's reveal timing (screen, screen, parcel) is held out; the screen itself is not."""
+    rows = {row[0]: row for row in _generator("parcel_screen_timing").ROWS}
+    validation = [row for row in rows.values() if row[1] == "validation"]
+    test = [row for row in rows.values() if row[1] == "test"]
+    assert rows["t07"][2] == "OOP" and rows["t07"][1] == "test"
+    assert rows["t07"][4] == "indeterminate"
+    assert rows["v08"][2] == "OOO" and rows["v07"][2] == "POO"
+    assert rows["v08"][1] == rows["v07"][1] == "validation"
+    # The screen is already in validation, at the start (v08) and at the end (v07) ...
+    assert any(row[2][0] == "O" for row in validation)
+    # ... but no validation sequence reveals a parcel after a hidden start.
+    assert not [row[0] for row in validation if row[2][0] == "O" and row[2][-1] != "O"]
+    assert [row[0] for row in test if row[2][0] == "O" and row[2][-1] != "O"] == ["t07"]
+
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    cell = next(c for c in notebook["cells"] if c.get("id") == "evaluation-md")
+    prose = " ".join("".join(cell["source"]).split())
+    assert "the screen hiding the first two views, then a visible parcel (t07)" in prose
+    assert "v08 hides the mat in all three views" in prose
+    assert "v07 shows the parcel and then hides it in the last two" in prose
+    assert "Only that reveal timing is held out" in prose
+    # The superseded claim that a screen at the start appears only in test must not return.
+    assert "screen hiding the mat at the start (t07)" not in prose
+
+
 def test_every_labelled_sequence_has_at_most_one_visible_transition():
     """docs/fixtures.md: one transition per example, so no arrive-and-leave rows carry gold."""
     for ident, _split, kinds, _nuisance, gold, *_ in _generator("parcel_one_transition").ROWS:
@@ -496,9 +585,10 @@ def test_a_screen_frame_shows_no_part_of_the_parcel():
     screen = module.draw_frame("O", "clear", 1, 3).convert("RGB")
     region = (125, 158, 350, 307)
     assert parcel.crop(region).tobytes() != screen.crop(region).tobytes()
+    crop = screen.crop(region)
     blue = [
         pixel
-        for pixel in screen.crop(region).getdata()
+        for pixel in (crop.getpixel((x, y)) for y in range(crop.height) for x in range(crop.width))
         if pixel[2] > 180 and pixel[0] < 90  # the parcel's blue tape stripe
     ]
     assert blue == []

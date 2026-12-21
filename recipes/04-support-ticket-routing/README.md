@@ -17,7 +17,10 @@ uncertain to an explicit [`review`](../../docs/glossary.md#review) outcome. The 
 that could be `billing` or `account_access`, a vague one-line ticket, and one this recipe's stored
 answer gets wrong), then the rule, then an evaluation that reports [accuracy](../../docs/glossary.md#accuracy), a confusion matrix,
 per-category [precision](../../docs/glossary.md#precision) and [recall](../../docs/glossary.md#recall), how the unclear tickets were handled, and the [coverage](../../docs/glossary.md#coverage), accuracy
-and [risk](../../docs/glossary.md#risk) the threshold chosen on `validation` and frozen before `test` produces.
+and [risk](../../docs/glossary.md#risk) at the threshold chosen on `validation` and frozen before `test`. Coverage is the share
+of all tickets whose predicted category meets the confidence threshold. Risk is the fraction of
+those predictions that are wrong. A confident `unclear_request` counts here even though it never
+enters a queue.
 
 ## Run it offline
 

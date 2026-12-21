@@ -19,8 +19,10 @@ here — it is the correct, scorable outcome whenever no candidate fits, and it 
 itself the wrong choice. The notebook shows three typed answers up close (a clear pick, a correct
 `keep_original`, and a wrong, confident pick), then the rule and the confidence sweep behind its
 threshold, then an evaluation that reports the share of selections inside each sentence's own
-acceptable set, how correctly the rule uses `keep_original`, and the [coverage](../../docs/glossary.md#coverage), [accuracy](../../docs/glossary.md#accuracy) and [risk](../../docs/glossary.md#risk)
-the frozen threshold buys on `test`.
+acceptable set and how often it correctly chooses `keep_original`.
+On `test`, [coverage](../../docs/glossary.md#coverage) is the share of all sentences for which the rule accepts a
+supplied option, including `keep_original`. Among accepted choices, [accuracy](../../docs/glossary.md#accuracy) is
+the share inside each sentence's acceptable set and [risk](../../docs/glossary.md#risk) is the share outside it.
 
 ## Run it offline
 
