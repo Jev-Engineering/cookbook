@@ -245,11 +245,14 @@ came with them:
   table is not a `ConfusionMatrix`. Abbreviation is judged on each axis on its own. A
   table's own figure starts from its cell counts and grows when text runs past the figure
   edge; text that already fits keeps the figure's size. A rectangular figure grows for its
-  tick labels, axis labels and title. A square figure grows only for its whole row and
-  column labels (and axis labels); its title is not measured, so a title wider than a square
-  figure still runs past its edge. This is a documented limit: measuring it would resize
-  committed square figures (see the ruling on
-  [#495](https://github.com/Jev-Engineering/cookbook/issues/495#issuecomment-7088293175)). When an `ax` is supplied, its caller controls the figure size.
+  tick labels, axis labels and title. A square figure grows for its whole row and column
+  labels (and axis labels), and its matrix axes stay square. A square figure's title that
+  would run past the figure edge is wrapped at word boundaries above the matrix: the figure
+  grows taller by the extra lines, so the matrix is never shrunk and the title is never
+  truncated, and a single word too long for the figure widens it instead
+  ([#683](https://github.com/Jev-Engineering/cookbook/issues/683)). A title that already fits
+  stays on one line and the figure keeps its size. When an `ax` is supplied, its caller
+  controls the figure size.
 - Abbreviating a label past 14 characters stays the default presentation. Wrapping or
   rotating every long label would move each committed matrix that has one (recipe 47 among
   them); only an axis on which abbreviation would merge two different labels gives it up.
