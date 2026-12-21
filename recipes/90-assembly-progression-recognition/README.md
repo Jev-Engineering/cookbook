@@ -127,7 +127,7 @@ with `executed=False`.
 If no stage reading is eligible or no cutoff reaches the validation target, Python sends
 every sequence to review.
 The request count stays the same. With no accepted answers, coverage is zero and both
-accepted accuracy and risk are undefined. Demo records stay separate from the test log
+accepted [accuracy](../../docs/glossary.md#accuracy) and risk are undefined. Demo records stay separate from the test log
 and review queue.
 
 [Gold labels](../../docs/glossary.md#gold-label) use `{"transition": "bridge"}` objects. This
