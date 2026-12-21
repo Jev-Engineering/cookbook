@@ -15,16 +15,25 @@ from PIL import Image
 
 from jev_cookbook import (
     AuditedBackend,
+    DecisionResult,
     Provenance,
+    ReplayBackend,
     ScoreAnswer,
     get_backend,
     load_helpers,
     replay_key,
     synthetic_images,
 )
-from jev_cookbook.evaluation import select_confidence_threshold
+from jev_cookbook.evaluation import (
+    evaluate_outcomes,
+    exact_agreement,
+    mean_absolute_error,
+    score_level,
+    select_confidence_threshold,
+    transition_metrics,
+)
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
-from jev_cookbook.frames import TIME_EPSILON
+from jev_cookbook.frames import TIME_EPSILON, frame_intervals
 from jev_cookbook.simulation import ActionLog, ReviewQueue
 from jev_cookbook.vision import AssetPathError, resolve_asset_path
 
@@ -343,6 +352,82 @@ def test_stored_answers_are_not_all_right():
         if confident and routed.prediction != want:
             wrong_accepted.append((ident, window["position"]))
     assert wrong_accepted == [("t08", 0), ("t09", 1)]
+
+
+@pytest.mark.parametrize("feasible", [False, True])
+def test_no_accepted_windows_keep_the_demo_separate_and_finish_the_audit(
+    feasible, monkeypatch, capsys
+):
+    """Either no gate is feasible or a valid gate rejects every test and demo answer."""
+    monkeypatch.chdir(RECIPE)
+    items = examples()
+    validation = {key for e in items if e.split == "validation" for key in e.replay_keys}
+    replay = ReplayBackend.from_json(responses_path(RECIPE))
+    # With equal confidence, the quiet answer cannot exclude its mistakes by raising the gate.
+    reply = DecisionResult(result(0, 0, 0.5 if feasible else 1.0), "synthetic")
+
+    def decide(state, questions, *, assets):
+        if feasible and replay_key(state, questions, assets=assets) in validation:
+            return replay.decide(state, questions, assets=assets)
+        return reply
+
+    backend = AuditedBackend(SimpleNamespace(decide=decide, mode="synthetic"), label="main")
+    session = helpers.Session(backend, RECIPE)
+    demo = next(e for e in items if e.split == "demo")
+    scope = {
+        "examples": items,
+        "labels": load_labels(RECIPE),
+        "backend": backend,
+        "session": session,
+        "demo": demo,
+        "demo_results": session.decide_clip(demo),
+        "check": "",
+        "selection": "",
+        "policy": "",
+    }
+    cells = {
+        c["id"]: "".join(c["source"])
+        for c in json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))["cells"]
+    }
+    scope.update(
+        helpers=helpers,
+        select_confidence_threshold=select_confidence_threshold,
+        evaluate_outcomes=evaluate_outcomes,
+        exact_agreement=exact_agreement,
+        mean_absolute_error=mean_absolute_error,
+        score_level=score_level,
+        transition_metrics=transition_metrics,
+        frame_intervals=frame_intervals,
+        ActionLog=ActionLog,
+        ReviewQueue=ReviewQueue,
+    )
+    for name in (
+        "python-rule",
+        "python-routing",
+        "evaluation-windows",
+        "evaluation-clips",
+        "audit",
+    ):
+        exec(cells[name], scope)
+    output = capsys.readouterr().out
+    if feasible:
+        assert scope["threshold"] == pytest.approx(0.66)
+    else:
+        assert scope["val_metrics"].n_answered == 0
+        assert "frozen threshold=none" in output
+        assert "Validation accepted accuracy=1 is forced" not in output
+    assert scope["demo_spans"] == []
+    assert scope["clip_predictions"] == [helpers.UNCERTAIN] * 10
+    assert scope["actions"].to_dicts() == []
+    queued = scope["reviews"].to_dicts()
+    assert len(queued) == 20
+    assert {row["item"]["clip"] for row in queued} == {e.id for e in items if e.split == "test"}
+    reason = "confidence below the threshold" if feasible else "no validated threshold"
+    assert all(row["reason"] == reason and row["answer"] == reply.to_dict() for row in queued)
+    assert "accepted accuracy=undefined (denominator 0), risk=undefined (denominator 0)" in output
+    assert "label-only accuracy/answered=undefined (denominator 0)" in output
+    assert backend.audit_json() in output
+    assert session.requests == backend.audit()["distinct_requests"] == helpers.request_cap()
 
 
 def frozen_choices():

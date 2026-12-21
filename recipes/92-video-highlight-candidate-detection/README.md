@@ -127,7 +127,10 @@ is the fraction of all scored windows that Python accepts without review. Window
 indeterminate gold stay in that denominator, whether or not they are accepted.
 The [risk](../../docs/glossary.md#risk) is the fraction of accepted windows that are wrong. Both use
 actual Python outcomes: a window with a missing or invalid answer, or with its weaker confidence
-below the inclusive gate, goes to review.
+below the inclusive gate, goes to review. If no cutoff meets the validation target, the
+Score policy sends every window to review and proposes no spans. The request count stays
+the same. With no accepted windows, coverage is zero and accepted accuracy and risk are
+undefined. Demo records stay separate from the test log and review queue.
 Reviews keep the sampled frames, the typed answers and the actual reason. Proposed spans exist
 only in an in-memory `ActionLog`, with `executed=False`.
 

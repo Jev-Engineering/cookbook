@@ -45,6 +45,7 @@ MAX_GAP_SECONDS = 1.0
 # between level 1 (a change that is not the signal) and level 2 (the signal in one sampled
 # frame), so a candidate needs the answer to lean toward the signal being visible.
 CANDIDATE_SCORE = 1.5
+REVIEW_ALL = object()  # No validation cutoff reached the target. Never a numeric cutoff.
 CANDIDATE, NONE, REVIEW = "candidate", "none", "review"
 # Gold names. A window whose frames cannot show either signal (a panel covers the view) has the
 # resolved gold `indeterminate` for both signals; the right outcome for it is review.
@@ -234,14 +235,16 @@ def route(window, result, threshold):
 
     ``window`` comes from ``clip_windows``. A missing answer, a score outside the levels or a
     confidence outside [0, 1] goes to review; so does a window whose weaker confidence is below
-    the frozen ``threshold``. No answer can move the window's seconds: they come from the
-    sampled frames.
+    the frozen ``threshold``. With ``REVIEW_ALL``, no cutoff was feasible and every window
+    goes to review. The seconds always come from the sampled frames.
     """
-    if not _valid_unit(threshold):
+    if threshold is not REVIEW_ALL and not _valid_unit(threshold):
         raise ValueError("threshold must be between 0 and 1")
     start, end, position = window["start_seconds"], window["end_seconds"], window["position"]
     if result is None or not all(name in result and _valid_score(result[name]) for name in SIGNALS):
         return WindowOutcome(position, start, end, REVIEW, False, "missing or invalid score")
+    if threshold is REVIEW_ALL:
+        return WindowOutcome(position, start, end, REVIEW, False, "no validated threshold")
     if window_confidence(result) < threshold:
         return WindowOutcome(position, start, end, REVIEW, False, "confidence below the threshold")
     return WindowOutcome(position, start, end, raw_event(result), True, "accepted window")
@@ -253,6 +256,11 @@ def route_clip(fields, results, threshold):
         route(window, result, threshold)
         for window, result in zip(clip_windows(fields), results, strict=True)
     ]
+
+
+def rate_text(value, denominator):
+    """Display a conditional accuracy or risk only when its denominator is positive."""
+    return f"{value:.4f}" if denominator else "undefined (denominator 0)"
 
 
 def candidate_spans(outcomes):
