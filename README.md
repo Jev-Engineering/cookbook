@@ -342,7 +342,7 @@ The layout the recipes are being built into. `catalog/recipes.json` is the sourc
 
 ```text
 cookbook/
-├── catalog/recipes.json      the 100 planned recipes, machine readable
+├── catalog/recipes.json      the 100 published recipes, machine readable
 ├── recipes/NN-slug/          one folder per recipe: notebook.ipynb, README.md, fixtures/
 ├── src/jev_cookbook/         shared helpers: backends, fixtures, evaluation, plotting
 ├── tools/render_catalog.py   regenerates the tables in this README

@@ -43,7 +43,7 @@ live inference explicitly opt-in under the [contract](../CONTRIBUTING.md).
 | `assets-manifest.json` | Multimodal recipes only, beside `assets/`: one entry per image with its hash, size, generator and parameters, licence and the attestations that it is synthetic and holds no real photograph, brand, person or third-party content. Required exactly when `assets/` exists; `build_fixtures.py` should write it with the images. Format, worked example and rules: [fixtures.md](fixtures.md#image-provenance-manifest). `--mode replay-images` writes it through the scaffolded `build_fixtures.py`. |
 | `fixtures/` | `inputs.jsonl`, `labels.jsonl`, `responses.json`: 22 examples (10 `validation`, 10 `test`, 2 `demo`), synthetic and deliberately imperfect. |
 | `request_budget.json` | The recipe's declared live request count (#213, #368), the one place it is stated: one audited backend, `main`, declaring `requests: 22` and `fixtures: "fixtures/responses.json"`. The setup cell's one `get_backend(...)` is wrapped in `AuditedBackend(..., label="main")`, and a final standalone cell (nested under "What was and was not measured" as a `###` subsection, never a new `##` heading) prints `backend.audit_json()`. The README's `## Switch to live` paragraph is *rendered* from this file by `jev_cookbook.accounting.render_recipe_note`, never typed by hand, and the recipe guard's `readme_budget_note_matches_request_audit` check (#213) compares the declaration, the audited execution and the rendered paragraph against each other for every published recipe and for `recipes/_template` (#381), whose agreement `tests/test_template.py` also pins with the same audit. [backends.md](backends.md#the-declared-count-request_budgetjson) is the full contract; this is the one route a recipe's live request count is stated through. |
-| `tests/test_helpers.py` | Tests for the rule, a check that the stored keys match the current question, `test_stored_answers_are_not_all_right` (replay recipes only): re-derives the frozen threshold from `validation` (the `select_confidence_threshold` call written out, or `gate = helpers.<fn>(...)` through a function of the recipe's own `helpers.py` that calls it; the guard finds the test by its name, so keep `test_stored_answers_are_not_all_right` as the prefix) and requires a wrong `test` answer at or above it, so a fixture set that is merely "not all correct" (but has every mistake caught by the gate) still fails, and a test that pins the threshold-selection call's own **objective** keyword against the committed cell source (see "Pin the threshold's OBJECTIVE" above) — a value-only re-derivation does not pin which objective ran. `tools/new_recipe.py` scaffolds a working copy of the stored-answers test, so no recipe has to hand-write it from scratch; the objective pin is adapted per recipe from the template's own worked example. |
+| `tests/test_helpers.py` | Tests for the rule, a check that the stored keys match the current question, `test_stored_answers_are_not_all_right` (replay recipes only): re-derives the frozen threshold from `validation` (the `select_confidence_threshold` call written out, or `gate = helpers.<fn>(...)` through a function of the recipe's own `helpers.py` that calls it; the guard finds the test by its name, so keep `test_stored_answers_are_not_all_right` as the prefix) and requires a wrong `test` answer at or above it, so a fixture set that is merely "not all correct" (but has every mistake caught by the gate) still fails, and a test that pins the threshold-selection call's own **objective** keyword against the committed cell source (see "Pin the threshold's OBJECTIVE" below) — a value-only re-derivation does not pin which objective ran. `tools/new_recipe.py` scaffolds a working copy of the stored-answers test, so no recipe has to hand-write it from scratch; the objective pin is adapted per recipe from the template's own worked example. |
 | `side_effects.json` | The recipe's statement of its simulated side effects (a `ReviewQueue`, `ActionLog`, `Store`, `Transactor` or `Simulator` write): `{"schema": 1, "sites": {"helpers.submit_reviews": 2}}`, the exact number of places the notebook calls each side-effect function or method, or `{"schema": 1, "none": "why"}`. `tools/new_recipe.py` scaffolds it as a `none` declaration whose reason is a `TODO` placeholder (the template recipe has no simulated side effect, so `none` is what it would declare): rewrite the reason, or replace the file with `sites`, before the recipe is done. The recipe guard rejects a reason that still carries the `TODO`, rejects `none` for a recipe that has a side effect or needs a simulator, and fails a notebook that calls fewer, more or none of what it declares. Schema, keys, `not_side_effects` (bookkeeping only, with a reason per entry), factory-built simulators, the guard's known limits and the two function shapes (a batch fill, a decide-and-apply function) with their test rules: [simulation.md](simulation.md). |
 | `tests/test_build_fixtures.py` | Guards `build_fixtures.py` (replay recipes only): refusal without `--force`, `inputs.jsonl`/`labels.jsonl` regenerated from `ROWS` even on a refused run, and the committed `responses.json` byte-identical to what `jev_cookbook.dump_responses` returns (the public form of the serialization the recorder writes with; `jev_cookbook.live._dump` is kept only as a transitional alias, and recipes do not import it). A scripted recipe has no `responses.json` and nothing for these tests to guard, so the scaffolder does not emit this file for `--mode scripted`. `--mode replay-images` emits a variant of it that also copies `assets/` into the temporary folder it rebuilds in ([Image recipes](#image-recipes)). |
 
@@ -126,22 +126,21 @@ it means the metric.
   budget, a top-k cut; validating that an argument lies between 0 and 1 is not a gate) does not add
   one to satisfy the guard; the guard's `GATE_FREE_DESIGNS` list names the recipes that have none, a
   new entry is a foundation decision, and both checks are not applicable to a recipe on it.
-- **Pin the threshold's OBJECTIVE, not only the value it lands on.** `select_confidence_threshold`
-  takes exactly one of `target_accuracy` or `min_coverage`; `select_threshold` takes an `objective`
-  of `"f1"`, `"recall_at_precision"`, or `"precision_at_recall"`. Neither a printed f-string beside
-  the call (`print(f"objective: select_confidence_threshold(..., min_coverage=0.75)")`) nor a test
-  that only re-derives the resulting *value* pins which objective the notebook actually used: the
-  printed literal is hand-written and nothing compares it to the call, and a value-only test pins
-  the objective only if no other objective can reach that same value on this recipe's own pool —
-  which is not something a value-only test checks, and two objectives have been found to coincide
-  on a real recipe's data. Parse the committed cell source instead — the template's own
-  `tests/test_helpers.py` has a worked example (its last test function, named for exactly this)
-  — and tie an assertion to the keyword or objective string the call actually uses: a keyword
-  swap then changes the cell's committed source, so the assertion notices regardless of what
-  value the swapped-in objective happens to select on this pool. If the selection lives behind
-  a `helpers.py` wrapper rather than inline in the notebook cell, pin the wrapper function's own
-  source instead (`inspect.getsource(helpers.<wrapper>)`), for the same reason. The guard check
-  `threshold_objective_pin` enforces this, fail closed, over every recipe with a threshold
+- **Pin the threshold's OBJECTIVE and check the selected threshold.** `select_confidence_threshold`
+  takes exactly one of `target_accuracy` or `min_coverage`. For `select_threshold`,
+  the `objective` is `"f1"`, `"recall_at_precision"` or `"precision_at_recall"`.
+  Different objectives can select the same cutoff on a validation set. A printed
+  description of an objective can also drift from the call that selected it.
+
+  Read the committed notebook and parse the code cell with `ast.parse`. The last
+  test in the template's `tests/test_helpers.py` uses `ast.unparse` to check the
+  actual keyword and its value. This excludes comments and printed strings from
+  the search. Check every selection, including examples and sweeps. The image
+  scaffold shows how to check two calls in one cell. If a helper selects the
+  threshold, inspect its source with `inspect.getsource(helpers.<wrapper>)`.
+  Keep a separate assertion on the result of applying the chosen policy.
+
+  The `threshold_objective_pin` guard checks every recipe that makes a threshold
   selection. What the check credits is what an unconditional `assert` *claims*, derived rather
   than enumerated. Three routes are credited, and only these:
 
@@ -554,6 +553,12 @@ catalog is insufficient; the scope guard reads assignments from the base.
    notebook constraints (Python 3.10 cannot install them), so a test asserts properties of the
    trained model, never numbers that depend on the scikit-learn version
    ([development.md](development.md#continuous-integration)).
+   When a recipe brief first calls for fitting a scikit-learn baseline, reopen
+   [the model assertion review](https://github.com/Jev-Engineering/cookbook/issues/465).
+   Use that recipe to test a guard against version-dependent results. Check that the
+   guard accepts a property such as output shape and rejects a hard-coded fitted
+   value. If the two cases cannot be distinguished reliably, document the example
+   in the review.
 4. Fill `ROWS` and `answers_for` in `build_fixtures.py`, run
    `python recipes/NN-slug/build_fixtures.py`, then
    `python -m jev_cookbook.fixtures validate recipes/NN-slug`. Generating `inputs.jsonl` and

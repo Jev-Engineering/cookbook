@@ -370,10 +370,13 @@ A validation error or `RegenerationMismatch` leaves every destination unchanged.
 file is then installed by an atomic replacement, but the batch is **not a filesystem
 transaction**: an I/O failure, interruption or concurrent filesystem change during installation
 can leave an installed prefix. The batch's list of prepared writes belongs to this call.
-Separately, the encoder can keep up to 64 validated generated PNGs per process. Each is at most
-1 MiB, excluding cache overhead. At capacity, adding a new entry evicts the oldest. The bytes can
-stay until eviction or process exit. `encode_png` validates the bytes it returns, a cache hit
-included. The image scaffold's generated `write_images` uses this helper (#506).
+The image scaffold's generated `write_images` uses this helper (#506).
+
+Separately, the encoder can retain up to 128 validated PNGs per process, at most 1 MiB each
+and 64 MiB of PNG bytes in total. The dictionary, keys and Python object overhead use additional
+memory. A new entry evicts the oldest entries until both limits are met. A hit keeps its place
+in line. The bytes can stay until eviction or process exit. `encode_png` validates the bytes it
+returns even on a hit.
 
 Where Python provides `os.register_at_fork`, a child created by `os.fork()` gets a fresh cache
 lock even if a parent thread held the original. The parent's lock stays unchanged. This addresses

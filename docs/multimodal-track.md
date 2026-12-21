@@ -1,12 +1,11 @@
 # Multimodal track: recipes 61–100
 
-The multimodal track adds forty planned recipes to the original 01–60 curriculum. It preserves
+The multimodal track adds forty recipes to the original 01–60 curriculum. It preserves
 the original recipes, slugs, issue assignments and contribution rules. The full forty use cases,
 their ranks, slugs, decision types, difficulty and references live in
 [`catalog/recipes.json`](../catalog/recipes.json). The generated [recipe catalog](../README.md)
-shows which notebooks are available: a planned entry becomes published there only when its
-`notebook.ipynb` exists. Catalog inclusion alone does not provide a working example or establish
-that the shared package implements the required API support.
+links to all forty notebooks. They use generated images and synthetic answers. Their scores
+describe the offline examples. They do not measure live model performance.
 
 This plan preserves the user-provided proposal **“New Jev Cookbook Use Cases — Vision &
 Multimodal Expansion”**, including its October 14, 2026 release context and eight suggested first
@@ -14,7 +13,7 @@ additions. The proposal motivates the curriculum; the official references S09–
 the API capabilities to verify during implementation. The contribution contract remains the
 authority for fixtures, evaluation, review and publication.
 
-## The forty planned recipes
+## The forty recipes
 
 | Ranks | Group | What the recipes teach |
 | --- | --- | --- |
