@@ -18,7 +18,12 @@ stream output: a figure's title and a rich display are not read.
   proves it does);
 * no notebook's markdown, carrying or not, contains one of the ``FORBIDDEN_WORDINGS``: the sentence
   #233 was filed for, in the variants found so far. They are literal strings, so the same claim in
-  other words passes (recipe 50's ``calibrate-md`` still makes one).
+  other words passes.
+
+Recipe 50 is the one notebook whose recorded or live run would still print the pipeline-check
+label, on its two replay-only backends, its harness-wide lines and its leak check (its own
+``setup-md`` says so). The committed run is synthetic, so the checks above hold; committing a
+recorded run of it would turn them red and needs a narrow exception here first.
 
 The selection label's sentence names no split (read, not checked): it is true of every line that
 carries the label, including the queue counts and previews in recipes 02, 10, 15, 25, 26 and 31 that
@@ -33,14 +38,18 @@ Labelling (#326), checked in a synthetic or scripted run of every carrying noteb
    ``precision``, ``recall``, ``f1``, ``coverage`` or ``risk`` in any case (recipe 35's ``P=``,
    ``R=``, ``F1=`` rows), ``beats``, ``agreement``, ``attack success`` or ``false positives`` with a
    decimal after it; ``baseline`` with a decimal or an ``N/M`` straight after the next colon
-   (recipe 22's baseline accuracies, 49's baseline scores); ``N/M correct``; and ``validation`` or
-   ``test`` followed by ``examples``, ``documents``, ``fields`` or ``pairs`` and later ``: N``.
+   (recipe 22's baseline accuracies, 49's baseline scores); ``N/M correct``; ``validation`` or
+   ``test`` followed by ``examples``, ``documents``, ``fields`` or ``pairs`` and later ``: N``;
+   and ``simulated actions recorded: N; sent to review: M`` (recipe 43's test line, whose counts
+   come from the test decisions and queue).
    Every other line that rules 1, 4 and 5 do not reach can lose its pipeline-check label unseen.
    Known misses: a value whose line has no such word, or has it only after the number (recipe 22's
    error counts and 49's leak-sweep rows, which only rules 1 and 5 reach, on ``validation``), a
-   count such as ``15 of 19``, and other metric names.
+   count such as ``15 of 19`` other than the ``validation: N of M`` line of rule 3, and other
+   metric names.
 3. A line ``VALIDATION_LINE`` matches has the selection label. It matches a line that starts (after
-   spaces) with ``validation, N``, ``validation (N``, ``validation: N/``, or ``validation score``,
+   spaces) with ``validation, N``, ``validation (N``, ``validation: N/``, ``validation: N of M``
+   (recipes 41's and 44's hard-case counts), or ``validation score``,
    ``validation action log``, ``validation review queue`` or ``validation headline`` and a digit
    later, each optionally after ``best``; a line that starts with ``validation`` (optionally after
    ``best``) and has a decimal before any parenthesis (``validation threshold 0.50 ...``,
@@ -52,8 +61,8 @@ Labelling (#326), checked in a synthetic or scripted run of every carrying noteb
 4. A matrix ``MATRIX_START`` matches, one printed as a nested list or a numpy array whose first row
    starts ``[[`` and a digit, has the pipeline-check label on that row, on a heading directly above
    it, or on its line of class names or a heading above that. A heading is a line that ends in a
-   colon; a line of class names starts with ``[`` and a quote. Today that is recipes 14, 18 and 47
-   only. Known misses: every other printed matrix, an aligned table or ``name  [1, 0]`` rows, which
+   colon; a line of class names starts with ``[`` and a quote. Today that is recipes 14, 18, 43,
+   45, 47 and 48 only. Known misses: every other printed matrix, an aligned table or ``name  [1, 0]`` rows, which
    is what the other carrying notebooks that print one use (nothing here checks the headings,
    column lines or rows of those), and a labelled line that ends in a colon but is not the matrix's
    heading.
@@ -101,14 +110,9 @@ SELECTION = "a selection step, not a reported result"
 # must carry the paragraph, which `tools/new_recipe.py` now scaffolds. Remove a name here when
 # that notebook gains the paragraph (the stale-exemption test fails otherwise). 36 was on this
 # list until review 1 of PR #317 (M2): its setup text made exactly the claim #233 removed.
-LEGACY_WITHOUT_THE_PARAGRAPH = {
-    "41-approval-scope-review",
-    "43-failure-recovery-selection",
-    "44-plan-constraint-assessment",
-    "45-memory-reconciliation",
-    "48-document-revision-consistency",
-    "50-model-comparison-and-calibration",
-}
+# #326 gave the last six (41, 43, 44, 45, 48 and 50) the paragraph and their labels, so the list
+# is empty; it stays so a future exemption has to be argued for here.
+LEGACY_WITHOUT_THE_PARAGRAPH: set[str] = set()
 LABEL = re.compile(r"\((a [^()]*, not a [^()]*)\)")
 PROVENANCE = re.compile(r"Mode: offline(?: replay of (\w+) fixtures|, (scripted) backend)")
 
@@ -279,6 +283,7 @@ METRIC_LINE = re.compile(
     r"|\bbaseline\b[^:\[]*:\s*\d+(?:\.\d|/\d)"
     r"|\b\d+/\d+ correct\b"
     r"|\b(validation|test) (examples|documents|fields|pairs)\b.*: \d+"
+    r"|\bsimulated actions recorded: \d+; sent to review: \d+"
 )
 
 
@@ -294,6 +299,7 @@ VALIDATION_LINE = re.compile(
     r"^\s*(?:best )?validation(?:(?: score| action log| review queue| headline).*|: \d+/| \(|, )\d"
     r"|^\s*(?:best )?validation\b[^()]*\d\.\d"
     r"|\b(?:on|from) validation\b.*(?<![\w-])\d"
+    r"|^\s*validation: \d+ of \d+\b"
 )
 # The first row of a matrix printed as a nested list or an array, and the start of the line of class
 # names that may precede it. No other printed matrix (an aligned table, `name  [1, 0]` rows) is
@@ -449,10 +455,13 @@ TIGHTENED_CASES = (
     ("56-adversarial-harness-evaluation", "combined", "attack success 0.0833", CHECK),
     ("35-semantic-feature-extraction", "expresses_frustration", "P=0.8000", CHECK),
     ("03-response-clarity-scoring", "exact-level agreement", "", CHECK),
+    ("43-failure-recovery-selection", "simulated actions recorded", "sent to review", CHECK),
     # Rule 3: a `validation` line without the selection label.
     ("10-answer-relevance-check", "validation threshold 0.03", "", SELECTION),
     ("21-quiz-answer-adjudication", "validation agreement", "", SELECTION),
     ("20-claim-support-classification", "baseline accuracy on validation", "", SELECTION),
+    ("41-approval-scope-review", "validation:", "denied actions", SELECTION),
+    ("44-plan-constraint-assessment", "validation:", "plans satisfy", SELECTION),
     # Rule 5: a figure under a selection-labelled `validation` heading that dropped the label.
     ("22-cmdb-asset-matching", "baseline (always link", "0.7000", SELECTION),
     ("49-multi-agent-task-assignment", "level 4", "overlap", SELECTION),
