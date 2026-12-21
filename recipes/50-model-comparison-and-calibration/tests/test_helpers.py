@@ -9,6 +9,7 @@ from pathlib import Path
 
 from jev_cookbook import (
     ChoiceAnswer,
+    DecisionResult,
     NoulAnswer,
     Provenance,
     ScoreAnswer,
@@ -50,9 +51,14 @@ def score_answer(level, top_p=0.8):
 # --------------------------------------------------------------------------------------------
 
 
-def test_questions_a_are_built_by_python():
-    questions = helpers.build_questions_a()
-    assert set(questions) == {"category", "verifiable", "names_control"}
+def test_questions_are_built_together_by_python():
+    questions = helpers.build_questions()
+    assert {name: q.type for name, q in questions.items()} == {
+        "category": "choice",
+        "verifiable": "noul",
+        "names_control": "noul",
+        "specificity": "score",
+    }
     assert list(questions["category"].criteria) == [
         "data_handling",
         "security_controls",
@@ -61,11 +67,6 @@ def test_questions_a_are_built_by_python():
     ]
     assert questions["verifiable"].criteria is None
     assert questions["names_control"].criteria is None
-
-
-def test_questions_b_are_built_by_python():
-    questions = helpers.build_questions_b()
-    assert set(questions) == {"specificity"}
     assert len(questions["specificity"].criteria) == 4
     assert list(questions["specificity"].criteria) == list(helpers.SPECIFICITY_LEVELS)
 
@@ -76,33 +77,20 @@ def test_the_state_hides_nothing_but_the_bookkeeping_fields():
 
 
 # --------------------------------------------------------------------------------------------
-# Every replay key in the fixtures matches what the current questions would ask. A row with
-# one key asks only request A; a row with two asks A then B, in that order.
+# Every lane has the same single key per statement, regardless of the category.
 # --------------------------------------------------------------------------------------------
 
 
 def test_every_replay_key_in_the_fixtures_matches_the_current_questions():
-    questions_a = helpers.build_questions_a()
-    questions_b = helpers.build_questions_b()
+    questions = helpers.build_questions()
     for example in load_inputs(RECIPE):
-        state = helpers.build_state(example.fields)
-        key_a = replay_key(state, questions_a)
-        if len(example.replay_keys) == 1:
-            assert example.replay_keys == (key_a,)
-        else:
-            assert len(example.replay_keys) == 2
-            assert example.replay_keys == (key_a, replay_key(state, questions_b))
-
-
-# --------------------------------------------------------------------------------------------
-# needs_followup depends only on the earlier answer.
-# --------------------------------------------------------------------------------------------
-
-
-def test_needs_followup_is_false_only_for_other():
-    assert helpers.needs_followup(choice_answer(helpers.OTHER, 0.7)) is False
-    for category in (helpers.DATA_HANDLING, helpers.SECURITY_CONTROLS, helpers.BUSINESS_CONTINUITY):
-        assert helpers.needs_followup(choice_answer(category, 0.7)) is True
+        key = replay_key(helpers.build_state(example.fields), questions)
+        assert example.replay_keys == (key,)
+        assert dict(example.replay_lanes) == {
+            "responses.json": (key,),
+            "responses-atlas.json": (key,),
+            "responses-north.json": (key,),
+        }
 
 
 # --------------------------------------------------------------------------------------------
@@ -175,24 +163,29 @@ def test_triage_reviews_a_low_confidence_category():
         choice_answer(helpers.SECURITY_CONTROLS, 0.3),
         noul_answer(0.9),
         noul_answer(0.9),
-        None,
+        score_answer(3),
         **_DEFAULTS,
     )
     assert result.outcome == helpers.REVIEW
     assert result.reason == helpers.CONFIDENCE_REASON
 
 
-def test_triage_clears_other():
-    result = helpers.triage(
-        "x",
-        choice_answer(helpers.OTHER, 0.9),
-        noul_answer(0.5),
-        noul_answer(0.5),
-        None,
-        **_DEFAULTS,
-    )
-    assert result.outcome == helpers.CLEARED
-    assert result.reason == "no compliance category applies"
+def test_triage_clears_other_regardless_of_specificity_or_its_confidence():
+    # With two confidently true propositions, the score would matter in any other category.
+    low, high = score_answer(0, 0.4), score_answer(3, 0.95)
+    assert low.score != high.score and low.confidence != high.confidence
+    for rating in (low, high):
+        result = helpers.triage(
+            "x",
+            choice_answer(helpers.OTHER),
+            noul_answer(0.9),
+            noul_answer(0.9),
+            rating,
+            **_DEFAULTS,
+        )
+        assert result == helpers.TriageResult(
+            "x", helpers.CLEARED, "no compliance category applies"
+        )
 
 
 def test_triage_reviews_when_a_noul_proposition_is_in_the_band():
@@ -201,7 +194,7 @@ def test_triage_reviews_when_a_noul_proposition_is_in_the_band():
         choice_answer(helpers.SECURITY_CONTROLS, 0.9),
         noul_answer(0.55),  # inside the review band for gate_width=0.3 ((1+0.3)/2 = 0.65)
         noul_answer(0.9),
-        None,
+        score_answer(3),
         **_DEFAULTS,
     )
     assert result.outcome == helpers.REVIEW
@@ -214,7 +207,7 @@ def test_triage_clears_a_confident_but_not_both_true_pair():
         choice_answer(helpers.SECURITY_CONTROLS, 0.9),
         noul_answer(0.05),  # confidently false
         noul_answer(0.9),  # confidently true
-        None,
+        score_answer(3),
         **_DEFAULTS,
     )
     assert result.outcome == helpers.CLEARED
@@ -235,8 +228,6 @@ def test_triage_flags_specific_enough_and_needs_detail_otherwise():
         specificity_answer=score_answer(helpers.SPECIFICITY_CUTOFF - 1), **base
     )
     assert needs_detail.outcome == helpers.NEEDS_DETAIL
-    no_followup = helpers.triage(specificity_answer=None, **base)
-    assert no_followup.outcome == helpers.NEEDS_DETAIL
 
 
 def test_triage_escalates_a_resubmission_still_under_review():
@@ -247,7 +238,7 @@ def test_triage_escalates_a_resubmission_still_under_review():
         choice_answer(helpers.SECURITY_CONTROLS, 0.3),
         noul_answer(0.9),
         noul_answer(0.9),
-        None,
+        score_answer(3),
         **kwargs,
     )
     assert result.outcome == helpers.ESCALATE_REVIEW
@@ -262,7 +253,7 @@ def test_triage_does_not_escalate_a_resubmission_that_is_not_reviewed():
         choice_answer(helpers.OTHER, 0.9),
         noul_answer(0.5),
         noul_answer(0.5),
-        None,
+        score_answer(3),
         **kwargs,
     )
     assert result.outcome == helpers.CLEARED
@@ -277,7 +268,7 @@ def test_triage_rejects_a_threshold_outside_zero_to_one():
             choice_answer(helpers.OTHER, 0.9),
             noul_answer(0.5),
             noul_answer(0.5),
-            None,
+            score_answer(3),
             choice_threshold=1.5,
             gate_width=0.3,
             resubmission=False,
@@ -290,98 +281,41 @@ def test_triage_rejects_a_threshold_outside_zero_to_one():
 # --------------------------------------------------------------------------------------------
 
 
-def _decide_row(backend, example_id, questions_a, questions_b):
-    examples = {e.id: e for e in load_inputs(RECIPE)}
-    example = examples[example_id]
-    state = helpers.build_state(example.fields)
-    answers_a = backend.decide(state, questions_a)
-    answer_b = None
-    if helpers.needs_followup(answers_a["category"]):
-        answer_b = backend.decide(state, questions_b)["specificity"]
-    return answers_a, answer_b
+def _t07_answers():
+    backend = get_backend(fixtures=responses_path(RECIPE))
+    example = next(e for e in load_inputs(RECIPE) if e.id == "t07")
+    return backend.decide(helpers.build_state(example.fields), helpers.build_questions())
+
+
+def _route_t07(result, **overrides):
+    answers = {**result.answers, **overrides}
+    return helpers.triage(
+        "t07",
+        answers["category"],
+        answers["verifiable"],
+        answers["names_control"],
+        answers["specificity"],
+        **_DEFAULTS,
+    ).outcome
 
 
 def test_flipping_the_category_answer_changes_the_composed_outcome():
-    backend = get_backend(fixtures=responses_path(RECIPE))
-    questions_a, questions_b = helpers.build_questions_a(), helpers.build_questions_b()
-    answers_a, answer_b = _decide_row(backend, "t07", questions_a, questions_b)
-    kwargs = dict(choice_threshold=0.5, gate_width=0.3, resubmission=False)
-    original = helpers.triage(
-        "t07",
-        answers_a["category"],
-        answers_a["verifiable"],
-        answers_a["names_control"],
-        answer_b,
-        **kwargs,
-    )
-    flipped_category = choice_answer(helpers.OTHER, 0.9)
-    mutated = helpers.triage(
-        "t07",
-        flipped_category,
-        answers_a["verifiable"],
-        answers_a["names_control"],
-        answer_b,
-        **kwargs,
-    )
-    assert mutated.outcome != original.outcome
+    result = _t07_answers()
+    assert _route_t07(result) == helpers.FLAGGED
+    assert _route_t07(result, category=choice_answer(helpers.OTHER)) == helpers.CLEARED
 
 
 def test_flipping_verifiable_or_names_control_changes_the_composed_outcome():
-    backend = get_backend(fixtures=responses_path(RECIPE))
-    questions_a, questions_b = helpers.build_questions_a(), helpers.build_questions_b()
-    answers_a, answer_b = _decide_row(backend, "t07", questions_a, questions_b)
-    kwargs = dict(choice_threshold=0.5, gate_width=0.3, resubmission=False)
-    original = helpers.triage(
-        "t07",
-        answers_a["category"],
-        answers_a["verifiable"],
-        answers_a["names_control"],
-        answer_b,
-        **kwargs,
-    )
-    flipped_verifiable = helpers.triage(
-        "t07",
-        answers_a["category"],
-        noul_answer(0.05),
-        answers_a["names_control"],
-        answer_b,
-        **kwargs,
-    )
-    flipped_names = helpers.triage(
-        "t07",
-        answers_a["category"],
-        answers_a["verifiable"],
-        noul_answer(0.05),
-        answer_b,
-        **kwargs,
-    )
-    assert flipped_verifiable.outcome != original.outcome
-    assert flipped_names.outcome != original.outcome
+    result = _t07_answers()
+    assert _route_t07(result) == helpers.FLAGGED
+    assert _route_t07(result, verifiable=noul_answer(0.05)) == helpers.CLEARED
+    assert _route_t07(result, names_control=noul_answer(0.05)) == helpers.CLEARED
 
 
 def test_flipping_the_specificity_answer_changes_the_composed_outcome():
-    backend = get_backend(fixtures=responses_path(RECIPE))
-    questions_a, questions_b = helpers.build_questions_a(), helpers.build_questions_b()
-    answers_a, answer_b = _decide_row(backend, "t07", questions_a, questions_b)
-    assert answer_b is not None
-    kwargs = dict(choice_threshold=0.5, gate_width=0.3, resubmission=False)
-    flagged = helpers.triage(
-        "t07",
-        answers_a["category"],
-        answers_a["verifiable"],
-        answers_a["names_control"],
-        score_answer(helpers.SPECIFICITY_CUTOFF),
-        **kwargs,
-    )
-    needs_detail = helpers.triage(
-        "t07",
-        answers_a["category"],
-        answers_a["verifiable"],
-        answers_a["names_control"],
-        score_answer(0),
-        **kwargs,
-    )
-    assert flagged.outcome != needs_detail.outcome
+    result = _t07_answers()
+    assert _route_t07(result) == helpers.FLAGGED
+    assert _route_t07(result, specificity=score_answer(0)) == helpers.NEEDS_DETAIL
 
 
 # --------------------------------------------------------------------------------------------
@@ -407,12 +341,12 @@ def test_confidence_reason_is_exact():
 
 def test_stored_answers_are_not_all_right():
     backend = get_backend(fixtures=responses_path(RECIPE))
-    questions_a = helpers.build_questions_a()
+    questions = helpers.build_questions()
     labels = load_labels(RECIPE)
     examples = load_inputs(RECIPE)
 
     def category_answer(example):
-        return backend.decide(helpers.build_state(example.fields), questions_a)["category"]
+        return backend.decide(helpers.build_state(example.fields), questions)["category"]
 
     validation = [e for e in examples if e.split == "validation" and e.id in labels]
     val_answers = {e.id: category_answer(e) for e in validation}
@@ -438,7 +372,7 @@ def test_the_notebook_calibration_cells_pin_min_coverage_not_target_accuracy():
     gate-width loop -- are checked against the real, committed cell text.
 
     On the committed synthetic fixtures this pin does not change any printed number: every
-    stored validation answer is correct, so min_coverage and target_accuracy=1.0 select the
+    validation answer used for calibration is correct, so min_coverage and target_accuracy=1.0 select the
     same values (the notebook says so beside the calibration). The guard matters for the
     recipe's real use, answers recorded with validation errors, where the objective can
     decide the threshold."""
@@ -526,20 +460,20 @@ def test_the_memoising_backend_forwards_each_distinct_request_exactly_once():
 
         def decide(self, state, questions):
             self.seen.append(replay_key(state, questions))
-            return {"category": choice_answer(helpers.DATA_HANDLING)}
+            return DecisionResult({"category": choice_answer(helpers.DATA_HANDLING)}, "synthetic")
 
     inner = Recording()
     backend = helpers.MemoisingBackend(inner)
-    questions_a = helpers.build_questions_a()
-    questions_b = helpers.build_questions_b()
+    questions = helpers.build_questions()
+    subset = {"category": questions["category"]}
     state = helpers.build_state({"statement": "A statement.", "resubmission": False})
     other = helpers.build_state({"statement": "Another statement.", "resubmission": False})
 
-    first = backend.decide(state, questions_a)
-    assert backend.decide(state, questions_a) is first  # the same answer, not a second request
-    backend.decide(state, questions_b)  # same state, other questions: a different request
-    backend.decide(other, questions_a)
-    backend.decide(other, questions_a)
+    first = backend.decide(state, questions)
+    assert backend.decide(state, questions) is first  # the same answer, not a second request
+    backend.decide(state, subset)  # same state, other questions: a different request
+    backend.decide(other, questions)
+    backend.decide(other, questions)
 
     assert len(inner.seen) == 3, inner.seen  # three distinct requests reached the backend
     assert len(set(inner.seen)) == 3
@@ -551,12 +485,7 @@ def test_the_memoising_backend_forwards_each_distinct_request_exactly_once():
 
 
 def test_the_notebook_pins_its_own_request_count():
-    """The request count is computed, printed and asserted by the notebook itself (the pattern
-    recipes 39 and 44 use), so it cannot drift away from a sentence in a README. This pins that
-    the pin exists: the memo every backend is dispatched through, and the assertions the
-    request-count cell makes about what a live run would bill -- of which
-    ``jev.calls == stored["jev"]`` is the one that can actually go false, when a cell asks for a
-    request the committed fixtures do not hold.
+    """The notebook checks both the number of calls and the exact inventory for every lane.
 
     The memo is found by walking the setup cell's own AST for a real
     ``helpers.MemoisingBackend(...)`` call, not by searching its text: a cell that names the
@@ -575,6 +504,7 @@ def test_the_notebook_pins_its_own_request_count():
     ]
     assert memo_calls, "the setup cell makes no helpers.MemoisingBackend(...) call"
     request_count = cells["request-count"]
-    assert "assert jev.calls == jev.requests" in request_count
-    assert "assert len(examples) <= jev.calls <= 2 * len(examples)" in request_count
-    assert 'assert jev.calls == stored["jev"]' in request_count
+    assert "assert backend.calls == backend.requests == len(examples)" in request_count
+    assert "assert backend.components == len(examples) * len(questions)" in request_count
+    assert "assert asked == declared" in request_count
+    assert "assert asked == set(stored)" in request_count

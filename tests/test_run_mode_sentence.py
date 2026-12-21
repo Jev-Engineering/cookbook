@@ -25,6 +25,12 @@ label, on its two replay-only backends, its harness-wide lines and its leak chec
 ``setup-md`` says so). The committed run is synthetic, so the checks above hold; committing a
 recorded run of it would turn them red and needs a narrow exception here first.
 
+Recipe 50 labels each row from the mode of the backend that produced it, and ``recorded`` means
+recorded only. A ``live`` backend's rows say they are unrecorded and withheld from reportable
+results (CONTRIBUTING section 2, docs/offline-and-live.md, docs/backends.md). The tests at the end
+of this module execute the notebook's own label block and its ``measured`` cell against offline
+doubles for every mode and every mixed harness, so no live path runs.
+
 The selection label's sentence names no split (read, not checked): it is true of every line that
 carries the label, including the queue counts and previews in recipes 02, 10, 15, 25, 26 and 31 that
 span ``demo`` and ``validation`` or both scored splits (review 2 of PR #317, M1).
@@ -83,6 +89,9 @@ spelling is added to a pattern with the notebook that needs it.
 
 from __future__ import annotations
 
+import contextlib
+import io
+import itertools
 import json
 import re
 from pathlib import Path
@@ -607,3 +616,230 @@ def test_the_scaffolded_evaluation_text_does_not_carry_a_retired_wording(mode):
     for wording in RETIRED_SCAFFOLD_WORDINGS + FORBIDDEN_WORDINGS:
         assert wording not in stub, wording
     assert "In a synthetic or scripted run print each metric" in stub
+
+
+# Recipe 50 labels every row from the mode of the backend that produced it. Its setup cell keeps
+# that logic in one block between two marker comments and its `measured` cell reads the same
+# names, so the tests below execute both against offline doubles that only carry a `mode`, a
+# `model` and `recorded_dates`. No backend is constructed, no environment variable is read and no
+# request is made, whatever mode a double names.
+RECIPE_50 = REPO / "recipes" / "50-model-comparison-and-calibration" / "notebook.ipynb"
+LABEL_BLOCK_START = "# --- run-mode labels"
+LABEL_BLOCK_END = "# --- end run-mode labels ---"
+ALL_MODES = ("synthetic", "scripted", "recorded", "live")
+LIVE_WORDS = ("live and unrecorded", "exploratory", "withheld from reportable results")
+
+
+class ModeDouble:
+    """An offline stand-in for a backend: it has the attributes the label code reads and does
+    nothing else."""
+
+    def __init__(self, mode: str, model: str = "synthetic", recorded_dates: tuple = ()):
+        self.mode = mode
+        self.model = model
+        self.recorded_dates = recorded_dates
+
+
+def cell_source(nb: dict, cell_id: str) -> str:
+    cell = next(c for c in nb["cells"] if c.get("id") == cell_id)
+    return "".join(cell["source"])
+
+
+def label_block(nb: dict) -> str:
+    source = cell_source(nb, "setup")
+    assert source.count(LABEL_BLOCK_START) == 1 and source.count(LABEL_BLOCK_END) == 1
+    start = source.index(LABEL_BLOCK_START)
+    return source[start : source.index(LABEL_BLOCK_END) + len(LABEL_BLOCK_END)]
+
+
+def run_label_block(modes: dict[str, str]) -> dict:
+    """Execute recipe 50's label block with one double per name and return its namespace."""
+    namespace = {"backends": {name: ModeDouble(mode) for name, mode in modes.items()}}
+    exec(compile(label_block(load(RECIPE_50)), "recipe 50 setup (labels)", "exec"), namespace)
+    return namespace
+
+
+def harness(jev: str, atlas: str = "synthetic", north: str = "synthetic") -> dict[str, str]:
+    return {"jev": jev, "atlas-compact": atlas, "northstar-7b": north}
+
+
+def test_the_label_constants_match_the_committed_labels():
+    ns = run_label_block(harness("synthetic"))
+    assert ns["PIPELINE_CHECK"] == f" ({CHECK})"
+    assert ns["RECORDED"] == " (recorded)"
+    assert ns["SYNTHETIC_MODES"] == ("synthetic", "scripted")
+    assert all(word in ns["LIVE_UNRECORDED"] for word in LIVE_WORDS)
+    assert "recorded)" not in ns["LIVE_UNRECORDED"].replace("unrecorded", "")
+    # The unrecorded label must not parse as either of the two standard labels.
+    assert not LABEL.findall(ns["LIVE_UNRECORDED"])
+
+
+@pytest.mark.parametrize("mode", ["synthetic", "scripted"])
+def test_a_synthetic_or_scripted_backend_prints_the_pipeline_check_label(mode):
+    ns = run_label_block(harness(mode))
+    assert ns["check_by_backend"]["jev"] == f" ({CHECK})"
+    assert ns["harness_check"] == f" ({CHECK})"
+
+
+def test_a_recorded_backend_alone_prints_recorded():
+    ns = run_label_block(harness("recorded", "recorded", "recorded"))
+    assert set(ns["check_by_backend"].values()) == {" (recorded)"}
+    assert ns["harness_check"] == " (recorded)"
+
+
+def test_a_live_backend_is_never_labelled_recorded():
+    """The defect: every non-synthetic mode used to be labelled recorded, which labelled the rows
+    of an unrecorded exploratory live run as recorded."""
+    ns = run_label_block(harness("live"))
+    assert ns["check_by_backend"]["jev"] == ns["LIVE_UNRECORDED"]
+    assert ns["check_by_backend"]["jev"] != ns["RECORDED"]
+    assert "(recorded)" not in ns["check_by_backend"]["jev"]
+    assert all(word in ns["check_by_backend"]["jev"] for word in LIVE_WORDS)
+    assert "(recorded)" not in ns["harness_check"]
+    assert ns["LIVE_UNRECORDED"] in ns["harness_check"]
+
+
+def test_the_two_replay_only_arms_keep_their_own_labels_beside_a_live_jev():
+    ns = run_label_block(harness("live"))
+    assert ns["check_by_backend"]["atlas-compact"] == ns["PIPELINE_CHECK"]
+    assert ns["check_by_backend"]["northstar-7b"] == ns["PIPELINE_CHECK"]
+    # A harness line covers a live backend and two synthetic ones, so it carries both labels.
+    assert ns["harness_check"] == ns["PIPELINE_CHECK"] + ns["LIVE_UNRECORDED"]
+
+
+def test_a_recorded_jev_beside_synthetic_arms_keeps_the_harness_description():
+    ns = run_label_block(harness("recorded"))
+    assert ns["check_by_backend"] == {
+        "jev": " (recorded)",
+        "atlas-compact": f" ({CHECK})",
+        "northstar-7b": f" ({CHECK})",
+    }
+    # A line that covers all three backends keeps the pipeline-check label, and never "recorded".
+    assert ns["harness_check"] == f" ({CHECK})"
+
+
+def test_a_saved_recorded_arm_is_labelled_from_its_own_mode_not_the_current_lane():
+    """docs/backends.md: print each lane's own mode and never relabel a saved lane from the
+    current lane's mode."""
+    ns = run_label_block(harness("live", atlas="recorded", north="synthetic"))
+    assert ns["check_by_backend"] == {
+        "jev": ns["LIVE_UNRECORDED"],
+        "atlas-compact": " (recorded)",
+        "northstar-7b": ns["PIPELINE_CHECK"],
+    }
+    assert ns["harness_check"] == ns["PIPELINE_CHECK"] + ns["LIVE_UNRECORDED"]
+
+
+def test_a_harness_of_recorded_and_live_backends_carries_both_labels():
+    ns = run_label_block(harness("live", "recorded", "recorded"))
+    assert ns["harness_check"] == " (recorded)" + ns["LIVE_UNRECORDED"]
+    ns = run_label_block(harness("live", "live", "live"))
+    assert ns["harness_check"] == ns["LIVE_UNRECORDED"]
+
+
+@pytest.mark.parametrize("modes", list(itertools.product(ALL_MODES, repeat=3)), ids="-".join)
+def test_every_mode_combination_is_labelled_from_its_own_backends(modes):
+    """All 64 harnesses of the four modes. Each row says what its own backend is, and a line
+    covering the harness says every kind of data it covers."""
+    ns = run_label_block(dict(zip(("jev", "atlas-compact", "northstar-7b"), modes, strict=True)))
+    pipeline, recorded, live = ns["PIPELINE_CHECK"], ns["RECORDED"], ns["LIVE_UNRECORDED"]
+    for name, mode in zip(ns["check_by_backend"], modes, strict=True):
+        label = ns["check_by_backend"][name]
+        assert (pipeline in label) == (mode in ("synthetic", "scripted")), (name, mode)
+        assert (recorded in label) == (mode == "recorded"), (name, mode)
+        assert (live in label) == (mode == "live"), (name, mode)
+        assert label.count("(") == 1, (name, mode)
+    covered = ns["harness_check"]
+    assert (live in covered) == ("live" in modes)
+    assert (pipeline in covered) == bool({"synthetic", "scripted"} & set(modes))
+    # "recorded" is printed only where a recorded backend is present and no synthetic line does
+    # the labelling, and never for a harness without one.
+    assert (recorded in covered) == ("recorded" in modes and pipeline not in covered)
+    assert covered, modes
+
+
+@pytest.mark.parametrize("mode", ["replay", "offline", "Recorded", "", None])
+def test_an_unknown_mode_raises_instead_of_being_labelled_recorded(mode):
+    with pytest.raises(ValueError, match="no run-mode label"):
+        run_label_block(harness(mode))
+    with pytest.raises(ValueError, match="no run-mode label"):
+        run_label_block(harness("synthetic", atlas=mode))
+
+
+def run_measured_cell(jev: ModeDouble, atlas: str = "synthetic", north: str = "synthetic") -> str:
+    """Execute recipe 50's `measured` cell over doubles and return what it prints."""
+    nb = load(RECIPE_50)
+    backends = {
+        "jev": jev,
+        "atlas-compact": ModeDouble(atlas),
+        "northstar-7b": ModeDouble(north),
+    }
+    namespace = {"backends": backends, "validation": list(range(8)), "test": list(range(6))}
+    exec(compile(label_block(nb), "recipe 50 setup (labels)", "exec"), namespace)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        exec(compile(cell_source(nb, "measured"), "recipe 50 measured", "exec"), namespace)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("mode", ["synthetic", "scripted"])
+def test_the_provenance_of_a_synthetic_or_scripted_run_is_a_pipeline_check(mode):
+    printed = run_measured_cell(ModeDouble(mode))
+    assert f"Provenance: {mode}. Not measured live: {CHECK}." in printed
+    assert f"N: 8 validation and 6 test examples ({CHECK})" in printed
+    assert "(recorded)" not in printed
+    assert "unrecorded" not in printed
+
+
+def test_the_provenance_of_a_recorded_run_names_its_model_and_dates_and_is_recorded_only():
+    dates = ("2026-01-02", "2026-01-03")
+    printed = run_measured_cell(
+        ModeDouble("recorded", model="jev-0.0.0-double", recorded_dates=dates)
+    )
+    assert "Provenance: recorded, model jev-0.0.0-double" in printed
+    assert "Captured: 2026-01-02, 2026-01-03" in printed
+    assert "N: 8 validation and 6 test examples" in printed
+    assert CHECK not in printed
+    assert "unrecorded" not in printed
+
+
+@pytest.mark.parametrize("others", [("synthetic", "synthetic"), ("recorded", "scripted")])
+def test_the_provenance_of_a_live_run_is_unrecorded_and_withheld(others):
+    printed = run_measured_cell(ModeDouble("live", model="jev-0.0.0-double"), *others)
+    assert "Provenance: live, model jev-0.0.0-double. Unrecorded and exploratory." in printed
+    assert "Every live row is withheld from reported results." in printed
+    assert "N: 8 validation and 6 test examples (live and unrecorded, exploratory, " in printed
+    # Nothing is called recorded or captured, and no pipeline-check claim stands in for it.
+    assert "(recorded)" not in printed
+    assert "Captured" not in printed
+    assert CHECK not in printed
+
+
+def test_a_live_provenance_cell_makes_no_performance_claim():
+    printed = run_measured_cell(ModeDouble("live", model="jev-0.0.0-double"))
+    lowered = printed.lower()
+    for word in ("accuracy", "latency", "cost", "faster", "better", "beats", "outperform"):
+        assert word not in lowered, word
+
+
+def test_recipe_50_prose_no_longer_calls_a_live_run_recorded():
+    """The old sentences said that a recorded or live `jev` run prints `(recorded)`, and that
+    recording a live run is what a run with `JEV_COOKBOOK_LIVE` set does."""
+    nb = load(RECIPE_50)
+    setup = squash(cell_source(nb, "setup-md"))
+    assert PARAGRAPH in setup
+    assert "In a recorded or live `jev` run" not in setup
+    assert "In a recorded `jev` run, `jev`'s own rows print `(recorded)`" in setup
+    assert "A live `jev` run is exploratory and unrecorded" in setup
+    assert "never `(recorded)`" in setup
+    assert "`atlas-compact` and `northstar-7b` replay synthetic fixtures in every mode" in setup
+    assert "leak check keep the pipeline-check label" in setup
+    calibrate = squash(cell_source(nb, "calibrate-md"))
+    assert "A live `jev` run is unrecorded and exploratory" in calibrate
+    assert "for `atlas-compact` and `northstar-7b` in every mode" in calibrate
+    following = squash(cell_source(nb, "next-md"))
+    assert "A live run that is not recorded prints `jev`'s rows as unrecorded" in following
+    assert "none of it is reportable" in following
+    measured = squash(cell_source(nb, "measured-md"))
+    assert "a live run is unrecorded" in measured
+    assert "withheld from reportable results" in measured

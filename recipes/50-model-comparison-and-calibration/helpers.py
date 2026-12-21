@@ -1,14 +1,11 @@
-"""Python's half of recipe 50: the state, the two requests, and the triage rule.
+"""Python's half of recipe 50: the state, the request, and the triage rule.
 
 The fixture generator, the notebook and the tests all load this file with
 ``jev_cookbook.load_helpers``, so the questions and the state cannot disagree.
 
-Two requests make up one task. Request A is always sent: three independent judgments about
-one vendor compliance statement, asked together (a ``Choice`` category, and two ``Noul``
-propositions). Request B is sent only when request A's own ``category`` answer says the
-statement is not ``OTHER`` -- a ``Score`` rubric rating how specific the statement is. Python,
-not Jev, decides whether request B is worth asking, and that decision depends only on the
-earlier answer: see ``needs_followup``.
+All four judgments use the same statement. The specificity rubric is known up front,
+so Python asks for it alongside the category and both propositions. Only the decision
+to use the rating depends on the other answers.
 """
 
 from dataclasses import dataclass
@@ -59,7 +56,7 @@ FLAGGED = "flagged"
 # docs/glossary.md#review: a confidence-gated review always carries this exact reason string.
 CONFIDENCE_REASON = "confidence below the threshold"
 
-# The specificity rubric (request B): every level described in words, in order, from least to
+# The specificity rubric: every level described in words, in order, from least to
 # most specific. Mapping, weighting and the business cutoff below are plain Python; Jev only
 # ever returns a distribution over these four described levels.
 SPECIFICITY_LEVELS = (
@@ -84,8 +81,8 @@ def build_state(fields: dict[str, Any]) -> dict[str, str]:
     return {"statement": fields["statement"]}
 
 
-def build_questions_a() -> dict[str, Any]:
-    """Request A: three independent judgments about one statement, asked together."""
+def build_questions() -> dict[str, Any]:
+    """All the independent judgments about one statement, in one request."""
     return {
         "category": Choice(
             instructions="Which compliance category does this statement belong to?",
@@ -97,35 +94,18 @@ def build_questions_a() -> dict[str, Any]:
         "names_control": Noul(
             instructions="This statement names a specific control, standard, or policy by name.",
         ),
-    }
-
-
-def build_questions_b() -> dict[str, Any]:
-    """Request B: how specific the statement is. Sent only when ``needs_followup`` says so."""
-    return {
         "specificity": Score(
             instructions="How specific is this statement, from the levels described?",
             criteria=list(SPECIFICITY_LEVELS),
-        )
+        ),
     }
-
-
-def needs_followup(category_answer: Any) -> bool:
-    """Whether request B is worth asking, from request A's own answer alone.
-
-    Depends only on the earlier answer (CONTRIBUTING.md section 3), never on the gold label:
-    a statement Jev itself calls ``OTHER`` is not worth rating for specificity, whatever the
-    gold category says. Backends can disagree with each other and with gold here, and the
-    notebook shows that disagreement rather than papering over it.
-    """
-    return category_answer.choice != OTHER
 
 
 class MemoisingBackend:
     """One backend, wrapped so that an identical request is sent once and then reused.
 
     Two different quantities get confused whenever a recipe says what a live run of it costs,
-    so this wrapper counts both and the notebook prints both:
+    so this wrapper counts both. It separately counts the components of each result.
 
     * ``requests`` -- distinct ``(state, questions)`` pairs asked, keyed by ``replay_key``, the
       same key a stored responses file is keyed on. ``fixtures/responses.json`` holds exactly
@@ -159,6 +139,11 @@ class MemoisingBackend:
     def requests(self) -> int:
         """Distinct requests asked through this wrapper (one per ``replay_key``)."""
         return len(self._answers)
+
+    @property
+    def components(self) -> int:
+        """Individual answers returned, excluding repeated reads of the same result."""
+        return sum(len(result.answers) for result in self._answers.values())
 
     def decide(self, state: Any, questions: dict[str, Any]) -> Any:
         key = replay_key(state, questions)
@@ -224,8 +209,8 @@ def triage(
 ) -> TriageResult:
     """Combine one backend's answers into one outcome. Holds whatever the model answers.
 
-    ``specificity_answer`` is the request-B answer, or ``None`` when ``needs_followup`` said
-    request B was not worth asking for this backend's own ``category`` answer.
+    Each request includes a specificity rating. A confident ``OTHER`` clears the
+    statement without consulting the rating or its confidence.
 
     Order of checks: the confidence gate on ``category`` first (CONTRIBUTING.md section 4:
     permissions and gates are enforced in code, whatever the model answers); then the complete
@@ -239,7 +224,7 @@ def triage(
         raise ValueError(f"choice_threshold must be between 0 and 1, got {choice_threshold!r}")
     if category_answer.confidence < choice_threshold:
         outcome, reason = REVIEW, CONFIDENCE_REASON
-    elif not needs_followup(category_answer):
+    elif category_answer.choice == OTHER:
         outcome, reason = CLEARED, "no compliance category applies"
     else:
         verifiable_gate = noul_gate(verifiable_answer.noul, gate_width)
@@ -247,10 +232,7 @@ def triage(
         if verifiable_gate == "review" or names_gate == "review":
             outcome, reason = REVIEW, CONFIDENCE_REASON
         elif verifiable_gate == "true" and names_gate == "true":
-            if (
-                specificity_answer is not None
-                and score_level(specificity_answer) >= SPECIFICITY_CUTOFF
-            ):
+            if score_level(specificity_answer) >= SPECIFICITY_CUTOFF:
                 outcome, reason = FLAGGED, "substantive and specific"
             else:
                 outcome, reason = NEEDS_DETAIL, "substantive claim lacks verification detail"
