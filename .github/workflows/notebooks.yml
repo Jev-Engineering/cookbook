@@ -54,7 +54,8 @@ jobs:
       # A pull request selects the recipe folders it changes, measured against the first parent of
       # its merge commit and not against pull_request.base.sha (see below). A push to main selects the recipe
       # folders changed since the previous tip (`before`) with a two-dot diff (before..HEAD, the two
-      # trees). Either way, a change to anything but recipe folders and README.md selects every
+      # trees). Either way, a change to anything but recipe folders, README.md and content-only
+      # edits of existing top-level test modules (which add the _template run) selects every
       # notebook. A push selects every notebook too when `github.event.forced` is true, when
       # `before` is not a commit here (a first push), and when `before` is not an ancestor of the
       # new tip (a rewound or rewritten main: GitHub still sends the old tip as `before`, and a

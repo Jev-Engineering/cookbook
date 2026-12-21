@@ -8,7 +8,10 @@
 GitHub Actions. Without ``--base`` and ``--head`` it selects every ``recipes/*/notebook.ipynb``,
 ``_template`` included. With them (a pull request) it selects only the recipe folders that the
 pull request changes (a three-dot diff, from the merge base), and only when every changed path is
-inside a recipe folder or is exactly ``README.md``; any other changed path selects every notebook.
+inside a recipe folder, is exactly ``README.md`` or is a content-only edit of an existing top-level
+test module (see ``verified_test_edits``); any other changed path selects every notebook. A test
+module edit selects ``_template`` in addition to any changed recipes, and every notebook when
+``_template`` has no notebook.
 
 ``--merge-ref --pr-head SHA`` is for a pull request's own checkout (``refs/pull/N/merge``, a merge
 commit): the diff is taken against that commit's first parent, not against ``--base``, which is the
@@ -56,6 +59,12 @@ ROOT = Path(__file__).resolve().parent.parent
 NOTEBOOK = "notebook.ipynb"
 # A recipe folder name ends up in a workflow matrix and a command line: refuse anything else.
 RECIPE_NAME = re.compile(r"(?:_template|(?:[0-9]{2}|100)-[a-z0-9]+(?:-[a-z0-9]+)*)")
+# The only test paths whose edits do not select every notebook, and the ``git diff --raw -z``
+# record (abbreviation off, so both object names are full width) that must describe them.
+TEST_MODULE = re.compile(r"tests/(?:test_[A-Za-z_][A-Za-z0-9_]*|executor_budget)\.py")
+RAW_RECORD = re.compile(
+    rb":([0-7]{6}) ([0-7]{6}) ([0-9a-f]{40}|[0-9a-f]{64}) ([0-9a-f]{40}|[0-9a-f]{64}) ([ADMT])"
+)
 
 
 def recipe_dirs(root: Path) -> list[Path]:
@@ -93,6 +102,51 @@ def changed_paths(root: Path, base: str, head: str, dots: str = "...") -> list[s
     if result.returncode != 0:
         raise SystemExit(f"git diff {base}{dots}{head} failed: {result.stderr.decode()[:300]}")
     return [p.decode("utf-8", "surrogateescape") for p in result.stdout.split(b"\0") if p]
+
+
+def verified_test_edits(root: Path, base: str, head: str, dots: str, names: list[str]) -> set[str]:
+    """The paths in ``names`` that are content-only edits of an existing test module.
+
+    A path qualifies when its name matches ``TEST_MODULE`` and a raw diff of the same range
+    (``--no-renames``, submodules not ignored, whatever the configuration says) records it as
+    ``M`` with mode 100644 on both sides and two non-zero full-width object names of one width.
+    The raw diff is read once and must list exactly the paths in ``names``. A record
+    that does not parse, a repeated path or any disagreement makes the result empty, so the caller
+    selects every notebook. A diff that fails stays an error.
+    """
+    if not any(TEST_MODULE.fullmatch(name) for name in names):
+        return set()
+    result = subprocess.run(
+        ["git", "-C", str(root), "diff", "--raw", "--no-abbrev", "--no-renames"]
+        + ["--ignore-submodules=none", "-z", f"{base}{dots}{head}"],
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        detail = result.stderr.decode()[:300]
+        raise SystemExit(f"git diff --raw {base}{dots}{head} failed: {detail}")
+    fields = result.stdout.split(b"\0")
+    if fields.pop() != b"" or len(fields) % 2:
+        return set()
+    records: dict[str, re.Match[bytes]] = {}
+    for meta, raw_path in zip(fields[::2], fields[1::2], strict=True):
+        path = raw_path.decode("utf-8", "surrogateescape")
+        match = RAW_RECORD.fullmatch(meta)
+        if match is None or path in records:
+            return set()
+        records[path] = match
+    if sorted(records) != sorted(names):
+        return set()
+    return {
+        path
+        for path, m in records.items()
+        if TEST_MODULE.fullmatch(path)
+        and m.group(5) == b"M"
+        and m.group(1) == m.group(2) == b"100644"
+        and len(m.group(3)) == len(m.group(4))
+        and m.group(3).strip(b"0")
+        and m.group(4).strip(b"0")
+    }
 
 
 def is_commit(root: Path, ref: str) -> bool:
@@ -183,12 +237,16 @@ def select(root: Path, base: str | None, head: str | None, dots: str = "...") ->
     if base is None or head is None:
         return everything
     chosen: set[str] = set()
-    for path in changed_paths(root, base, head, dots):
+    names = changed_paths(root, base, head, dots)
+    tests = verified_test_edits(root, base, head, dots, names)
+    for path in names:
         if path == "README.md":
             continue
         parts = path.split("/")
         if len(parts) >= 3 and parts[0] == "recipes":
             chosen.add(parts[1])
+        elif path in tests and "_template" in everything:
+            chosen.add("_template")
         else:
             return everything
     return [name for name in everything if name in chosen]

@@ -359,7 +359,7 @@ by marker, or the `catalog_audit` test runs too.
 | --- | --- |
 | `Notebooks (execute)` | The one stable name to require: green when every selected notebook passed. |
 | `Notebook (<recipe>)` | One job per recipe folder: installs `.[ml]` under the CI constraints, executes `notebook.ipynb` offline in a scratch copy with no key and no network (a network namespace with `no_new_privs`), `check_notebook_fresh.py` against the committed file, `check_hygiene.py` on the fresh copy. |
-| `Notebooks (discover)` | Chooses the recipes to run (a push to `main` runs the folders changed since the previous tip and a pull request runs the folders it changes, either of them all when anything but `recipes/<folder>/` and `README.md` changed). |
+| `Notebooks (discover)` | Chooses the recipes to run (a push to `main` runs the folders changed since the previous tip and a pull request runs the folders it changes, either of them all when anything but `recipes/<folder>/`, `README.md` and content-only edits of existing top-level test modules changed, and such an edit adds the `_template` run). |
 | `Fixtures (validate)` | `python tools/notebook_ci.py fixtures`: every folder under `recipes/` has `fixtures/` and validates. |
 | `Scope (recipe pull requests)` | `tools/check_recipe_scope.py` (workflow `Scope`, `pull_request_target`, so the base branch's copy judges), on pull requests only, and again when the description or base is edited. |
 

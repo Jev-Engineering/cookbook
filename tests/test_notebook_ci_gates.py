@@ -540,6 +540,151 @@ def test_merge_ref_with_an_unknown_pull_request_head_keeps_the_given_base(tree, 
     assert "second parent is not" not in result.stderr
 
 
+# -- content-only edits of existing test modules -------------------------------------------------
+
+
+def stage(root, path, mode, text="x\n"):
+    """Set one index entry directly (mode 100644, 100755 or 120000), or remove it.
+
+    A removal also deletes the working-tree file. Otherwise ``reset --hard`` leaves it behind as an
+    untracked file and the next case's discovery still sees it."""
+    if mode is None:
+        git(root, "update-index", "--force-remove", "--", path)
+        (root / path).unlink(missing_ok=True)
+        return
+    blob = root.parent / "blob"
+    blob.write_text(text, encoding="utf-8", newline="\n")
+    oid = git(root, "hash-object", "-w", str(blob))
+    git(root, "update-index", "--add", "--cacheinfo", f"{mode},{oid},{path}")
+
+
+@pytest.fixture
+def tests_tree(tree):
+    """``tree`` with test modules (and a symlink among them) already on both main and work.
+
+    ``core.symlinks=false`` lets a checkout without symlink rights (Windows) write the mode 120000
+    entry as a plain file, while the index still records the real mode."""
+    git(tree, "config", "core.symlinks", "false")
+    for name in ["test_a.py", "executor_budget.py", "conftest.py", "sub/test_n.py", "test_é.py"]:
+        stage(tree, f"tests/{name}", "100644")
+    stage(tree, "tests/test_link.py", "120000", "test_a.py")
+    git(tree, "commit", "-q", "-m", "tests")
+    git(tree, "branch", "-f", "main", "work")
+    git(tree, "reset", "-q", "--hard")
+    return tree
+
+
+EDIT = ("tests/test_a.py", "100644", "changed\n")
+SHARED = ("docs/guide.md", "100644", "changed\n")
+TEST_EDIT_CASES = {
+    "top-level module": ([EDIT], ["_template"]),
+    "executor budget": ([("tests/executor_budget.py", "100644", "c\n")], ["_template"]),
+    "with a recipe and the readme": (
+        [EDIT, ("recipes/02-second/a.py", "100644"), ("README.md", "100644", "r\n")],
+        ["02-second", "_template"],
+    ),
+    "template without a notebook": (
+        [EDIT, ("recipes/_template/notebook.ipynb", None)],
+        ["01-first", "02-second"],
+    ),
+    "not a test module": ([("tests/conftest.py", "100644", "c\n")], EVERYTHING),
+    "nested": ([("tests/sub/test_n.py", "100644", "c\n")], EVERYTHING),
+    "non-ASCII name": ([("tests/test_é.py", "100644", "c\n")], EVERYTHING),
+    "added": ([("tests/test_new.py", "100644")], EVERYTHING),
+    "deleted": ([("tests/test_a.py", None)], EVERYTHING),
+    "type change": ([("tests/test_a.py", "120000", "test_b.py")], EVERYTHING),
+    "symlink edit": ([("tests/test_link.py", "120000", "test_b.py")], EVERYTHING),
+    "mode change": ([("tests/test_a.py", "100755")], EVERYTHING),
+    "rename": ([("tests/test_a.py", None), ("tests/test_b.py", "100644")], EVERYTHING),
+    "with shared code": ([EDIT, SHARED], EVERYTHING),
+}
+
+
+def test_only_content_edits_of_existing_test_modules_select_the_template(tests_tree):
+    for name, (changes, expected) in TEST_EDIT_CASES.items():
+        git(tests_tree, "reset", "-q", "--hard", "main")
+        for change in changes:
+            stage(tests_tree, *change)
+        git(tests_tree, "commit", "-q", "-m", "change")
+        git(tests_tree, "reset", "-q", "--hard")  # the working tree now matches the index
+        assert notebook_ci.select(tests_tree, "main", "work") == expected, name
+
+
+def test_a_test_edit_through_a_merge_ref_ignores_what_main_gained(tests_tree):
+    names = pull_request_matrix(tests_tree, writer(EDIT[0], EDIT[2]), add_recipe("04-late"))
+    assert names == ["_template"]
+
+
+def test_a_test_edit_pushed_to_main_selects_the_template_unless_history_was_rewound(tests_tree):
+    commit_on(tests_tree, "work", writer(EDIT[0], EDIT[2]), "edit")
+    assert push_matrix(tests_tree, "main", "work", "--push")[1] == ["_template"]
+    result, names = push_matrix(tests_tree, "work", "main", "--push")
+    assert names == EVERYTHING
+    assert "not an ancestor" in result.stderr
+
+
+GOOD = b":100644 100644 " + b"a" * 40 + b" " + b"b" * 40 + b" M\0tests/test_a.py\0"
+OTHER = b":100644 100644 " + b"a" * 40 + b" " + b"b" * 40 + b" M\0docs/guide.md\0"
+BAD_RAW = {
+    "abbreviated names": GOOD.replace(b"a" * 40, b"a" * 7),
+    "mixed width": GOOD.replace(b"b" * 40, b"b" * 64),
+    "zero object name": GOOD.replace(b"b" * 40, b"0" * 40),
+    "upper-case name": GOOD.replace(b"a" * 40, b"A" * 40),
+    "rename record": GOOD.replace(b" M\0", b" R100\0") + b"tests/test_b.py\0",
+    "unterminated": GOOD[:-1],
+    "repeated path": GOOD * 2,
+    "path the name list lacks": GOOD + OTHER,
+}
+
+
+def fake_raw_diff(monkeypatch, stdout, returncode=0):
+    def run(args, **kwargs):
+        return subprocess.CompletedProcess(args, returncode, stdout, b"boom")
+
+    monkeypatch.setattr(notebook_ci.subprocess, "run", run)
+    return lambda: notebook_ci.verified_test_edits(Path("."), "b", "h", "...", ["tests/test_a.py"])
+
+
+def test_a_well_formed_raw_record_qualifies_at_either_hash_width(monkeypatch):
+    for good in (GOOD, GOOD.replace(b"a" * 40, b"a" * 64).replace(b"b" * 40, b"b" * 64)):
+        assert fake_raw_diff(monkeypatch, good)() == {"tests/test_a.py"}
+
+
+@pytest.mark.parametrize("stdout", BAD_RAW.values(), ids=BAD_RAW)
+def test_an_unusable_raw_diff_qualifies_nothing(monkeypatch, stdout):
+    assert fake_raw_diff(monkeypatch, stdout)() == set()
+
+
+def test_a_trailing_newline_does_not_make_a_test_module_name(monkeypatch):
+    record = GOOD.replace(b"test_a.py", b"test_a.py\n")
+    fake_raw_diff(monkeypatch, record)
+    names = ["tests/test_a.py\n"]
+    assert notebook_ci.verified_test_edits(Path("."), "b", "h", "...", names) == set()
+
+
+NEWLINE_NAMES = {
+    "inside the name": "tests/test_a\n.py",
+    "two paths in one": "tests/test_a.py\ntests/test_b.py",
+    "after the folder": "tests/\ntest_a.py",
+}
+
+
+@pytest.mark.parametrize("name", NEWLINE_NAMES.values(), ids=NEWLINE_NAMES)
+def test_an_embedded_newline_does_not_make_a_test_module_name(monkeypatch, name):
+    """The raw record and the name list agree on the odd path, so the name pattern must refuse it."""
+    odd = b":100644 100644 " + b"a" * 40 + b" " + b"b" * 40 + b" M\0" + name.encode() + b"\0"
+    fake_raw_diff(monkeypatch, odd)
+    assert notebook_ci.verified_test_edits(Path("."), "b", "h", "...", [name]) == set()
+    fake_raw_diff(monkeypatch, GOOD + odd)
+    names = ["tests/test_a.py", name]
+    assert notebook_ci.verified_test_edits(Path("."), "b", "h", "...", names) == {"tests/test_a.py"}
+
+
+def test_a_failing_raw_diff_is_an_error(monkeypatch):
+    with pytest.raises(SystemExit, match="boom"):
+        fake_raw_diff(monkeypatch, b"", returncode=128)()
+
+
 def test_the_real_repository_matrix_has_the_template():
     assert "_template" in notebook_ci.with_notebooks(REPO)
 

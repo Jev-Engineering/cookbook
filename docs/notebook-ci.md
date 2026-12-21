@@ -96,9 +96,10 @@ included. Planned catalog entries without a notebook add no matrix job, in eithe
 track (01–60) or the multimodal track (61–100).
 
 - **A push to `main`** runs the recipe folders changed since the previous tip of `main`
-  (`github.event.before`) when the push touches nothing outside `recipes/<folder>/` and `README.md`
-  (a recipe merge runs one notebook). It runs every notebook when anything else changed (shared
-  code, tools, workflows, docs, the constraints file, anything a recipe reads). The diff is
+  (`github.event.before`) when the push touches nothing outside `recipes/<folder>/`, `README.md`
+  and the test-module edits below (a recipe merge runs one notebook). It runs every notebook when
+  anything else changed (shared code, tools, workflows, docs, the constraints file, anything a
+  recipe reads). The diff is
   two-dot (`before..after`, the two trees). **A forced push is not trusted to say what changed**:
   GitHub sends the old tip as `before` (not zeros) and a three-dot diff would start from the merge
   base, so a rewound `main` selects nothing and a rewritten one selects the wrong folders. The
@@ -112,8 +113,9 @@ track (01–60) or the multimodal track (61–100).
 - **A manual run** (`workflow_dispatch`) has a `full` input. Left true (the default) it runs every
   notebook; false runs the recipe folders changed by the latest commit, by the same rule.
 - **A pull request** runs only the recipe folders it changes, provided every changed path is inside
-  a `recipes/<folder>/` or is exactly `README.md`. A recipe pull request is limited to that by the
-  scope check, so one recipe's pull request does not re-run every published notebook. **The diff
+  a `recipes/<folder>/`, is exactly `README.md` or is a test-module edit (below). A recipe pull
+  request is limited to that by the scope check, so one recipe's pull request does not re-run every
+  published notebook. **The diff
   is taken against the first parent of the pull request's merge commit, not against
   `pull_request.base.sha`** (`matrix --merge-ref`, #248). `actions/checkout` on a `pull_request`
   event checks out `refs/pull/N/merge`; `base.sha` is the tip of the base branch from when the pull
@@ -138,12 +140,25 @@ track (01–60) or the multimodal track (61–100).
   <pr-head>`, then `python tools/notebook_ci.py matrix --base <the PR's base.sha> --head HEAD
   --merge-ref --pr-head <pr-head>`;
   `tests/test_notebook_ci_gates.py` does exactly this against a temporary repository.
+- **Test-module edits** are the one exception for repository code. A path counts only when it is
+  `tests/test_<identifier>.py` (ASCII letters, digits and underscores, not starting with a digit) or
+  exactly `tests/executor_budget.py`, and
+  `git diff --raw --no-abbrev --no-renames --ignore-submodules=none -z` records it as `M` with mode 100644 on both sides and two non-zero object names of one full width.
+  That diff must list exactly the paths of the name-only diff. Anything else selects every
+  notebook: additions, deletions, renames, nested paths, other names under `tests/`, symlinks, mode
+  or type changes, a record that does not parse and any disagreement between the two diffs. A diff
+  that fails is still an error. Such an edit selects `_template` besides any changed recipes, as a
+  smoke run of the executor and the template, and selects every notebook if `_template` has no
+  notebook. The rule rests on the notebooks and the package not importing these modules, and
+  does not check that. The exception covers test file paths only. It does not skip any other
+  check, so the pytest jobs and the fixtures gate still run in full.
 - A pull request that changes anything else (shared code, tools, docs, workflows, the template's
   neighbours) runs every notebook, because shared code can change any recipe's result. **That
-  includes a docs-only foundation pull request**: any path outside `recipes/` and `README.md`
+  includes a docs-only foundation pull request**: any other path outside `recipes/` and `README.md`
   selects every notebook, `docs/**` included. This is an accepted cost (see "Run time and scaling"),
   because telling which documents a notebook reads would be a second source of truth to maintain.
-- A change that only regenerates `README.md` runs none, and `Notebooks (execute)` is green.
+- A change that only regenerates `README.md` still runs none, with no `_template` smoke run, and
+  `Notebooks (execute)` is green.
 
 Runs on `main` are never cancelled or replaced by a newer push (each push has its own concurrency
 group), because the selection is relative to the previous tip: a dropped run would leave its recipes
@@ -761,8 +776,8 @@ per-job overhead not shrinking), plus discovery and the summary job, for a **wal
 minutes** for a full run — not the per-job number times sixty that one uncapped wave would need. A
 push to a recipe pull request, or to `main` after a recipe merges, still selects only the one or two
 folders that changed (see "Which notebooks run"), so this scaling only matters for a push that
-selects every notebook: a foundation change outside `recipes/`, a forced push, the weekly cron, or a
-manual run with `full` left `true`.
+selects every notebook: a foundation change outside `recipes/` other than a test-module edit, a
+forced push, the weekly cron, or a manual run with `full` left `true`.
 
 The sixty-notebook example is a projection from the recorded per-job sample above. The expanded
 catalog does not establish a measured run time for 100 recipes: matrix size depends on the
