@@ -1,0 +1,2342 @@
+{
+  "0da76f8c689f5ca283af91b2995def75d90cb13f52bf9b49960cfe61adaed911": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "powered_off",
+        "probabilities": {
+          "running": 0.024390243902439025,
+          "alarm": 0.024390243902439025,
+          "powered_off": 0.8780487804878049,
+          "unknown": 0.07317073170731707
+        },
+        "confidence": 0.8373983739837398,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.69,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "157c732c0b1f0d335bebc19f89fd308b8ee961664e5a48088143ecb44a1e4a38": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8979591836734694,
+          "alarm": 0.061224489795918366,
+          "powered_off": 0.02040816326530612,
+          "unknown": 0.02040816326530612
+        },
+        "confidence": 0.8639455782312925,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1a7bd48f0f04ea6538f2308b2a3c8e381e5ee7fd6f8d6c5ff4223b2cae626c92": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "running": 0.02702702702702703,
+          "alarm": 0.02702702702702703,
+          "powered_off": 0.08108108108108109,
+          "unknown": 0.8648648648648649
+        },
+        "confidence": 0.8198198198198199,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.71,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "1f7e28cbb42064274ad46884dc19f2b8e7ba486587d764471a70b2bcd51c11f2": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.9056603773584906,
+          "alarm": 0.05660377358490566,
+          "powered_off": 0.018867924528301886,
+          "unknown": 0.018867924528301886
+        },
+        "confidence": 0.8742138364779874,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "212ac8768773f7851caf59991f2f6c1f44740b236773b1489aba1ff95a190a15": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "alarm",
+        "probabilities": {
+          "running": 0.05660377358490566,
+          "alarm": 0.9056603773584906,
+          "powered_off": 0.018867924528301886,
+          "unknown": 0.018867924528301886
+        },
+        "confidence": 0.8742138364779874,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "25ab76b7f7c3731a0941d5cb855417054f8c5a381d1211deb925784c9ab4bc36": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "running": 0.022222222222222223,
+          "alarm": 0.022222222222222223,
+          "powered_off": 0.06666666666666667,
+          "unknown": 0.8888888888888888
+        },
+        "confidence": 0.8518518518518517,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "28b31cd73dbca4e74727dfcf276df654c753aba28775892f5056080af2e0a7f4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "powered_off",
+        "probabilities": {
+          "running": 0.07692307692307693,
+          "alarm": 0.07692307692307693,
+          "powered_off": 0.46153846153846156,
+          "unknown": 0.38461538461538464
+        },
+        "confidence": 0.2820512820512821,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3016c3d9f780fc9ff6e751a9ad8513258f1caf0e8a53836a208580f77c791c62": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8648648648648649,
+          "alarm": 0.08108108108108109,
+          "powered_off": 0.02702702702702703,
+          "unknown": 0.02702702702702703
+        },
+        "confidence": 0.8198198198198199,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.84,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "38490060c048867a834702e7aa68661b55049aa48cca9aa42a9394a3fcb5d4c0": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "powered_off",
+        "probabilities": {
+          "running": 0.02040816326530612,
+          "alarm": 0.02040816326530612,
+          "powered_off": 0.8979591836734694,
+          "unknown": 0.061224489795918366
+        },
+        "confidence": 0.8639455782312925,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3c7d5d5b27d7c3c8c3a6aded9b4b7a6038ee765d6823ea678cc59cdcb47b6919": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8780487804878049,
+          "alarm": 0.07317073170731707,
+          "powered_off": 0.024390243902439025,
+          "unknown": 0.024390243902439025
+        },
+        "confidence": 0.8373983739837398,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3e8b28f1e510d069d6b16b2af8e62aa874db0dfe586338119d9200c7031a4aff": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8780487804878049,
+          "alarm": 0.07317073170731707,
+          "powered_off": 0.024390243902439025,
+          "unknown": 0.024390243902439025
+        },
+        "confidence": 0.8373983739837398,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.62,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "3fd22e5e3dfbfe2eb8b5609d292f6d019778d36a944a1173cf2f47ac4fc5b1f4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "alarm",
+        "probabilities": {
+          "running": 0.08108108108108109,
+          "alarm": 0.8648648648648649,
+          "powered_off": 0.02702702702702703,
+          "unknown": 0.02702702702702703
+        },
+        "confidence": 0.8198198198198199,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "42b96421d5a1631dd3b5b7feb4f31e755410a90ace6a864326822527c40174a7": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "powered_off",
+        "probabilities": {
+          "running": 0.018867924528301886,
+          "alarm": 0.018867924528301886,
+          "powered_off": 0.9056603773584906,
+          "unknown": 0.05660377358490566
+        },
+        "confidence": 0.8742138364779874,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "562f8f31ca3e7c60d01d7a824567afaf2568bf1f237f6cf37571ffcb84a8dfe5": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "alarm",
+        "probabilities": {
+          "running": 0.16666666666666666,
+          "alarm": 0.7222222222222222,
+          "powered_off": 0.05555555555555555,
+          "unknown": 0.05555555555555555
+        },
+        "confidence": 0.6296296296296297,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5741ba8e48db6d12055bd943c8c17e6242d1edded1128e188b082e28a34c3836": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8648648648648649,
+          "alarm": 0.08108108108108109,
+          "powered_off": 0.02702702702702703,
+          "unknown": 0.02702702702702703
+        },
+        "confidence": 0.8198198198198199,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "5d030749e6b3daba49e29bf50a2b10dc16778b3fe53310e843f7d4ef348703b4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "alarm",
+        "probabilities": {
+          "running": 0.3,
+          "alarm": 0.6,
+          "powered_off": 0.05,
+          "unknown": 0.05
+        },
+        "confidence": 0.4666666666666666,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6b4f7547511cc21859eaa58e0ac4577a1bba6c463b5d245224d0dfc5d3db496b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8648648648648649,
+          "alarm": 0.08108108108108109,
+          "powered_off": 0.02702702702702703,
+          "unknown": 0.02702702702702703
+        },
+        "confidence": 0.8198198198198199,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "6f2d0914a6a4367da8c13eba5f47eeb31d5a2c4d0b9f355ffcb0cddb03ce1afe": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8780487804878049,
+          "alarm": 0.07317073170731707,
+          "powered_off": 0.024390243902439025,
+          "unknown": 0.024390243902439025
+        },
+        "confidence": 0.8373983739837398,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "71c74756e35fa1123d882362742bde4d4ace64d4701620dd003277f3d019545b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "alarm",
+        "probabilities": {
+          "running": 0.061224489795918366,
+          "alarm": 0.8979591836734694,
+          "powered_off": 0.02040816326530612,
+          "unknown": 0.02040816326530612
+        },
+        "confidence": 0.8639455782312925,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7494f3198b3aae9688702bf7c3a41002b485dbec57bd251983267a5e2e0eb4c9": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "powered_off",
+        "probabilities": {
+          "running": 0.022222222222222223,
+          "alarm": 0.022222222222222223,
+          "powered_off": 0.8888888888888888,
+          "unknown": 0.06666666666666667
+        },
+        "confidence": 0.8518518518518517,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "7d3aee76e6e78680776b6555728424f42080d8a7884195a74d00afbddcae7c00": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8888888888888888,
+          "alarm": 0.06666666666666667,
+          "powered_off": 0.022222222222222223,
+          "unknown": 0.022222222222222223
+        },
+        "confidence": 0.8518518518518517,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.31,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8a9179f8cc9a08459395024a5770524717c62d82ae90669e49239e3914b3f732": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8979591836734694,
+          "alarm": 0.061224489795918366,
+          "powered_off": 0.02040816326530612,
+          "unknown": 0.02040816326530612
+        },
+        "confidence": 0.8639455782312925,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "8fc0ebc50d95ccab5c9bb330bbe6414a0a43896736432eb9719b8ae051bf3f9c": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "alarm",
+        "probabilities": {
+          "running": 0.06666666666666667,
+          "alarm": 0.8888888888888888,
+          "powered_off": 0.022222222222222223,
+          "unknown": 0.022222222222222223
+        },
+        "confidence": 0.8518518518518517,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "922532a43b1ce51c4e5a52034c7d87b560800abb85f2056c4a04f0a85772bd67": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "alarm",
+        "probabilities": {
+          "running": 0.05660377358490566,
+          "alarm": 0.9056603773584906,
+          "powered_off": 0.018867924528301886,
+          "unknown": 0.018867924528301886
+        },
+        "confidence": 0.8742138364779874,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "9913d5015e56830e6fd1c184c8dcc74dfdc8219947b4cd0a04826b4c8881db47": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.5625,
+          "alarm": 0.3125,
+          "powered_off": 0.0625,
+          "unknown": 0.0625
+        },
+        "confidence": 0.4166666666666667,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "9f256cd2df35c4796416c66f5fb72ceb38adc4a31e4e71d18d5054ea9c51e363": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "alarm",
+        "probabilities": {
+          "running": 0.14285714285714285,
+          "alarm": 0.7619047619047619,
+          "powered_off": 0.047619047619047616,
+          "unknown": 0.047619047619047616
+        },
+        "confidence": 0.6825396825396824,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "a5e32a6769b7a6c9dcdd9da3c1c80ce44906c2a74c4c30a442efa76ef59d6efe": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.9056603773584906,
+          "alarm": 0.05660377358490566,
+          "powered_off": 0.018867924528301886,
+          "unknown": 0.018867924528301886
+        },
+        "confidence": 0.8742138364779874,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ab2197b485bf81ab281e3f0eff22f3eda8b9b358b93009f3d48fb9f80414d62b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8648648648648649,
+          "alarm": 0.08108108108108109,
+          "powered_off": 0.02702702702702703,
+          "unknown": 0.02702702702702703
+        },
+        "confidence": 0.8198198198198199,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.86,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ae64818e5861e7785d65eeeb220571c5fd07d736945af1c98a4601373064629d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8979591836734694,
+          "alarm": 0.061224489795918366,
+          "powered_off": 0.02040816326530612,
+          "unknown": 0.02040816326530612
+        },
+        "confidence": 0.8639455782312925,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b734b3ecd6260ac1964dd39f11f018a14738c244bd394a9da1924eb7db9ca18d": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "powered_off",
+        "probabilities": {
+          "running": 0.024390243902439025,
+          "alarm": 0.024390243902439025,
+          "powered_off": 0.8780487804878049,
+          "unknown": 0.07317073170731707
+        },
+        "confidence": 0.8373983739837398,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.66,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "b7d2e59ecd5f0871eb4f04fecac35a83ded078b67f8603b70e5d5068c08b6bda": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8888888888888888,
+          "alarm": 0.06666666666666667,
+          "powered_off": 0.022222222222222223,
+          "unknown": 0.022222222222222223
+        },
+        "confidence": 0.8518518518518517,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.4,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "bdfc4e91ae884b643e22b87c8fc6a9d22d295032e666bc9c33a7770e60ad1339": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8780487804878049,
+          "alarm": 0.07317073170731707,
+          "powered_off": 0.024390243902439025,
+          "unknown": 0.024390243902439025
+        },
+        "confidence": 0.8373983739837398,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "c5ff69fca3048e986046119d9413f12cbd95936fd9fd2563057f7817af8cff63": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "powered_off",
+        "probabilities": {
+          "running": 0.021739130434782608,
+          "alarm": 0.021739130434782608,
+          "powered_off": 0.8695652173913043,
+          "unknown": 0.08695652173913043
+        },
+        "confidence": 0.8260869565217391,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cf230559e3a112a7fab2ba0f403b2e47fd61cf6c7ad128b51b017a833bb1e5b4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8979591836734694,
+          "alarm": 0.061224489795918366,
+          "powered_off": 0.02040816326530612,
+          "unknown": 0.02040816326530612
+        },
+        "confidence": 0.8639455782312925,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "cf40437e5a4bf7cd787b2fb818039dfe604b1888e3dc3adfbdf0ba01d36eb6cb": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8888888888888888,
+          "alarm": 0.06666666666666667,
+          "powered_off": 0.022222222222222223,
+          "unknown": 0.022222222222222223
+        },
+        "confidence": 0.8518518518518517,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d0829de38d5f1cd750154494d41088f2d11a875119a5d23f563d35be671a1347": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8979591836734694,
+          "alarm": 0.061224489795918366,
+          "powered_off": 0.02040816326530612,
+          "unknown": 0.02040816326530612
+        },
+        "confidence": 0.8639455782312925,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.55,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d4af29890ee94725288571ccf8e332b636729ecb0510f9bd21a55cc446d77f26": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "alarm",
+        "probabilities": {
+          "running": 0.375,
+          "alarm": 0.5,
+          "powered_off": 0.0625,
+          "unknown": 0.0625
+        },
+        "confidence": 0.3333333333333333,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.15,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d56044508420233ac3c3b9eda232fd3b79ed13530911784f242cfba112521c8b": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "alarm",
+        "probabilities": {
+          "running": 0.05660377358490566,
+          "alarm": 0.9056603773584906,
+          "powered_off": 0.018867924528301886,
+          "unknown": 0.018867924528301886
+        },
+        "confidence": 0.8742138364779874,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d6b6931254c1d28f932a1e7f3b8a9c5259a7bccd777e13b5bdab346255f22120": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.8888888888888888,
+          "alarm": 0.06666666666666667,
+          "powered_off": 0.022222222222222223,
+          "unknown": 0.022222222222222223
+        },
+        "confidence": 0.8518518518518517,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.35,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "d8db47999937b87dbd57258c22a3b795c5691c521935e63231bf387de1acd518": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "running": 0.02702702702702703,
+          "alarm": 0.02702702702702703,
+          "powered_off": 0.08108108108108109,
+          "unknown": 0.8648648648648649
+        },
+        "confidence": 0.8198198198198199,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.12,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e13583b3fbe1dc0ae3fd7d1f182fdc670d2e639c3f8dd8cc9239c0779882bb41": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "running",
+        "probabilities": {
+          "running": 0.9056603773584906,
+          "alarm": 0.05660377358490566,
+          "powered_off": 0.018867924528301886,
+          "unknown": 0.018867924528301886
+        },
+        "confidence": 0.8742138364779874,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.81,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "e9c689d5f209b4a28c07a0a94ba75c1d44ef38c0a71a69a8c3936c315f6a932f": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "powered_off",
+        "probabilities": {
+          "running": 0.02040816326530612,
+          "alarm": 0.02040816326530612,
+          "powered_off": 0.8979591836734694,
+          "unknown": 0.061224489795918366
+        },
+        "confidence": 0.8639455782312925,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.93,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "ee7342d1c72c63bcc615e5edd64ce726da9e0af393ebf2e0d70e7180d02c1052": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "running": 0.024390243902439025,
+          "alarm": 0.024390243902439025,
+          "powered_off": 0.07317073170731707,
+          "unknown": 0.8780487804878049
+        },
+        "confidence": 0.8373983739837398,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.06,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "efd7113109e632bb79a4be34eb755c17d85067bb10a56b8c147452207487a9f4": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "running": 0.022222222222222223,
+          "alarm": 0.022222222222222223,
+          "powered_off": 0.06666666666666667,
+          "unknown": 0.8888888888888888
+        },
+        "confidence": 0.8518518518518517,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.1,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.9,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  },
+  "f41a699318acc521d59d06e64da4f00dbc092233fb7484c1b6d9c9f8a9d8ae66": {
+    "model": "synthetic",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "answers": {
+      "condition": {
+        "type": "choice",
+        "choice": "unknown",
+        "probabilities": {
+          "running": 0.024390243902439025,
+          "alarm": 0.024390243902439025,
+          "powered_off": 0.07317073170731707,
+          "unknown": 0.8780487804878049
+        },
+        "confidence": 0.8373983739837398,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "corrosion": {
+        "type": "noul",
+        "noul": 0.09,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "leak": {
+        "type": "noul",
+        "noul": 0.88,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      },
+      "disconnected_cable": {
+        "type": "noul",
+        "noul": 0.04,
+        "provenance": {
+          "source": "synthetic",
+          "model": null,
+          "date": null
+        }
+      }
+    }
+  }
+}
