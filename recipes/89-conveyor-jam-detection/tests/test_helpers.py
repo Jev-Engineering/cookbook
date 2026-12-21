@@ -1696,3 +1696,89 @@ def test_the_error_cell_gives_v11_the_answers_of_t10_in_a_copy():
     ]
     ungated = [ast.unparse(call.args[3]) for call in calls(source, "helpers.route")]
     assert "0.0" in ungated  # the rows the gate withholds are shown without it
+
+
+def run_policy_cells(stored, **overrides):
+    """Run the notebook's policy and decision cells on typed answers, without a backend."""
+    from collections import Counter
+
+    from jev_cookbook.evaluation import exact_agreement, score_level
+    from jev_cookbook.frames import frame_intervals
+
+    labels = load_labels(RECIPE)
+    env = {
+        "helpers": helpers,
+        "examples": examples(),
+        "labels": labels,
+        "expected": {k: helpers.expected_finding(v) for k, v in labels.items()},
+        "session": SimpleNamespace(decide=lambda e: stored[e.id], requests=len(stored)),
+        "backend": SimpleNamespace(mode="synthetic"),
+        "demo": example("d01"),
+        "demo_result": stored["d01"],
+        "policy": "",
+        "selection": "",
+        "check": "",
+        "ActionLog": ActionLog,
+        "ReviewQueue": ReviewQueue,
+        "Counter": Counter,
+        "select_threshold": select_threshold,
+        "select_confidence_threshold": select_confidence_threshold,
+        "pool_label_decisions": pool_label_decisions,
+        "evaluate_outcomes": evaluate_outcomes,
+        "score_level": score_level,
+        "exact_agreement": exact_agreement,
+        "transition_metrics": transition_metrics,
+        "frame_intervals": frame_intervals,
+        "noul_confidence": noul_confidence,
+        **overrides,
+    }
+    cells = notebook_cells()
+    for name in ("python-rule", "python-routing", "evaluation-test", "evaluation-error"):
+        exec(cells[name], env)
+        if name == "python-routing":
+            assert [r["item"]["example"] for r in env["reviews"].to_dicts()] == ["d01"]
+    return env
+
+
+@pytest.mark.parametrize("case", ["hidden", "precision", "confidence", "empty_test"])
+def test_infeasible_or_empty_gates_keep_the_real_decisions_in_review(case, capsys):
+    stored = stored_results()
+    hidden = result(0.9, 0.9, (0.0, 1.0, 0.0, 0.0))
+    for e in examples():
+        if e.split == "validation":
+            if case == "hidden":
+                stored[e.id] = hidden
+            elif case == "precision":
+                stored[e.id] = result(0.5, 0.5)  # tied positives and negatives
+            elif case == "confidence" and e.id == "v02":
+                stored[e.id] = result(0.0, 0.9)  # maximally confident false negative
+        if e.split == "test" and case == "empty_test":
+            stored[e.id] = hidden
+    env = run_policy_cells(stored)
+    report = capsys.readouterr().out
+    if case == "empty_test":
+        assert env["gate"] == pytest.approx(0.28)
+    else:
+        assert env["gate"] is helpers.NO_GATE
+        assert (env["thresholds"] is None) == (case != "confidence")
+        assert env["val_metrics"].n_answered == 0
+        assert "Gate sweep partner" not in report
+        assert "no validated threshold" in report
+    assert env["metrics"].n_answered == env["transitions"].n_resolved == 0
+    assert "accepted accuracy=undefined" in report
+    assert "risk=undefined" in report
+    assert "label-only accuracy/answered=undefined" in report
+    assert "=nan" not in report.lower()
+    assert not env["actions"].to_dicts()
+    reviews = env["reviews"].to_dicts()
+    assert [r["item"]["example"] for r in reviews] == list(env["test_answers"])
+    assert all(r["answer"] for r in reviews)
+
+
+@pytest.mark.parametrize("selector", ["select_threshold", "select_confidence_threshold"])
+def test_invalid_selector_data_still_raises(selector):
+    def broken(*args, **kwargs):
+        raise ValueError("invalid selector input")
+
+    with pytest.raises(ValueError, match="invalid selector input"):
+        run_policy_cells(stored_results(), **{selector: broken})

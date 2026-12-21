@@ -89,6 +89,10 @@ newly encoded bytes, and the replay keys change with them.
 In live mode this notebook makes exactly **26** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=26` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
 <!-- request-budget:end -->
 
+If validation finds no readable examples or cannot choose both thresholds and the gate,
+Python sends every observation to review. Fractions over accepted findings are undefined
+on any split where the rule accepts none.
+
 Live calls are opt-in and change nothing but the backend. Install the SDK
 (`pip install -e ".[live]"`) and set `TYPESAFE_API_KEY` and `JEV_COOKBOOK_LIVE=1`; then open
 `notebook.ipynb` from this folder in Jupyter (not a dependency of this repository), or record

@@ -39,6 +39,9 @@ FINDINGS = {
 DETERMINATE = ("clear", "blockage", "halt", "jam")
 # The outcome value of every sequence Python sends to a person (docs/glossary.md#review).
 REVIEW = "review"
+# Valid validation answers may leave no feasible cutoff. This is distinct from
+# a malformed gate such as None, which the caller must still correct.
+NO_GATE = object()
 OPTIONS = (*DETERMINATE, REVIEW)
 # The shared transition metric's own name for a review (docs/fixtures.md, "Transition labels").
 UNCERTAIN = "uncertain"
@@ -209,10 +212,14 @@ def route(fields, result, thresholds, gate):
     """No answer can bypass time validation, a hidden lane, low confidence or a malformed answer.
 
     ``thresholds`` are the two frozen business thresholds; ``gate`` is the one frozen confidence
-    gate both propositions must clear (``noul_confidence``, ``|2p - 1|``).
+    gate both propositions must clear (``noul_confidence``, ``|2p - 1|``). If validation
+    cannot supply a complete policy, pass ``NO_GATE`` and either the validated threshold pair
+    or ``None`` when that pair is unavailable. Every finding then goes to review.
     """
-    check_thresholds(thresholds)
-    gate = check_gate(gate)
+    if thresholds is not None or gate is not NO_GATE:
+        check_thresholds(thresholds)
+    if gate is not NO_GATE:
+        gate = check_gate(gate)
     problem = preflight_reason(fields)
     if problem is not None:
         return Outcome(REVIEW, False, problem, None, None)
@@ -225,6 +232,8 @@ def route(fields, result, thresholds, gate):
         return Outcome(REVIEW, False, "missing or malformed answer", None, None)
     if level < READABLE_LEVEL:
         return Outcome(REVIEW, False, f"belt lane not fully visible (level {level})", None, None)
+    if gate is NO_GATE:
+        return Outcome(REVIEW, False, "no validated threshold", None, None)
     if min(noul_confidence([nouls[name] for name in PROPOSITIONS])) < gate:
         return Outcome(REVIEW, False, "confidence below the threshold", None, None)
     tagged = {name: tag(nouls[name], thresholds[name]) for name in PROPOSITIONS}
