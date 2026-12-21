@@ -134,6 +134,7 @@ def test_short_square_keeps_its_size_and_png_when_growth_is_unneeded(monkeypatch
         actual_png = full_canvas_png(actual)
         with monkeypatch.context() as control:
             control.setattr(style, "_grow_to_fit_text", lambda *args: None)
+            control.setattr(style, "_wrap_square_title", lambda *args: False)
             unchanged = _square(SHORT_LABELS, SHORT_LABELS, normalize=normalize)
             unchanged_png = full_canvas_png(unchanged)
     assert actual.get_size_inches() == pytest.approx([INITIAL_SIDE, INITIAL_SIDE])
@@ -228,6 +229,31 @@ def test_a_square_title_word_too_long_to_wrap_widens_the_figure_instead_of_split
     assert "W" * 90 in lines
     assert matrix.width == pytest.approx(matrix.height, abs=1.0)
     assert fig.get_size_inches()[0] > INITIAL_SIDE
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "\n".join(["example"] * 18),
+        "\n".join(["line"] * 35),
+        " ".join(["prediction"] * 110),
+    ],
+    ids=["fits-by-squeezing-matrix", "explicit-line-breaks", "many-wrapped-words"],
+)
+def test_a_square_title_too_tall_for_the_canvas_grows_the_figure_taller(title):
+    """Keep the title inside the saved figure and leave room for all four counts (#683)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        fig = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title=title)
+        short = style.plot_confusion_matrix(COUNTS, SHORT_LABELS, title="Synthetic square matrix")
+        lines, matrix = _assert_title_not_clipped(fig, title)
+        reference = _matrix_px(short)
+    if "\n" in title:
+        assert lines == title.split("\n")
+    assert matrix.width == pytest.approx(matrix.height, abs=1.0)
+    assert matrix.width >= reference.width - 0.5
+    assert fig.get_size_inches()[0] == pytest.approx(INITIAL_SIDE)
+    assert fig.get_size_inches()[1] > INITIAL_SIDE
 
 
 def test_a_square_title_that_fits_stays_on_one_line_and_keeps_the_figure():
