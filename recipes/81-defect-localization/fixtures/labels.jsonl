@@ -1,0 +1,28 @@
+{"id": "v01", "label": {"target": {"present": true, "box": {"top": 0.4, "bottom": 0.5444444444444444, "left": 0.375, "right": 0.6291666666666667}}, "unique": true, "marks": ["connector_scratch"]}}
+{"id": "v02", "label": {"target": {"present": true, "box": {"top": 0.3277777777777778, "bottom": 0.46944444444444444, "left": 0.20833333333333334, "right": 0.3145833333333333}}, "unique": true, "marks": ["plate_dent"]}}
+{"id": "v03", "label": {"target": {"present": true, "box": {"top": 0.40555555555555556, "bottom": 0.5388888888888889, "left": 0.575, "right": 0.6041666666666666}}, "unique": true, "marks": ["broken_pin"]}}
+{"id": "v04", "label": {"target": {"present": false}, "unique": false, "marks": []}}
+{"id": "v05", "label": {"target": {"present": false}, "unique": false, "marks": ["paint_dot"]}}
+{"id": "v06", "label": {"target": {"present": false}, "unique": false, "marks": ["seam"]}}
+{"id": "v07", "label": {"target": {"present": true, "box": {"top": 0.4444444444444444, "bottom": 0.5611111111111111, "left": 0.37083333333333335, "right": 0.6333333333333333}}, "unique": true, "marks": ["connector_scratch", "plate_dent"]}}
+{"id": "v08", "label": {"target": {"present": true, "box": {"top": 0.3194444444444444, "bottom": 0.46111111111111114, "left": 0.6666666666666666, "right": 0.7729166666666667}}, "unique": true, "marks": ["plate_dent", "connector_scratch"]}}
+{"id": "v09", "label": {"target": {"present": false}, "unique": false, "marks": ["missing_screw"]}}
+{"id": "v10", "label": {"target": {"present": false}, "unique": false, "marks": ["pin_shadow"]}}
+{"id": "v11", "label": {"target": {"present": true, "box": {"top": 0.5361111111111111, "bottom": 0.6777777777777778, "left": 0.20625, "right": 0.3125}}, "unique": false, "marks": ["plate_dent", "plate_dent_2"]}}
+{"id": "v12", "label": {"target": {"present": true, "box": {"top": 0.39444444444444443, "bottom": 0.55, "left": 0.37083333333333335, "right": 0.6333333333333333}}, "unique": true, "marks": ["connector_scratch"]}}
+{"id": "v13", "label": {"target": {"present": true, "box": {"top": 0.40555555555555556, "bottom": 0.5388888888888889, "left": 0.45, "right": 0.4791666666666667}}, "unique": true, "marks": ["broken_pin", "plate_scratch"]}}
+{"id": "v14", "label": {"target": {"present": false}, "unique": false, "marks": ["plate_scratch"]}}
+{"id": "t01", "label": {"target": {"present": true, "box": {"top": 0.4, "bottom": 0.5444444444444444, "left": 0.375, "right": 0.6291666666666667}}, "unique": true, "marks": ["connector_scratch"]}}
+{"id": "t02", "label": {"target": {"present": true, "box": {"top": 0.3055555555555556, "bottom": 0.44722222222222224, "left": 0.22916666666666666, "right": 0.33541666666666664}}, "unique": true, "marks": ["plate_dent"]}}
+{"id": "t03", "label": {"target": {"present": true, "box": {"top": 0.40555555555555556, "bottom": 0.5388888888888889, "left": 0.575, "right": 0.6041666666666666}}, "unique": true, "marks": ["broken_pin"]}}
+{"id": "t04", "label": {"target": {"present": false}, "unique": false, "marks": []}}
+{"id": "t05", "label": {"target": {"present": false}, "unique": false, "marks": ["seam"]}}
+{"id": "t06", "label": {"target": {"present": false}, "unique": false, "marks": ["paint_dot"]}}
+{"id": "t07", "label": {"target": {"present": false}, "unique": false, "marks": ["pin_shadow"]}}
+{"id": "t08", "label": {"target": {"present": true, "box": {"top": 0.39444444444444443, "bottom": 0.55, "left": 0.37083333333333335, "right": 0.6333333333333333}}, "unique": true, "marks": ["connector_scratch", "plate_scratch"]}}
+{"id": "t09", "label": {"target": {"present": true, "box": {"top": 0.5277777777777778, "bottom": 0.6694444444444444, "left": 0.675, "right": 0.78125}}, "unique": true, "marks": ["plate_dent", "broken_pin"]}}
+{"id": "t10", "label": {"target": {"present": true, "box": {"top": 0.38333333333333336, "bottom": 0.5222222222222223, "left": 0.38333333333333336, "right": 0.6208333333333333}}, "unique": false, "marks": ["connector_scratch", "connector_scratch_2"]}}
+{"id": "t11", "label": {"target": {"present": false}, "unique": false, "marks": ["missing_screw"]}}
+{"id": "t12", "label": {"target": {"present": true, "box": {"top": 0.3111111111111111, "bottom": 0.4527777777777778, "left": 0.6604166666666667, "right": 0.7666666666666667}}, "unique": true, "marks": ["plate_dent"]}}
+{"id": "t13", "label": {"target": {"present": true, "box": {"top": 0.40555555555555556, "bottom": 0.5388888888888889, "left": 0.45, "right": 0.4791666666666667}}, "unique": true, "marks": ["broken_pin"]}}
+{"id": "t14", "label": {"target": {"present": false}, "unique": false, "marks": ["plate_dent"]}}
