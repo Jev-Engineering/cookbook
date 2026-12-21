@@ -48,6 +48,7 @@ GOLD_TO_CHOICE = {
     INDETERMINATE: UNRECOGNIZED,
 }
 REVIEW = "review"
+REVIEW_ALL = object()  # No validation cutoff reached the target. Never a numeric cutoff.
 MAX_FRAMES = 4
 MAX_GAP_SECONDS = 0.6
 COMPLETE = "complete"
@@ -134,6 +135,11 @@ def build_request(fields, recipe_dir=None):
     return state, questions, assets
 
 
+def rate_text(value, denominator):
+    """Display a conditional accuracy or risk only when its denominator is positive."""
+    return f"{value:.4f}" if denominator else "undefined (denominator 0)"
+
+
 @dataclass(frozen=True)
 class Outcome:
     prediction: str
@@ -144,7 +150,7 @@ class Outcome:
 
 def route(fields, answer, threshold):
     """No answer can bypass time validation or turn the fallback option into an annotation."""
-    if (
+    if threshold is not REVIEW_ALL and (
         isinstance(threshold, bool)
         or not isinstance(threshold, (int, float))
         or not math.isfinite(threshold)
@@ -156,6 +162,8 @@ def route(fields, answer, threshold):
         return Outcome(REVIEW, False, problem, None)
     if answer is None or getattr(answer, "choice", None) not in PHASES:
         return Outcome(REVIEW, False, "unrecognized movement or no single phase", None)
+    if threshold is REVIEW_ALL:
+        return Outcome(REVIEW, False, "no validated threshold", None)
     confidence = getattr(answer, "confidence", None)
     if (
         confidence is None

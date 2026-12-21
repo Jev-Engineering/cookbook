@@ -124,6 +124,12 @@ threshold. Reviews retain source paths and timestamps, the sampled evidence, the
 answers and the actual reason. Accepted stage notes exist only in an in-memory `ActionLog`,
 with `executed=False`.
 
+If no stage reading is eligible or no cutoff reaches the validation target, Python sends
+every sequence to review.
+The request count stays the same. With no accepted answers, coverage is zero and both
+accepted accuracy and risk are undefined. Demo records stay separate from the test log
+and review queue.
+
 [Gold labels](../../docs/glossary.md#gold-label) use `{"transition": "bridge"}` objects. This
 classification task makes no stage-time estimate, so gold omits `seconds`. A sequence that cannot
 be told from its sampled frames has gold `indeterminate`, and the correct answer for such a frame

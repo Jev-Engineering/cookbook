@@ -158,6 +158,12 @@ statements are removed together. Held-out t12 is such a case. With the gate it g
 and without the gate it is accepted as a wrong `other_change`. These are synthetic pipeline
 checks and the validation figures are a selection step.
 
+If no cutoff reaches the validation target, Python sends every sequence to review.
+There is no confidence gate to compare, so the notebook skips that comparison.
+The request count stays the same. With no accepted answers, coverage is zero and both
+accepted accuracy and risk are undefined. Demo records stay separate from the test log
+and review queue.
+
 [Gold labels](../../docs/glossary.md#gold-label) use `{"transition": "intended_change"}`
 objects. This classification task makes no event-time estimate, so gold omits `seconds`. Gold
 names are resolved transitions, as the shared label format requires: a sequence whose changed

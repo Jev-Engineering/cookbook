@@ -16,7 +16,9 @@ from PIL import Image
 from jev_cookbook import (
     AuditedBackend,
     ChoiceAnswer,
+    DecisionResult,
     Provenance,
+    ReplayBackend,
     get_backend,
     load_helpers,
     replay_key,
@@ -27,6 +29,7 @@ from jev_cookbook.evaluation import (
     transition_metrics,
 )
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
+from jev_cookbook.frames import frame_intervals, window_timestamps
 from jev_cookbook.simulation import ActionLog, ReviewQueue
 from jev_cookbook.vision import (
     AssetPathError,
@@ -184,7 +187,7 @@ def test_the_fallback_and_foreign_options_never_pass(choice):
     assert not helpers.route(fields(), SimpleNamespace(choice=choice, confidence=1), 0).accepted
 
 
-@pytest.mark.parametrize("threshold", [-0.01, 1.01, float("nan"), float("inf"), True])
+@pytest.mark.parametrize("threshold", [None, -0.01, 1.01, float("nan"), float("inf"), True])
 def test_invalid_threshold_raises(threshold):
     with pytest.raises(ValueError, match="between 0 and 1"):
         helpers.route(fields(), answer("preparation"), threshold)
@@ -833,3 +836,100 @@ def test_notebook_prose_states_the_sampling_baseline_and_shortcut_claims():
     assert named == {
         e.id for e in scored_windows() if e.fields["frames"][0]["timestamp_seconds"] in (1.0, 2.0)
     }
+
+
+@pytest.mark.parametrize("case", ["conflict", "empty", "below", "replay"])
+def test_validation_gate_keeps_test_reviews_separate_and_finishes_audit(case, monkeypatch, capsys):
+    """Tied, fully confident mistakes defeat every cutoff. Hard refusals leave no candidates."""
+    monkeypatch.chdir(RECIPE)
+    items = examples()
+    labels = load_labels(RECIPE)
+    phase = "unrecognized" if case == "empty" else "execution"
+    reply = DecisionResult({"phase": answer(phase, 0.5 if case == "below" else 1.0)}, "synthetic")
+    replay = ReplayBackend.from_json(responses_path(RECIPE))
+    validation = {key for e in items if e.split == "validation" for key in e.replay_keys}
+
+    def decide(state, questions, *, assets):
+        # A valid gate can also refuse every test answer.
+        if case == "replay" or (
+            case == "below" and replay_key(state, questions, assets=assets) in validation
+        ):
+            return replay.decide(state, questions, assets=assets)
+        return reply
+
+    backend = AuditedBackend(SimpleNamespace(decide=decide, mode="synthetic"), label="main")
+    session = helpers.Session(backend, RECIPE)
+    demo = next(e for e in items if e.split == "demo")
+    scope = {
+        "examples": items,
+        "labels": labels,
+        "expected": {k: helpers.expected_choice(v) for k, v in labels.items()},
+        "backend": backend,
+        "session": session,
+        "demo": demo,
+        "demo_result": session.decide(demo),
+        "check": "",
+        "selection": "",
+        "policy": "",
+        "helpers": helpers,
+        "select_confidence_threshold": select_confidence_threshold,
+        "evaluate_outcomes": evaluate_outcomes,
+        "transition_metrics": transition_metrics,
+        "frame_intervals": frame_intervals,
+        "window_timestamps": window_timestamps,
+        "ActionLog": ActionLog,
+        "ReviewQueue": ReviewQueue,
+    }
+    cells = {
+        c["id"]: "".join(c["source"])
+        for c in json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))["cells"]
+    }
+    for name in (
+        "python-rule",
+        "python-routing",
+        "evaluation-test",
+        "evaluation-attempts",
+        "audit",
+    ):
+        exec(cells[name], scope)
+    output = capsys.readouterr().out
+    assert backend.audit_json() in output
+    assert session.requests == backend.audit()["distinct_requests"] == helpers.request_cap()
+    queued = scope["reviews"].to_dicts()
+    if case in ("replay", "below"):
+        assert scope["threshold"] == pytest.approx(0.6533, abs=1e-4)
+        if case == "replay":
+            assert scope["model_metrics"].n_answered == 7
+            assert all(row["item"].get("example") != demo.id for row in queued)
+            return
+        reason = "confidence below the threshold"
+    else:
+        assert scope["threshold"] is helpers.REVIEW_ALL
+        assert len(scope["named"]) == (0 if case == "empty" else 12)
+        assert scope["val_metrics"].n_answered == 0
+        assert "frozen threshold=none" in output
+        assert "Validation accepted accuracy=1 is forced" not in output
+        reason = (
+            "no validated threshold"
+            if case == "conflict"
+            else "unrecognized movement or no single phase"
+        )
+    assert scope["model_metrics"].n_answered == 0
+    assert scope["actions"].to_dicts() == []
+    assert [r["item"]["attempt"] for r in queued if "attempt" in r["item"]] == ["TA1", "TA2"]
+    queued = [r for r in queued if "example" in r["item"]]
+    assert [row["item"]["example"] for row in queued] == [e.id for e in items if e.split == "test"]
+    assert all(
+        row["reason"] == reason and row["answer"] == reply["phase"].to_dict() for row in queued
+    )
+    assert "accepted accuracy=undefined (denominator 0), risk=undefined (denominator 0)" in output
+    assert "label-only accuracy/answered=undefined (denominator 0)" in output
+
+    if case == "conflict":
+
+        def invalid(*args, **kwargs):
+            raise ValueError("invalid confidence")
+
+        scope["select_confidence_threshold"] = invalid
+        with pytest.raises(ValueError, match="invalid confidence"):
+            exec(cells["python-rule"], scope)

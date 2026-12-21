@@ -135,6 +135,12 @@ answer below the inclusive confidence gate goes to review. Reviews keep source p
 timestamps, the sampled evidence, the typed answer and the actual reason. Accepted annotations
 and composed attempt timelines exist only in an in-memory `ActionLog`, with `executed=False`.
 
+If no phase is eligible or no cutoff reaches the validation target, Python sends every
+window and every composed attempt to review.
+The request count stays the same. With no accepted answers, coverage is zero and both
+accepted accuracy and risk are undefined. Demo records stay separate from the test log
+and review queue.
+
 [Gold labels](../../docs/glossary.md#gold-label) use `{"transition": "execution"}` objects, the
 shared multiframe label format. This classification task makes no phase-change time estimate, so
 gold omits `seconds`. A movement that is none of the phases has the gold `unrecognized`; a window
