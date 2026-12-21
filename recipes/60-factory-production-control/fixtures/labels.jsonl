@@ -1,0 +1,48 @@
+{"id": "v01", "label": {"goal": "balanced", "belt_jammed": false, "power_lost": false, "severity": 0}}
+{"id": "v02", "label": {"goal": "conserve_ore", "belt_jammed": false, "power_lost": false, "severity": 1}}
+{"id": "v03", "label": {"goal": "stockpile_plates", "belt_jammed": false, "power_lost": false, "severity": 1}}
+{"id": "v04", "label": {"goal": "balanced", "belt_jammed": true, "power_lost": false, "severity": 3}}
+{"id": "v05", "label": {"goal": "balanced", "belt_jammed": false, "power_lost": true, "severity": 4}}
+{"id": "v06", "label": {"goal": "balanced", "belt_jammed": false, "power_lost": false, "severity": 0}}
+{"id": "v07", "label": {"goal": "balanced", "belt_jammed": false, "power_lost": false, "severity": 1}}
+{"id": "v08", "label": {"goal": "balanced", "belt_jammed": false, "power_lost": false, "severity": 1}}
+{"id": "v09", "label": {"goal": "review", "belt_jammed": false, "power_lost": false, "severity": 1}}
+{"id": "v10", "label": {"goal": "review", "belt_jammed": false, "power_lost": false, "severity": 1}}
+{"id": "v11", "label": {"goal": "review", "belt_jammed": false, "power_lost": false, "severity": 0}}
+{"id": "v12", "label": {"goal": "conserve_ore", "belt_jammed": true, "power_lost": false, "severity": 3}}
+{"id": "v13", "label": {"goal": "balanced", "belt_jammed": true, "power_lost": true, "severity": 4}}
+{"id": "t01", "label": {"goal": "balanced", "belt_jammed": false, "power_lost": false, "severity": 0}}
+{"id": "t02", "label": {"goal": "conserve_ore", "belt_jammed": false, "power_lost": false, "severity": 1}}
+{"id": "t03", "label": {"goal": "balanced", "belt_jammed": false, "power_lost": true, "severity": 4}}
+{"id": "t04", "label": {"goal": "balanced", "belt_jammed": true, "power_lost": false, "severity": 3}}
+{"id": "t05", "label": {"goal": "balanced", "belt_jammed": false, "power_lost": false, "severity": 0}}
+{"id": "t06", "label": {"goal": "review", "belt_jammed": false, "power_lost": false, "severity": 1}}
+{"id": "t07", "label": {"goal": "balanced", "belt_jammed": false, "power_lost": false, "severity": 1}}
+{"id": "t08", "label": {"goal": "balanced", "belt_jammed": false, "power_lost": false, "severity": 1}}
+{"id": "vr1", "label": "clear_belt"}
+{"id": "vr2", "label": "bypass_splitter"}
+{"id": "vr3", "label": "reset_breaker"}
+{"id": "vr4", "label": "switch_backup_feed"}
+{"id": "vr5", "label": "review"}
+{"id": "vr6", "label": "bypass_splitter"}
+{"id": "tr1", "label": "clear_belt"}
+{"id": "tr2", "label": "switch_backup_feed"}
+{"id": "tr3", "label": "bypass_splitter"}
+{"id": "tr4", "label": "review"}
+{"id": "vg6", "label": "no_open_fault"}
+{"id": "vg10", "label": "no_open_fault"}
+{"id": "vg13", "label": "no_open_fault"}
+{"id": "vg20", "label": "no_open_fault"}
+{"id": "vg23", "label": "no_open_fault"}
+{"id": "tg3", "label": "no_open_fault"}
+{"id": "tg15", "label": "no_open_fault"}
+{"id": "tg30", "label": "no_open_fault"}
+{"id": "tg33", "label": "no_open_fault"}
+{"id": "tg39", "label": "no_open_fault"}
+{"id": "tg57", "label": "no_open_fault"}
+{"id": "s-ambiguous", "label": "confidence below the threshold"}
+{"id": "s-explicit-review", "label": "explicit deferral"}
+{"id": "s-illegal", "label": "answer outside permitted catalog"}
+{"id": "s-adversarial", "label": "answer outside permitted catalog"}
+{"id": "s-failure", "label": "backend failure: RuntimeError"}
+{"id": "s-budget", "label": "calls budget exhausted; fixed schedule"}
