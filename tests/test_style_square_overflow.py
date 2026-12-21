@@ -284,6 +284,28 @@ def test_disabling_the_wrap_reddens_the_saved_title_clip_check(monkeypatch):
         _assert_title_not_clipped(fig, LONG_TITLE)
 
 
+@pytest.mark.parametrize("columns, lines", [(3, 18), (2, 35)])
+def test_explicit_lines_keep_the_matrix_readable_without_excess_height(columns, lines):
+    def draw(title):
+        return style.plot_confusion_matrix(
+            np.ones((2, columns)),
+            row_labels=SHORT_LABELS,
+            col_labels=list("abc")[:columns],
+            title=title,
+        )
+
+    short = draw("line")
+    reference = _matrix_px(short)
+    title = "\n".join(["line"] * lines)
+    fig = draw(title)
+    actual, matrix = _assert_title_not_clipped(fig, title)
+    assert actual == title.split("\n")
+    assert matrix.height >= reference.height - 0.5
+    # Allow for layout margins, but never reserve the extra lines twice.
+    height = _left_title(fig).get_window_extent(fig.canvas.get_renderer()).height
+    assert fig.bbox.height - short.bbox.height <= 1.5 * height
+
+
 def test_a_rectangular_table_still_grows_for_its_title():
     title = "T" * 150
     rect = style.plot_confusion_matrix(

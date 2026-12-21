@@ -852,6 +852,16 @@ def plot_confusion_matrix(
         for spine in ax.spines.values():
             spine.set_visible(True)
         heading = ax.set_title(title) if title else None
+    if own_figure and heading is not None and "\n" in heading.get_text():
+        # Reserve the extra line heights before constrained layout can squeeze the
+        # matrix to make room for them or give up on a very tall title.
+        renderer = FigureCanvasAgg(fig).get_renderer()
+        original = heading.get_text()
+        height = heading.get_window_extent(renderer).height
+        heading.set_text("M")
+        extra = height - heading.get_window_extent(renderer).height
+        heading.set_text(original)
+        fig.set_figheight(fig.get_figheight() + extra / fig.dpi)
     if own_figure and n_rows != n_cols:
         _grow_to_fit_text(fig, ax, heading)
     elif own_figure:
