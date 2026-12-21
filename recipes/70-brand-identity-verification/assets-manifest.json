@@ -1,0 +1,946 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/displayed-d01.png",
+      "sha256": "d85fa0fd8cd1a0d16127ee69701cf61d9a7d63733b9f729dbec9350b7fc8e40d",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-3001",
+        "position": 2,
+        "background": "light",
+        "changes": [
+          "letter_changed",
+          "busy_layout"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: letter_changed, busy_layout.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t01.png",
+      "sha256": "933230f3ef72f8f4dd46119cf19b843dc66f57dde8af76b56b7acf0ba6ecc063",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2001",
+        "position": 1,
+        "background": "light",
+        "changes": []
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: no change.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t02.png",
+      "sha256": "131d569d9cd89b93bad90a892b6a4ef96e9c287e6aa00153b8d7c64c38f9d858",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2002",
+        "position": 2,
+        "background": "white",
+        "changes": [
+          "busy_layout"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: busy_layout.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t03.png",
+      "sha256": "14e732134681d7fdb93bb3d39f7996ce8aba4307f215b3eff9bd9b0ed96c48c5",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2003",
+        "position": 3,
+        "background": "white",
+        "changes": [
+          "small",
+          "dim_light"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: small, dim_light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t04.png",
+      "sha256": "07bc179c3c19b554250d2d8aa56aec8b4ce1aade8e672efb343ffbbb8cb8d753",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2004",
+        "position": 0,
+        "background": "grey",
+        "changes": [
+          "blurred"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: blurred.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t05.png",
+      "sha256": "378e64ef1a0fb79cc4a0f6143e18270c3d7a8ff15e221e436e606dd4786898ae",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2005",
+        "position": 1,
+        "background": "grey",
+        "changes": [
+          "dim_light"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: dim_light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t06.png",
+      "sha256": "e1ddf16af75fb3d71e73d09a78ca9e8993531dfc104dad5b95dd62ecaf1c01cd",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2006",
+        "position": 2,
+        "background": "paper",
+        "changes": [
+          "sticker"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: sticker.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t07.png",
+      "sha256": "6c65bdb1afadad771da976a7ac991056be0547fdcfddf40e162f4fff9e38d1ef",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2007",
+        "position": 3,
+        "background": "paper",
+        "changes": [
+          "name_recoloured"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: name_recoloured.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t08.png",
+      "sha256": "b4b4f2b63d81312ac1a6ef136cb5512f61a07a5db787577fe8a2c875f5fcf501",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2008",
+        "position": 0,
+        "background": "light",
+        "changes": [
+          "bar_recoloured",
+          "small"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: bar_recoloured, small.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t09.png",
+      "sha256": "53cb6aeaa58bdc4f360b2876d6f4181f4c17434840f36eb7f231bb04615712b4",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2009",
+        "position": 1,
+        "background": "light",
+        "changes": [
+          "emblem_filled"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: emblem_filled.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t10.png",
+      "sha256": "5857a6635964f116f0fcb9acef52bd73b46ca9f15a123e6be21d040eadd17a0d",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2010",
+        "position": 2,
+        "background": "white",
+        "changes": [
+          "emblem_missing"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: emblem_missing.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t11.png",
+      "sha256": "fa235b2bbefa622cce693021c15901b19a32ba87e9192657a0b6f0ed88c903fe",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2011",
+        "position": 3,
+        "background": "white",
+        "changes": [
+          "letter_dropped"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: letter_dropped.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t12.png",
+      "sha256": "6a830d942b60e790bec8ee66caba37950b33ad1aaaa1f1d8134eb7a2d45a3a90",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2012",
+        "position": 0,
+        "background": "grey",
+        "changes": [
+          "letter_changed",
+          "blurred"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: letter_changed, blurred.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t13.png",
+      "sha256": "c7fdca5d8c3fc24b114af9479713815c72f13903bc91ebfd971c3bae4c7db3ca",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2013",
+        "position": 1,
+        "background": "grey",
+        "changes": [
+          "emblem_recoloured",
+          "emblem_reshaped"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: emblem_recoloured, emblem_reshaped.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t14.png",
+      "sha256": "8008f29932743b0dfe2a0972cfaaa37d4068be1bf828f4b2e82f34fb2d75f752",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2014",
+        "position": 2,
+        "background": "paper",
+        "changes": [
+          "name_recoloured",
+          "letter_dropped"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: name_recoloured, letter_dropped.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t15.png",
+      "sha256": "09be3ef0b5380a4b4a080162410ff4167f7a4f8f63de575666742be38694c6be",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2015",
+        "position": 3,
+        "background": "paper",
+        "changes": [
+          "emblem_missing",
+          "letter_changed"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: emblem_missing, letter_changed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t16.png",
+      "sha256": "9ca513c004d9a1d3df0bf5a8eca7df21c572549d2c93ff5b9963a4c06b39c249",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2016",
+        "position": 0,
+        "background": "light",
+        "changes": [
+          "other_mark",
+          "busy_layout"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: other_mark, busy_layout.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-t17.png",
+      "sha256": "6a974dfbb134b6fb98b74a3157d7121bbafb5a22b7b55ccf88e2bbdbbc0db64c",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-2017",
+        "position": 1,
+        "background": "light",
+        "changes": [
+          "other_mark",
+          "dim_light"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: other_mark, dim_light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v01.png",
+      "sha256": "d249cf978c2198aae8cb39e8570f49b48133d3eae64ae3e88babc093c5c695c2",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1001",
+        "position": 0,
+        "background": "paper",
+        "changes": []
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: no change.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v02.png",
+      "sha256": "e73ef7bc14fc4eec1950fefc00681ccedc60dd662999b0e7643795a8f4190e5a",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1002",
+        "position": 1,
+        "background": "paper",
+        "changes": [
+          "small"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: small.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v03.png",
+      "sha256": "e1cec3614a747667c89b7589afd77daaf9cf372499b3f81c6281963e0de20696",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1003",
+        "position": 2,
+        "background": "light",
+        "changes": [
+          "busy_layout"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: busy_layout.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v04.png",
+      "sha256": "46a8e72c107efef6de12f549d4d0fb62a509c8ca5a758d0e7fa84cdccbe46be7",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1004",
+        "position": 3,
+        "background": "light",
+        "changes": [
+          "dim_light"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: dim_light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v05.png",
+      "sha256": "7c7c3194148801ca3bd79f0973159457db3ff69539f3089f8c9816ea17333955",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1005",
+        "position": 0,
+        "background": "white",
+        "changes": [
+          "blurred"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: blurred.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v06.png",
+      "sha256": "e0c425f14d2e0cb3ca76ce043757ef3d76a0bb56691638d1bb2b1e367fc3bf4d",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1006",
+        "position": 1,
+        "background": "white",
+        "changes": [
+          "sticker"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: sticker.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v07.png",
+      "sha256": "c00521ea8c79871fa82ef3b7e684a643341449c9df34413690f65374ff224e20",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1007",
+        "position": 2,
+        "background": "grey",
+        "changes": [
+          "emblem_recoloured"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: emblem_recoloured.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v08.png",
+      "sha256": "d3d18dec0f8604c6c864e21cb0a27f7239978eac8669a2cb21196eaf40ab25ce",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1008",
+        "position": 3,
+        "background": "grey",
+        "changes": [
+          "bar_recoloured",
+          "dim_light"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: bar_recoloured, dim_light.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v09.png",
+      "sha256": "752aa803a5a9797c24eabb502ba07d93f6052bb3414b1e566a757eec666a5424",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1009",
+        "position": 0,
+        "background": "paper",
+        "changes": [
+          "emblem_reshaped"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: emblem_reshaped.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v10.png",
+      "sha256": "66559f147acb4f5d77e65f08ed63713a21d4b6796bd0d999592da72d566e515a",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1010",
+        "position": 1,
+        "background": "paper",
+        "changes": [
+          "emblem_missing",
+          "small"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: emblem_missing, small.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v11.png",
+      "sha256": "7277a1d710988edad03474906c69ad916e48b2bd1b983a58752f507e6cda4584",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1011",
+        "position": 2,
+        "background": "light",
+        "changes": [
+          "letter_changed"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: letter_changed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v12.png",
+      "sha256": "7cd4e78c2522ac8bf6b81a9ac991f69b6d941e5e2d52990c741c54d4a3005e73",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1012",
+        "position": 3,
+        "background": "light",
+        "changes": [
+          "letter_dropped",
+          "busy_layout"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: letter_dropped, busy_layout.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v13.png",
+      "sha256": "26336bb9a2a061398573c13c83b03fec8205d49e0f15e5db0aa4c5e623625a31",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1013",
+        "position": 0,
+        "background": "white",
+        "changes": [
+          "name_recoloured",
+          "emblem_filled"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: name_recoloured, emblem_filled.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v14.png",
+      "sha256": "206f1532036b6d7b99f64991961d822a18debbcd22640827e778e98ac36ad5be",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1014",
+        "position": 1,
+        "background": "white",
+        "changes": [
+          "bar_recoloured",
+          "letter_changed"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: bar_recoloured, letter_changed.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v15.png",
+      "sha256": "ecd3082ed666ccecd61d42d8e8d5cb223aa1a1d9119dc925fae163037fb5fbf4",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1015",
+        "position": 2,
+        "background": "grey",
+        "changes": [
+          "emblem_reshaped",
+          "letter_dropped"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: emblem_reshaped, letter_dropped.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v16.png",
+      "sha256": "ec4e232f3f381e5f95d48a3b66497698f38c3db07930fb627348fefe78113327",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1016",
+        "position": 3,
+        "background": "grey",
+        "changes": [
+          "other_mark"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: other_mark.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/displayed-v17.png",
+      "sha256": "42b1813aa02cbf757851366aa99f94846c6c6ca73bc0d5ce3c2622910907ec55",
+      "format": "PNG",
+      "width": 480,
+      "height": 320,
+      "origin": "generated",
+      "generator": "build_fixtures.py:displayed_asset",
+      "parameters": {
+        "asset": "A-1017",
+        "position": 0,
+        "background": "paper",
+        "changes": [
+          "other_mark",
+          "small"
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "An invented marketing asset with an invented brand mark, drawn with: other_mark, small.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/reference.png",
+      "sha256": "ea7a88d657faa1947ff48019f437ebfbf87d1914f092e9e451c4880f9cf39df8",
+      "format": "PNG",
+      "width": 400,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:reference",
+      "parameters": {},
+      "licence": "CC0-1.0",
+      "description": "The approved reference of an invented brand mark, alone on a white background.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    }
+  ]
+}
