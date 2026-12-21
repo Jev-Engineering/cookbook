@@ -90,6 +90,78 @@ def test_a_bad_threshold_raises_before_the_run_is_checked_and_the_run_before_the
     assert missing.reason == "invalid or missing answer"
 
 
+@pytest.mark.parametrize(
+    "threshold",
+    [
+        None,
+        "0.5",
+        [0.5],
+        True,
+        False,
+        float("nan"),
+        float("inf"),
+        float("-inf"),
+        -1,
+        2,
+        -1e-9,
+        1 + 1e-9,
+    ],
+)
+def test_a_threshold_must_be_a_finite_int_or_float_from_zero_to_one_and_is_checked_first(
+    run, threshold
+):
+    t09 = run.examples["t09"]
+    unbracketable = copy.deepcopy(t09.fields)
+    unbracketable["log"]["events"].clear()
+    supplied = run.results["t09"].answers
+    # The error comes before the run is bracketed and before any answer is read. A boolean is
+    # refused although it is an int, and nan and the infinities are refused as floats.
+    for fields, answers in ((unbracketable, {}), (t09.fields, {}), (t09.fields, supplied)):
+        with pytest.raises(ValueError, match="threshold must be a number from 0 to 1"):
+            helpers.locate("x", fields, answers, threshold)
+
+
+@pytest.mark.parametrize("threshold", [0, 0.0, 1, 1.0])
+def test_both_endpoints_are_accepted_and_the_run_and_answers_are_then_checked_in_order(
+    run, threshold
+):
+    t09 = run.examples["t09"]
+    unbracketable = copy.deepcopy(t09.fields)
+    unbracketable["log"]["events"].clear()
+    cannot = helpers.locate("x", unbracketable, {}, threshold)
+    assert cannot.outcome == "review" and cannot.flags == {}
+    assert cannot.reason.startswith("cannot bracket the run")
+    missing = helpers.locate("x", t09.fields, {}, threshold)
+    assert missing.outcome == "review" and missing.flags == {}
+    assert missing.reason == "invalid or missing answer"
+
+
+@pytest.mark.parametrize(
+    "threshold, flags, pair",
+    [
+        # At 0 every answer that is not exactly one half is confident, so the first candidate is
+        # supported and the review of the frozen threshold is gone.
+        (0, {"c1": True, "c2": False, "c3": False}, ("catalog->cart_empty", 4.0)),
+        (0.0, {"c1": True, "c2": False, "c3": False}, ("catalog->cart_empty", 4.0)),
+        # At 1 only an answer of exactly 0 or 1 is confident, and no stored t09 answer is.
+        (1, {"c1": None, "c2": None, "c3": None}, ("review", None)),
+        (1.0, {"c1": None, "c2": None, "c3": None}, ("review", None)),
+    ],
+)
+def test_the_two_endpoints_decide_the_stored_t09_run_at_both_extremes(run, threshold, flags, pair):
+    t09 = run.examples["t09"]
+    decided = helpers.locate("t09", t09.fields, run.results["t09"].answers, threshold)
+    assert decided.flags == flags and decided.pair == pair
+    assert helpers.gold_pair(run.labels["t09"]) == ("catalog->cart_empty", 4.0)
+
+
+def test_a_confidence_of_exactly_one_clears_a_threshold_of_one_and_nothing_less_does():
+    assert helpers.candidate_flag(1.0, 1.0, 1) is True
+    assert helpers.candidate_flag(0.0, 0.5, 1) is False
+    assert helpers.candidate_flag(0.99, 0.99, 1) is None
+    assert helpers.candidate_flag(0.99, 0.01, 1.0) is None
+
+
 @pytest.mark.parametrize("threshold", [0.0, 0.22])
 def test_a_confident_no_beats_one_half_and_one_half_is_never_confident(threshold):
     assert helpers.candidate_flag(0.5, 0.05, threshold) is False
@@ -349,6 +421,192 @@ def test_no_text_says_that_an_early_review_writes_to_no_queue(cell_id):
     assert "a probability outside 0 to 1 or an answer of the wrong type" not in text
     assert "A normal `NoulAnswer` rejects a probability outside 0 to 1 at construction" in text
     assert "a separate malformed answer mapping passed straight to `helpers.locate`" in text
+
+
+# The stored answers of t09, typed from fixtures/responses.json in question order.
+T09_PROBABILITIES = {
+    "c1_visible": 0.55,
+    "c1_defect_logged": 0.94,
+    "c2_visible": 0.92,
+    "c2_defect_logged": 0.06,
+    "c3_visible": 0.07,
+    "c3_defect_logged": 0.05,
+}
+
+
+def test_t09_has_an_undetermined_first_candidate_and_two_false_flags_in_its_review_record(run):
+    t09 = run.examples["t09"]
+    whole = run.results["t09"]
+    assert {name: answer.noul for name, answer in whole.answers.items()} == T09_PROBABILITIES
+    assert helpers.candidate_flag(0.55, 0.94, run.threshold) is None
+    assert helpers.candidate_flag(0.92, 0.06, run.threshold) is False
+    assert helpers.candidate_flag(0.07, 0.05, run.threshold) is False
+    decided, queue, log = _locate_and_dispatch(run, "t09", t09.fields, whole.answers, whole)
+    assert decided.pair == ("review", None)
+    assert len(queue) == 1 and len(log) == 0
+    (item,) = queue.to_dicts()
+    assert item["reason"] == "confidence below the threshold"
+    assert item["item"]["flags"] == {"c1": None, "c2": False, "c3": False}
+    assert item["item"]["answers"] == T09_PROBABILITIES
+    assert item["answer"] == whole.to_dict()
+
+
+def test_the_missing_answer_record_pins_the_remaining_probabilities_and_the_serialized_result(run):
+    t09 = run.examples["t09"]
+    whole = run.results["t09"]
+    kept = {name: answer for name, answer in whole.answers.items() if name != "c2_visible"}
+    result = dataclasses.replace(whole, answers=kept)
+    decided, queue, log = _locate_and_dispatch(run, "t09", t09.fields, result.answers, result)
+    assert decided.reason == "invalid or missing answer" and decided.flags == {}
+    assert len(queue) == 1 and len(log) == 0
+    (item,) = queue.to_dicts()
+    remaining = {
+        "c1_visible": 0.55,
+        "c1_defect_logged": 0.94,
+        "c2_defect_logged": 0.06,
+        "c3_visible": 0.07,
+        "c3_defect_logged": 0.05,
+    }
+    # The payload lists the probabilities of the answers that were supplied, in question order.
+    assert item["item"]["answers"] == remaining
+    assert list(item["item"]["answers"]) == list(remaining)
+    # The serialized result is the one supplied and has the same missing question.
+    assert item["answer"] == result.to_dict()
+    serialized = item["answer"]["answers"]
+    assert set(serialized) == set(remaining)
+    assert {name: serialized[name]["noul"] for name in remaining} == remaining
+    # The evidence of every candidate is still kept for the early review.
+    assert [row["candidate"] for row in item["item"]["checked_against"]] == ["c1", "c2", "c3"]
+
+
+def test_the_wrong_type_record_keeps_the_serialized_result_with_no_payload_probabilities(run):
+    t09 = run.examples["t09"]
+    whole = run.results["t09"]
+    wrong = ChoiceAnswer.from_probabilities(
+        {"yes": 0.7, "no": 0.3}, whole.answers["c2_visible"].provenance
+    )
+    result = dataclasses.replace(whole, answers={**whole.answers, "c2_visible": wrong})
+    decided, queue, log = _locate_and_dispatch(run, "t09", t09.fields, result.answers, result)
+    assert decided.reason == "invalid or missing answer" and decided.flags == {}
+    assert len(queue) == 1 and len(log) == 0
+    (item,) = queue.to_dicts()
+    assert item["item"]["answers"] is None and item["item"]["flags"] == {}
+    assert [row["candidate"] for row in item["item"]["checked_against"]] == ["c1", "c2", "c3"]
+    assert item["answer"] == result.to_dict()
+    serialized = item["answer"]["answers"]
+    assert set(serialized) == set(T09_PROBABILITIES)
+    assert serialized["c2_visible"]["type"] == "choice"
+    others = {name: p for name, p in T09_PROBABILITIES.items() if name != "c2_visible"}
+    assert {name: serialized[name]["noul"] for name in others} == others
+
+
+@pytest.mark.parametrize(
+    "name, ticket, outcome, seconds, candidate, flags, rule, probabilities",
+    [
+        # The first candidate that is not ruled out is supported, and a later undetermined
+        # candidate is ignored.
+        (
+            "v03",
+            "SHOP-203",
+            "checkout->payment_error",
+            10.0,
+            "c2",
+            {"c1": False, "c2": True, "c3": None},
+            "the earliest candidate both shown and tied to the ticket",
+            {
+                "c1_visible": 0.95,
+                "c1_defect_logged": 0.06,
+                "c2_visible": 0.91,
+                "c2_defect_logged": 0.88,
+                "c3_visible": 0.93,
+                "c3_defect_logged": 0.45,
+            },
+        ),
+        # Every candidate is ruled out, which is an accepted finding with no transition.
+        (
+            "t10",
+            "SHOP-310",
+            "no_supported_transition",
+            None,
+            None,
+            {"c1": False, "c2": False, "c3": False},
+            "no candidate is supported",
+            {
+                "c1_visible": 0.06,
+                "c1_defect_logged": 0.07,
+                "c2_visible": 0.93,
+                "c2_defect_logged": 0.08,
+                "c3_visible": 0.05,
+                "c3_defect_logged": 0.07,
+            },
+        ),
+    ],
+)
+def test_dispatch_records_an_accepted_outcome_in_the_action_log_and_nothing_in_the_queue(
+    run, name, ticket, outcome, seconds, candidate, flags, rule, probabilities
+):
+    example = run.examples[name]
+    result = run.results[name]
+    decided, queue, log = _locate_and_dispatch(run, name, example.fields, result.answers, result)
+    assert decided.accepted
+    assert len(log) == 1 and len(queue) == 0
+    (entry,) = log.to_dicts()
+    assert entry["seq"] == 0 and entry["kind"] == "record_defect_origin"
+    assert entry["executed"] is False and entry["rule"] == rule
+    assert entry["answer"] == result.to_dict()
+    payload = entry["payload"]
+    assert (payload["example"], payload["ticket"], payload["outcome"]) == (name, ticket, outcome)
+    assert (payload["transition_seconds"], payload["candidate"]) == (seconds, candidate)
+    assert payload["flags"] == flags
+    assert payload["answers"] == probabilities
+    assert [row["candidate"] for row in payload["checked_against"]] == ["c1", "c2", "c3"]
+
+
+def _prose(cell_id):
+    if cell_id is None:
+        text = (RECIPE / "README.md").read_text("utf-8")
+    else:
+        text = _markdown(cell_id)
+    return " ".join(text.split())
+
+
+@pytest.mark.parametrize("cell_id", ["python-md", None])
+def test_the_prose_states_the_threshold_rule_and_what_each_record_keeps(cell_id):
+    text = _prose(cell_id)
+    for fragment in (
+        "a finite `int` or `float`",
+        "a boolean",
+        "0 and 1 themselves are accepted",
+        "Here the code builds the result itself",
+        "the full serialized result",
+        "the probabilities of the expected answers",
+        "an empty flags map",
+        "before it touches either sink",
+    ):
+        assert fragment in text
+    assert "with just the typed answers it carries" not in text
+    assert "An early review has no flags." not in text
+
+
+def _docstring(function):
+    return " ".join(function.__doc__.split())
+
+
+def test_the_docstrings_state_the_threshold_rule_the_records_and_the_undetermined_first_candidate():
+    locate = _docstring(helpers.locate)
+    assert "a finite ``int`` or ``float`` from 0 to 1" in locate
+    assert "with 0 and 1 both allowed" in locate and "A boolean is refused" in locate
+    assert "``NoulAnswer`` rejects one at construction" in locate
+    dispatch = _docstring(helpers.dispatch)
+    assert "the full serialized result as supplied" in dispatch
+    assert "the probabilities of the expected answers" in dispatch
+    assert "before either sink is touched" in dispatch
+    assert "every typed answer" not in dispatch
+    flag = _docstring(helpers.candidate_flag)
+    assert "even when no later candidate is supported" in flag
+    assert "``None``, ``False`` and ``False``" in flag
+    assert "0.55 for the screenshots and 0.94 for the log" in flag
+    assert "into a review, never into a no" not in flag
 
 
 def test_a_noul_answer_rejects_a_probability_above_one_at_construction():

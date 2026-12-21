@@ -25,9 +25,10 @@ Two [confidence gates](../../docs/glossary.md#confidence-gate), one for the pres
 shared by the four edge answers, are chosen on validation with `select_confidence_threshold` and
 frozen before the test split is read once. The notebook shows each of the five propositions true
 and false in both splits, every combination of continuing edges, and the decisive rows. It reports
-the presence rule's [coverage](../../docs/glossary.md#coverage),
-[accuracy](../../docs/glossary.md#accuracy) and [risk](../../docs/glossary.md#risk), the edge
-answers' the same way, and two localization reports over every test picture, the first rectangles
+the presence rule's [coverage](../../docs/glossary.md#coverage) (the share of all pictures it acted
+on), [accuracy](../../docs/glossary.md#accuracy) among the decisions made (the share of those
+pictures it got right) and [risk](../../docs/glossary.md#risk) (the wrong fraction among those same
+decisions), the edge answers' the same way with one edge answer as the unit, and two localization reports over every test picture, the first rectangles
 and the checked ones, with every denominator printed.
 
 ## Run it offline
@@ -41,7 +42,9 @@ python tools/execute_notebook.py recipes/84-bounding-box-self-verification
 pytest recipes/84-bounding-box-self-verification
 ```
 
-The notebook runs from this folder with no network and no API key, replaying `fixtures/` and reading the images in `assets/`. `build_fixtures.py` draws those images and writes `assets-manifest.json`, which records where each came from, its licence and what it is attested not to be ([docs/fixtures.md](../../docs/fixtures.md#image-provenance-manifest)); [docs/vision.md](../../docs/vision.md) covers loading images and Box answers. The crops are not saved: Python cuts them from those pictures on every run, and their PNG bytes are part of each request's replay key.
+The notebook runs from this folder with no network and no API key, replaying `fixtures/` and reading the images in `assets/`. `build_fixtures.py` draws those images and writes `assets-manifest.json`, which records where each came from, its licence and what it is attested not to be ([docs/fixtures.md](../../docs/fixtures.md#image-provenance-manifest)); [docs/vision.md](../../docs/vision.md) covers loading images and Box answers. The 29 full pictures are saved in `assets/`. Python still cuts every crop from them at run time, and a crop's PNG bytes are part of each request's replay key. Each crop the committed checks cut is also saved once, under `assets/crops/`, named from its pixels alone (`crop-<width>x<height>.<digest>.png`, the full digest of the RGB pixels set off by a `.`), with a manifest entry that `build_fixtures.py:draw_crop` rebuilds from the board's parameters and the rectangle. When a crop is cut, `helpers.derived_asset` looks for a saved file with the same pixels and keeps its bytes under the [byte policy](../../docs/synthetic-images.md#byte-stability-and-regeneration), so a PNG encoder that compresses the same pixels differently still gives the same replay key. A saved file with other pixels, one that is not an 8-bit RGB PNG or one that is corrupt is refused, and so are any other bytes where the encoder is the canonical one. Evidence that is not a regular file, is over the size cap, cannot be read or sits behind a link to something that is missing is refused too, so a broken link is never taken for a crop with no saved file. Before `build_fixtures.py` writes any file it applies these same checks to every crop that already has a saved file, and it checks every planned destination, boards included. A folder or a broken link where an image belongs is refused even with `--overwrite-assets`, which still replaces a regular file with the wrong format or corrupt bytes.
+
+The saved crops cover the committed scripted checks only. A recorded answer can lead to a different crop that the generator never saves. A crop with no saved file, such as one a recorded or live answer leads to, is encoded fresh with no file written, so on another PNG encoder its bytes and replay key can differ. Reproducing such a request elsewhere needs its exact PNG bytes, which must be kept separately when it is recorded because the replay keys and answers alone cannot give them back. This recipe has no recording feature that keeps them.
 
 Reproducing the committed notebook outputs byte for byte needs the exact stack CI installs for the
 `Notebook (<recipe>)` job: `pip install -e ".[ml]" -c .github/constraints-notebooks.txt` (Python
@@ -53,16 +56,21 @@ notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does
 
 Live calls are opt-in and change nothing but the backend. Install the SDK
 (`pip install -e ".[live]"`) and set `TYPESAFE_API_KEY`, `JEV_COOKBOOK_LIVE=1` and
-`JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
-of this repository), or record answers with the recorder described in
+`JEV_COOKBOOK_LIVE_MODEL=jev-1.14.0`. The Box question requires that pinned model. The live backend
+refuses `jev-latest` and `jev-preview` here, and `jev-1.14.0` is the only model this recipe
+supports. Then open `notebook.ipynb` from this folder in Jupyter (not a
+dependency of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
 and always runs offline.
 
 Every picture's check stops as soon as a rule decides, after its first request or after any of
 its edge checks, so a live answer that differs from the committed one can lengthen or shorten the
-run. Every request sends one image, the board or a crop. With the committed answers the whole
-notebook uploads 73 image copies, every one a distinct image. The notebook prints each request's
-copies and bytes beside it and checks them with `preflight_image_request` before sending.
+run. Every request sends one image, the board or a crop. The paragraph below is the single source
+for the request budget of a live run. The offline replay itself sends and uploads nothing, and
+this README makes no claim about a live run. Each request's image copies and bytes are counted
+from the request alone, by the shared image request profile that `image_decide` keeps for every
+request it decides (no request is added to count them), and the notebook reports them by picture
+and stage as it runs. Every request is checked with `preflight_image_request` before it is decided.
 
 <!-- request-budget:begin -->
 In live mode this notebook makes exactly **73** requests, each decided once when every live answer matches the committed one, and up to **116** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=116` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
@@ -71,17 +79,39 @@ In live mode this notebook makes exactly **73** requests, each decided once when
 ## What was and was not measured
 
 - **Mode:** synthetic (offline replay of hand-written answers about drawn images). Not measured live.
-- **Model, capture date:** not applicable while every answer is synthetic.
+- **Model, capture date:** not applicable while every answer is synthetic. The supported pinned
+  Box model for a live run is `jev-1.14.0`.
 - **N:** 12 validation pictures and 16 test pictures are scored; the one `demo` picture is not.
+  25 of the 29 pictures hold the target, 24 of the 28 scored ones (`v04`, `v05`, `t04` and `t05`
+  hold none).
 
 The offline run replays synthetic answers written for this recipe, about images drawn for it, so
-its numbers check that the pipeline works. They cover the gates, the edge moves, the border,
-retry and size limits, and the localization reports on 16 test pictures. Jev's quality, latency,
-token use and cost were not measured.
+its numbers check that the pipeline works. They cover the gates, the edge moves, the retry and
+size limits and the localization reports on 16 test pictures. The edge gate is reported one edge
+at a time, jointly (every answer of a check must clear it, which is what the rule needs),
+and apart from the adjustments, accepted rectangles, retry-limit, size-limit and border reviews
+and the pictures' final outcomes, each counted separately. Each gate is also measured on and off
+for each side of each `Noul`'s boundary with the real `locate_step` and `edge_step`, every other
+reply held fixed, for that one step only. The border rule, where an edge said to continue sits on
+the picture's own border, is exercised in `tests/test_helpers.py` and is not observed in the
+replay. Jev's quality, latency, token use and cost were not measured.
+
+The gold and the synthetic edge answers are not independent. `edge_gold` derives which crop edges
+cut the target from the gold rectangle and the crop's bounds: the gold rectangle has to overlap
+the crop (a crop that only touches the target or lies beside it is cut by no edge), and it has to
+reach more than 2 pixels beyond an edge for that edge to count as cut, since 2 pixels is
+rounding of the enclosing pixel bounds and not a strip of target running out of the crop.
+`build_fixtures.py` writes each synthetic edge answer from that derived gold and then overrides a
+few, so the answers agree with it everywhere except at the overrides, by construction, and edge
+accuracy here says nothing about how a model reads a crop.
 
 ## Next steps
 
-Continue with [`83-hierarchical-visual-search`](../83-hierarchical-visual-search/) to find a small
+Replay the first edge check of `t02` through the real rule with a limit of 1 check, without a
+request and without changing the budget: `helpers.edge_step(check.box, found.first,
+check.answers, 1, edge_gate, max_checks=1)` on that check's held answers gives a retry-limit
+review, where the recipe's own limit of 3 adjusts it. `tests/test_helpers.py` runs this call
+and checks it sends nothing; the notebook's last markdown cell shows it. Then continue with [`83-hierarchical-visual-search`](../83-hierarchical-visual-search/) to find a small
 target through tiles and a close-up before checking its rectangle, or
 [`77-visual-browser-element-locator`](../77-visual-browser-element-locator/) for a single `Box`
 gated by presence checks with no follow-up.

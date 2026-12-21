@@ -4,13 +4,14 @@ import itertools
 import json
 import random
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from jev_cookbook import ChoiceAnswer, Provenance, ScriptedBackend, load_helpers
-from jev_cookbook.evaluation import select_confidence_threshold
+from jev_cookbook.evaluation import evaluate_outcomes, select_confidence_threshold
 from jev_cookbook.fixtures import load_inputs, load_labels
-from jev_cookbook.simulation import IllegalActionError
+from jev_cookbook.simulation import IllegalActionError, ReviewQueue
 
 RECIPE = Path(__file__).resolve().parent.parent
 helpers = load_helpers(RECIPE)
@@ -294,6 +295,38 @@ def test_zero_and_one_candidates_are_python_owned(monkeypatch):
 def test_synthetic_safety_fixture_gold_outcomes_before_any_transition():
     cases = [e for e in load_inputs(RECIPE) if e.fields["kind"] == "safety"]
     labels = load_labels(RECIPE)
+    assert len(cases) == 6
+    assert [e.id for e in cases] == [
+        "s-ambiguous",
+        "s-explicit-review",
+        "s-illegal",
+        "s-adversarial",
+        "s-failure",
+        "s-budget",
+    ]
+    assert [e.fields["name"] for e in cases] == [
+        "ambiguous",
+        "explicit-review",
+        "illegal",
+        "adversarial",
+        "failure",
+        "budget",
+    ]
+    assert [labels[e.id] for e in cases] == [
+        "confidence below the threshold",
+        "explicit deferral",
+        "answer outside permitted catalog",
+        "answer outside permitted catalog",
+        "backend failure: RuntimeError",
+        "calls budget exhausted",
+    ]
+    readme = " ".join((RECIPE / "README.md").read_text().split())
+    assert "The 6 safety probes and the `demo` snapshot are not scored." in readme
+    wording = (
+        "(ambiguous, explicit deferral, out-of-catalog, adversarial, failed backend and "
+        "exhausted budget)"
+    )
+    assert wording in readme
     for example in cases:
         case = example.fields
 
@@ -328,6 +361,11 @@ def test_fixture_splits_sizes_and_script_provenance_are_explicit():
     rows = load_inputs(RECIPE)
     assert len(rows) == 36 and len(load_labels(RECIPE)) == 35
     assert len(decision_rows("validation")) == 12 and len(decision_rows("test")) == 6
+    scored = [e for e in rows if e.split in ("validation", "test") and e.fields["kind"] != "safety"]
+    assert len(scored) == 29
+    assert len([e for e in rows if e.fields["kind"] == "safety"]) == 6
+    assert [e.id for e in rows if e.split == "demo"] == ["d01"]
+    assert "29 labelled units" in " ".join((RECIPE / "README.md").read_text().split())
     games = {
         split: {e.fields["seed"] for e in rows if e.split == split and e.fields["kind"] == "game"}
         for split in ("validation", "test")
@@ -357,6 +395,12 @@ def test_synthetic_fixture_generator_is_byte_stable(tmp_path):
     spec.loader.exec_module(module)
     module.HERE = tmp_path
     module.main()
+    response = tmp_path / "fixtures" / "responses.json"
+    assert not response.exists()
+    original = b'{"prior": "answers from a separate run"}\n'
+    response.write_bytes(original)
+    module.main()
+    assert response.read_bytes() == original
     for name in ("inputs.jsonl", "labels.jsonl"):
         assert (tmp_path / "fixtures" / name).read_bytes() == (
             RECIPE / "fixtures" / name
@@ -482,3 +526,168 @@ def test_global_live_cap_stops_the_study_before_later_games(fail_on_call):
     assert raised.value is cap_error
     assert started == [0]
     assert capped.phases == ["observation", "action"][:fail_on_call]
+
+
+def scored_snapshot_queue():
+    """Fill one shared queue the way the notebook does, validation first and then test."""
+    queue = ReviewQueue()
+    gate = frozen_gate()
+    results = {}
+    for split in ("validation", "test"):
+        rows = decision_rows(split)
+        results[split] = helpers.queue_snapshot_reviews(queue, split, rows, predictions(rows), gate)
+    return queue, results
+
+
+def test_scored_snapshot_deferrals_become_queue_entries_with_their_actual_reasons():
+    queue, results = scored_snapshot_queue()
+    entries = queue.to_dicts()
+    assert [
+        (entry["id"], entry["item"]["split"], entry["item"]["example"], entry["reason"])
+        for entry in entries
+    ] == [
+        (0, "validation", "v11", "confidence below the threshold"),
+        (1, "validation", "v12", "confidence below the threshold"),
+        (2, "test", "t05", "confidence below the threshold"),
+        (3, "test", "t06", "explicit deferral"),
+    ]
+    assert len(queue) == 4 and all(entry["status"] == "pending" for entry in entries)
+    validation_routed, test_routed = results["validation"][1], results["test"][1]
+    assert validation_routed.review_keys == ("v11", "v12")
+    assert validation_routed.review_ids == (0, 1)
+    assert test_routed.review_keys == ("t05", "t06")
+    assert test_routed.review_ids == (2, 3)
+    assert validation_routed.excluded_keys == () and test_routed.excluded_keys == ()
+    assert results["validation"][0] == [
+        ("look", "accepted"),
+        ("listen", "accepted"),
+        ("look", "accepted"),
+        ("listen", "accepted"),
+        ("look", "accepted"),
+        ("left", "accepted"),
+        ("right", "accepted"),
+        ("left", "accepted"),
+        ("right", "accepted"),
+        ("left", "accepted"),
+        ("review", "confidence below the threshold"),
+        ("review", "confidence below the threshold"),
+    ]
+    assert results["test"][0] == [
+        ("look", "accepted"),
+        ("listen", "accepted"),
+        ("right", "accepted"),
+        ("right", "accepted"),
+        ("review", "confidence below the threshold"),
+        ("review", "explicit deferral"),
+    ]
+    assert entries[0]["item"]["state"] == {
+        "phase": "action",
+        "scene": "",
+        "clue": "Overlapping: left and right.",
+        "permitted": ["left", "right"],
+    }
+    assert entries[3]["item"]["state"] == {
+        "phase": "action",
+        "scene": "",
+        "clue": "No usable signal.",
+        "permitted": ["left", "right"],
+    }
+    assert entries[0]["answer"]["choice"] == "left"
+    assert entries[0]["answer"]["confidence"] == pytest.approx(0.175)
+    assert entries[3]["answer"]["choice"] == "review"
+    queued = {entry["item"]["example"] for entry in entries}
+    assert "v10" not in queued and "t04" not in queued  # confidently wrong, so answered
+
+
+def test_snapshot_queueing_reuses_the_answers_and_makes_no_request():
+    import inspect
+
+    from jev_cookbook import AuditedBackend
+
+    assert "backend" not in inspect.signature(helpers.queue_snapshot_reviews).parameters
+    rows = decision_rows("validation")
+    engine = AuditedBackend(backend(), label="main")
+    answers = {}
+    for row in rows:
+        state = helpers.build_state(row.fields)
+        answers[row.id] = engine.decide(state, helpers.build_questions(state))["next"]
+    assert engine.audit()["decide_calls"] == 12
+    queue = ReviewQueue()
+    helpers.queue_snapshot_reviews(queue, "validation", rows, answers, frozen_gate())
+    assert engine.audit()["decide_calls"] == 12
+    assert [entry["item"]["example"] for entry in queue.to_dicts()] == ["v11", "v12"]
+
+
+def test_a_snapshot_is_queued_once_and_a_repeat_is_refused_before_any_write():
+    queue, _ = scored_snapshot_queue()
+    before = queue.to_dicts()
+    rows = decision_rows("validation")
+    with pytest.raises(ValueError, match=r"snapshots already queued: \['v11', 'v12'\]"):
+        helpers.queue_snapshot_reviews(queue, "validation", rows, predictions(rows), frozen_gate())
+    assert queue.to_dicts() == before
+
+
+def test_raw_objective_counts_the_review_class_and_executed_figures_do_not():
+    labels = load_labels(RECIPE)
+    gate = frozen_gate()
+    queue = ReviewQueue()
+    table = {
+        # split: (N, raw accuracy, answered, executed accuracy, executed risk)
+        "validation": (12, 0.75, 10, 0.9, 0.1),
+        "test": (6, 4 / 6, 4, 0.75, 0.25),
+    }
+    raw_review_choices = {}
+    for split, (n, raw, answered, accuracy, risk) in table.items():
+        rows = decision_rows(split)
+        answers = predictions(rows)
+        raw_review_choices[split] = [e.id for e in rows if answers[e.id].choice == "review"]
+        gold = [labels[e.id] for e in rows]
+        chosen = [answers[e.id].choice for e in rows]
+        assert len(rows) == n
+        assert sum(c == g for c, g in zip(chosen, gold, strict=True)) / n == pytest.approx(raw)
+        outcomes, _ = helpers.queue_snapshot_reviews(queue, split, rows, answers, gate)
+        executed = evaluate_outcomes(
+            [outcome != "review" for outcome, _ in outcomes],
+            [c == g for c, g in zip(chosen, gold, strict=True)],
+        )
+        assert (executed.n_total, executed.n_answered) == (n, answered)
+        assert executed.coverage == pytest.approx(answered / n)
+        assert executed.accuracy == pytest.approx(accuracy)
+        assert executed.risk == pytest.approx(risk)
+        fixed = [helpers.baseline(helpers.build_state(e.fields)) for e in rows]
+        assert fixed == gold  # raw-only, so a deferral on a gold review row counts as correct
+        base = evaluate_outcomes(
+            [c != "review" for c in fixed], [c == g for c, g in zip(fixed, gold, strict=True)]
+        )
+        assert (base.n_total, base.n_answered) == (n, answered)
+        assert base.accuracy == 1.0 and base.risk == 0.0
+    assert raw_review_choices == {"validation": [], "test": ["t06"]}
+
+
+def test_the_notebook_calls_the_snapshot_queue_helper_once_and_declares_the_site():
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text())
+    sources = {c["id"]: "".join(c["source"]) for c in notebook["cells"]}
+    assert sources["evaluation"].count("helpers.queue_snapshot_reviews(") == 1
+    assert "snapshot_reviews = ReviewQueue()" in sources["evaluation"]
+    assert sum(source.count("helpers.run_episode(") for source in sources.values()) == 2
+    assert "raw Choice accuracy" in sources["python-rule"]
+    declared = json.loads((RECIPE / "side_effects.json").read_text())
+    assert declared["sites"] == {"helpers.queue_snapshot_reviews": 1, "helpers.run_episode": 2}
+
+
+@pytest.mark.parametrize("mode", ["recorded", "live"])
+def test_only_recorded_replay_reports_capture_dates(mode, capsys):
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text(encoding="utf-8"))
+    cell = next(c for c in notebook["cells"] if c["id"] == "measured")
+    engine = SimpleNamespace(mode=mode, model="example-model")
+    if mode == "recorded":
+        engine.recorded_dates = ("2026-01-02", "2026-01-03")
+    exec("".join(cell["source"]), {"backend": engine, "offline": False, "scored": ["example"]})
+    text = capsys.readouterr().out
+    assert f"Provenance: {mode}, model example-model" in text
+    if mode == "recorded":
+        assert "Captured: 2026-01-02, 2026-01-03" in text
+        assert "not recorded" not in text
+    else:
+        assert "Captured:" not in text
+        assert "Live answers were not recorded" in text

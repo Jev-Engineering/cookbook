@@ -324,6 +324,12 @@ def test_queue_work_writes_every_dispatch_and_review_of_the_test_split():
     pending = queue.pending()
     assert len(pending) == sum(o.kind != "clear" for o in outcomes) == 17
     assert Counter(item.item["route"] for item in pending) == {"dispatch": 14, "review": 3}
+    expected = {
+        example.fields["visit"]: result.to_dict()
+        for example, result, outcome in zip(examples, results, outcomes, strict=True)
+        if outcome.kind != "clear"
+    }
+    assert {item.item["visit"]: item.answer for item in pending} == expected
     reviews = [(item.item, item.reason) for item in pending if item.item["route"] == "review"]
     assert reviews == [
         (

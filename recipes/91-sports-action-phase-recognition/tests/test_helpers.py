@@ -5,9 +5,11 @@ import copy
 import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 from PIL import Image
 
@@ -661,3 +663,173 @@ def test_transition_metrics_resolved_subset_keeps_all_window_review_denominators
         "unrecognized movement or no single phase",
         "confidence below the threshold",
     ]
+
+
+def cell_source(cell_id):
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    cell = next(c for c in notebook["cells"] if c.get("id") == cell_id)
+    return "".join(cell["source"])
+
+
+def scored_windows():
+    return [e for e in examples() if e.split in ("validation", "test")]
+
+
+def stub_features(states):
+    """Hand and ball positions that ``frame_state`` reads back as the given states."""
+    positions = {
+        "high": (np.array([200.0, 50.0]), np.array([200.0, 52.0])),
+        "low": (np.array([200.0, 200.0]), np.array([200.0, 202.0])),
+        "free": (np.array([200.0, 50.0]), np.array([300.0, 50.0])),
+        "none": (None, None),
+    }
+    return [positions[state] for state in states]
+
+
+@pytest.mark.parametrize(
+    "states,predicted",
+    [
+        (("low", "low", "low", "low"), "preparation"),
+        (("free", "free", "free", "free"), "recovery"),
+        (("low", "low", "high", "free"), "execution"),
+        (("low", "high", "high", "high"), "execution"),
+        # An initial `high`, and `high` and `free` interleaving, are accepted as execution.
+        (("high", "high", "high", "high"), "execution"),
+        (("high", "high", "free", "free"), "execution"),
+        (("high", "free", "high", "free"), "execution"),
+        (("low", "high", "free", "high"), "execution"),
+        # Everything else is the fallback.
+        (("free", "high", "high", "high"), helpers.UNRECOGNIZED),
+        (("low", "free", "high", "high"), helpers.UNRECOGNIZED),
+        (("high", "low", "high", "high"), helpers.UNRECOGNIZED),
+        (("low", "high", "low", "high"), helpers.UNRECOGNIZED),
+        (("high", "none", "high", "high"), helpers.UNRECOGNIZED),
+        (("none", "none", "none", "none"), helpers.UNRECOGNIZED),
+    ],
+)
+def test_baseline_rule_is_low_then_high_then_any_high_free_mix(monkeypatch, states, predicted):
+    features = stub_features(states)
+    assert [helpers.frame_state(h, b, BEST) for h, b in features] == list(states)
+    monkeypatch.setattr(helpers, "baseline_features", lambda fields, recipe_dir=None: features)
+    assert helpers.baseline(fields("v01"), BEST, RECIPE) == predicted
+
+
+def pixel_states(ident):
+    return [
+        helpers.frame_state(hands, ball, BEST)
+        for hands, ball in helpers.baseline_features(fields(ident), RECIPE)
+    ]
+
+
+def test_the_baseline_accepts_the_straddle_t09_and_cannot_find_hands_in_the_dim_t05():
+    t09 = pixel_states("t09")
+    assert t09[0] == "high" and "low" not in t09 and "free" in t09  # initial high, then free
+    assert helpers.baseline(fields("t09"), BEST, RECIPE) == "execution"
+    assert load_labels(RECIPE)["t09"] == {"transition": "indeterminate"}
+    t05 = pixel_states("t05")
+    assert "none" in t05
+    assert helpers.baseline(fields("t05"), BEST, RECIPE) == helpers.UNRECOGNIZED
+
+
+def pixel_outcome(example):
+    """The pixel rule's window as a routed outcome, as the notebook builds it."""
+    prediction = helpers.baseline(example.fields, BEST, RECIPE)
+    if prediction == helpers.UNRECOGNIZED:
+        return helpers.Outcome(helpers.REVIEW, False, "pixel rule named no single phase", None)
+    sampled = helpers.sample_frames(example.fields)
+    interval = (sampled[0]["timestamp_seconds"], sampled[-1]["timestamp_seconds"])
+    return helpers.Outcome(prediction, True, "accepted pixel phase", interval)
+
+
+def test_both_systems_recover_ta1_and_send_ta2_to_review_with_distinct_sentinels():
+    s = session()
+    labels = load_labels(RECIPE)
+    threshold = frozen_threshold(s, labels)
+    test = [e for e in examples() if e.split == "test"]
+    attempts = helpers.attempts_of(test)
+    assert helpers.REVIEW not in helpers.PHASES  # the sentinel is never an accepted phase
+    systems = {
+        "choice": lambda e: helpers.route(e.fields, s.decide(e)["phase"], threshold),
+        "pixel": pixel_outcome,
+    }
+    composed = {}
+    for name, outcome_of in systems.items():
+        outcomes = {e.id: outcome_of(e) for e in test}
+        for outcome in outcomes.values():
+            assert outcome.accepted == (outcome.prediction in helpers.PHASES)
+            assert outcome.accepted or outcome.prediction == helpers.REVIEW
+        composed[name] = {}
+        for attempt, members in attempts.items():
+            routed = [(e.fields, outcomes[e.id]) for e in members]
+            composed[name][attempt] = helpers.compose_attempt(attempt, routed)
+    assert len(attempts) == 2 and all(len(members) == 3 for members in attempts.values())
+    for name, result in composed.items():
+        assert result["TA1"].status == helpers.COMPLETE, name
+        assert result["TA1"].phases == helpers.PHASES, name
+        assert result["TA2"].status == helpers.REVIEW, name
+        wanted = {a: helpers.gold_attempt_status(m, labels) for a, m in attempts.items()}
+        assert sum(result[a].status == wanted[a] for a in result) == 1, name  # one recovered
+        assert sum(r.status == helpers.REVIEW for r in result.values()) == 1, name  # one review
+    # Choice accepts the wrong t04, so all three TA2 windows are accepted phases.
+    assert composed["choice"]["TA2"].reason == "phases missing or out of order"
+    assert composed["choice"]["TA2"].phases == ("recovery", "execution", "recovery")
+    # The pixel rule gets t04 right but defers t05: a review sentinel stands where a phase would.
+    assert composed["pixel"]["TA2"].reason == "a window is in review"
+    assert composed["pixel"]["TA2"].phases == ("preparation", helpers.REVIEW, "recovery")
+
+
+def test_at_most_four_frames_are_sampled_and_only_v11_and_t11_send_three():
+    counts = {e.id: len(helpers.sample_frames(e.fields)) for e in examples()}
+    assert max(counts.values()) == 4
+    assert {ident for ident, n in counts.items() if n < 4} == {"v11", "t11"}
+    assert len(by_id("d01").fields["frames"]) == 7 and counts["d01"] == 4
+    for ident in ("v11", "t11"):
+        assert len(by_id(ident).fields["frames"]) == 3 and counts[ident] == 3
+        sampled = helpers.sample_frames(by_id(ident).fields)
+        assert [f["timestamp_seconds"] for f in sampled] == [0.0, 0.25, 0.75]
+
+
+def test_absolute_start_of_one_or_two_seconds_predicts_eight_scored_windows():
+    labels = load_labels(RECIPE)
+    by_start = {}
+    for example in scored_windows():
+        start = example.fields["frames"][0]["timestamp_seconds"]
+        by_start.setdefault(start, []).append(example.id)
+    assert set(by_start) == {0.0, 1.0, 2.0}
+    golds = {
+        start: {helpers.expected_choice(labels[ident]) for ident in ids}
+        for start, ids in by_start.items()
+    }
+    assert sorted(by_start[1.0]) == ["t02", "t05", "v02", "v05"]
+    assert golds[1.0] == {"execution"}
+    assert sorted(by_start[2.0]) == ["t03", "t06", "v03", "v06"]
+    assert golds[2.0] == {"recovery"}
+    assert len(by_start[0.0]) == 16 and golds[0.0] == set(helpers.OPTIONS)  # separates nothing
+    # The times are kept chronological because composition orders and checks windows by them.
+    for members in helpers.attempts_of(scored_windows()).values():
+        starts = [e.fields["frames"][0]["timestamp_seconds"] for e in members]
+        assert starts == [0.0, 1.0, 2.0]
+
+
+def test_the_pixel_baseline_ignores_absolute_start_time():
+    shifted = fields("v02")
+    for frame in shifted["frames"]:
+        frame["timestamp_seconds"] -= 1.0
+    assert shifted["frames"][0]["timestamp_seconds"] == 0.0
+    assert helpers.baseline(shifted, BEST, RECIPE) == helpers.baseline(fields("v02"), BEST, RECIPE)
+
+
+def test_notebook_prose_states_the_sampling_baseline_and_shortcut_claims():
+    policy_line = next(
+        line for line in cell_source("setup").splitlines() if line.startswith("policy = ")
+    )
+    assert "at most 4 sampled frames" in policy_line
+    assert "v11 and t11 only 3" in policy_line and "0/0.25/0.75" in policy_line
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text("utf-8"))
+    assert all("count=4" not in "".join(c["source"]) for c in notebook["cells"])
+    assert "interleav" in cell_source("python-md")
+    # The shortcut disclosure names exactly the windows the real rows say it covers.
+    named = set(re.findall(r"\b[vt]\d\d\b", cell_source("measured-md")))
+    assert named == {
+        e.id for e in scored_windows() if e.fields["frames"][0]["timestamp_seconds"] in (1.0, 2.0)
+    }

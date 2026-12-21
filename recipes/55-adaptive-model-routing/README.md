@@ -73,8 +73,10 @@ There are 2 demo tasks, 8 validation tasks and 13 held-out test tasks. The test 
 of 6 independent requests and 7 turns across 2 sessions. Every comparison prints N and says
 **assumption-driven synthetic harness check**. Whole-traffic quality is the mean assumed points
 with zero for review; cost and serial latency are totals including classifier and switch overhead.
-Served counts mean simulated routing, not real completed work. Baselines never inspect semantic
-judgments; adaptive policies pay the explicit classifier charge. All receive identical traffic,
+Served counts mean simulated routing, not real completed work. The two baselines never use a
+semantic judgment, so their routing and totals do not depend on any answer, while the adaptive
+policies pay the explicit classifier charge. An independent request has no delivered-tier history,
+so it incurs zero switch cost by design in all four policies. All receive identical traffic,
 service table, caps and fallback rules.
 
 Every gold-answerable task supplies its actual facts, notes or constraints in the request text.
@@ -84,9 +86,19 @@ unavailable document and unavailable attachment remain explicit gold-review case
 checks establish fixture consistency; they do not measure whether a model solves the tasks.
 
 `select_confidence_threshold(..., min_coverage=0.75)` uses validation only. It forces at least 75%
-[coverage](../../docs/glossary.md#coverage) on that confidence-only selection pool; actual service coverage can be lower because
-explicit review and budgets also stop work. The frozen dataclass and four prespecified policy
-definitions precede one-shot held-out access. There is no policy search or tuning on test.
+[coverage](../../docs/glossary.md#coverage) on that confidence-only selection pool, and the
+frozen threshold is 0.60. The notebook prints three different counts, each with its denominator
+and its mode. The confidence-only filter retains 7 of 8 validation answers and 12 of 13 test
+answers, and it counts the confident explicit review answers (v08 and t06) as retained. The usable
+semantic proposals leave those out and need no budget yet, which gives 6 of 8 and 11 of 13. What
+is actually served after request caps, session caps and the call limit is lower again and differs
+by policy, with 10 of 13 for adaptive and 9 of 13 for sticky on the test traffic. Both defer t05,
+whose tier choice is right but whose confidence is below the threshold, t06, an explicit review,
+and t13, whose session has used its three service calls. Sticky also defers t09, because
+keeping the earlier canopy tier leaves no budget for any service. The raw tier-choice
+[accuracy](../../docs/glossary.md#accuracy) is printed over all answers, unfiltered. The frozen
+dataclass and four prespecified policy definitions precede one-shot held-out access. There is no
+policy search or tuning on test.
 Adaptive follows the composed current proposal; sticky retains a sufficient previous tier.
 Their differences are counterfactual accounting exercises, never manufactured Jev quality gains.
 
@@ -135,8 +147,11 @@ date applies. N is 8 validation tasks for selection, 13 test tasks for compariso
 7 session turns), plus 2 unscored demo tasks. All quality, latency and cost comparisons are
 assumption-driven synthetic harness checks, even if a future semantic recording changes the
 backend's mode. No real service, cache, quality, latency, cost or production outcome was measured.
-What Jev's routing judgments would cost in money is **not measured**: this recipe states no price
-for Jev, and the credits in the table above are its own assumptions.
+What Jev's routing judgments would cost in money is **not measured in any mode**, whether the
+semantic answers are synthetic, scripted, recorded or live. This recipe states no price for Jev,
+and the credits in the table above are always illustrative assumptions of its own. The committed
+outputs were produced without any live call, and a live run would make live semantic requests
+while leaving the tier table and every credit assumed.
 
 ## Next steps
 

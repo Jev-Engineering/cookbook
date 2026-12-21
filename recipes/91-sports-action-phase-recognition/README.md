@@ -72,6 +72,13 @@ existing `responses.json` intact if a response is refused. Changed pixels need
 `--overwrite-assets`, and combining that with protected response evidence needs `--force`, so an
 image change cannot silently orphan it.
 
+Byte retention depends on the PNG encoder. Under another Pillow or zlib, a picture with the same
+pixels as the committed file keeps the committed bytes. Those retained PNGs are not rewritten, and
+the manifest hash describes the bytes kept, so replay keys stay valid. Under the pinned encoder
+([`docs/synthetic-images.md`](../../docs/synthetic-images.md)) any byte difference is refused by
+default, and so are changed pixels. `--overwrite-assets` is the explicit regeneration. It writes the
+newly encoded bytes, and the replay keys change wherever those bytes differ from the committed ones.
+
 ## Switch to live
 
 <!-- request-budget:begin -->
@@ -120,8 +127,10 @@ end of the notebook.
 
 Figures are synthetic pipeline checks: 12 validation windows select and freeze the gate and the
 baseline; 12 test windows evaluate the frozen rules once; one sampling demo remains unscored. Raw
-classification includes the `unrecognized` and `indeterminate` gold. [Coverage](../../docs/glossary.md#coverage)
-and [risk](../../docs/glossary.md#risk) use actual Python outcomes: every `unrecognized` answer or
+classification includes the `unrecognized` and `indeterminate` gold.
+[Coverage](../../docs/glossary.md#coverage) is the fraction of all scored windows accepted without
+review, and [risk](../../docs/glossary.md#risk) is the fraction of accepted windows that are
+wrong. Both use actual Python outcomes. Every `unrecognized` answer or
 answer below the inclusive confidence gate goes to review. Reviews keep source paths and
 timestamps, the sampled evidence, the typed answer and the actual reason. Accepted annotations
 and composed attempt timelines exist only in an in-memory `ActionLog`, with `executed=False`.

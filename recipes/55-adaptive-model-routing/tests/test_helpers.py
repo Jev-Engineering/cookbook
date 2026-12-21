@@ -1,6 +1,7 @@
 """Literal accounting, complete finite answers, reproducibility and split isolation."""
 
 import inspect
+import json
 from dataclasses import FrozenInstanceError, replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -377,3 +378,218 @@ def test_independent_budget_axes_stop_work_without_borrowing_other_allowances(ax
     assert result["actions"] == []
     assert result["ledger"][0]["cost"] == 0
     assert result["ledger"][0]["latency"] == 0
+
+
+# Fixture-derived counts. The literals below are typed from fixtures/labels.jsonl and the
+# authored distributions in build_fixtures.py, not recomputed by the code under test.
+INDEPENDENT_IDS = ["t01", "t02", "t03", "t04", "t05", "t06"]
+SESSION_IDS = ["t07", "t08", "t09", "t10", "t11", "t12", "t13"]
+CONFIDENCE_REVIEW = "confidence below the threshold"
+EXPLICIT_REVIEW = "explicit review or invalid tier"
+CALLS_EXHAUSTED = "session call budget exhausted"
+
+
+def split_answers(split):
+    rows, labels = helpers.load_split(split, RECIPE)
+    return rows, labels, fixture_answers(rows)
+
+
+def frozen_fixture_config():
+    rows, labels, answers = split_answers("validation")
+    return helpers.freeze(rows, answers, labels)
+
+
+def fixture_test_traffic(policy):
+    """Both traffic mixes of the test split, run as the notebook runs them."""
+    rows, labels, answers = split_answers("test")
+    config = frozen_fixture_config()
+    runs = {}
+    for mix, independent in (("independent", True), ("sessions", False)):
+        traffic = [e for e in rows if (e.fields["session"] is None) is independent]
+        runs[mix] = helpers.run_traffic(traffic, answers, labels, config, policy)
+    return runs
+
+
+def ledger_entry(policy, mix, ident):
+    ledger = fixture_test_traffic(policy)[mix]["ledger"]
+    return next(r for r in ledger if r["id"] == ident)
+
+
+def served_and_deferred(policy):
+    served, deferred = [], {}
+    for run in fixture_test_traffic(policy).values():
+        result = helpers.outcomes(run)
+        served += result["served"]
+        deferred.update(result["deferred"])
+    return served, deferred
+
+
+def test_frozen_threshold_and_validation_counts_separate_filter_from_usable_proposals():
+    rows, _, answers = split_answers("validation")
+    config = frozen_fixture_config()
+    assert config.threshold == pytest.approx(0.6)
+    funnel = helpers.gate_funnel(rows, answers, config.threshold)
+    assert funnel["N"] == 8
+    # The confidence-only filter keeps v08, an explicit review answer, so 7 of 8 are retained.
+    assert funnel["retained"] == ["v01", "v02", "v03", "v04", "v05", "v07", "v08"]
+    assert funnel["below_threshold"] == ["v06"]
+    assert funnel["explicit_review"] == ["v08"]
+    # Without it, 6 of 8 are usable semantic proposals before any budget applies.
+    assert funnel["usable"] == ["v01", "v02", "v03", "v04", "v05", "v07"]
+    assert helpers.proposal(answers["v08"], config.threshold, "adaptive", None) == (
+        None,
+        EXPLICIT_REVIEW,
+    )
+
+
+def test_test_counts_separate_filter_from_usable_proposals_and_both_policies_serve_fewer():
+    rows, _, answers = split_answers("test")
+    config = frozen_fixture_config()
+    funnel = helpers.gate_funnel(rows, answers, config.threshold)
+    assert funnel["N"] == 13
+    assert funnel["retained"] == [f"t{i:02d}" for i in range(1, 14) if i != 5]
+    assert funnel["below_threshold"] == ["t05"]
+    assert funnel["explicit_review"] == ["t06"]
+    assert funnel["usable"] == [f"t{i:02d}" for i in range(1, 14) if i not in (5, 6)]
+    assert len(funnel["retained"]) == 12 and len(funnel["usable"]) == 11
+    assert len(served_and_deferred("adaptive")[0]) == 10
+    assert len(served_and_deferred("sticky")[0]) == 9
+
+
+def test_actual_served_and_deferred_ids_per_policy_on_the_test_split():
+    served, deferred = served_and_deferred("adaptive")
+    assert served == ["t01", "t02", "t03", "t04", "t07", "t08", "t09", "t10", "t11", "t12"]
+    assert deferred == {"t05": CONFIDENCE_REVIEW, "t06": EXPLICIT_REVIEW, "t13": CALLS_EXHAUSTED}
+    served, deferred = served_and_deferred("sticky")
+    assert served == ["t01", "t02", "t03", "t04", "t07", "t08", "t10", "t11", "t12"]
+    assert deferred == {
+        "t05": CONFIDENCE_REVIEW,
+        "t06": EXPLICIT_REVIEW,
+        "t09": "service budget exhausted",
+        "t13": CALLS_EXHAUSTED,
+    }
+    for policy in ("always-cheapest", "always-strongest"):
+        served, deferred = served_and_deferred(policy)
+        assert len(served) == 12
+        assert deferred == {"t13": CALLS_EXHAUSTED}
+
+
+def test_explicit_review_answers_pass_the_confidence_filter_but_are_never_served():
+    threshold = frozen_fixture_config().threshold
+    for split, ident in (("validation", "v08"), ("test", "t06")):
+        _, labels, answers = split_answers(split)
+        assert labels[ident] == {"tier": "review", "complexity": 1}
+        assert answers[ident]["tier"].choice == "review"
+        assert answers[ident]["tier"].confidence >= threshold
+    entry = ledger_entry("adaptive", "independent", "t06")
+    assert (entry["selected"], entry["reason"], entry["cost"], entry["quality"]) == (
+        None,
+        EXPLICIT_REVIEW,
+        1,
+        0,
+    )
+    # The baselines never read a judgment, so they route this gold-review task and earn zero.
+    cheapest = ledger_entry("always-cheapest", "independent", "t06")
+    assert (cheapest["selected"], cheapest["quality"]) == ("sprout", 0)
+
+
+def test_t05_is_a_correct_tier_choice_that_the_confidence_filter_defers():
+    _, labels, answers = split_answers("test")
+    config = frozen_fixture_config()
+    assert answers["t05"]["tier"].choice == labels["t05"]["tier"] == "canopy"
+    assert answers["t05"]["tier"].confidence < config.threshold
+    assert helpers.proposal(answers["t05"], config.threshold, "adaptive", None) == (
+        None,
+        CONFIDENCE_REVIEW,
+    )
+    entry = ledger_entry("sticky", "independent", "t05")
+    assert (entry["selected"], entry["cost"], entry["judgment_cost"], entry["quality"]) == (
+        None,
+        1,
+        1,
+        0,
+    )
+
+
+def test_t13_is_deferred_by_the_call_limit_in_every_policy_before_any_judgment_is_charged():
+    for policy in helpers.POLICIES:
+        entry = fixture_test_traffic(policy)["sessions"]["ledger"][-1]
+        assert entry["id"] == "t13"
+        assert entry["service_calls"] == 3
+        assert (entry["selected"], entry["reason"]) == (None, CALLS_EXHAUSTED)
+        assert (entry["cost"], entry["latency"], entry["judgment_cost"]) == (0, 0, 0)
+
+
+def test_t09_shows_how_adaptive_and_sticky_differ_after_budgets():
+    adaptive = ledger_entry("adaptive", "sessions", "t09")
+    sticky = ledger_entry("sticky", "sessions", "t09")
+    assert (adaptive["proposed"], adaptive["selected"], adaptive["reason"]) == (
+        "branch",
+        "sprout",
+        "affordable lower-tier fallback",
+    )
+    assert (sticky["proposed"], sticky["selected"], sticky["reason"]) == (
+        "canopy",
+        None,
+        "service budget exhausted",
+    )
+
+
+def test_independent_requests_have_zero_switch_cost_by_design_in_all_policies():
+    for policy in helpers.POLICIES:
+        run = fixture_test_traffic(policy)["independent"]
+        assert [r["id"] for r in run["ledger"]] == INDEPENDENT_IDS
+        assert all(r["previous"] is None for r in run["ledger"])
+        assert all(r["switch_cost"] == r["switch_latency"] == 0 for r in run["ledger"])
+        assert helpers.metrics(run)["switch_cost"] == 0
+    sessions = fixture_test_traffic("always-strongest")["sessions"]
+    assert [r["id"] for r in sessions["ledger"]] == SESSION_IDS
+    assert helpers.metrics(sessions)["switch_cost"] == 4
+
+
+@pytest.mark.parametrize("policy", ["always-cheapest", "always-strongest"])
+def test_baselines_do_not_use_judgments_and_pay_no_judgment_overhead(policy):
+    rows, labels, answers = split_answers("test")
+    config = frozen_fixture_config()
+    with_judgments = helpers.run_traffic(rows, answers, labels, config, policy)
+    without_judgments = helpers.run_traffic(rows, {}, labels, config, policy)
+    assert with_judgments == without_judgments
+    assert all(r["judgment_cost"] == r["judgment_latency"] == 0 for r in with_judgments["ledger"])
+
+
+@pytest.mark.parametrize("mode", ["synthetic", "scripted", "recorded", "live"])
+def test_evidence_statement_is_true_for_every_run_mode_and_never_prices_jev(mode):
+    text = " ".join(helpers.evidence_lines(SimpleNamespace(mode=mode)))
+    assert f"The run mode is {mode}." in text
+    assert "The money cost of the routing judgments is not measured in any mode." in text
+    assert "Credits are always illustrative." in text
+    assert "No tier service was called in any mode" in text
+    if mode == "live":
+        assert "No live call" not in text
+        assert "Live semantic requests were made in this run" in text
+    else:
+        assert "No live call was made in this run." in text
+        assert "Live semantic requests were made" not in text
+
+
+def test_evidence_statement_refuses_an_unknown_run_mode():
+    with pytest.raises(ValueError, match="unknown run mode"):
+        helpers.evidence_lines(SimpleNamespace(mode="demo"))
+
+
+@pytest.mark.parametrize("mode", ["recorded", "live"])
+def test_only_recorded_replay_reports_capture_dates(mode, capsys):
+    notebook = json.loads((RECIPE / "notebook.ipynb").read_text(encoding="utf-8"))
+    cell = next(c for c in notebook["cells"] if c["id"] == "measured")
+    engine = SimpleNamespace(mode=mode, model="example-model")
+    if mode == "recorded":
+        engine.recorded_dates = ("2026-01-02", "2026-01-03")
+    exec("".join(cell["source"]), {"backend": engine, "helpers": helpers})
+    text = capsys.readouterr().out
+    assert f"Provenance: {mode}, model example-model" in text
+    if mode == "recorded":
+        assert "Captured: 2026-01-02, 2026-01-03" in text
+        assert "not recorded" not in text
+    else:
+        assert "Captured:" not in text
+        assert "Live answers were not recorded" in text

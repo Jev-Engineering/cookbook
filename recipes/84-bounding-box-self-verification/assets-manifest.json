@@ -763,6 +763,1448 @@
         "real_person": false,
         "third_party_content": false
       }
+    },
+    {
+      "path": "assets/crops/crop-1005x280.d6724432ec361fc9c89443016d47e8cc915de4756239cb43589230f78bfceda0.png",
+      "sha256": "8c7acb7a5cd46d20b12deaf49f8e4a4e4223d8cfb0b1db1fdd28150ff50867fb",
+      "format": "PNG",
+      "width": 1005,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 202,
+        "target": [
+          260,
+          330,
+          380,
+          90
+        ],
+        "box": [
+          254,
+          324,
+          623,
+          426
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (254, 324, 623, 426) of the invented board of seed 202, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-1105x280.02ca867e6d6223b939ac7affff0c9183f4833fc928659d345a1d5ea742cecbbd.png",
+      "sha256": "62718bcdad8a8070e2e7a6a825547b61717462f2b3bd163453b69e5215725892",
+      "format": "PNG",
+      "width": 1105,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 103,
+        "target": [
+          380,
+          200,
+          400,
+          100
+        ],
+        "box": [
+          360,
+          195,
+          800,
+          306
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (360, 195, 800, 306) of the invented board of seed 103, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-1118x280.fe1f3cc2bfe029a8c0a61fa8b90f40ac57bf5fea100a2fdd865ec323475d595a.png",
+      "sha256": "4b5b624f0a36fc3deb0203efaa00c083506292d2dac8c2f844bac5d33ed49924",
+      "format": "PNG",
+      "width": 1118,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 208,
+        "target": [
+          500,
+          500,
+          360,
+          90
+        ],
+        "box": [
+          357,
+          494,
+          866,
+          596
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (357, 494, 866, 596) of the invented board of seed 208, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-1120x280.052891280c394921d7b0fd9841a6826e7c94f97d20478e0df19e9292a5bc56fc.png",
+      "sha256": "4c7d46e5e78abcaf663557db52b0e48f07093af9efe3b0785b2684ab01451d9f",
+      "format": "PNG",
+      "width": 1120,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 210,
+        "target": [
+          360,
+          360,
+          420,
+          140
+        ],
+        "box": [
+          510,
+          400,
+          786,
+          460
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (510, 400, 786, 460) of the invented board of seed 210, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-280x314.9a88c7ced5e8974b5031c697050fa593aad34a493bfcb531473658d5f1a7119c.png",
+      "sha256": "4a5f55de98a72845471128487074579571033af6fc4a75d2109d61b96321aef8",
+      "format": "PNG",
+      "width": 280,
+      "height": 314,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 209,
+        "target": [
+          300,
+          300,
+          500,
+          100
+        ],
+        "box": [
+          500,
+          294,
+          600,
+          406
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (500, 294, 600, 406) of the invented board of seed 209, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-280x400.6578a1a7667a7788cf190e99991498834457f5fbf4650fbdc8c5dd0e61263425.png",
+      "sha256": "2ad3579183f3b1334c10548722a27bc5e0a265df3676033ce364eb6f00b3478e",
+      "format": "PNG",
+      "width": 280,
+      "height": 400,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 216,
+        "target": [
+          520,
+          160,
+          200,
+          420
+        ],
+        "box": [
+          514,
+          280,
+          640,
+          460
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (514, 280, 640, 460) of the invented board of seed 216, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-280x499.26697c0186939004c43768f17503c70ed81b1453bb4eef45978434caf1eba8a4.png",
+      "sha256": "94a83bb88749691508e5bc211efbfd9c57df398e2f810b69014b815116242502",
+      "format": "PNG",
+      "width": 280,
+      "height": 499,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 203,
+        "target": [
+          640,
+          150,
+          100,
+          420
+        ],
+        "box": [
+          634,
+          260,
+          746,
+          460
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (634, 260, 746, 460) of the invented board of seed 203, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-280x531.48a165ad5f8cbc4ae24a59ccb0323c3d02c8427f76f1db27269b317ff3a22fe7.png",
+      "sha256": "cd0303d784eaf0107e6a470a5b275bc85d1788666e9142180b80e0371fd60798",
+      "format": "PNG",
+      "width": 280,
+      "height": 531,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 216,
+        "target": [
+          520,
+          160,
+          200,
+          420
+        ],
+        "box": [
+          514,
+          190,
+          703,
+          550
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (514, 190, 703, 550) of the invented board of seed 216, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-280x564.86b773d2548f173f6c6509f7c7a06713844ded2b7ed80e6b7522f36ee39cc2b1.png",
+      "sha256": "2b59a4b2f9ecfa78ac054b0b8547080198dfaa202bee954a623b681becdbf69e",
+      "format": "PNG",
+      "width": 280,
+      "height": 564,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 105,
+        "target": null,
+        "box": [
+          559,
+          382,
+          617,
+          499
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (559, 382, 617, 499) of the invented board of seed 105, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-280x591.061f85109bc61cc81b2c88dc996a7fd55b99b1acf32405a3eb5cc83e1a76884b.png",
+      "sha256": "3c70432887946ab83961d97e57bde75d63385d1ed01802456d7a03d525f0c35c",
+      "format": "PNG",
+      "width": 280,
+      "height": 591,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 108,
+        "target": [
+          760,
+          180,
+          100,
+          380
+        ],
+        "box": [
+          754,
+          174,
+          866,
+          410
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (754, 174, 866, 410) of the invented board of seed 108, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-280x591.d8d4ed97c07c7e314e8aa01317d95f02f426c019e848edfeb49086f6c3a113eb.png",
+      "sha256": "504eb08329f9090eae18255296e7127cde5479a9f2b6bd2a853d7c878925023a",
+      "format": "PNG",
+      "width": 280,
+      "height": 591,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 110,
+        "target": [
+          300,
+          150,
+          100,
+          380
+        ],
+        "box": [
+          294,
+          300,
+          406,
+          536
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (294, 300, 406, 536) of the invented board of seed 110, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-280x886.2acb1b683a174d67f28daeef84b27d1ec27f80e4451c4dd8639ecca512b9fcfc.png",
+      "sha256": "bb79a2f06855cdcd954551e38ad6a2a6902571c1820afd223e400ccac7b22020",
+      "format": "PNG",
+      "width": 280,
+      "height": 886,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 108,
+        "target": [
+          760,
+          180,
+          100,
+          380
+        ],
+        "box": [
+          754,
+          174,
+          866,
+          528
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (754, 174, 866, 528) of the invented board of seed 108, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-280x886.397d7bc3954d16e1ed0eab8f088263e9ba97f00da3957252c7a2714a0d09ec7a.png",
+      "sha256": "39bd926dca4032db7b2256e8083be704edddd19c0fbd4e1af5a9932cde10f8ca",
+      "format": "PNG",
+      "width": 280,
+      "height": 886,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 110,
+        "target": [
+          300,
+          150,
+          100,
+          380
+        ],
+        "box": [
+          294,
+          182,
+          406,
+          536
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (294, 182, 406, 536) of the invented board of seed 110, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-280x997.29fe4738a169ac7e9e67f65e78342a1f089e951f75a7efed313e2c341ace26bc.png",
+      "sha256": "cc8bd3ff24a0e160b534221addef7c4af7f7e409019e0787e116304ae198ffb5",
+      "format": "PNG",
+      "width": 280,
+      "height": 997,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 203,
+        "target": [
+          640,
+          150,
+          100,
+          420
+        ],
+        "box": [
+          634,
+          160,
+          746,
+          560
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (634, 160, 746, 560) of the invented board of seed 203, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-307x280.23200563fd74a4fca7e66eece86c73a43974e7e1c05f1e5a3856a4761ce9f7be.png",
+      "sha256": "2a8e8fa337bfd8ef4317a9432e47ae8ec332f20c12254dd5a7ac13256998777f",
+      "format": "PNG",
+      "width": 307,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 109,
+        "target": [
+          480,
+          340,
+          220,
+          200
+        ],
+        "box": [
+          480,
+          340,
+          700,
+          540
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (480, 340, 700, 540) of the invented board of seed 109, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-310x280.b82a50b8cf1e69331ee6ac13f035c10a9824252b9baa897f7c22cba392eb80b0.png",
+      "sha256": "c6011dd3449b9a49f88039e92775646b4715eaeff1b482ba2e9ce71cafb9c027",
+      "format": "PNG",
+      "width": 310,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 109,
+        "target": [
+          480,
+          340,
+          220,
+          200
+        ],
+        "box": [
+          535,
+          390,
+          645,
+          490
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (535, 390, 645, 490) of the invented board of seed 109, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-321x280.165bd294343f3cda7ae6d1fdbbe49b99582af23c937347c9ba207ec2328e287f.png",
+      "sha256": "23a3b0f1cca76e118f4373764a34c74420789494699fcc1a86d943ca0e17c1ab",
+      "format": "PNG",
+      "width": 321,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 106,
+        "target": [
+          520,
+          360,
+          240,
+          210
+        ],
+        "box": [
+          610,
+          440,
+          766,
+          576
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (610, 440, 766, 576) of the invented board of seed 106, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-322x280.e40e21b432a19b4649b6ecf9393d55dd21d64a9f407cbe8edb26da40c60ad145.png",
+      "sha256": "3d3403df05a12a143a163cce43663b7b76b4656017a2fcb389fe51882c7786c3",
+      "format": "PNG",
+      "width": 322,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 106,
+        "target": [
+          520,
+          360,
+          240,
+          210
+        ],
+        "box": [
+          532,
+          372,
+          766,
+          576
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (532, 372, 766, 576) of the invented board of seed 106, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-340x280.6c9a8b889720c9825239e0e065e27c7a70cc7f541b3f97494f718e13189f6c54.png",
+      "sha256": "71a4fdf36fab6b1b8473e9f29a49b335ce556a21c9e9dfacad27d3d7ab209ab1",
+      "format": "PNG",
+      "width": 340,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 213,
+        "target": [
+          420,
+          280,
+          260,
+          220
+        ],
+        "box": [
+          520,
+          274,
+          686,
+          410
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (520, 274, 686, 410) of the invented board of seed 213, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-340x280.a5d299d19264da2639b043ca1e0bd49940e6b4dfc1b8086ce06a01eeea92bee8.png",
+      "sha256": "d604e4d22d336f2ab4f17bba9026dcc40e867ea82f8b3af52a270da34214d3a9",
+      "format": "PNG",
+      "width": 340,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 214,
+        "target": [
+          560,
+          380,
+          260,
+          220
+        ],
+        "box": [
+          554,
+          374,
+          720,
+          510
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (554, 374, 720, 510) of the invented board of seed 214, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-340x280.ad2a4654874b88c3866a5fff83366f97d876eccc534d73e723f9d20d29e186f9.png",
+      "sha256": "ec135c185ae18c44f02305928b7f70841316ded33ae21cd1d0e9316c426a4743",
+      "format": "PNG",
+      "width": 340,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 111,
+        "target": [
+          600,
+          300,
+          260,
+          220
+        ],
+        "box": [
+          594,
+          390,
+          760,
+          526
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (594, 390, 760, 526) of the invented board of seed 111, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-342x280.2315e9795a3879903a619e499466c10f04b601db080a274ff110242a458074c1.png",
+      "sha256": "04fab39cb48c8ab51d2767cb2c27df27ad1580a5053173f7b5e43d054915932a",
+      "format": "PNG",
+      "width": 342,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 111,
+        "target": [
+          600,
+          300,
+          260,
+          220
+        ],
+        "box": [
+          594,
+          322,
+          843,
+          526
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (594, 322, 843, 526) of the invented board of seed 111, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-342x280.60e612ec26b713d28bc6e0d4ba9b7be69a7c47181487dbd24508fbe6958c7fdc.png",
+      "sha256": "178130265baaeac4c1f269118568b01c8887e30a1f8dece963f7d03b38821683",
+      "format": "PNG",
+      "width": 342,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 214,
+        "target": [
+          560,
+          380,
+          260,
+          220
+        ],
+        "box": [
+          554,
+          374,
+          803,
+          578
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (554, 374, 803, 578) of the invented board of seed 214, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-342x280.b5b2ab4b8dc1f76b6f8098b44f9f6ad3188e33eec1dbf7ace65ced0adecfdfff.png",
+      "sha256": "278a3df685668f3218a46436bbbc6f968b675b050abe667b187abe66eefe7930",
+      "format": "PNG",
+      "width": 342,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 213,
+        "target": [
+          420,
+          280,
+          260,
+          220
+        ],
+        "box": [
+          437,
+          274,
+          686,
+          478
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (437, 274, 686, 478) of the invented board of seed 213, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-499x280.77876a4d355b19cd15e576b8ce880f54d70921b192ef5ad36c757b6306e8c04b.png",
+      "sha256": "afc74326cc96ef4fb678afca9daa9bd0de281c75e706fd8b04d67dffa356b19d",
+      "format": "PNG",
+      "width": 499,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 209,
+        "target": [
+          300,
+          300,
+          500,
+          100
+        ],
+        "box": [
+          450,
+          294,
+          650,
+          406
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (450, 294, 650, 406) of the invented board of seed 209, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-552x280.be9387c2ef355b4f44f941282280b46f0a761ee44cd3bf5a6aedd83e608e1841.png",
+      "sha256": "07e35e176a4a5a8989b5b08bd018e97d48ca4db62da5fa24ccf9a57dd7a4e66a",
+      "format": "PNG",
+      "width": 552,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 103,
+        "target": [
+          380,
+          200,
+          400,
+          100
+        ],
+        "box": [
+          470,
+          195,
+          690,
+          306
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (470, 195, 690, 306) of the invented board of seed 103, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-591x280.ca06e2ea52a2bee5da545e6360779bd4421f296cff40d8d8363cf8c55b052810.png",
+      "sha256": "5ee5e5067e5beefc52fbf2b9f47e3337244020739305b4a182f305883cb2deae",
+      "format": "PNG",
+      "width": 591,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 301,
+        "target": [
+          340,
+          380,
+          380,
+          100
+        ],
+        "box": [
+          334,
+          374,
+          570,
+          486
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (334, 374, 570, 486) of the invented board of seed 301, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-594x280.ecbcbad0a51e0d9b8ec4a575beda45cf78311ba9f236a3392f5ac2a9fd9edc80.png",
+      "sha256": "b26740f39acc7c392e20dbdb13f159a88c9567726345e0e84e64f8e00528bf2c",
+      "format": "PNG",
+      "width": 594,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 102,
+        "target": [
+          300,
+          520,
+          360,
+          90
+        ],
+        "box": [
+          450,
+          514,
+          666,
+          615
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (450, 514, 666, 615) of the invented board of seed 102, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-614x280.1ffd731918652261696fd2a306f0859ce32bc1f5b12262b3b0203089dd127429.png",
+      "sha256": "d7c1924cd046992d1d6964decbec10e1da74715fad965240893623851ce2f450",
+      "format": "PNG",
+      "width": 614,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 208,
+        "target": [
+          500,
+          500,
+          360,
+          90
+        ],
+        "box": [
+          640,
+          494,
+          866,
+          596
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (640, 494, 866, 596) of the invented board of seed 208, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-614x280.b21218698b6d63c5ce3fae2599fa179de5853c452a2025ebf64f902b1e040dba.png",
+      "sha256": "5676a93739b75eee1d8460be42cb9b6f8fb30262de87d869ae92f295341bd3e4",
+      "format": "PNG",
+      "width": 614,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 107,
+        "target": [
+          200,
+          260,
+          340,
+          90
+        ],
+        "box": [
+          194,
+          254,
+          420,
+          356
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (194, 254, 420, 356) of the invented board of seed 107, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-633x280.b604c91f38c81d6eb58cb9bb36233e612a6eccd3619d0171ceb650a091ac59d4.png",
+      "sha256": "0d29f4266b129b039037de4c3164ab977edc29de836a5500bb9ede281a709468",
+      "format": "PNG",
+      "width": 633,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 112,
+        "target": [
+          300,
+          300,
+          440,
+          150
+        ],
+        "box": [
+          400,
+          294,
+          640,
+          400
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (400, 294, 640, 400) of the invented board of seed 112, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-637x280.5dce8ff4c8d056c42ef8f62302306db91991ea353b9a0a406002e7683c7d1381.png",
+      "sha256": "f148658062b6bf2a89b59a4bbffef6fd0b1cdacaccb642df20f11d5034f8a54e",
+      "format": "PNG",
+      "width": 637,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 215,
+        "target": [
+          320,
+          420,
+          440,
+          150
+        ],
+        "box": [
+          420,
+          470,
+          660,
+          576
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (420, 470, 660, 576) of the invented board of seed 215, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-669x280.3e96f29269850f13213331159f6b2f08d685ad76b7d708d276222fe79ad8ce7c.png",
+      "sha256": "8a378d0e6063a964b616fa97cf8081f3a1d2baede2e97173f58be7dc9e77ed3c",
+      "format": "PNG",
+      "width": 669,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 202,
+        "target": [
+          260,
+          330,
+          380,
+          90
+        ],
+        "box": [
+          254,
+          324,
+          500,
+          426
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (254, 324, 500, 426) of the invented board of seed 202, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-669x280.4ef4fb31091ad8603ba1a28224002d1f154bef3ea150661a0721906e319fb185.png",
+      "sha256": "269dda662b43e4e876445f875d788c5738b0f0ee455dffb1b9d549a58ed7f824",
+      "format": "PNG",
+      "width": 669,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 207,
+        "target": [
+          300,
+          260,
+          360,
+          90
+        ],
+        "box": [
+          420,
+          254,
+          666,
+          356
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (420, 254, 666, 356) of the invented board of seed 207, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-723x280.403c2ac81cff79855ed6256c481492a170bd2cdd26dfbd2f7ca0c2a0512824d2.png",
+      "sha256": "e561e3ea7c21839760adb8aca9b5e42aecbb390e574680c10202be5462dff238",
+      "format": "PNG",
+      "width": 723,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 211,
+        "target": [
+          240,
+          560,
+          380,
+          90
+        ],
+        "box": [
+          234,
+          554,
+          500,
+          656
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (234, 554, 500, 656) of the invented board of seed 211, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-814x280.7413c025c99ee7601b8d76eb07ae2fd989717ad77a487655203e5dada81da93e.png",
+      "sha256": "8bccfff1d19c7417452d0a94cb4e9470c7e0a7fb8dfc05c484596024af5d384e",
+      "format": "PNG",
+      "width": 814,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 205,
+        "target": null,
+        "box": [
+          325,
+          430,
+          470,
+          479
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (325, 430, 470, 479) of the invented board of seed 205, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-844x280.33504d1f9dfeb84fa5f2a017f309a4353d30b9633997242f38876fc8efbfe466.png",
+      "sha256": "bb8389425c423aee87f59e06d59f4418360ce4163736893dc804d26d54561ffa",
+      "format": "PNG",
+      "width": 844,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 215,
+        "target": [
+          320,
+          420,
+          440,
+          150
+        ],
+        "box": [
+          300,
+          417,
+          780,
+          576
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (300, 417, 780, 576) of the invented board of seed 215, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-844x280.9f11a5f0b1b9294d4416b15d83169e123ad87332b67ea36ecffed4b38123acae.png",
+      "sha256": "07dee54958b1625e48d4b309fad194eadad19145788cd976844e16e74247da22",
+      "format": "PNG",
+      "width": 844,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 112,
+        "target": [
+          300,
+          300,
+          440,
+          150
+        ],
+        "box": [
+          280,
+          294,
+          760,
+          453
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (280, 294, 760, 453) of the invented board of seed 112, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-886x280.f88be72df8fdfec21b0e8dae5506fde59fb12be7b8e634fdfe5110b16748d3e3.png",
+      "sha256": "0a1f3abd6dcc9e0b6516e4bb6a218eeac1b1430788c2422dfa2794a0eb340425",
+      "format": "PNG",
+      "width": 886,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 301,
+        "target": [
+          340,
+          380,
+          380,
+          100
+        ],
+        "box": [
+          334,
+          374,
+          688,
+          486
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (334, 374, 688, 486) of the invented board of seed 301, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-888x280.fabc46c5be0407501c021a7b10049c950c25b679a4d555cf05910682591a6179.png",
+      "sha256": "0a43dd6d79b5fa38807dfa7f2f6dd968532d417b989d0ffd3140523cb1801c8a",
+      "format": "PNG",
+      "width": 888,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 102,
+        "target": [
+          300,
+          520,
+          360,
+          90
+        ],
+        "box": [
+          342,
+          514,
+          666,
+          615
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (342, 514, 666, 615) of the invented board of seed 102, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-903x280.717c79ef817725fef4a1437bebbbe272bfd596d914bb9d24a2837afa9f8f96d0.png",
+      "sha256": "2305bb88720d55c82438bb28a10f75fdaba698b9e6f6fc6e51ba11141ef854b4",
+      "format": "PNG",
+      "width": 903,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 201,
+        "target": [
+          560,
+          420,
+          320,
+          90
+        ],
+        "box": [
+          554,
+          415,
+          886,
+          517
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (554, 415, 886, 517) of the invented board of seed 201, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-921x280.e9a642e7c45ef236b511871b2e81a5fe3d6ff84a8056c952992707c821600304.png",
+      "sha256": "c1ca8aea8d8609ca9494baf36151ef64edce5c8eebada8cc163e051812ea6719",
+      "format": "PNG",
+      "width": 921,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 208,
+        "target": [
+          500,
+          500,
+          360,
+          90
+        ],
+        "box": [
+          527,
+          494,
+          866,
+          596
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (527, 494, 866, 596) of the invented board of seed 208, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-967x280.2bf50db91e830ff984950977dd3d57c798f372c0ab35fbf59d5c44d14459d7cb.png",
+      "sha256": "733ed694446b53d2f2948a803b27d6b633f954f93645c6b56c4fd42007f6d85c",
+      "format": "PNG",
+      "width": 967,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 101,
+        "target": [
+          420,
+          300,
+          340,
+          90
+        ],
+        "box": [
+          412,
+          294,
+          767,
+          396
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (412, 294, 767, 396) of the invented board of seed 101, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
+    },
+    {
+      "path": "assets/crops/crop-969x280.e14d050de714935d0dc849f5cf148df428fd29c8676a7469fa1c25d68d3e0f76.png",
+      "sha256": "c0c676e1511200aa839ab40f67bab8d0f8bc519f132186a73577fc285b5dba02",
+      "format": "PNG",
+      "width": 969,
+      "height": 280,
+      "origin": "generated",
+      "generator": "build_fixtures.py:draw_crop",
+      "parameters": {
+        "seed": 210,
+        "target": [
+          360,
+          360,
+          420,
+          140
+        ],
+        "box": [
+          372,
+          370,
+          786,
+          490
+        ]
+      },
+      "licence": "CC0-1.0",
+      "description": "A padded, enlarged crop around the rectangle (372, 370, 786, 490) of the invented board of seed 210, cut and scaled by the recipe's helpers.cut_crop for one edge check. Rebuilt from the board's parameters and that rectangle.",
+      "attestations": {
+        "synthetic": true,
+        "real_photo": false,
+        "real_brand": false,
+        "real_person": false,
+        "third_party_content": false
+      }
     }
   ]
 }

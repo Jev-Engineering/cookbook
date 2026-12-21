@@ -261,3 +261,57 @@ def metrics(run):
         "served": sum(r["selected"] is not None for r in rows),
         "switch_cost": sum(r["switch_cost"] for r in rows),
     }
+
+
+def gate_funnel(examples, answers, threshold):
+    """Three different counts for one split, each over the same N examples.
+
+    ``retained`` is the confidence-only filter. It looks at confidence alone, so an explicit
+    review answer that is confident enough stays in it. ``usable`` keeps only the answers that
+    compose into a tier proposal before any budget applies. What a policy actually serves after
+    caps and fallbacks is a third, smaller count, which ``outcomes`` reads from a run.
+    """
+    ids = [e.id for e in examples]
+    retained = [i for i in ids if answers[i]["tier"].confidence >= threshold]
+    return {
+        "N": len(ids),
+        "retained": retained,
+        "below_threshold": [i for i in ids if i not in retained],
+        "explicit_review": [i for i in retained if answers[i]["tier"].choice not in TIERS],
+        "usable": [
+            i for i in ids if proposal(answers[i], threshold, "adaptive", None)[0] is not None
+        ],
+    }
+
+
+def outcomes(run):
+    """The IDs a run actually served, and the IDs it deferred with the rule's own reason."""
+    return {
+        "served": [r["id"] for r in run["ledger"] if r["selected"] is not None],
+        "deferred": {r["id"]: r["reason"] for r in run["ledger"] if r["selected"] is None},
+    }
+
+
+RUN_MODES = ("synthetic", "scripted", "recorded", "live")
+
+
+def evidence_lines(backend):
+    """What this run did and did not measure, true for each run mode of the backend."""
+    mode = backend.mode
+    if mode not in RUN_MODES:
+        raise ValueError(f"unknown run mode {mode!r}")
+    source = {
+        "synthetic": "Semantic answers replay authored synthetic fixtures.",
+        "scripted": "Semantic answers come from the offline scripted backend.",
+        "recorded": "Semantic answers replay recorded captures from earlier live calls.",
+    }
+    if mode == "live":
+        made = "Live semantic requests were made in this run, and the request audit counts them."
+    else:
+        made = f"No live call was made in this run. {source[mode]}"
+    return (
+        f"The run mode is {mode}. {made}",
+        "No tier service was called in any mode, so credits, ticks and quality stay assumed.",
+        "The money cost of the routing judgments is not measured in any mode.",
+        "Credits are always illustrative.",
+    )

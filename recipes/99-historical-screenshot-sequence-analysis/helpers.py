@@ -419,12 +419,19 @@ def confident(confidence: float, threshold: float) -> bool:
 
 
 def candidate_flag(visible: float, logged: float, threshold: float) -> bool | None:
-    """Whether one candidate is supported: ``True``, ``False`` or ``None`` (not established).
+    """Whether one candidate is supported, as ``True``, ``False`` or ``None`` (not established).
 
     A candidate is supported when both propositions are confidently true. One confident no is
-    enough to rule it out, whatever the other answer is. Anything else is undetermined, and
-    ``frames.earliest_transition`` turns an undetermined candidate before the first supported
-    one into a review, never into a no.
+    enough to rule it out, whatever the other answer is. Anything else is undetermined, and a
+    probability of exactly one half is never confident.
+
+    ``frames.earliest_transition`` stops at the first candidate that is not ruled out. If that
+    candidate is undetermined the run is a review, even when no later candidate is supported.
+    The stored run t09 shows this with the flags ``None``, ``False`` and ``False``. Its first
+    candidate answers 0.55 for the screenshots and 0.94 for the log. The 0.55 has a certainty
+    of 0.10, below the frozen threshold of 0.22, so it is not confident. Each of the other two
+    candidates is ruled out by a confident no, so nothing later is supported and the earliest
+    change is still not established.
     """
     answers = (visible, logged)
     sure = tuple(confident(c, threshold) for c in noul_confidence(list(answers)))
@@ -479,18 +486,30 @@ def locate(
 ) -> Origin:
     """Find the earliest supported visible transition.
 
-    A threshold outside 0 to 1 raises ``ValueError`` before anything else. Python then checks the
-    frames and the log (a run it cannot bracket goes to review) and the answers (one that is
-    missing or not a probability from 0 to 1 goes to review), both with no flags. Only after those
-    checks does it turn each candidate's two answers into a flag (the same rule as
-    ``candidate_flag``, where a confident no rules a candidate out even against a probability of
-    one half), then hand the flags to ``frames.earliest_transition`` over the sent frames in time
-    order. A pair of sent frames that brackets no logged change is passed as ``False``. The first
-    pair that is not ruled out decides: a supported candidate is the origin, and an undetermined
-    one is a review. Only when every pair is ruled out is the outcome ``no_supported_transition``.
-    The transition's time is the timestamp of the first frame that shows the new screen.
-    ``planned`` is ``plan(fields)`` when the caller already has it (the gate sweep calls this
-    thousands of times per run).
+    ``threshold`` must be a finite ``int`` or ``float`` from 0 to 1, with 0 and 1 both allowed.
+    A boolean is refused explicitly, since ``bool`` is a subclass of ``int``. For ordinary
+    inputs such as a string, ``None``, ``nan``, infinity or a number outside the range,
+    ``ValueError`` is raised before anything else happens.
+
+    Python then checks the frames and the log (a run it cannot bracket goes to review) and the
+    answers (one that is missing, or has no probability from 0 to 1, goes to review), both with
+    an empty ``flags`` map. In the notebook's normal replay the backend refuses a stored result
+    that lacks an expected answer or holds one of the wrong type, so those two cases arise only
+    when code supplies the answers itself. A probability outside 0 to 1 reaches this function
+    only in a hand-built mapping, because ``NoulAnswer`` rejects one at construction.
+
+    Only after those checks does Python turn each candidate's two answers into a flag (the same
+    rule as ``candidate_flag``, where a confident no rules a candidate out even against a
+    probability of one half), then hand the flags to ``frames.earliest_transition`` over the
+    sent frames in time order. A pair of sent frames that brackets no logged change is passed as
+    ``False``. The first pair that is not ruled out decides. A supported candidate is the
+    origin, and an undetermined one is a review. Only when every pair is ruled out is the
+    outcome ``no_supported_transition``. The transition's time is the timestamp of the first
+    frame that shows the new screen.
+
+    This function writes nothing. ``dispatch`` records the decision. ``planned`` is
+    ``plan(fields)`` when the caller already has it (the gate sweep calls this thousands of
+    times per run).
     """
     _check_threshold(threshold)
     try:
@@ -668,10 +687,29 @@ def evidence(fields: dict[str, Any], root: Path = ROOT) -> list[dict[str, Any]]:
 
 
 def dispatch(decided: Origin, result: Any, fields: dict[str, Any], review_queue, action_log):
-    """Record one decision in the simulated sinks: the defect's origin in the ``ActionLog`` when
-    accepted (a transition, or the finding that no candidate is supported), an item in the
-    ``ReviewQueue`` otherwise. Both keep the ticket, every typed answer, each candidate's flag and
-    what each candidate was checked against. Nothing outside these containers changes."""
+    """Record one decision in the simulated sinks. An accepted outcome (a transition, or the
+    finding that no candidate is supported) goes to the ``ActionLog`` as the defect's origin, and
+    any other outcome goes to the ``ReviewQueue``. Nothing outside these containers changes.
+
+    ``decided`` comes from ``locate`` and ``result`` is the typed result the caller supplies. The
+    record reflects ``result`` whatever mapping ``locate`` was given. It keeps the full
+    serialized result as supplied, from ``result.to_dict()``, with a payload beside it. The
+    payload holds the example, the ticket, the outcome, the candidate and its time, the flags
+    that ``locate`` computed, ``checked_against`` and ``answers``.
+
+    ``answers`` holds the probabilities of the expected answers whose names are present in
+    ``result.answers``, in question order. A name that is present but not expected stays in the
+    serialized result and is ignored here. A missing expected name is absent from both. If a
+    present expected answer has no probability from 0 to 1, such as one of the wrong type, the
+    whole ``answers`` field is ``None`` and the serialized result still shows that answer.
+
+    An early review from ``locate`` has an empty ``flags`` map and is still submitted to the
+    ``ReviewQueue``. Code that supplies a result directly can produce one from a missing or
+    wrong-typed answer, since the notebook's normal replay refuses such a stored result first.
+
+    If Python cannot plan the run, preparing the evidence raises the error from ``plan`` before
+    either sink is touched, so nothing is written.
+    """
     names = [name for name in QUESTION_NAMES if name in result.answers]
     payload = {
         "example": decided.example,

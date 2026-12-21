@@ -2,6 +2,7 @@
 against answers built here, so the tests hold whatever either model version answers."""
 
 import ast
+import inspect
 import json
 import math
 from pathlib import Path
@@ -10,8 +11,10 @@ import pytest
 
 from jev_cookbook import (
     ChoiceAnswer,
+    DecisionResult,
     Provenance,
     ReplayBackend,
+    Usage,
     get_backend,
     load_helpers,
     replay_key,
@@ -20,6 +23,7 @@ from jev_cookbook import synthetic_images as si
 from jev_cookbook.evaluation import select_confidence_threshold
 from jev_cookbook.fixtures import load_inputs, load_labels, responses_path
 from jev_cookbook.simulation import ReviewQueue
+from jev_cookbook.vision import comparison_table, model_comparison
 
 RECIPE = Path(__file__).resolve().parent.parent
 helpers = load_helpers(RECIPE)
@@ -305,6 +309,162 @@ def test_disagreements_need_the_same_tasks_from_two_different_lanes():
         helpers.disagreements(first, first)
 
 
+def test_disagreements_refuse_mixed_or_swapped_lane_assignments():
+    def lane(label):
+        return [helpers.verify(label, f"P-{i}", answer(0.9, 0.05, 0.05), 0.5) for i in range(2)]
+
+    a, b, c = lane("a"), lane("b"), lane("c")
+    # Each pair differs, so a pair-by-pair check alone would let these through.
+    with pytest.raises(ValueError, match="mixes lanes"):
+        helpers.disagreements([a[0], b[1]], [c[0], c[1]])
+    with pytest.raises(ValueError, match="mixes lanes"):
+        helpers.disagreements([a[0], b[1]], [b[0], a[1]])
+    with pytest.raises(ValueError, match="mixes lanes"):
+        helpers.disagreements(a, [b[0], c[1]])
+    # One lane on each side is still accepted, and the older refusals keep their words.
+    assert helpers.disagreements(a, b) == []
+    with pytest.raises(ValueError, match="same tasks"):
+        helpers.disagreements(a, b[:1])
+    with pytest.raises(ValueError, match="both outcomes"):
+        helpers.disagreements(a, a)
+
+
+# ----------------------------------------------------------------------------- the comparison rows
+
+
+def recorded(model, date, usage=(100, 2)):
+    """A recorded result built here, so no call is made."""
+    one = ChoiceAnswer.from_probabilities(
+        {S: 0.9, C: 0.05, U: 0.05}, Provenance.recorded(model, date)
+    )
+    return DecisionResult({"verdict": one}, model=model, usage=Usage(*usage))
+
+
+def written():
+    return DecisionResult({"verdict": answer(0.9, 0.05, 0.05)}, model="synthetic")
+
+
+def lane_of(model, date, usage=(100, 2), n=25):
+    return [recorded(model, date, usage) for _ in range(n)]
+
+
+REQUESTED = {"old": "jev-1.13.0", "new": "jev-1.14.0"}
+
+
+def test_distinct_recorded_versions_make_dated_rows_with_summed_usage():
+    results = {
+        "old": lane_of("jev-1.13.0", "2026-10-31", (100, 2)),
+        "new": lane_of("jev-1.14.0", "2026-11-02", (120, 3)),
+    }
+    rows = helpers.comparison_rows({"old": "recorded", "new": "recorded"}, results)
+    old, new = rows
+    assert (old["label"], old["model"], old["capture_date"], old["n"]) == (
+        "old",
+        "jev-1.13.0",
+        "2026-10-31",
+        25,
+    )
+    assert (old["input_tokens"], old["output_tokens"]) == (2500, 50)
+    assert (new["model"], new["capture_date"], new["n"]) == ("jev-1.14.0", "2026-11-02", 25)
+    assert (new["input_tokens"], new["output_tokens"]) == (3000, 75)
+    for row in rows:
+        assert row["mode"] == "recorded"
+        assert row["latency_seconds"] is None and row["cost_usd"] is None
+    table = comparison_table(helpers.refuse_exploratory(model_comparison(rows, REQUESTED)))
+    assert "2026-10-31" in table and "2026-11-02" in table
+    assert "2500" in table and "3000" in table
+
+
+def test_a_row_never_takes_a_date_or_a_cost_from_the_caller():
+    assert list(inspect.signature(helpers.lane_row).parameters) == ["label", "mode", "results"]
+    assert list(inspect.signature(helpers.comparison_rows).parameters) == ["modes", "results"]
+
+
+def test_one_response_without_usage_leaves_the_token_total_unmeasured():
+    results = lane_of("jev-1.14.0", "2026-11-02")
+    results[7] = recorded("jev-1.14.0", "2026-11-02", usage=(None, None))
+    row = helpers.lane_row("new", "recorded", results)
+    assert row["input_tokens"] is None and row["output_tokens"] is None
+    assert row["n"] == 25
+
+
+def test_a_model_that_changes_after_the_demo_is_refused_whatever_the_demo_says():
+    # The demo is the first result. A later result from another release is still a refusal.
+    for position in (1, 12, 24):
+        results = lane_of("jev-1.14.0", "2026-11-02")
+        results[position] = recorded("jev-1.14.1", "2026-11-02")
+        with pytest.raises(ValueError, match="more than one model"):
+            helpers.lane_row("new", "recorded", results)
+        with pytest.raises(ValueError, match="more than one model"):
+            helpers.comparison_rows(
+                {"old": "recorded", "new": "recorded"},
+                {"old": lane_of("jev-1.13.0", "2026-10-31"), "new": results},
+            )
+
+
+def test_a_capture_date_that_changes_within_a_lane_is_refused():
+    results = lane_of("jev-1.14.0", "2026-11-02")
+    results[20] = recorded("jev-1.14.0", "2026-11-03")
+    with pytest.raises(ValueError, match="more than one date"):
+        helpers.lane_row("new", "recorded", results)
+
+
+def test_a_mode_that_contradicts_the_answers_is_refused():
+    with pytest.raises(ValueError, match="holds recorded answers"):
+        helpers.lane_row("new", "synthetic", lane_of("jev-1.14.0", "2026-11-02"))
+    with pytest.raises(ValueError, match="holds synthetic answers"):
+        helpers.lane_row("new", "recorded", [written() for _ in range(25)])
+    with pytest.raises(ValueError, match="holds synthetic answers"):
+        helpers.lane_row("new", "live", [written() for _ in range(25)])
+    mixed = [*lane_of("jev-1.14.0", "2026-11-02", n=24), written()]
+    with pytest.raises(ValueError, match="mixes"):
+        helpers.lane_row("new", "recorded", mixed)
+    with pytest.raises(ValueError, match="not one of"):
+        helpers.lane_row("new", "replayed", [written()])
+    with pytest.raises(ValueError, match="no results"):
+        helpers.lane_row("new", "recorded", [])
+    with pytest.raises(TypeError, match="DecisionResult"):
+        helpers.lane_row("new", "recorded", [answer(0.9, 0.05, 0.05)])
+    with pytest.raises(ValueError, match="results name"):
+        helpers.comparison_rows({"old": "recorded"}, {"new": [written()]})
+
+
+def test_identical_returned_models_are_refused_after_the_rows_are_built():
+    results = {
+        "old": lane_of("jev-1.14.0", "2026-10-31"),
+        "new": lane_of("jev-1.14.0", "2026-11-02"),
+    }
+    rows = helpers.comparison_rows({"old": "recorded", "new": "recorded"}, results)
+    # Both lanes asked for the same pinned model, so only the returned models repeat.
+    with pytest.raises(ValueError, match="compares a model with itself"):
+        model_comparison(rows, {"old": "jev-1.14.0", "new": "jev-1.14.0"})
+    # The saved lane asked for 1.13.0 but its file was answered by 1.14.0, a mismatch.
+    with pytest.raises(ValueError, match="answered by 'jev-1.14.0'"):
+        model_comparison(rows, REQUESTED)
+
+
+def test_a_synthetic_lane_keeps_the_refusal_label_and_has_no_model_or_date():
+    results = {"old": [written() for _ in range(25)], "new": lane_of("jev-1.14.0", "2026-11-02")}
+    rows = helpers.comparison_rows({"old": "synthetic", "new": "recorded"}, results)
+    assert rows[0]["mode"] == "synthetic" and rows[0]["model"] is None
+    assert rows[0]["input_tokens"] is None and "capture_date" not in rows[0]
+    with pytest.raises(ValueError, match="arm 'old' is 'synthetic'"):
+        model_comparison(rows, REQUESTED)
+
+
+def test_an_exploratory_live_lane_is_refused_and_a_recorded_one_passes():
+    results = {
+        "old": lane_of("jev-1.13.0", "2026-10-31"),
+        "new": lane_of("jev-1.14.0", "2026-11-02"),
+    }
+    live = helpers.comparison_rows({"old": "recorded", "new": "live"}, results)
+    checked = model_comparison(live, REQUESTED)
+    with pytest.raises(ValueError, match="exploratory live run"):
+        helpers.refuse_exploratory(checked)
+    recorded_rows = helpers.comparison_rows({"old": "recorded", "new": "recorded"}, results)
+    assert helpers.refuse_exploratory(recorded_rows) == recorded_rows
+
+
 def test_only_reviews_reach_the_queue_and_each_keeps_its_lane():
     outcomes = [
         helpers.verify("a", "P-1", answer(0.9, 0.05, 0.05), 0.5),
@@ -366,6 +526,83 @@ def test_stored_answers_are_not_all_right():
             if a.choice not in (U, labels[e.id]) and a.confidence >= threshold
         ]
         assert wrong_and_confident, f"{label}: expected a confidently wrong test answer"
+
+
+def test_the_languages_of_the_named_hard_cases_match_the_prose():
+    manifest = json.loads((RECIPE / "assets-manifest.json").read_text("utf-8"))
+    sign_language = {e["path"]: e["parameters"]["language"] for e in manifest["assets"]}
+    instruction_language = {
+        text: language
+        for versions in helpers.INSTRUCTIONS.values()
+        for language, text in versions.items()
+    }
+    pairs = {
+        e.id: (instruction_language[e.fields["instruction"]], sign_language[e.fields["image"]])
+        for e in load_inputs(RECIPE)
+    }
+    labels = load_labels(RECIPE)
+    # A Russian instruction against a Greek sign, a Greek instruction against a Russian sign, and
+    # an English instruction against a Greek sign, each supporting.
+    assert pairs["v02"] == pairs["t02"] == ("ru", "el")
+    assert pairs["t01"] == ("el", "ru")
+    assert pairs["t04"] == ("en", "el")
+    assert all(labels[ident] == S for ident in ("v02", "t01", "t02", "t04"))
+    # The two examples that keep the instruction and the sign in one language are English.
+    assert {ident for ident, pair in pairs.items() if pair[0] == pair[1]} == {"v04", "t11"}
+    assert pairs["v04"] == pairs["t11"] == ("en", "en")
+    assert labels["v04"] == labels["t11"] == S
+
+
+def test_the_exercise_figures_hold_for_the_stored_answers_at_both_targets():
+    # The notebook's last exercise changes target_accuracy from 1.0 to 0.8. No call is made.
+    questions = helpers.build_questions()
+    labels = load_labels(RECIPE)
+    examples = load_inputs(RECIPE)
+    validation = [e for e in examples if e.split == "validation"]
+    test = [e for e in examples if e.split == "test"]
+    lanes = {
+        helpers.LIVE_ARM.label: get_backend(fixtures=responses_path(RECIPE), images=True),
+        helpers.SAVED_ARM.label: ReplayBackend.from_json(RECIPE / helpers.SAVED_ARM.responses),
+    }
+    # (threshold, test delivered, test delivered right, chosen right, validation delivered,
+    #  validation delivered right) per lane and target.
+    expected = {
+        ("jev-1-14", 1.0): (0.49, 5, 4, 8, 7, 7),
+        ("jev-1-14", 0.8): (0.40, 7, 4, 8, 8, 7),
+        ("jev-1-13-saved", 1.0): (0.49, 6, 5, 10, 6, 6),
+        ("jev-1-13-saved", 0.8): (0.43, 6, 5, 10, 7, 6),
+    }
+    for (label, target), figures in expected.items():
+        backend = lanes[label]
+
+        def decide(chosen, backend=backend):
+            requests = [helpers.build_request(e.fields) for e in chosen]
+            return [backend.decide(s, questions, assets=a)["verdict"] for s, a in requests]
+
+        val_answers, test_answers = decide(validation), decide(test)
+        val_gold = [labels[e.id] for e in validation]
+        test_gold = [labels[e.id] for e in test]
+        threshold, _candidates = helpers.choose_threshold(
+            val_answers, val_gold, target_accuracy=target
+        )
+        val_outcomes = [
+            helpers.verify(label, e.fields["capture"], a, threshold)
+            for e, a in zip(validation, val_answers, strict=True)
+        ]
+        outcomes = [
+            helpers.verify(label, e.fields["capture"], a, threshold)
+            for e, a in zip(test, test_answers, strict=True)
+        ]
+        report = helpers.arm_report(label, outcomes, test_gold)
+        val_report = helpers.arm_report(label, val_outcomes, val_gold)
+        assert threshold == pytest.approx(figures[0], abs=1e-9), (label, target)
+        assert (
+            report.delivered,
+            report.delivered_right,
+            report.chosen_right,
+            val_report.delivered,
+            val_report.delivered_right,
+        ) == figures[1:], (label, target)
 
 
 def test_the_notebook_selects_each_lanes_threshold_by_target_accuracy():

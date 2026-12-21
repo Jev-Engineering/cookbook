@@ -32,10 +32,26 @@ class FixtureBackend:
         return DecisionResult({"verdict": stamped}, model="jev-1.14.0")
 
 
-def run_notebook(monkeypatch, capsys, mode):
+class DriftBackend(FixtureBackend):
+    """Answer the demo as jev-1.14.0 and every later request as another release, to check that
+    the comparison reads every result of a lane and not only the demo."""
+
+    def __init__(self, mode):
+        super().__init__(mode)
+        self.calls = 0
+
+    def decide(self, state, questions, *, assets=None):
+        self.calls += 1
+        model = "jev-1.14.0" if self.calls == 1 else "jev-1.14.1"
+        result = self.replay.decide(state, questions, assets=assets)
+        stamped = replace(result["verdict"], provenance=Provenance.recorded(model, "2026-01-01"))
+        return DecisionResult({"verdict": stamped}, model=model)
+
+
+def run_notebook(monkeypatch, capsys, mode, backend=FixtureBackend):
     monkeypatch.chdir(RECIPE)
     monkeypatch.setattr("IPython.display.display", lambda *_args, **_kwargs: None)
-    monkeypatch.setattr("jev_cookbook.get_backend", lambda **_kwargs: FixtureBackend(mode))
+    monkeypatch.setattr("jev_cookbook.get_backend", lambda **_kwargs: backend(mode))
     cells = json.loads((RECIPE / "notebook.ipynb").read_text(encoding="utf-8"))["cells"]
     namespace, streams = {}, {}
     for cell in cells:
@@ -43,6 +59,46 @@ def run_notebook(monkeypatch, capsys, mode):
             exec(compile("".join(cell["source"]), cell["id"], "exec"), namespace)
             streams[cell["id"]] = capsys.readouterr().out
     return namespace, streams
+
+
+def test_the_comparison_cell_reads_every_result_and_cannot_stop_the_notebook():
+    cells = json.loads((RECIPE / "notebook.ipynb").read_text(encoding="utf-8"))["cells"]
+    source = {cell["id"]: "".join(cell["source"]) for cell in cells}
+    comparison = source["comparison"]
+    assert "helpers.comparison_rows(" in comparison
+    assert "helpers.refuse_exploratory(" in comparison
+    assert "except (ValueError, TypeError)" in comparison
+    for name in ("val_results", "test_results", "demo_results"):
+        assert name in comparison
+    assert "run_record" not in source["setup"]
+    assert "run_record" not in comparison
+
+
+@pytest.mark.parametrize("mode", ["live", "recorded"])
+def test_a_lane_row_is_built_from_all_25_results_of_the_lane(monkeypatch, capsys, mode):
+    namespace, _streams = run_notebook(monkeypatch, capsys, mode)
+    helpers = namespace["helpers"]
+    results = namespace["lane_results"]
+    assert {label: len(rows) for label, rows in results.items()} == {
+        "jev-1-14": 25,
+        "jev-1-13-saved": 25,
+    }
+    row = helpers.lane_row("jev-1-14", mode, results["jev-1-14"])
+    assert (row["model"], row["capture_date"], row["n"]) == ("jev-1.14.0", "2026-01-01", 25)
+    # The double's responses report no usage, so no token number is made up.
+    assert row["input_tokens"] is None and row["output_tokens"] is None
+    assert row["latency_seconds"] is None and row["cost_usd"] is None
+
+
+def test_a_model_that_changes_after_the_demo_withholds_the_comparison(monkeypatch, capsys):
+    namespace, streams = run_notebook(monkeypatch, capsys, "recorded", backend=DriftBackend)
+    refusal = streams["comparison"]
+    assert "not a model comparison: lane 'jev-1-14' was answered by more than one model" in refusal
+    assert "jev-1.14.1" in refusal
+    # The demo alone looks valid, which is why identity is checked on every result.
+    demo = namespace["demo_results"]["jev-1-14"]
+    assert demo.model == "jev-1.14.0"
+    assert streams["audit"].startswith("JEV_REQUEST_AUDIT ")
 
 
 @pytest.mark.parametrize("mode", ["live", "recorded"])

@@ -9,6 +9,15 @@
         "images": 64,
         "distinct_images": 64
       }
+    },
+    "saved": {
+      "requests": 64,
+      "fixtures": "fixtures/responses-saved.json",
+      "replay_only": true,
+      "profile": {
+        "images": 64,
+        "distinct_images": 64
+      }
     }
   }
 }
