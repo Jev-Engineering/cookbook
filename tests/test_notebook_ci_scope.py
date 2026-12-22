@@ -345,7 +345,12 @@ def test_readme_marker_edit_is_rejected(repo):
 
 def test_readme_generated_row_edit_is_rejected(repo):
     with_notebook(repo)
-    text = published_readme().replace("Open notebook", "Open the notebook", 1)
+    before, marker, rest = published_readme().partition("<!-- catalog:recipes:start -->")
+    rows, end, after = rest.partition("<!-- catalog:recipes:end -->")
+    link = f"](recipes/{SLUG1}/notebook.ipynb)"
+    assert marker and end and rows.count(link) == 1
+    edited = rows.replace(link, f"](recipes/{SLUG2}/notebook.ipynb)")
+    text = before + marker + edited + end + after
     repo.put("README.md", text)
     rejected(run_check(repo), "does not equal the renderer's output")
 
@@ -358,7 +363,8 @@ def test_readme_extra_trailing_newline_is_rejected(repo):
 
 def test_readme_not_rendered_for_the_new_recipe_is_rejected(repo):
     with_notebook(repo)
-    repo.put("README.md", README.replace("coming soon", "complete", 1))
+    # A genuinely stale catalog with no published notebooks, independent of the intro copy.
+    repo.put("README.md", rendered_readme(set()))
     rejected(run_check(repo), "does not equal the renderer's output")
 
 

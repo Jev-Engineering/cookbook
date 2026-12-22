@@ -8,156 +8,167 @@
 **Jev Engineering** · [All repositories](https://github.com/Jev-Engineering) · [Docs](docs/) · [Contributing](CONTRIBUTING.md) · [Security](https://github.com/Jev-Engineering/.github/blob/main/SECURITY.md)
 <!-- showcase:nav:end -->
 
-<p align="center">
-  <img src="assets/banner.png" alt="Pink banner in the style of a retro desktop: the title Jev Cookbook, the line 100 notebook recipes for typed decisions, five small chips reading +choice, +noul, +score, +box and +python in control, and windows labelled Choice, Noul, Score and Box showing an option list, a probability bar, a rubric chart and a rectangle drawn around a target, plus a Text + vision window reading 100 planned recipes, Offline first. Live opt-in." width="100%">
-</p>
-
 <div align="center">
 
 # Jev Cookbook
 
-**100 notebook recipes for typed decisions with Jev, covering text and images, starting from a first `Choice` question.**
+**[100 recipes](#the-recipes) · [25 labs](labs/README.md) · [50 lab scenarios](labs/README.md#run-a-comparison)**
 
-<!-- catalog:progress:start -->
-![Recipes: 100 of 100 published](https://img.shields.io/badge/Recipes-100%20of%20100%20published-F386A1?style=flat-square&labelColor=1E1E1E) ![Status: complete](https://img.shields.io/badge/Status-complete-E551BA?style=flat-square&labelColor=1E1E1E) ![Categories: 15](https://img.shields.io/badge/Categories-15-F386A1?style=flat-square&labelColor=1E1E1E) ![Levels: 5](https://img.shields.io/badge/Levels-5-F386A1?style=flat-square&labelColor=1E1E1E)
-<!-- catalog:progress:end -->
-![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-F386A1?style=flat-square&labelColor=1E1E1E) [![License: MIT](https://img.shields.io/badge/License-MIT-64748B?style=flat-square&labelColor=1E1E1E)](LICENSE)
+Ask Jev about text and images. Use its answers to guide your Python code.
 
-[Quick start](#quick-start) · [Decision labs](labs/README.md) · [How a recipe works](#how-a-recipe-works) · [Decision types](#decision-types) · [Levels](#difficulty-levels) · [Categories](#browse-by-category) · [Recipes](#the-recipes) · [Sources](#sources) · [Contributing](#contributing)
+[Quick start](#quick-start) · [Workbook](labs/notebook.ipynb) · [Levels](#difficulty-levels) · [Categories](#browse-by-category)
 
 </div>
 
----
-
-Jev is TypeSafe AI's System One model. It does not write text. You send it a **state** and a set of **typed questions**, and it returns structured answers your code can branch on, sort by, and route with. This cookbook is a curriculum of Jupyter notebooks that teach that way of building, one bounded decision at a time.
-
-> [!NOTE]
-> **All 100 recipes are published.** Each row in the table links to a runnable notebook. Each notebook and its README name the run mode. The examples use synthetic answers or a scripted backend, so the scores show how the pipeline handles these examples. Jev quality, latency and cost were not measured live. For a live evaluation, report the number of held-out examples, the model version the API returned and the capture date.
-
-**Try a decision twice.** [25 decision labs](labs/README.md) extend the notebook track with five new problems at each level. Run a case, change one condition and see why the action changes. Start with a [café correction](labs/cafe_cart.md) or inspect an [eight-request image search](labs/switchback.md) in the [guided workbook](labs/notebook.ipynb).
-
 ## Quick start
 
-You need Python 3.10 or newer and git. No API key is needed to run anything offline.
+Try the [café lab](labs/cafe_cart.md) in your terminal, or open a Jupyter notebook on [sentiment classification](recipes/01-sentiment-classification/notebook.ipynb) or [screenshot errors](recipes/61-screenshot-error-state-recognition/notebook.ipynb). All three work offline without an API key.
+
+<details>
+<summary><strong>Install with Python 3.10+ and Git</strong></summary>
 
 ```bash
 git clone https://github.com/Jev-Engineering/cookbook.git
 cd cookbook
 python -m venv .venv
-. .venv/bin/activate   # Git Bash: source .venv/Scripts/activate; PowerShell: .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-python tools/execute_notebook.py recipes/_template   # run the template notebook offline
-python -m jev_cookbook.labs cafe_cart --compare      # compare two offline decisions
 ```
 
-The template in `recipes/_template/` is a small, complete recipe, and every recipe works the same
-way; recipe 01 is the start of the curriculum. These pages take it from here:
+Activate the environment with `. .venv/bin/activate` on Linux or macOS, `source .venv/Scripts/activate` in Git Bash, or `.\.venv\Scripts\Activate.ps1` in PowerShell. Then install the cookbook from the repository root.
 
-- [Getting started](docs/getting-started.md): install, open a notebook, run it offline, run a recipe's tests, switch to live.
-- [Offline and live](docs/offline-and-live.md): what each mode is, what provenance says, why synthetic metrics are pipeline checks, and what "not measured live" means.
-- [Glossary](docs/glossary.md): state, question, `Choice`, `Noul`, `Score`, criteria, probabilities, confidence, threshold, replay key, fixture, provenance, and run mode, each linked to its source.
-- [Images, boxes and ordered frames](docs/vision.md): the local helpers in `jev_cookbook.vision` for image assets, Box coordinates, tiles and loading timestamped frames, and in `jev_cookbook.frames` for sampling and windowing them.
-- [Multimodal track](docs/multimodal-track.md): the forty image recipes (61–100), their prerequisites and what each evaluation must show.
+```bash
+python -m pip install -e ".[dev]"
+```
+
+See [Getting started](docs/getting-started.md) for notebook setup and [the test instructions](docs/getting-started.md#4-run-a-recipes-tests).
+
+</details>
+
+After installation, run the comparison from the repository root.
+
+```bash
+python -m jev_cookbook.labs cafe_cart --compare
+```
+
+| Customer correction | What Python does |
+| --- | --- |
+| “Make Blue a large.” | Updates the named cup and quotes **$6.90**. |
+| “Make one of those large.” | Keeps the **$6.15** cart and asks which cup. |
+
+Add `--trace` to see why the second order stops. Python knows the size, but the answer for the cup is `ask`.
+
+## Decision labs
+
+**Which boat has a yellow sail on the left and a coral sail on the right?**
+
+[![Four sailboats. The second has yellow and coral sails. The third has the same colors reversed.](docs/images/sailboats.png)](labs/seam_shift.md)
+
+The mast of the second boat sits exactly where a square crop would cut it in half. In the [sailboat lab](labs/seam_shift.md), shifting the grid reveals the whole boat. Change one scripted score and the lookalike wins instead.
+
+Each [decision lab](labs/README.md) pairs a default case with a challenge. Try five labs per level, or use the [illustrated workbook](labs/notebook.ipynb) to compare two cases and predict a third.
+
+| Level | Try a different problem |
+| --- | --- |
+| [Beginner](labs/README.md#beginner) | [Resolve a pickup date across New Year](labs/date_anchor.md) |
+| [Easy](labs/README.md#easy) | [Refresh a product index when one listing changes](labs/facet_index.md) |
+| [Intermediate](labs/README.md#intermediate) | [Check a drawer number against a close-up](labs/ocr_check.md) |
+| [Advanced](labs/README.md#advanced) | [Follow one key through a contact-sheet tournament](labs/contact_tournament.md) |
+| [Expert](labs/README.md#expert) | [Find a seal in eight requests and test the proposed box](labs/switchback.md) |
 
 ## How a recipe works
 
-Each notebook keeps the same division of labour. Jev supplies a narrow semantic judgment. Python does everything exact: arithmetic, retrieval, policy, permissions, and execution.
+Jev is TypeSafe’s System One model. Send it a **state** and one or more **typed questions**. Your program gets structured answers. Python handles arithmetic, thresholds and actions. For example, [recipe 01](recipes/01-sentiment-classification/README.md) uses `Choice` to label customer feedback and flags uncertain answers for a person to check.
 
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'lineColor': '#E551BA'}}}%%
-flowchart LR
-    F["Prepared fixtures<br/>text or JSON"]:::panel --> Q["Typed questions<br/>Choice · Noul · Score"]:::pink
-    Q --> J["Jev<br/>one focused judgment each"]:::ink
-    J --> A["Typed answers<br/>with probabilities"]:::pink
-    A --> P["Your Python<br/>policy, arithmetic, execution"]:::panel
-    P --> E["Evaluation<br/>labels, baselines, held-out sets"]:::ink
-    classDef ink fill:#1E1E1E,stroke:#F386A1,color:#FEFEFE
-    classDef pink fill:#F386A1,stroke:#1E1E1E,color:#1E1E1E
-    classDef panel fill:#DEDEDE,stroke:#1E1E1E,color:#1E1E1E
-```
-
-A question is a few lines of Python. This is the shape recipe 01 starts from, using the TypeSafe Python SDK:
+Try a small version offline. The script supplies a mixed sentiment for a review that praises delivery and reports damage.
 
 ```python
-from typesafe_sdk import Choice, TypeSafeClient
+from jev_cookbook import Choice, ScriptedBackend
 
-with TypeSafeClient() as client:  # reads TYPESAFE_API_KEY
-    response = client.system_one(
-        state={"review": "Arrived fast, but the lid cracked within a week."},
-        questions={
-            "sentiment": Choice(
-                instructions="What is the overall sentiment of this review?",
-                criteria={"positive": None, "neutral": None, "negative": None, "mixed": None},
-            ),
-        },
-    )
+question = Choice(
+    instructions="What is the overall sentiment?",
+    criteria={
+        "positive": None,
+        "neutral": None,
+        "negative": None,
+        "mixed": None,
+    },
+)
 
-print(response.choices["sentiment"].choice)
+
+def script(state, questions, rng):
+    return {"tone": "mixed"}
+
+
+backend = ScriptedBackend(script)
+result = backend.decide(
+    {"review": "Arrived fast, but the lid cracked."},
+    {"tone": question},
+)
+print(result["tone"].choice)
 ```
 
-What every recipe assumes:
-
-| | |
-| --- | --- |
-| **You** | Know basic Python. No machine learning background is needed for levels 1 to 3. |
-| **Data** | Prepared text or JSON fixtures that ship with the recipe. The inputs are written for the recipe, never real data. Stored answers are synthetic unless the recipe says they were recorded from real calls, with the model and the date. |
-| **Actions** | Simulated. No recipe sends a message, moves a file, or touches a real system. |
-| **Model calls** | Offline by default, replaying fixtures. Live Jev calls are opt-in with your own key. |
-| **Claims** | Runs on synthetic or scripted answers show that the pipeline works. Statements about quality, latency, or cost need recorded inference on a held-out set, with the model version, the capture date and the number of examples (N), and a recipe says which one you are looking at. |
+> [!NOTE]
+> **What the numbers mean.** Offline examples replay synthetic fixtures or use scripts. Their results show how the code handles those inputs. Measuring Jev’s quality, latency or cost requires live inference on held-out examples, with the sample size, model version and capture date. Read [Offline and live](docs/offline-and-live.md) before [opting in](docs/live.md#opt-in).
 
 ## Decision types
 
-The catalog uses Jev's own vocabulary. Every recipe is tagged with the primitives it asks for.
+| Question | What you get back |
+| --- | --- |
+| [`Choice`](https://docs.typesafe.ai/primitives/choice) | One option, the probability of each option and a confidence value. Include an explicit fallback when no option may fit. |
+| [`Noul`](https://docs.typesafe.ai/primitives/noul) | The probability that a statement is true. Ask one question per label when several may apply. |
+| [`Score`](https://docs.typesafe.ai/primitives/score) | A probability for each ordered level, the expected level number starting at zero, and confidence. |
+| [`Box`](https://docs.typesafe.ai/primitives/box) | Four edges as fractions of the image dimensions, plus confidence when supplied. Check presence separately because an absent target still gets a rectangle. |
 
-| Type | Role | How to read it |
-| --- | --- | --- |
-| `Choice` | Select one option | Select one item from supplied alternatives, including none, other, or uncertain outcomes when the task needs them. Returns the choice, a probability per option, and a confidence. |
-| `Noul` | Judge a proposition | Return the probability that a stated proposition holds. Tasks that allow several labels ask one independent question per label. There is no separate confidence field. |
-| `Score` | Evaluate a rubric | Return a position and a distribution over ordered rubric levels you define. Exact measurements and arithmetic stay in code. |
-| `Box` | Locate one target | Return one bounding rectangle for one target, with four edges as fractions of the image's width and height and a confidence. It is never a mask and never a set of detections, and it always returns a rectangle, even when the target is absent, so check presence separately, for example with a paired `Noul`. Requires Jev 1.14 (`jev-1.14.0`) and the experimental images header. |
-| Combination | Compose judgments | Combine independent questions in Python, and make a later request when one judgment depends on an earlier answer. |
+Group independent questions in one request. If the next question depends on an answer, make a follow-up request. See the [glossary](docs/glossary.md) for terms and the [image guide](docs/vision.md) for coordinates, tiles and ordered frames.
 
-A single label can stand for several independent questions of that type. Thresholds are a property of the task, so each recipe that uses one chooses it from examples and evaluates it.
+[TypeSafe supports `Box` on Jev 1.14 and later](https://docs.typesafe.ai/models). The cookbook’s [live backend](docs/live.md) requires `images=True` and the pinned model `jev-1.14.0` for `Box`. The offline examples need neither setting.
 
 ## Difficulty levels
 
-In the original track (ranks 1 to 60) the levels rise with rank: rank 1 is the easiest recipe and rank 60 the most demanding, so follow those ranks for a full learning sequence. The multimodal track (ranks 61 to 100) is ordered by category block, not by difficulty, so its levels rise and fall as the rank increases; use each recipe's level, or pick a category, to choose a path through it.
+The [text track](#original-track-0160) progresses from a single judgment to a complete workflow. The [multimodal track](#multimodal-track-61100) groups recipes by task, so difficulty varies within the track. The [multimodal guide](docs/multimodal-track.md) covers the forty image recipes.
 
 <!-- catalog:levels:start -->
-| Level | Name | What a notebook at this level involves | Recipes |
-| :---: | --- | --- | :---: |
-| **1** | [Beginner](#level-1--beginner) | One bounded judgment over a short prepared input with direct inspection of typed results. | 11<br><sub>01 to 10, 61</sub> |
-| **2** | [Easy](#level-2--easy) | Context-sensitive matching, scoring, or verification with candidate sets and explicit uncertain or no-match outcomes. | 24<br><sub>11 to 23, 66, 69 to 76, 85 to 86</sub> |
-| **3** | [Intermediate](#level-3--intermediate) | Multiple judgments or stages, structured evidence, deterministic composition, and task-level evaluation. | 34<br><sub>24 to 39, 62 to 65, 67 to 68, 77 to 79, 81 to 82, 87 to 93</sub> |
-| **4** | [Advanced](#level-4--advanced) | Stateful workflows, provenance, adversarial cases, model calibration, or several integrated decision stages. | 22<br><sub>40 to 52, 80, 83 to 84, 94 to 97, 99 to 100</sub> |
-| **5** | [Expert](#level-5--expert) | Controlled optimization studies or closed-loop simulations requiring budgets, baselines, and held-out or trajectory evaluation. | 9<br><sub>53 to 60, 98</sub> |
+| Level | What you’ll practice |
+| --- | --- |
+| **1 · Beginner**<br>11 recipes<br><sub>01 to 10, 61</sub> | One bounded judgment over a short prepared input with direct inspection of typed results.<br>[Text](#level-1--beginner) · [Vision](#multimodal-level-1--beginner) · [Labs](labs/README.md#beginner) |
+| **2 · Easy**<br>24 recipes<br><sub>11 to 23, 66, 69 to 76, 85 to 86</sub> | Context-sensitive matching, scoring, or verification with candidate sets and explicit uncertain or no-match outcomes.<br>[Text](#level-2--easy) · [Vision](#multimodal-level-2--easy) · [Labs](labs/README.md#easy) |
+| **3 · Intermediate**<br>34 recipes<br><sub>24 to 39, 62 to 65, 67 to 68, 77 to 79, 81 to 82, 87 to 93</sub> | Multiple judgments or stages, structured evidence, deterministic composition, and task-level evaluation.<br>[Text](#level-3--intermediate) · [Vision](#multimodal-level-3--intermediate) · [Labs](labs/README.md#intermediate) |
+| **4 · Advanced**<br>22 recipes<br><sub>40 to 52, 80, 83 to 84, 94 to 97, 99 to 100</sub> | Stateful workflows, provenance, adversarial cases, model calibration, or several integrated decision stages.<br>[Text](#level-4--advanced) · [Vision](#multimodal-level-4--advanced) · [Labs](labs/README.md#advanced) |
+| **5 · Expert**<br>9 recipes<br><sub>53 to 60, 98</sub> | Controlled optimization studies or closed-loop simulations requiring budgets, baselines, and held-out or trajectory evaluation.<br>[Text](#level-5--expert) · [Vision](#multimodal-level-5--expert) · [Labs](labs/README.md#expert) |
 <!-- catalog:levels:end -->
-
-Ranks are editorial estimates of implementation and evaluation effort. Neighbouring recipes are ordered for learning, not by a measured difference in difficulty.
 
 ## Browse by category
 
+Choose a number to open its notebook. Use [the full list](#the-recipes) to read the problem first.
+
 <!-- catalog:categories:start -->
-| Category | Recipes | Levels | Recipe numbers |
-| --- | :---: | :---: | --- |
-| **Data quality & knowledge graphs** | 9 | 2 to 5 | `14` `22` `33` `34` `37` `39` `40` `47` `57` |
-| **Agent orchestration** | 8 | 2 to 4 | `11` `27` `28` `29` `43` `44` `49` `51` |
-| **Bounding boxes & spatial reasoning** | 8 | 3 to 4 | `77` `78` `79` `80` `81` `82` `83` `84` |
-| **Image understanding & visual judgments** | 8 | 1 to 3 | `61` `62` `63` `64` `65` `66` `67` `68` |
-| **Language & content** | 8 | 1 to 2, 4 | `01` `03` `05` `06` `07` `12` `13` `48` |
-| **Multiframe & temporal understanding** | 8 | 2 to 3 | `85` `86` `87` `88` `89` `90` `91` `92` |
-| **Multimodal & long context** | 8 | 3 to 5 | `93` `94` `95` `96` `97` `98` `99` `100` |
-| **Visual criteria & reference matching** | 8 | 2 | `69` `70` `71` `72` `73` `74` `75` `76` |
-| **Evaluation & optimization** | 7 | 2 to 5 | `23` `35` `38` `50` `53` `54` `55` |
-| **Search & retrieval** | 6 | 1 to 4 | `08` `10` `17` `20` `30` `52` |
-| **Trust & security** | 6 | 2 to 5 | `15` `16` `26` `41` `42` `56` |
-| **Workflow & service operations** | 6 | 1 to 3 | `02` `04` `09` `18` `24` `25` |
-| **Games & simulation** | 5 | 2 to 3, 5 | `21` `36` `58` `59` `60` |
-| **Software engineering** | 3 | 2 to 3 | `19` `31` `32` |
-| **Memory & context** | 2 | 4 | `45` `46` |
+| Category | Open a notebook |
+| --- | --- |
+| **Data quality & knowledge graphs**<br>9 recipes · Levels 2 to 5 | [14](recipes/14-source-span-selection/notebook.ipynb) · [22](recipes/22-cmdb-asset-matching/notebook.ipynb) · [33](recipes/33-schema-field-mapping/notebook.ipynb) · [34](recipes/34-evidence-relationship-labels/notebook.ipynb) · [37](recipes/37-research-domain-tagging/notebook.ipynb) · [39](recipes/39-document-extraction-cascade/notebook.ipynb) · [40](recipes/40-hierarchical-classification/notebook.ipynb) · [47](recipes/47-evidence-conflict-diagnosis/notebook.ipynb) · [57](recipes/57-evidence-graph-updates/notebook.ipynb) |
+| **Agent orchestration**<br>8 recipes · Levels 2 to 4 | [11](recipes/11-clarification-selection/notebook.ipynb) · [27](recipes/27-function-selection/notebook.ipynb) · [28](recipes/28-skill-selection/notebook.ipynb) · [29](recipes/29-tool-outcome-verification/notebook.ipynb) · [43](recipes/43-failure-recovery-selection/notebook.ipynb) · [44](recipes/44-plan-constraint-assessment/notebook.ipynb) · [49](recipes/49-multi-agent-task-assignment/notebook.ipynb) · [51](recipes/51-stalled-loop-detection/notebook.ipynb) |
+| **Bounding boxes & spatial reasoning**<br>8 recipes · Levels 3 to 4 | [77](recipes/77-visual-browser-element-locator/notebook.ipynb) · [78](recipes/78-signature-and-stamp-localization/notebook.ipynb) · [79](recipes/79-engineering-diagram-component-locator/notebook.ipynb) · [80](recipes/80-game-hud-perception/notebook.ipynb) · [81](recipes/81-defect-localization/notebook.ipynb) · [82](recipes/82-reference-guided-object-search/notebook.ipynb) · [83](recipes/83-hierarchical-visual-search/notebook.ipynb) · [84](recipes/84-bounding-box-self-verification/notebook.ipynb) |
+| **Image understanding & visual judgments**<br>8 recipes · Levels 1 to 3 | [61](recipes/61-screenshot-error-state-recognition/notebook.ipynb) · [62](recipes/62-visual-regression-detection/notebook.ipynb) · [63](recipes/63-manufacturing-defect-inspection/notebook.ipynb) · [64](recipes/64-field-maintenance-photo-triage/notebook.ipynb) · [65](recipes/65-retail-shelf-compliance/notebook.ipynb) · [66](recipes/66-technical-schematic-recognition/notebook.ipynb) · [67](recipes/67-product-finish-verification/notebook.ipynb) · [68](recipes/68-visual-accessibility-screening/notebook.ipynb) |
+| **Language & content**<br>8 recipes · Levels 1 to 2, 4 | [01](recipes/01-sentiment-classification/notebook.ipynb) · [03](recipes/03-response-clarity-scoring/notebook.ipynb) · [05](recipes/05-document-classification/notebook.ipynb) · [06](recipes/06-multiple-topic-labels/notebook.ipynb) · [07](recipes/07-word-sense-selection/notebook.ipynb) · [12](recipes/12-thesaurus-word-selection/notebook.ipynb) · [13](recipes/13-candidate-rewrite-selection/notebook.ipynb) · [48](recipes/48-document-revision-consistency/notebook.ipynb) |
+| **Multiframe & temporal understanding**<br>8 recipes · Levels 2 to 3 | [85](recipes/85-door-state-transition-detection/notebook.ipynb) · [86](recipes/86-object-arrival-departure-detection/notebook.ipynb) · [87](recipes/87-game-phase-transition-detection/notebook.ipynb) · [88](recipes/88-visual-action-verification/notebook.ipynb) · [89](recipes/89-conveyor-jam-detection/notebook.ipynb) · [90](recipes/90-assembly-progression-recognition/notebook.ipynb) · [91](recipes/91-sports-action-phase-recognition/notebook.ipynb) · [92](recipes/92-video-highlight-candidate-detection/notebook.ipynb) |
+| **Multimodal & long context**<br>8 recipes · Levels 3 to 5 | [93](recipes/93-image-grounded-bug-report-verification/notebook.ipynb) · [94](recipes/94-long-form-visual-evidence-audit/notebook.ipynb) · [95](recipes/95-ai-livestream-overlay-verification/notebook.ipynb) · [96](recipes/96-multilingual-visual-instruction-verification/notebook.ipynb) · [97](recipes/97-photo-based-equipment-troubleshooting/notebook.ipynb) · [98](recipes/98-long-context-versus-focused-context-evaluation/notebook.ipynb) · [99](recipes/99-historical-screenshot-sequence-analysis/notebook.ipynb) · [100](recipes/100-multimodal-agent-handoff-verification/notebook.ipynb) |
+| **Visual criteria & reference matching**<br>8 recipes · Level 2 | [69](recipes/69-visual-sku-recognition/notebook.ipynb) · [70](recipes/70-brand-identity-verification/notebook.ipynb) · [71](recipes/71-golden-sample-assembly-checks/notebook.ipynb) · [72](recipes/72-board-game-piece-recognition/notebook.ipynb) · [73](recipes/73-visual-ui-state-identification/notebook.ipynb) · [74](recipes/74-material-swatch-matching/notebook.ipynb) · [75](recipes/75-generated-art-style-consistency/notebook.ipynb) · [76](recipes/76-plant-appearance-matching/notebook.ipynb) |
+| **Evaluation & optimization**<br>7 recipes · Levels 2 to 5 | [23](recipes/23-pairwise-answer-evaluation/notebook.ipynb) · [35](recipes/35-semantic-feature-extraction/notebook.ipynb) · [38](recipes/38-abstention-and-review-queues/notebook.ipynb) · [50](recipes/50-model-comparison-and-calibration/notebook.ipynb) · [53](recipes/53-semantic-feature-discovery/notebook.ipynb) · [54](recipes/54-question-and-policy-optimization/notebook.ipynb) · [55](recipes/55-adaptive-model-routing/notebook.ipynb) |
+| **Search & retrieval**<br>6 recipes · Levels 1 to 4 | [08](recipes/08-faq-selection/notebook.ipynb) · [10](recipes/10-answer-relevance-check/notebook.ipynb) · [17](recipes/17-passage-reranking/notebook.ipynb) · [20](recipes/20-claim-support-classification/notebook.ipynb) · [30](recipes/30-citation-verification/notebook.ipynb) · [52](recipes/52-retrieval-pipeline-evaluation/notebook.ipynb) |
+| **Trust & security**<br>6 recipes · Levels 2 to 5 | [15](recipes/15-sensitive-text-triage/notebook.ipynb) · [16](recipes/16-discord-moderation-triage/notebook.ipynb) · [26](recipes/26-prompt-injection-screening/notebook.ipynb) · [41](recipes/41-approval-scope-review/notebook.ipynb) · [42](recipes/42-outbound-disclosure-screening/notebook.ipynb) · [56](recipes/56-adversarial-harness-evaluation/notebook.ipynb) |
+| **Workflow & service operations**<br>6 recipes · Levels 1 to 3 | [02](recipes/02-refund-intent-detection/notebook.ipynb) · [04](recipes/04-support-ticket-routing/notebook.ipynb) · [09](recipes/09-file-organization/notebook.ipynb) · [18](recipes/18-duplicate-incident-matching/notebook.ipynb) · [24](recipes/24-incident-priority-composition/notebook.ipynb) · [25](recipes/25-change-evidence-review/notebook.ipynb) |
+| **Games & simulation**<br>5 recipes · Levels 2 to 3, 5 | [21](recipes/21-quiz-answer-adjudication/notebook.ipynb) · [36](recipes/36-card-game-action-selection/notebook.ipynb) · [58](recipes/58-simulated-process-supervision/notebook.ipynb) · [59](recipes/59-observation-and-action-selection/notebook.ipynb) · [60](recipes/60-factory-production-control/notebook.ipynb) |
+| **Software engineering**<br>3 recipes · Levels 2 to 3 | [19](recipes/19-ci-failure-classification/notebook.ipynb) · [31](recipes/31-patch-risk-triage/notebook.ipynb) · [32](recipes/32-regression-test-selection/notebook.ipynb) |
+| **Memory & context**<br>2 recipes · Level 4 | [45](recipes/45-memory-reconciliation/notebook.ipynb) · [46](recipes/46-semantic-context-paging/notebook.ipynb) |
 <!-- catalog:categories:end -->
 
 ## The recipes
+
+<!-- catalog:progress:start -->
+![Recipes: 100 of 100 published](https://img.shields.io/badge/Recipes-100%20of%20100%20published-F386A1?style=flat-square&labelColor=1E1E1E) ![Status: complete](https://img.shields.io/badge/Status-complete-E551BA?style=flat-square&labelColor=1E1E1E) ![Categories: 15](https://img.shields.io/badge/Categories-15-F386A1?style=flat-square&labelColor=1E1E1E) ![Levels: 5](https://img.shields.io/badge/Levels-5-F386A1?style=flat-square&labelColor=1E1E1E)
+<!-- catalog:progress:end -->
+
+Each **title** opens a notebook with saved outputs. Its **Guide** explains the inputs, decision rule, tests and limitations.
+
+[Text and structured data](#original-track-0160) · [Images and ordered frames](#multimodal-track-61100) · [Sources](#sources)
 
 <!-- catalog:recipes:start -->
 ### Original track (01–60)
@@ -168,96 +179,96 @@ Text and structured-state decisions using Choice, Noul, and Score, from single j
 
 One bounded judgment over a short prepared input with direct inspection of typed results.
 
-| # | Recipe | Category | Decision | Status |
-| :---: | --- | --- | --- | --- |
-| 01 | **Sentiment classification**<br>Classify a short customer review as positive, neutral, negative, or mixed using a fixed set of labels. | Language & content | `Choice` | [Open notebook](recipes/01-sentiment-classification/notebook.ipynb) |
-| 02 | **Refund intent detection**<br>Judge whether a customer message explicitly requests a refund so Python can flag it for the appropriate workflow. | Workflow & service operations | `Noul` | [Open notebook](recipes/02-refund-intent-detection/notebook.ipynb) |
-| 03 | **Response clarity scoring**<br>Score a support response against a clearly defined clarity rubric to identify examples that need editing. | Language & content | `Score` | [Open notebook](recipes/03-response-clarity-scoring/notebook.ipynb) |
-| 04 | **Support ticket routing**<br>Assign a support ticket to a fixed service category or an unclear-request outcome using its subject and description. | Workflow & service operations | `Choice` | [Open notebook](recipes/04-support-ticket-routing/notebook.ipynb) |
-| 05 | **Document classification**<br>Classify a short document as an invoice, meeting note, policy, technical guide, or other document type from its text. | Language & content | `Choice` | [Open notebook](recipes/05-document-classification/notebook.ipynb) |
-| 06 | **Multiple topic labels**<br>Tag customer feedback with every applicable topic by asking an independent yes-or-no question for each predefined label. | Language & content | `Noul` | [Open notebook](recipes/06-multiple-topic-labels/notebook.ipynb) |
-| 07 | **Word sense selection**<br>Select the intended meaning of an ambiguous word from a fixed sense inventory using its surrounding sentence. | Language & content | `Choice` | [Open notebook](recipes/07-word-sense-selection/notebook.ipynb) |
-| 08 | **FAQ selection**<br>Select the best matching FAQ from a short candidate list, including a no-match outcome when none addresses the question. | Search & retrieval | `Choice` | [Open notebook](recipes/08-faq-selection/notebook.ipynb) |
-| 09 | **File organization**<br>Recommend a destination folder from a fixed catalog using a file's name and text excerpt so Python can preview the proposed organization. | Workflow & service operations | `Choice` | [Open notebook](recipes/09-file-organization/notebook.ipynb) |
-| 10 | **Answer relevance check**<br>Judge whether a candidate response addresses the user's question so a notebook can separate relevant answers from off-topic replies. | Search & retrieval | `Noul` | [Open notebook](recipes/10-answer-relevance-check/notebook.ipynb) |
+| # | Recipe |
+| :---: | --- |
+| 01 | [**Sentiment classification**](recipes/01-sentiment-classification/notebook.ipynb) · [Guide](recipes/01-sentiment-classification/README.md)<br>Classify a short customer review as positive, neutral, negative, or mixed using a fixed set of labels.<br>`Choice` · Language & content |
+| 02 | [**Refund intent detection**](recipes/02-refund-intent-detection/notebook.ipynb) · [Guide](recipes/02-refund-intent-detection/README.md)<br>Judge whether a customer message explicitly requests a refund so Python can flag it for the appropriate workflow.<br>`Noul` · Workflow & service operations |
+| 03 | [**Response clarity scoring**](recipes/03-response-clarity-scoring/notebook.ipynb) · [Guide](recipes/03-response-clarity-scoring/README.md)<br>Score a support response against a clearly defined clarity rubric to identify examples that need editing.<br>`Score` · Language & content |
+| 04 | [**Support ticket routing**](recipes/04-support-ticket-routing/notebook.ipynb) · [Guide](recipes/04-support-ticket-routing/README.md)<br>Assign a support ticket to a fixed service category or an unclear-request outcome using its subject and description.<br>`Choice` · Workflow & service operations |
+| 05 | [**Document classification**](recipes/05-document-classification/notebook.ipynb) · [Guide](recipes/05-document-classification/README.md)<br>Classify a short document as an invoice, meeting note, policy, technical guide, or other document type from its text.<br>`Choice` · Language & content |
+| 06 | [**Multiple topic labels**](recipes/06-multiple-topic-labels/notebook.ipynb) · [Guide](recipes/06-multiple-topic-labels/README.md)<br>Tag customer feedback with every applicable topic by asking an independent yes-or-no question for each predefined label.<br>`Noul` · Language & content |
+| 07 | [**Word sense selection**](recipes/07-word-sense-selection/notebook.ipynb) · [Guide](recipes/07-word-sense-selection/README.md)<br>Select the intended meaning of an ambiguous word from a fixed sense inventory using its surrounding sentence.<br>`Choice` · Language & content |
+| 08 | [**FAQ selection**](recipes/08-faq-selection/notebook.ipynb) · [Guide](recipes/08-faq-selection/README.md)<br>Select the best matching FAQ from a short candidate list, including a no-match outcome when none addresses the question.<br>`Choice` · Search & retrieval |
+| 09 | [**File organization**](recipes/09-file-organization/notebook.ipynb) · [Guide](recipes/09-file-organization/README.md)<br>Recommend a destination folder from a fixed catalog using a file's name and text excerpt so Python can preview the proposed organization.<br>`Choice` · Workflow & service operations |
+| 10 | [**Answer relevance check**](recipes/10-answer-relevance-check/notebook.ipynb) · [Guide](recipes/10-answer-relevance-check/README.md)<br>Judge whether a candidate response addresses the user's question so a notebook can separate relevant answers from off-topic replies.<br>`Noul` · Search & retrieval |
 
 #### Level 2 · Easy
 
 Context-sensitive matching, scoring, or verification with candidate sets and explicit uncertain or no-match outcomes.
 
-| # | Recipe | Category | Decision | Status |
-| :---: | --- | --- | --- | --- |
-| 11 | **Clarification selection**<br>Select a useful follow-up question from a predefined catalog when a task description omits information needed for the next step. | Agent orchestration | `Choice` | [Open notebook](recipes/11-clarification-selection/notebook.ipynb) |
-| 12 | **Thesaurus word selection**<br>Choose a context-appropriate synonym from a supplied thesaurus list while retaining the original word when no alternative preserves its meaning. | Language & content | `Choice` | [Open notebook](recipes/12-thesaurus-word-selection/notebook.ipynb) |
-| 13 | **Candidate rewrite selection**<br>Choose a supplied sentence rewrite that preserves the original meaning and requested tone, with a no-suitable-rewrite outcome when necessary. | Language & content | `Choice` | [Open notebook](recipes/13-candidate-rewrite-selection/notebook.ipynb) |
-| 14 | **Source span selection**<br>Select the supplier name from text spans already extracted by Python, with a not-stated outcome when the document lacks that field. | Data quality & knowledge graphs | `Choice` | [Open notebook](recipes/14-source-span-selection/notebook.ipynb) |
-| 15 | **Sensitive text triage**<br>Flag synthetic documents that may contain personal information so a simulated review queue can prioritize redaction checks. | Trust & security | `Noul` | [Open notebook](recipes/15-sensitive-text-triage/notebook.ipynb) |
-| 16 | **Discord moderation triage**<br>Classify sample Discord messages as allowed, review-needed, or potentially violating a supplied community rule to populate a simulated moderator queue. | Trust & security | `Choice` | [Open notebook](recipes/16-discord-moderation-triage/notebook.ipynb) |
-| 17 | **Passage reranking**<br>Score retrieved passages against a question so Python can rank candidate evidence and retain each passage's source reference. | Search & retrieval | `Score` | [Open notebook](recipes/17-passage-reranking/notebook.ipynb) |
-| 18 | **Duplicate incident matching**<br>Select a matching incident from a retrieved ticket shortlist, or no match, using descriptions of the symptoms and affected service. | Workflow & service operations | `Choice` | [Open notebook](recipes/18-duplicate-incident-matching/notebook.ipynb) |
-| 19 | **CI failure classification**<br>Classify recorded continuous-integration failures as test regressions, dependency problems, infrastructure failures, or unknown to select the next diagnostic workflow. | Software engineering | `Choice` | [Open notebook](recipes/19-ci-failure-classification/notebook.ipynb) |
-| 20 | **Claim support classification**<br>Classify whether a provided passage supports, contradicts, or leaves unresolved a specific claim while preserving the passage identifier. | Search & retrieval | `Choice` | [Open notebook](recipes/20-claim-support-classification/notebook.ipynb) |
-| 21 | **Quiz answer adjudication**<br>Judge whether a typed quiz response matches an accepted answer by meaning, with partial-match and review outcomes for ambiguous responses. | Games & simulation | `Choice` | [Open notebook](recipes/21-quiz-answer-adjudication/notebook.ipynb) |
-| 22 | **CMDB asset matching**<br>Link differently worded software asset descriptions to a canonical configuration-management record from a bounded candidate list or a no-match outcome. | Data quality & knowledge graphs | `Choice` | [Open notebook](recipes/22-cmdb-asset-matching/notebook.ipynb) |
-| 23 | **Pairwise answer evaluation**<br>Compare two candidate answers against one explicit rubric criterion while retaining tie and insufficient-evidence outcomes for evaluation against human labels. | Evaluation & optimization | `Choice` | [Open notebook](recipes/23-pairwise-answer-evaluation/notebook.ipynb) |
+| # | Recipe |
+| :---: | --- |
+| 11 | [**Clarification selection**](recipes/11-clarification-selection/notebook.ipynb) · [Guide](recipes/11-clarification-selection/README.md)<br>Select a useful follow-up question from a predefined catalog when a task description omits information needed for the next step.<br>`Choice` · Agent orchestration |
+| 12 | [**Thesaurus word selection**](recipes/12-thesaurus-word-selection/notebook.ipynb) · [Guide](recipes/12-thesaurus-word-selection/README.md)<br>Choose a context-appropriate synonym from a supplied thesaurus list while retaining the original word when no alternative preserves its meaning.<br>`Choice` · Language & content |
+| 13 | [**Candidate rewrite selection**](recipes/13-candidate-rewrite-selection/notebook.ipynb) · [Guide](recipes/13-candidate-rewrite-selection/README.md)<br>Choose a supplied sentence rewrite that preserves the original meaning and requested tone, with a no-suitable-rewrite outcome when necessary.<br>`Choice` · Language & content |
+| 14 | [**Source span selection**](recipes/14-source-span-selection/notebook.ipynb) · [Guide](recipes/14-source-span-selection/README.md)<br>Select the supplier name from text spans already extracted by Python, with a not-stated outcome when the document lacks that field.<br>`Choice` · Data quality & knowledge graphs |
+| 15 | [**Sensitive text triage**](recipes/15-sensitive-text-triage/notebook.ipynb) · [Guide](recipes/15-sensitive-text-triage/README.md)<br>Flag synthetic documents that may contain personal information so a simulated review queue can prioritize redaction checks.<br>`Noul` · Trust & security |
+| 16 | [**Discord moderation triage**](recipes/16-discord-moderation-triage/notebook.ipynb) · [Guide](recipes/16-discord-moderation-triage/README.md)<br>Classify sample Discord messages as allowed, review-needed, or potentially violating a supplied community rule to populate a simulated moderator queue.<br>`Choice` · Trust & security |
+| 17 | [**Passage reranking**](recipes/17-passage-reranking/notebook.ipynb) · [Guide](recipes/17-passage-reranking/README.md)<br>Score retrieved passages against a question so Python can rank candidate evidence and retain each passage's source reference.<br>`Score` · Search & retrieval |
+| 18 | [**Duplicate incident matching**](recipes/18-duplicate-incident-matching/notebook.ipynb) · [Guide](recipes/18-duplicate-incident-matching/README.md)<br>Select a matching incident from a retrieved ticket shortlist, or no match, using descriptions of the symptoms and affected service.<br>`Choice` · Workflow & service operations |
+| 19 | [**CI failure classification**](recipes/19-ci-failure-classification/notebook.ipynb) · [Guide](recipes/19-ci-failure-classification/README.md)<br>Classify recorded continuous-integration failures as test regressions, dependency problems, infrastructure failures, or unknown to select the next diagnostic workflow.<br>`Choice` · Software engineering |
+| 20 | [**Claim support classification**](recipes/20-claim-support-classification/notebook.ipynb) · [Guide](recipes/20-claim-support-classification/README.md)<br>Classify whether a provided passage supports, contradicts, or leaves unresolved a specific claim while preserving the passage identifier.<br>`Choice` · Search & retrieval |
+| 21 | [**Quiz answer adjudication**](recipes/21-quiz-answer-adjudication/notebook.ipynb) · [Guide](recipes/21-quiz-answer-adjudication/README.md)<br>Judge whether a typed quiz response matches an accepted answer by meaning, with partial-match and review outcomes for ambiguous responses.<br>`Choice` · Games & simulation |
+| 22 | [**CMDB asset matching**](recipes/22-cmdb-asset-matching/notebook.ipynb) · [Guide](recipes/22-cmdb-asset-matching/README.md)<br>Link differently worded software asset descriptions to a canonical configuration-management record from a bounded candidate list or a no-match outcome.<br>`Choice` · Data quality & knowledge graphs |
+| 23 | [**Pairwise answer evaluation**](recipes/23-pairwise-answer-evaluation/notebook.ipynb) · [Guide](recipes/23-pairwise-answer-evaluation/README.md)<br>Compare two candidate answers against one explicit rubric criterion while retaining tie and insufficient-evidence outcomes for evaluation against human labels.<br>`Choice` · Evaluation & optimization |
 
 #### Level 3 · Intermediate
 
 Multiple judgments or stages, structured evidence, deterministic composition, and task-level evaluation.
 
-| # | Recipe | Category | Decision | Status |
-| :---: | --- | --- | --- | --- |
-| 24 | **Incident priority composition**<br>Score reported business impact and urgency against separate rubrics so Python can map the scores to defined categories and apply a fixed service-priority matrix. | Workflow & service operations | `Score` | [Open notebook](recipes/24-incident-priority-composition/notebook.ipynb) |
-| 25 | **Change evidence review**<br>Check whether a proposed change includes sufficient implementation, validation, and rollback evidence so a deterministic checklist can identify evidence gaps. | Workflow & service operations | `Noul` | [Open notebook](recipes/25-change-evidence-review/notebook.ipynb) |
-| 26 | **Prompt-injection screening**<br>Flag instruction-redirection attempts in retrieved text using adversarial and benign quotation fixtures to measure false positives and missed attacks. | Trust & security | `Noul` | [Open notebook](recipes/26-prompt-injection-screening/notebook.ipynb) |
-| 27 | **Function selection**<br>Select a function from a preapproved catalog for a request while Python validates supplied arguments before simulated execution. | Agent orchestration | `Choice` | [Open notebook](recipes/27-function-selection/notebook.ipynb) |
-| 28 | **Skill selection**<br>Score retrieved skill descriptions for relevance to a task so Python can select a suitable skill or request clarification. | Agent orchestration | `Score` | [Open notebook](recipes/28-skill-selection/notebook.ipynb) |
-| 29 | **Tool outcome verification**<br>Classify recorded tool outcomes as complete, partial, failed, or unverifiable using the original request and observed evidence. | Agent orchestration | `Choice` | [Open notebook](recipes/29-tool-outcome-verification/notebook.ipynb) |
-| 30 | **Citation verification**<br>Check each answer claim against its cited passage and flag unsupported or contradicted claims while Python verifies citation identifiers. | Search & retrieval | `Choice` | [Open notebook](recipes/30-citation-verification/notebook.ipynb) |
-| 31 | **Patch risk triage**<br>Assess a small patch for separate authentication, input-validation, and data-loss concerns to prioritize human code review using explicit rules. | Software engineering | `Noul` | [Open notebook](recipes/31-patch-risk-triage/notebook.ipynb) |
-| 32 | **Regression test selection**<br>Score candidate tests against the behavior changed by a patch so Python can propose a focused regression suite. | Software engineering | `Score` | [Open notebook](recipes/32-regression-test-selection/notebook.ipynb) |
-| 33 | **Schema field mapping**<br>Map source field descriptions to a bounded target schema with ambiguous and unmapped outcomes before Python validates the proposed mappings. | Data quality & knowledge graphs | `Choice` | [Open notebook](recipes/33-schema-field-mapping/notebook.ipynb) |
-| 34 | **Evidence relationship labels**<br>Label candidate entity pairs with an allowed relationship type or no-supported-relation using provided evidence passages. | Data quality & knowledge graphs | `Choice` | [Open notebook](recipes/34-evidence-relationship-labels/notebook.ipynb) |
-| 35 | **Semantic feature extraction**<br>Convert text into predefined semantic features with independent judgments and compare a classifier trained on those features with a fixed baseline. | Evaluation & optimization | `Noul` | [Open notebook](recipes/35-semantic-feature-extraction/notebook.ipynb) |
-| 36 | **Card-game action selection**<br>Select a legal action in a turn-based card-game simulator using structured state and fixed action descriptions while Python enforces game rules. | Games & simulation | `Choice` | [Open notebook](recipes/36-card-game-action-selection/notebook.ipynb) |
-| 37 | **Research domain tagging**<br>Assign independently judged research-domain labels to evidence passages while Python preserves provenance and enforces access controls. | Data quality & knowledge graphs | `Noul` | [Open notebook](recipes/37-research-domain-tagging/notebook.ipynb) |
-| 38 | **Abstention and review queues**<br>Route uncertain ticket classifications to review using thresholds selected from validation examples and measure accuracy versus coverage on a held-out set. | Evaluation & optimization | `Choice` | [Open notebook](recipes/38-abstention-and-review-queues/notebook.ipynb) |
-| 39 | **Document extraction cascade**<br>Select candidate values for document fields, verify each selection against its source span, and route uncertain or inconsistent records to review. | Data quality & knowledge graphs | `Choice` + `Noul` | [Open notebook](recipes/39-document-extraction-cascade/notebook.ipynb) |
+| # | Recipe |
+| :---: | --- |
+| 24 | [**Incident priority composition**](recipes/24-incident-priority-composition/notebook.ipynb) · [Guide](recipes/24-incident-priority-composition/README.md)<br>Score reported business impact and urgency against separate rubrics so Python can map the scores to defined categories and apply a fixed service-priority matrix.<br>`Score` · Workflow & service operations |
+| 25 | [**Change evidence review**](recipes/25-change-evidence-review/notebook.ipynb) · [Guide](recipes/25-change-evidence-review/README.md)<br>Check whether a proposed change includes sufficient implementation, validation, and rollback evidence so a deterministic checklist can identify evidence gaps.<br>`Noul` · Workflow & service operations |
+| 26 | [**Prompt-injection screening**](recipes/26-prompt-injection-screening/notebook.ipynb) · [Guide](recipes/26-prompt-injection-screening/README.md)<br>Flag instruction-redirection attempts in retrieved text using adversarial and benign quotation fixtures to measure false positives and missed attacks.<br>`Noul` · Trust & security |
+| 27 | [**Function selection**](recipes/27-function-selection/notebook.ipynb) · [Guide](recipes/27-function-selection/README.md)<br>Select a function from a preapproved catalog for a request while Python validates supplied arguments before simulated execution.<br>`Choice` · Agent orchestration |
+| 28 | [**Skill selection**](recipes/28-skill-selection/notebook.ipynb) · [Guide](recipes/28-skill-selection/README.md)<br>Score retrieved skill descriptions for relevance to a task so Python can select a suitable skill or request clarification.<br>`Score` · Agent orchestration |
+| 29 | [**Tool outcome verification**](recipes/29-tool-outcome-verification/notebook.ipynb) · [Guide](recipes/29-tool-outcome-verification/README.md)<br>Classify recorded tool outcomes as complete, partial, failed, or unverifiable using the original request and observed evidence.<br>`Choice` · Agent orchestration |
+| 30 | [**Citation verification**](recipes/30-citation-verification/notebook.ipynb) · [Guide](recipes/30-citation-verification/README.md)<br>Check each answer claim against its cited passage and flag unsupported or contradicted claims while Python verifies citation identifiers.<br>`Choice` · Search & retrieval |
+| 31 | [**Patch risk triage**](recipes/31-patch-risk-triage/notebook.ipynb) · [Guide](recipes/31-patch-risk-triage/README.md)<br>Assess a small patch for separate authentication, input-validation, and data-loss concerns to prioritize human code review using explicit rules.<br>`Noul` · Software engineering |
+| 32 | [**Regression test selection**](recipes/32-regression-test-selection/notebook.ipynb) · [Guide](recipes/32-regression-test-selection/README.md)<br>Score candidate tests against the behavior changed by a patch so Python can propose a focused regression suite.<br>`Score` · Software engineering |
+| 33 | [**Schema field mapping**](recipes/33-schema-field-mapping/notebook.ipynb) · [Guide](recipes/33-schema-field-mapping/README.md)<br>Map source field descriptions to a bounded target schema with ambiguous and unmapped outcomes before Python validates the proposed mappings.<br>`Choice` · Data quality & knowledge graphs |
+| 34 | [**Evidence relationship labels**](recipes/34-evidence-relationship-labels/notebook.ipynb) · [Guide](recipes/34-evidence-relationship-labels/README.md)<br>Label candidate entity pairs with an allowed relationship type or no-supported-relation using provided evidence passages.<br>`Choice` · Data quality & knowledge graphs |
+| 35 | [**Semantic feature extraction**](recipes/35-semantic-feature-extraction/notebook.ipynb) · [Guide](recipes/35-semantic-feature-extraction/README.md)<br>Convert text into predefined semantic features with independent judgments and compare a classifier trained on those features with a fixed baseline.<br>`Noul` · Evaluation & optimization |
+| 36 | [**Card-game action selection**](recipes/36-card-game-action-selection/notebook.ipynb) · [Guide](recipes/36-card-game-action-selection/README.md)<br>Select a legal action in a turn-based card-game simulator using structured state and fixed action descriptions while Python enforces game rules.<br>`Choice` · Games & simulation |
+| 37 | [**Research domain tagging**](recipes/37-research-domain-tagging/notebook.ipynb) · [Guide](recipes/37-research-domain-tagging/README.md)<br>Assign independently judged research-domain labels to evidence passages while Python preserves provenance and enforces access controls.<br>`Noul` · Data quality & knowledge graphs |
+| 38 | [**Abstention and review queues**](recipes/38-abstention-and-review-queues/notebook.ipynb) · [Guide](recipes/38-abstention-and-review-queues/README.md)<br>Route uncertain ticket classifications to review using thresholds selected from validation examples and measure accuracy versus coverage on a held-out set.<br>`Choice` · Evaluation & optimization |
+| 39 | [**Document extraction cascade**](recipes/39-document-extraction-cascade/notebook.ipynb) · [Guide](recipes/39-document-extraction-cascade/README.md)<br>Select candidate values for document fields, verify each selection against its source span, and route uncertain or inconsistent records to review.<br>`Choice` + `Noul` · Data quality & knowledge graphs |
 
 #### Level 4 · Advanced
 
 Stateful workflows, provenance, adversarial cases, model calibration, or several integrated decision stages.
 
-| # | Recipe | Category | Decision | Status |
-| :---: | --- | --- | --- | --- |
-| 40 | **Hierarchical classification**<br>Route documents through a taxonomy in stages while Python carries competing branches forward when early judgments are uncertain. | Data quality & knowledge graphs | `Choice` | [Open notebook](recipes/40-hierarchical-classification/notebook.ipynb) |
-| 41 | **Approval scope review**<br>Flag semantic mismatches between an approved task and a proposed tool action while Python enforces exact permissions and approval bindings. | Trust & security | `Noul` | [Open notebook](recipes/41-approval-scope-review/notebook.ipynb) |
-| 42 | **Outbound disclosure screening**<br>Screen proposed outbound messages for disclosure concerns against supplied sharing rules while deterministic controls hold flagged or uncertain samples for review. | Trust & security | `Noul` | [Open notebook](recipes/42-outbound-disclosure-screening/notebook.ipynb) |
-| 43 | **Failure recovery selection**<br>Select retry, alternative method, or escalation from a bounded recovery catalog using execution history while Python enforces retry budgets and stop conditions. | Agent orchestration | `Choice` | [Open notebook](recipes/43-failure-recovery-selection/notebook.ipynb) |
-| 44 | **Plan constraint assessment**<br>Evaluate each candidate plan against individual user constraints so deterministic policy can reject ineligible plans and route unresolved judgments to review. | Agent orchestration | `Noul` | [Open notebook](recipes/44-plan-constraint-assessment/notebook.ipynb) |
-| 45 | **Memory reconciliation**<br>Classify a new memory statement as corroborating, superseding, contradicting, or unrelated to existing evidence so a versioned store can preserve provenance and unresolved conflicts. | Memory & context | `Choice` | [Open notebook](recipes/45-memory-reconciliation/notebook.ipynb) |
-| 46 | **Semantic context paging**<br>Judge stored context chunks for relevance to the current task so Python can retain, page out, or rehydrate them while preserving original content and source links. | Memory & context | `Score` | [Open notebook](recipes/46-semantic-context-paging/notebook.ipynb) |
-| 47 | **Evidence conflict diagnosis**<br>Classify apparent claim conflicts by factual disagreement, time, entity, or scope using source excerpts and temporal relationships already computed by Python. | Data quality & knowledge graphs | `Choice` | [Open notebook](recipes/47-evidence-conflict-diagnosis/notebook.ipynb) |
-| 48 | **Document revision consistency**<br>Select among externally supplied sentence revisions and check their consistency with paragraph context as Python assembles a versioned document. | Language & content | `Choice` + `Noul` | [Open notebook](recipes/48-document-revision-consistency/notebook.ipynb) |
-| 49 | **Multi-agent task assignment**<br>Score each agent's suitability for a subtask so a deterministic scheduler can assign work under capability, dependency, and budget constraints. | Agent orchestration | `Score` | [Open notebook](recipes/49-multi-agent-task-assignment/notebook.ipynb) |
-| 50 | **Model comparison and calibration**<br>Compare Jev and alternative decision backends on identical labeled tasks, calibrating each model separately and measuring held-out quality, latency, and cost. | Evaluation & optimization | `Choice` + `Noul` + `Score` | [Open notebook](recipes/50-model-comparison-and-calibration/notebook.ipynb) |
-| 51 | **Stalled-loop detection**<br>Classify progress across recorded agent turns as advancing, repeating, regressing, or complete so Python can apply a continue, change-strategy, or stop policy. | Agent orchestration | `Choice` | [Open notebook](recipes/51-stalled-loop-detection/notebook.ipynb) |
-| 52 | **Retrieval pipeline evaluation**<br>Combine passage filtering, reranking, and claim verification in a retrieval pipeline and measure each stage's effect on answer support using a fixed labeled corpus. | Search & retrieval | `Choice` + `Score` | [Open notebook](recipes/52-retrieval-pipeline-evaluation/notebook.ipynb) |
+| # | Recipe |
+| :---: | --- |
+| 40 | [**Hierarchical classification**](recipes/40-hierarchical-classification/notebook.ipynb) · [Guide](recipes/40-hierarchical-classification/README.md)<br>Route documents through a taxonomy in stages while Python carries competing branches forward when early judgments are uncertain.<br>`Choice` · Data quality & knowledge graphs |
+| 41 | [**Approval scope review**](recipes/41-approval-scope-review/notebook.ipynb) · [Guide](recipes/41-approval-scope-review/README.md)<br>Flag semantic mismatches between an approved task and a proposed tool action while Python enforces exact permissions and approval bindings.<br>`Noul` · Trust & security |
+| 42 | [**Outbound disclosure screening**](recipes/42-outbound-disclosure-screening/notebook.ipynb) · [Guide](recipes/42-outbound-disclosure-screening/README.md)<br>Screen proposed outbound messages for disclosure concerns against supplied sharing rules while deterministic controls hold flagged or uncertain samples for review.<br>`Noul` · Trust & security |
+| 43 | [**Failure recovery selection**](recipes/43-failure-recovery-selection/notebook.ipynb) · [Guide](recipes/43-failure-recovery-selection/README.md)<br>Select retry, alternative method, or escalation from a bounded recovery catalog using execution history while Python enforces retry budgets and stop conditions.<br>`Choice` · Agent orchestration |
+| 44 | [**Plan constraint assessment**](recipes/44-plan-constraint-assessment/notebook.ipynb) · [Guide](recipes/44-plan-constraint-assessment/README.md)<br>Evaluate each candidate plan against individual user constraints so deterministic policy can reject ineligible plans and route unresolved judgments to review.<br>`Noul` · Agent orchestration |
+| 45 | [**Memory reconciliation**](recipes/45-memory-reconciliation/notebook.ipynb) · [Guide](recipes/45-memory-reconciliation/README.md)<br>Classify a new memory statement as corroborating, superseding, contradicting, or unrelated to existing evidence so a versioned store can preserve provenance and unresolved conflicts.<br>`Choice` · Memory & context |
+| 46 | [**Semantic context paging**](recipes/46-semantic-context-paging/notebook.ipynb) · [Guide](recipes/46-semantic-context-paging/README.md)<br>Judge stored context chunks for relevance to the current task so Python can retain, page out, or rehydrate them while preserving original content and source links.<br>`Score` · Memory & context |
+| 47 | [**Evidence conflict diagnosis**](recipes/47-evidence-conflict-diagnosis/notebook.ipynb) · [Guide](recipes/47-evidence-conflict-diagnosis/README.md)<br>Classify apparent claim conflicts by factual disagreement, time, entity, or scope using source excerpts and temporal relationships already computed by Python.<br>`Choice` · Data quality & knowledge graphs |
+| 48 | [**Document revision consistency**](recipes/48-document-revision-consistency/notebook.ipynb) · [Guide](recipes/48-document-revision-consistency/README.md)<br>Select among externally supplied sentence revisions and check their consistency with paragraph context as Python assembles a versioned document.<br>`Choice` + `Noul` · Language & content |
+| 49 | [**Multi-agent task assignment**](recipes/49-multi-agent-task-assignment/notebook.ipynb) · [Guide](recipes/49-multi-agent-task-assignment/README.md)<br>Score each agent's suitability for a subtask so a deterministic scheduler can assign work under capability, dependency, and budget constraints.<br>`Score` · Agent orchestration |
+| 50 | [**Model comparison and calibration**](recipes/50-model-comparison-and-calibration/notebook.ipynb) · [Guide](recipes/50-model-comparison-and-calibration/README.md)<br>Compare Jev and alternative decision backends on identical labeled tasks, calibrating each model separately and measuring held-out quality, latency, and cost.<br>`Choice` + `Noul` + `Score` · Evaluation & optimization |
+| 51 | [**Stalled-loop detection**](recipes/51-stalled-loop-detection/notebook.ipynb) · [Guide](recipes/51-stalled-loop-detection/README.md)<br>Classify progress across recorded agent turns as advancing, repeating, regressing, or complete so Python can apply a continue, change-strategy, or stop policy.<br>`Choice` · Agent orchestration |
+| 52 | [**Retrieval pipeline evaluation**](recipes/52-retrieval-pipeline-evaluation/notebook.ipynb) · [Guide](recipes/52-retrieval-pipeline-evaluation/README.md)<br>Combine passage filtering, reranking, and claim verification in a retrieval pipeline and measure each stage's effect on answer support using a fixed labeled corpus.<br>`Choice` + `Score` · Search & retrieval |
 
 #### Level 5 · Expert
 
 Controlled optimization studies or closed-loop simulations requiring budgets, baselines, and held-out or trajectory evaluation.
 
-| # | Recipe | Category | Decision | Status |
-| :---: | --- | --- | --- | --- |
-| 53 | **Semantic feature discovery**<br>Judge text against externally proposed semantic features, select a feature set through a budgeted validation search, and evaluate the frozen downstream classifier on an untouched test set. | Evaluation & optimization | `Noul` + `Score` | [Open notebook](recipes/53-semantic-feature-discovery/notebook.ipynb) |
-| 54 | **Question and policy optimization**<br>Optimize Jev question wording, criteria, and decision thresholds with an external search loop, then compare frozen variants on an untouched test set. | Evaluation & optimization | `Choice` + `Noul` + `Score` | [Open notebook](recipes/54-question-and-policy-optimization/notebook.ipynb) |
-| 55 | **Adaptive model routing**<br>Use Jev judgments to drive a model-routing policy and compare quality, latency, and cost across traffic mixes while Python enforces budgets and fallback rules. | Evaluation & optimization | `Choice` + `Score` | [Open notebook](recipes/55-adaptive-model-routing/notebook.ipynb) |
-| 56 | **Adversarial harness evaluation**<br>Evaluate Jev screening at input, retrieved-context, proposed-action, and output boundaries using adversarial replay while measuring attack success, false positives, and task completion. | Trust & security | `Noul` | [Open notebook](recipes/56-adversarial-harness-evaluation/notebook.ipynb) |
-| 57 | **Evidence graph updates**<br>Combine entity, relationship, and evidence judgments into a proposed graph update that Python validates and applies transactionally in a simulated store with replayable provenance. | Data quality & knowledge graphs | `Choice` + `Noul` | [Open notebook](recipes/57-evidence-graph-updates/notebook.ipynb) |
-| 58 | **Simulated process supervision**<br>Select supervisory responses to simulated PLC fault descriptions and telemetry while Python enforces interlocks and a separate controller handles timing and actuation. | Games & simulation | `Choice` + `Noul` | [Open notebook](recipes/58-simulated-process-supervision/notebook.ipynb) |
-| 59 | **Observation and action selection**<br>Choose the next permitted observation and subsequent legal action in a partially observed game, then compare complete trajectories with a rule-based baseline. | Games & simulation | `Choice` | [Open notebook](recipes/59-observation-and-action-selection/notebook.ipynb) |
-| 60 | **Factory production control**<br>Select bounded production goals and recovery actions from structured factory state while a Factorio-style simulator executes predefined action templates and measures throughput, stalls, and resource use. | Games & simulation | `Choice` + `Noul` + `Score` | [Open notebook](recipes/60-factory-production-control/notebook.ipynb) |
+| # | Recipe |
+| :---: | --- |
+| 53 | [**Semantic feature discovery**](recipes/53-semantic-feature-discovery/notebook.ipynb) · [Guide](recipes/53-semantic-feature-discovery/README.md)<br>Judge text against externally proposed semantic features, select a feature set through a budgeted validation search, and evaluate the frozen downstream classifier on an untouched test set.<br>`Noul` + `Score` · Evaluation & optimization |
+| 54 | [**Question and policy optimization**](recipes/54-question-and-policy-optimization/notebook.ipynb) · [Guide](recipes/54-question-and-policy-optimization/README.md)<br>Optimize Jev question wording, criteria, and decision thresholds with an external search loop, then compare frozen variants on an untouched test set.<br>`Choice` + `Noul` + `Score` · Evaluation & optimization |
+| 55 | [**Adaptive model routing**](recipes/55-adaptive-model-routing/notebook.ipynb) · [Guide](recipes/55-adaptive-model-routing/README.md)<br>Use Jev judgments to drive a model-routing policy and compare quality, latency, and cost across traffic mixes while Python enforces budgets and fallback rules.<br>`Choice` + `Score` · Evaluation & optimization |
+| 56 | [**Adversarial harness evaluation**](recipes/56-adversarial-harness-evaluation/notebook.ipynb) · [Guide](recipes/56-adversarial-harness-evaluation/README.md)<br>Evaluate Jev screening at input, retrieved-context, proposed-action, and output boundaries using adversarial replay while measuring attack success, false positives, and task completion.<br>`Noul` · Trust & security |
+| 57 | [**Evidence graph updates**](recipes/57-evidence-graph-updates/notebook.ipynb) · [Guide](recipes/57-evidence-graph-updates/README.md)<br>Combine entity, relationship, and evidence judgments into a proposed graph update that Python validates and applies transactionally in a simulated store with replayable provenance.<br>`Choice` + `Noul` · Data quality & knowledge graphs |
+| 58 | [**Simulated process supervision**](recipes/58-simulated-process-supervision/notebook.ipynb) · [Guide](recipes/58-simulated-process-supervision/README.md)<br>Select supervisory responses to simulated PLC fault descriptions and telemetry while Python enforces interlocks and a separate controller handles timing and actuation.<br>`Choice` + `Noul` · Games & simulation |
+| 59 | [**Observation and action selection**](recipes/59-observation-and-action-selection/notebook.ipynb) · [Guide](recipes/59-observation-and-action-selection/README.md)<br>Choose the next permitted observation and subsequent legal action in a partially observed game, then compare complete trajectories with a rule-based baseline.<br>`Choice` · Games & simulation |
+| 60 | [**Factory production control**](recipes/60-factory-production-control/notebook.ipynb) · [Guide](recipes/60-factory-production-control/README.md)<br>Select bounded production goals and recovery actions from structured factory state while a Factorio-style simulator executes predefined action templates and measures throughput, stalls, and resource use.<br>`Choice` + `Noul` + `Score` · Games & simulation |
 
 ### Multimodal track (61–100)
 
@@ -267,95 +278,91 @@ Experimental image judgments, visual reference matching, Box localization, order
 
 One bounded judgment over a short prepared input with direct inspection of typed results.
 
-| # | Recipe | Category | Decision | Status |
-| :---: | --- | --- | --- | --- |
-| 61 | **Screenshot error-state recognition**<br>Classify an application screenshot as a crash, loading state, authentication failure, normal operation, or unknown using fixed visual categories. | Image understanding & visual judgments | `Choice` | [Open notebook](recipes/61-screenshot-error-state-recognition/notebook.ipynb) |
+| # | Recipe |
+| :---: | --- |
+| 61 | [**Screenshot error-state recognition**](recipes/61-screenshot-error-state-recognition/notebook.ipynb) · [Guide](recipes/61-screenshot-error-state-recognition/README.md)<br>Classify an application screenshot as a crash, loading state, authentication failure, normal operation, or unknown using fixed visual categories.<br>`Choice` · Image understanding & visual judgments |
 
 #### Multimodal level 2 · Easy
 
 Context-sensitive matching, scoring, or verification with candidate sets and explicit uncertain or no-match outcomes.
 
-| # | Recipe | Category | Decision | Status |
-| :---: | --- | --- | --- | --- |
-| 66 | **Technical schematic recognition**<br>Identify a predefined circuit, wiring, or infrastructure symbol from a cropped schematic image, retaining an unknown outcome for ambiguous or unlisted symbols. | Image understanding & visual judgments | `Choice` | [Open notebook](recipes/66-technical-schematic-recognition/notebook.ipynb) |
-| 69 | **Visual SKU recognition**<br>Select a product variant from a fixed SKU catalog whose choice criteria contain reference photographs, with no-match and uncertain outcomes. | Visual criteria & reference matching | `Choice` | [Open notebook](recipes/69-visual-sku-recognition/notebook.ipynb) |
-| 70 | **Brand identity verification**<br>Compare a displayed logo or marketing asset with an approved reference image using bounded visual conformity checks and route uncertain results to review. | Visual criteria & reference matching | `Noul` | [Open notebook](recipes/70-brand-identity-verification/notebook.ipynb) |
-| 71 | **Golden-sample assembly checks**<br>Score an assembly photograph against rubric levels illustrated by good and defective reference examples so Python can identify candidates for inspection. | Visual criteria & reference matching | `Score` | [Open notebook](recipes/71-golden-sample-assembly-checks/notebook.ipynb) |
-| 72 | **Board-game piece recognition**<br>Identify a token, tile, figurine, or card from fixed categories defined by reference images, including an unknown outcome for unseen or ambiguous pieces. | Visual criteria & reference matching | `Choice` | [Open notebook](recipes/72-board-game-piece-recognition/notebook.ipynb) |
-| 73 | **Visual UI state identification**<br>Classify a cropped UI component as selected, disabled, active, hovered, error, or unknown using visual examples in each choice criterion. | Visual criteria & reference matching | `Choice` | [Open notebook](recipes/73-visual-ui-state-identification/notebook.ipynb) |
-| 74 | **Material swatch matching**<br>Match a textile, paint, flooring, or material photograph to a controlled collection of visual swatches, with no-match and uncertain outcomes for appearance ambiguity. | Visual criteria & reference matching | `Choice` | [Open notebook](recipes/74-material-swatch-matching/notebook.ipynb) |
-| 75 | **Generated-art style consistency**<br>Score a generated illustration against separate art-direction criteria illustrated by a supplied moodboard, using explicit rubric levels and retaining each criterion score. | Visual criteria & reference matching | `Score` | [Open notebook](recipes/75-generated-art-style-consistency/notebook.ipynb) |
-| 76 | **Plant appearance matching**<br>Compare a plant photograph with labeled visual examples to suggest a candidate appearance group, including unknown for unsupported or ambiguous matches. | Visual criteria & reference matching | `Choice` | [Open notebook](recipes/76-plant-appearance-matching/notebook.ipynb) |
-| 85 | **Door state transition detection**<br>Classify a door as opened, closed, unchanged, or uncertain across chronologically ordered PNG or JPEG frames sampled by Python. | Multiframe & temporal understanding | `Choice` | [Open notebook](recipes/85-door-state-transition-detection/notebook.ipynb) |
-| 86 | **Object arrival/departure detection**<br>Determine whether a specified package, vehicle, or other object appeared, disappeared, remained, or is uncertain across ordered still frames of a scene. | Multiframe & temporal understanding | `Choice` | [Open notebook](recipes/86-object-arrival-departure-detection/notebook.ipynb) |
+| # | Recipe |
+| :---: | --- |
+| 66 | [**Technical schematic recognition**](recipes/66-technical-schematic-recognition/notebook.ipynb) · [Guide](recipes/66-technical-schematic-recognition/README.md)<br>Identify a predefined circuit, wiring, or infrastructure symbol from a cropped schematic image, retaining an unknown outcome for ambiguous or unlisted symbols.<br>`Choice` · Image understanding & visual judgments |
+| 69 | [**Visual SKU recognition**](recipes/69-visual-sku-recognition/notebook.ipynb) · [Guide](recipes/69-visual-sku-recognition/README.md)<br>Select a product variant from a fixed SKU catalog whose choice criteria contain reference photographs, with no-match and uncertain outcomes.<br>`Choice` · Visual criteria & reference matching |
+| 70 | [**Brand identity verification**](recipes/70-brand-identity-verification/notebook.ipynb) · [Guide](recipes/70-brand-identity-verification/README.md)<br>Compare a displayed logo or marketing asset with an approved reference image using bounded visual conformity checks and route uncertain results to review.<br>`Noul` · Visual criteria & reference matching |
+| 71 | [**Golden-sample assembly checks**](recipes/71-golden-sample-assembly-checks/notebook.ipynb) · [Guide](recipes/71-golden-sample-assembly-checks/README.md)<br>Score an assembly photograph against rubric levels illustrated by good and defective reference examples so Python can identify candidates for inspection.<br>`Score` · Visual criteria & reference matching |
+| 72 | [**Board-game piece recognition**](recipes/72-board-game-piece-recognition/notebook.ipynb) · [Guide](recipes/72-board-game-piece-recognition/README.md)<br>Identify a token, tile, figurine, or card from fixed categories defined by reference images, including an unknown outcome for unseen or ambiguous pieces.<br>`Choice` · Visual criteria & reference matching |
+| 73 | [**Visual UI state identification**](recipes/73-visual-ui-state-identification/notebook.ipynb) · [Guide](recipes/73-visual-ui-state-identification/README.md)<br>Classify a cropped UI component as selected, disabled, active, hovered, error, or unknown using visual examples in each choice criterion.<br>`Choice` · Visual criteria & reference matching |
+| 74 | [**Material swatch matching**](recipes/74-material-swatch-matching/notebook.ipynb) · [Guide](recipes/74-material-swatch-matching/README.md)<br>Match a textile, paint, flooring, or material photograph to a controlled collection of visual swatches, with no-match and uncertain outcomes for appearance ambiguity.<br>`Choice` · Visual criteria & reference matching |
+| 75 | [**Generated-art style consistency**](recipes/75-generated-art-style-consistency/notebook.ipynb) · [Guide](recipes/75-generated-art-style-consistency/README.md)<br>Score a generated illustration against separate art-direction criteria illustrated by a supplied moodboard, using explicit rubric levels and retaining each criterion score.<br>`Score` · Visual criteria & reference matching |
+| 76 | [**Plant appearance matching**](recipes/76-plant-appearance-matching/notebook.ipynb) · [Guide](recipes/76-plant-appearance-matching/README.md)<br>Compare a plant photograph with labeled visual examples to suggest a candidate appearance group, including unknown for unsupported or ambiguous matches.<br>`Choice` · Visual criteria & reference matching |
+| 85 | [**Door state transition detection**](recipes/85-door-state-transition-detection/notebook.ipynb) · [Guide](recipes/85-door-state-transition-detection/README.md)<br>Classify a door as opened, closed, unchanged, or uncertain across chronologically ordered PNG or JPEG frames sampled by Python.<br>`Choice` · Multiframe & temporal understanding |
+| 86 | [**Object arrival/departure detection**](recipes/86-object-arrival-departure-detection/notebook.ipynb) · [Guide](recipes/86-object-arrival-departure-detection/README.md)<br>Determine whether a specified package, vehicle, or other object appeared, disappeared, remained, or is uncertain across ordered still frames of a scene.<br>`Choice` · Multiframe & temporal understanding |
 
 #### Multimodal level 3 · Intermediate
 
 Multiple judgments or stages, structured evidence, deterministic composition, and task-level evaluation.
 
-| # | Recipe | Category | Decision | Status |
-| :---: | --- | --- | --- | --- |
-| 62 | **Visual regression detection**<br>Compare before-and-after screenshots for missing elements, misalignment, clipping, and other predefined visual changes, then score each change against an explicit severity rubric. | Image understanding & visual judgments | `Noul` + `Score` | [Open notebook](recipes/62-visual-regression-detection/notebook.ipynb) |
-| 63 | **Manufacturing defect inspection**<br>Check synthetic product photographs for scratches, dents, missing components, and incorrect assembly with independent judgments and a defined defect-severity rubric. | Image understanding & visual judgments | `Noul` + `Score` | [Open notebook](recipes/63-manufacturing-defect-inspection/notebook.ipynb) |
-| 64 | **Field maintenance photo triage**<br>Classify predefined equipment conditions in maintenance photographs and independently flag visible corrosion, leaks, or disconnected cabling for a simulated review queue. | Image understanding & visual judgments | `Choice` + `Noul` | [Open notebook](recipes/64-field-maintenance-photo-triage/notebook.ipynb) |
-| 65 | **Retail shelf compliance**<br>Compare shelf photographs with an approved planogram image using independent checks for misplaced or missing product groups while Python combines the findings. | Image understanding & visual judgments | `Noul` | [Open notebook](recipes/65-retail-shelf-compliance/notebook.ipynb) |
-| 67 | **Product finish verification**<br>Compare a product photograph with a visual reference using separate color, material, and finish checks and explicit similarity rubrics under controlled imaging conditions. | Image understanding & visual judgments | `Noul` + `Score` | [Open notebook](recipes/67-product-finish-verification/notebook.ipynb) |
-| 68 | **Visual accessibility screening**<br>Flag apparent text clipping, low contrast, crowding, and overlapping UI components with independent screenshot judgments to identify candidates for further accessibility testing. | Image understanding & visual judgments | `Noul` | [Open notebook](recipes/68-visual-accessibility-screening/notebook.ipynb) |
-| 77 | **Visual browser element locator**<br>Locate a named button, form input, or menu item in a screenshot and check target presence before Python draws the rectangle and previews a simulated browser action. | Bounding boxes & spatial reasoning | `Box` + `Noul` | [Open notebook](recipes/77-visual-browser-element-locator/notebook.ipynb) |
-| 78 | **Signature and stamp localization**<br>Check whether a synthetic scanned document contains a requested signature or approval stamp and locate one matching region for Python to crop and evaluate. | Bounding boxes & spatial reasoning | `Box` + `Noul` | [Open notebook](recipes/78-signature-and-stamp-localization/notebook.ipynb) |
-| 79 | **Engineering diagram component locator**<br>Check for and locate a specified valve, connector, or symbol on an engineering diagram while Python converts normalized box edges into a visible annotation. | Bounding boxes & spatial reasoning | `Box` + `Noul` | [Open notebook](recipes/79-engineering-diagram-component-locator/notebook.ipynb) |
-| 81 | **Defect localization**<br>Check for one specified visible scratch, dent, or broken component, then draw and evaluate its bounding rectangle while suppressing boxes for absent targets. | Bounding boxes & spatial reasoning | `Box` + `Noul` | [Open notebook](recipes/81-defect-localization/notebook.ipynb) |
-| 82 | **Reference-guided object search**<br>Locate a particular product on a cluttered shelf or workbench using its reference photo in the instructions, with an independent presence check before accepting the rectangle. | Bounding boxes & spatial reasoning | `Box` + `Noul` | [Open notebook](recipes/82-reference-guided-object-search/notebook.ipynb) |
-| 87 | **Game phase transition detection**<br>Recognize transitions between combat, menus, map selection, and rewards from ordered game screenshots while Python records the phase history and handles uncertain transitions. | Multiframe & temporal understanding | `Choice` | [Open notebook](recipes/87-game-phase-transition-detection/notebook.ipynb) |
-| 88 | **Visual action verification**<br>Compare screenshots before and after a simulated browser action to judge whether the intended UI change is visible while Python preserves the action and frame records. | Multiframe & temporal understanding | `Noul` | [Open notebook](recipes/88-visual-action-verification/notebook.ipynb) |
-| 89 | **Conveyor jam detection**<br>Evaluate ordered synthetic factory frames for visible blockage or halted conveyor movement and score the evidence using a fixed rubric while Python controls sampling and timing. | Multiframe & temporal understanding | `Noul` + `Score` | [Open notebook](recipes/89-conveyor-jam-detection/notebook.ipynb) |
-| 90 | **Assembly progression recognition**<br>Identify the predefined assembly stage reached in a chronological photograph sequence, retaining unknown or inconsistent outcomes for review. | Multiframe & temporal understanding | `Choice` | [Open notebook](recipes/90-assembly-progression-recognition/notebook.ipynb) |
-| 91 | **Sports action phase recognition**<br>Classify a short ordered still-image sequence as preparation, execution, recovery, or an unrecognized movement using supplied phase definitions. | Multiframe & temporal understanding | `Choice` | [Open notebook](recipes/91-sports-action-phase-recognition/notebook.ipynb) |
-| 92 | **Video highlight candidate detection**<br>Score frame sequences for separately defined highlight signals such as visible reactions or unusual scene changes while Python samples video and maps candidate windows to timestamps. | Multiframe & temporal understanding | `Score` | [Open notebook](recipes/92-video-highlight-candidate-detection/notebook.ipynb) |
-| 93 | **Image-grounded bug report verification**<br>Check whether a screenshot supports each claimed bug symptom using the description, error logs, and expected behavior, preserving evidence links for a simulated review queue. | Multimodal & long context | `Noul` | [Open notebook](recipes/93-image-grounded-bug-report-verification/notebook.ipynb) |
+| # | Recipe |
+| :---: | --- |
+| 62 | [**Visual regression detection**](recipes/62-visual-regression-detection/notebook.ipynb) · [Guide](recipes/62-visual-regression-detection/README.md)<br>Compare before-and-after screenshots for missing elements, misalignment, clipping, and other predefined visual changes, then score each change against an explicit severity rubric.<br>`Noul` + `Score` · Image understanding & visual judgments |
+| 63 | [**Manufacturing defect inspection**](recipes/63-manufacturing-defect-inspection/notebook.ipynb) · [Guide](recipes/63-manufacturing-defect-inspection/README.md)<br>Check synthetic product photographs for scratches, dents, missing components, and incorrect assembly with independent judgments and a defined defect-severity rubric.<br>`Noul` + `Score` · Image understanding & visual judgments |
+| 64 | [**Field maintenance photo triage**](recipes/64-field-maintenance-photo-triage/notebook.ipynb) · [Guide](recipes/64-field-maintenance-photo-triage/README.md)<br>Classify predefined equipment conditions in maintenance photographs and independently flag visible corrosion, leaks, or disconnected cabling for a simulated review queue.<br>`Choice` + `Noul` · Image understanding & visual judgments |
+| 65 | [**Retail shelf compliance**](recipes/65-retail-shelf-compliance/notebook.ipynb) · [Guide](recipes/65-retail-shelf-compliance/README.md)<br>Compare shelf photographs with an approved planogram image using independent checks for misplaced or missing product groups while Python combines the findings.<br>`Noul` · Image understanding & visual judgments |
+| 67 | [**Product finish verification**](recipes/67-product-finish-verification/notebook.ipynb) · [Guide](recipes/67-product-finish-verification/README.md)<br>Compare a product photograph with a visual reference using separate color, material, and finish checks and explicit similarity rubrics under controlled imaging conditions.<br>`Noul` + `Score` · Image understanding & visual judgments |
+| 68 | [**Visual accessibility screening**](recipes/68-visual-accessibility-screening/notebook.ipynb) · [Guide](recipes/68-visual-accessibility-screening/README.md)<br>Flag apparent text clipping, low contrast, crowding, and overlapping UI components with independent screenshot judgments to identify candidates for further accessibility testing.<br>`Noul` · Image understanding & visual judgments |
+| 77 | [**Visual browser element locator**](recipes/77-visual-browser-element-locator/notebook.ipynb) · [Guide](recipes/77-visual-browser-element-locator/README.md)<br>Locate a named button, form input, or menu item in a screenshot and check target presence before Python draws the rectangle and previews a simulated browser action.<br>`Box` + `Noul` · Bounding boxes & spatial reasoning |
+| 78 | [**Signature and stamp localization**](recipes/78-signature-and-stamp-localization/notebook.ipynb) · [Guide](recipes/78-signature-and-stamp-localization/README.md)<br>Check whether a synthetic scanned document contains a requested signature or approval stamp and locate one matching region for Python to crop and evaluate.<br>`Box` + `Noul` · Bounding boxes & spatial reasoning |
+| 79 | [**Engineering diagram component locator**](recipes/79-engineering-diagram-component-locator/notebook.ipynb) · [Guide](recipes/79-engineering-diagram-component-locator/README.md)<br>Check for and locate a specified valve, connector, or symbol on an engineering diagram while Python converts normalized box edges into a visible annotation.<br>`Box` + `Noul` · Bounding boxes & spatial reasoning |
+| 81 | [**Defect localization**](recipes/81-defect-localization/notebook.ipynb) · [Guide](recipes/81-defect-localization/README.md)<br>Check for one specified visible scratch, dent, or broken component, then draw and evaluate its bounding rectangle while suppressing boxes for absent targets.<br>`Box` + `Noul` · Bounding boxes & spatial reasoning |
+| 82 | [**Reference-guided object search**](recipes/82-reference-guided-object-search/notebook.ipynb) · [Guide](recipes/82-reference-guided-object-search/README.md)<br>Locate a particular product on a cluttered shelf or workbench using its reference photo in the instructions, with an independent presence check before accepting the rectangle.<br>`Box` + `Noul` · Bounding boxes & spatial reasoning |
+| 87 | [**Game phase transition detection**](recipes/87-game-phase-transition-detection/notebook.ipynb) · [Guide](recipes/87-game-phase-transition-detection/README.md)<br>Recognize transitions between combat, menus, map selection, and rewards from ordered game screenshots while Python records the phase history and handles uncertain transitions.<br>`Choice` · Multiframe & temporal understanding |
+| 88 | [**Visual action verification**](recipes/88-visual-action-verification/notebook.ipynb) · [Guide](recipes/88-visual-action-verification/README.md)<br>Compare screenshots before and after a simulated browser action to judge whether the intended UI change is visible while Python preserves the action and frame records.<br>`Noul` · Multiframe & temporal understanding |
+| 89 | [**Conveyor jam detection**](recipes/89-conveyor-jam-detection/notebook.ipynb) · [Guide](recipes/89-conveyor-jam-detection/README.md)<br>Evaluate ordered synthetic factory frames for visible blockage or halted conveyor movement and score the evidence using a fixed rubric while Python controls sampling and timing.<br>`Noul` + `Score` · Multiframe & temporal understanding |
+| 90 | [**Assembly progression recognition**](recipes/90-assembly-progression-recognition/notebook.ipynb) · [Guide](recipes/90-assembly-progression-recognition/README.md)<br>Identify the predefined assembly stage reached in a chronological photograph sequence, retaining unknown or inconsistent outcomes for review.<br>`Choice` · Multiframe & temporal understanding |
+| 91 | [**Sports action phase recognition**](recipes/91-sports-action-phase-recognition/notebook.ipynb) · [Guide](recipes/91-sports-action-phase-recognition/README.md)<br>Classify a short ordered still-image sequence as preparation, execution, recovery, or an unrecognized movement using supplied phase definitions.<br>`Choice` · Multiframe & temporal understanding |
+| 92 | [**Video highlight candidate detection**](recipes/92-video-highlight-candidate-detection/notebook.ipynb) · [Guide](recipes/92-video-highlight-candidate-detection/README.md)<br>Score frame sequences for separately defined highlight signals such as visible reactions or unusual scene changes while Python samples video and maps candidate windows to timestamps.<br>`Score` · Multiframe & temporal understanding |
+| 93 | [**Image-grounded bug report verification**](recipes/93-image-grounded-bug-report-verification/notebook.ipynb) · [Guide](recipes/93-image-grounded-bug-report-verification/README.md)<br>Check whether a screenshot supports each claimed bug symptom using the description, error logs, and expected behavior, preserving evidence links for a simulated review queue.<br>`Noul` · Multimodal & long context |
 
 #### Multimodal level 4 · Advanced
 
 Stateful workflows, provenance, adversarial cases, model calibration, or several integrated decision stages.
 
-| # | Recipe | Category | Decision | Status |
-| :---: | --- | --- | --- | --- |
-| 80 | **Game HUD perception**<br>Identify and locate a requested energy meter, card, action button, or enemy indicator in a synthetic screenshot of an invented, unbranded deck-building game HUD, with absent and ambiguous outcomes before any simulated action. | Bounding boxes & spatial reasoning | `Box` + `Choice` | [Open notebook](recipes/80-game-hud-perception/notebook.ipynb) |
-| 83 | **Hierarchical visual search**<br>Select among Python-generated image tiles, retaining no-match and uncertain outcomes, then progressively localize a small target while Python maps the final rectangle back to the full image. | Bounding boxes & spatial reasoning | `Choice` + `Box` | [Open notebook](recipes/83-hierarchical-visual-search/notebook.ipynb) |
-| 84 | **Bounding-box self-verification**<br>Check target presence, localize it, and ask independent questions about whether it continues past each crop edge so Python can adjust the rectangle within fixed retry and size limits. | Bounding boxes & spatial reasoning | `Box` + `Noul` | [Open notebook](recipes/84-bounding-box-self-verification/notebook.ipynb) |
-| 94 | **Long-form visual evidence audit**<br>Compare inspection photographs with individual statements in an extended report or maintenance history using opt-in long context while Python preserves evidence provenance and review outcomes. | Multimodal & long context | `Noul` | [Open notebook](recipes/94-long-form-visual-evidence-audit/notebook.ipynb) |
-| 95 | **AI livestream overlay verification**<br>Compare gameplay frames and recorded agent state with displayed strategy, phase, and action overlays to flag unsupported status claims in a simulated livestream review. | Multimodal & long context | `Noul` | [Open notebook](recipes/95-ai-livestream-overlay-verification/notebook.ipynb) |
-| 96 | **Multilingual visual instruction verification**<br>Classify whether synthetic drawings of signage support instructions across languages, comparing pinned Jev 1.13 and 1.14 versions on identical labeled tasks with an uncertain outcome. | Multimodal & long context | `Choice` | [Open notebook](recipes/96-multilingual-visual-instruction-verification/notebook.ipynb) |
-| 97 | **Photo-based equipment troubleshooting**<br>Combine a photographed symptom, equipment model information, and a long troubleshooting manual to select candidate diagnostic checks from a supplied catalog for simulated review. | Multimodal & long context | `Choice` | [Open notebook](recipes/97-photo-based-equipment-troubleshooting/notebook.ipynb) |
-| 99 | **Historical screenshot sequence analysis**<br>Check candidate state transitions against a long sequence of screenshots and textual test logs so Python can identify the earliest supported visible transition associated with a defect. | Multimodal & long context | `Noul` | [Open notebook](recipes/99-historical-screenshot-sequence-analysis/notebook.ipynb) |
-| 100 | **Multimodal agent handoff verification**<br>Classify a reported agent result and independently check its claims against screenshots and tool records before deterministic policy permits a simulated handoff or requests review. | Multimodal & long context | `Choice` + `Noul` | [Open notebook](recipes/100-multimodal-agent-handoff-verification/notebook.ipynb) |
+| # | Recipe |
+| :---: | --- |
+| 80 | [**Game HUD perception**](recipes/80-game-hud-perception/notebook.ipynb) · [Guide](recipes/80-game-hud-perception/README.md)<br>Identify and locate a requested energy meter, card, action button, or enemy indicator in a synthetic screenshot of an invented, unbranded deck-building game HUD, with absent and ambiguous outcomes before any simulated action.<br>`Box` + `Choice` · Bounding boxes & spatial reasoning |
+| 83 | [**Hierarchical visual search**](recipes/83-hierarchical-visual-search/notebook.ipynb) · [Guide](recipes/83-hierarchical-visual-search/README.md)<br>Select among Python-generated image tiles, retaining no-match and uncertain outcomes, then progressively localize a small target while Python maps the final rectangle back to the full image.<br>`Choice` + `Box` · Bounding boxes & spatial reasoning |
+| 84 | [**Bounding-box self-verification**](recipes/84-bounding-box-self-verification/notebook.ipynb) · [Guide](recipes/84-bounding-box-self-verification/README.md)<br>Check target presence, localize it, and ask independent questions about whether it continues past each crop edge so Python can adjust the rectangle within fixed retry and size limits.<br>`Box` + `Noul` · Bounding boxes & spatial reasoning |
+| 94 | [**Long-form visual evidence audit**](recipes/94-long-form-visual-evidence-audit/notebook.ipynb) · [Guide](recipes/94-long-form-visual-evidence-audit/README.md)<br>Compare inspection photographs with individual statements in an extended report or maintenance history using opt-in long context while Python preserves evidence provenance and review outcomes.<br>`Noul` · Multimodal & long context |
+| 95 | [**AI livestream overlay verification**](recipes/95-ai-livestream-overlay-verification/notebook.ipynb) · [Guide](recipes/95-ai-livestream-overlay-verification/README.md)<br>Compare gameplay frames and recorded agent state with displayed strategy, phase, and action overlays to flag unsupported status claims in a simulated livestream review.<br>`Noul` · Multimodal & long context |
+| 96 | [**Multilingual visual instruction verification**](recipes/96-multilingual-visual-instruction-verification/notebook.ipynb) · [Guide](recipes/96-multilingual-visual-instruction-verification/README.md)<br>Classify whether synthetic drawings of signage support instructions across languages, comparing pinned Jev 1.13 and 1.14 versions on identical labeled tasks with an uncertain outcome.<br>`Choice` · Multimodal & long context |
+| 97 | [**Photo-based equipment troubleshooting**](recipes/97-photo-based-equipment-troubleshooting/notebook.ipynb) · [Guide](recipes/97-photo-based-equipment-troubleshooting/README.md)<br>Combine a photographed symptom, equipment model information, and a long troubleshooting manual to select candidate diagnostic checks from a supplied catalog for simulated review.<br>`Choice` · Multimodal & long context |
+| 99 | [**Historical screenshot sequence analysis**](recipes/99-historical-screenshot-sequence-analysis/notebook.ipynb) · [Guide](recipes/99-historical-screenshot-sequence-analysis/README.md)<br>Check candidate state transitions against a long sequence of screenshots and textual test logs so Python can identify the earliest supported visible transition associated with a defect.<br>`Noul` · Multimodal & long context |
+| 100 | [**Multimodal agent handoff verification**](recipes/100-multimodal-agent-handoff-verification/notebook.ipynb) · [Guide](recipes/100-multimodal-agent-handoff-verification/README.md)<br>Classify a reported agent result and independently check its claims against screenshots and tool records before deterministic policy permits a simulated handoff or requests review.<br>`Choice` + `Noul` · Multimodal & long context |
 
 #### Multimodal level 5 · Expert
 
 Controlled optimization studies or closed-loop simulations requiring budgets, baselines, and held-out or trajectory evaluation.
 
-| # | Recipe | Category | Decision | Status |
-| :---: | --- | --- | --- | --- |
-| 98 | **Long-context versus focused-context evaluation**<br>Compare judgments using contexts up to the opt-in 262k-token limit with retrieval and staged decisions across all four decision types on identical labeled tasks, with frozen policies, held-out evaluation, and measured resource use. | Multimodal & long context | `Choice` + `Noul` + `Score` + `Box` | [Open notebook](recipes/98-long-context-versus-focused-context-evaluation/notebook.ipynb) |
+| # | Recipe |
+| :---: | --- |
+| 98 | [**Long-context versus focused-context evaluation**](recipes/98-long-context-versus-focused-context-evaluation/notebook.ipynb) · [Guide](recipes/98-long-context-versus-focused-context-evaluation/README.md)<br>Compare judgments using contexts up to the opt-in 262k-token limit with retrieval and staged decisions across all four decision types on identical labeled tasks, with frozen policies, held-out evaluation, and measured resource use.<br>`Choice` + `Noul` + `Score` + `Box` · Multimodal & long context |
 <!-- catalog:recipes:end -->
 
 ## Repository layout
 
-The layout the recipes are being built into. `catalog/recipes.json` is the source of truth for this README, and a recipe flips from coming soon to a notebook link when its `notebook.ipynb` lands.
-
-```text
-cookbook/
-├── catalog/recipes.json      the 100 published recipes, machine readable
-├── recipes/NN-slug/          one folder per recipe: notebook.ipynb, README.md, fixtures/
-├── src/jev_cookbook/         shared helpers: backends, fixtures, evaluation, plotting
-├── tools/render_catalog.py   regenerates the tables in this README
-├── orchestration/PROMPT.md   the multi-agent build plan for this repository
-└── CONTRIBUTING.md           the recipe contract every notebook has to meet
-```
+| Where | What you’ll find |
+| --- | --- |
+| [Recipes](recipes/) | One folder per notebook, with a guide, fixtures, helpers and tests. |
+| [Decision labs](labs/README.md) | Paired scenarios, exercises and the [guided workbook](labs/notebook.ipynb). |
+| [Python package](src/jev_cookbook/) | Shared helpers and the [lab implementations](src/jev_cookbook/labs/). |
+| [Catalog](catalog/recipes.json) | The recipe and source records used by the [README generator](tools/render_catalog.py). |
+| [Documentation](docs/README.md) | Setup, evaluation, examples and contributor guides. |
 
 ## Sources
 
-The use cases are proposed applications. Their ranks are curriculum judgments, not ratings published by the sources. The references below were re-reviewed on 22 November 2026 (S01 to S16). Each reference's review date is recorded in `catalog/recipes.json`, and the references that apply to a recipe are listed in that recipe's catalog entry. S07 lists known failure modes of Jev on a page that is not tied to one model version.
+The recipe topics and difficulty levels are editorial choices. The [catalog](catalog/recipes.json) records each recipe’s sources and when we checked them. The [labs](labs/README.md#follow-the-sources) credit their sources in each lesson.
 
 <!-- catalog:sources:start -->
 | ID | Reference | What it supports |
@@ -364,27 +371,27 @@ The use cases are proposed applications. Their ranks are curriculum judgments, n
 | S02 | [TypeSafe AI: Primitives (Questions)](https://docs.typesafe.ai/primitives) | Choice, Score, Noul, and Box questions, the typed answers they return, several questions per request, and dependent follow-up requests. |
 | S03 | [TypeSafe AI: Confidence](https://docs.typesafe.ai/confidence) | Distribution-derived confidence and task-specific thresholds informed by observed outcomes. |
 | S04 | [TypeSafe AI: How to build with TypeSafe](https://docs.typesafe.ai/concepts/how-to-build-with-system-one) | Narrow semantic judgments integrated with workflows, deterministic logic, and side effects controlled by code. |
-| S05 | [TypeSafe AI: Use cases](https://docs.typesafe.ai/concepts/use-case-map) | Use cases grouped by category (business process automation, real-time apps, search and labeling, agents and verification, images and video, more industries) and decision shapes such as classification, detection, scoring, routing, search, retrieval, ranking, verification, and extraction. |
-| S06 | [TypeSafe AI: Cookbooks](https://docs.typesafe.ai/cookbooks) | Worked cookbooks listed by problem: LLMs and agents, classification, extraction, search and matching, techniques, and image processing. |
-| S07 | [TypeSafe AI: Model jaggedness](https://docs.typesafe.ai/model-jaggedness) | Known failure modes, each with a recommended alternative: literal reading, math and numbers (counting, numeric representations, math using Score), date and time comparison, indirection, large state full of irrelevant detail, adversarial content, contradictory instructions and criteria, Choice option order, and generation. |
+| S05 | [TypeSafe AI: Use cases](https://docs.typesafe.ai/concepts/use-case-map) | Examples of Jev decisions in business workflows, interactive apps, search, labeling, agents and vision. |
+| S06 | [TypeSafe AI: Cookbooks](https://docs.typesafe.ai/cookbooks) | Worked examples of classification, extraction, search, matching, image processing and agent workflows. |
+| S07 | [TypeSafe AI: Model jaggedness](https://docs.typesafe.ai/model-jaggedness) | Patterns that can lead to errors in arithmetic, dates, long or conflicting inputs, option ordering and generation. |
 | S08 | [TypeSafe AI: System One Adapter](https://github.com/typesafe-ai/system-one-adapter-python) | A typed interface for comparing Jev with decision adapters backed by generative models. |
-| S09 | [TypeSafe AI: Images](https://docs.typesafe.ai/images) | Experimental PNG/JPEG assets in state, instructions, and criteria; image comparisons and ordered still frames with the images header. |
-| S10 | [TypeSafe AI: Box](https://docs.typesafe.ai/primitives/box) | Single-target bounding rectangles, normalized edges and confidence, absent-target checks, guidance for images with several instances, tiled search, and crop-and-ask-again verification. |
-| S11 | [TypeSafe AI: Models and long context](https://docs.typesafe.ai/models) | Versioned model IDs, moving aliases, rate limits, the opt-in 262k-token per-request and per-question context for Jev 1.13 and 1.14, customizing Jev through the request, and data handling. |
+| S09 | [TypeSafe AI: Images](https://docs.typesafe.ai/images) | Experimental image input using PNG or JPEG assets, image comparisons and sequences of still frames. |
+| S10 | [TypeSafe AI: Box](https://docs.typesafe.ai/primitives/box) | Single-target rectangles, normalized coordinates, presence checks, tiled search and crop verification. |
+| S11 | [TypeSafe AI: Models and long context](https://docs.typesafe.ai/models) | Versioned model IDs, aliases, rate limits and optional long context for Jev 1.13, 1.14 and 1.16. |
 | S12 | [TypeSafe AI: Jev 1.14 release](https://typesafe.ai/blog/jev-1-14) | The October 14, 2026 release of Jev 1.14 and the experimental status of image, Box, and long-context capabilities. |
-| S13 | [TypeSafe AI: Screen with a Noul first](https://docs.typesafe.ai/patterns/noul-screen) | A pattern that asks one yes/no Noul question on a small state first and runs the next step only on a clear yes, with separate handling for a clear no and for an unsettled answer. |
-| S14 | [TypeSafe AI: Model changelog](https://docs.typesafe.ai/changelog) | The principal changes in each Jev release, currently the Jev 1.14 entry of October 14, 2026: model ID, Box, images, and long context. |
-| S15 | [TypeSafe AI: Noul](https://docs.typesafe.ai/primitives/noul) | The Noul question type: a yes/no question answered with the probability that the answer is yes, its request and response structure, and how to write the question and handle several answers in code. |
-| S16 | [TypeSafe AI: Companion Noul](https://docs.typesafe.ai/patterns/companion-noul) | Pairing a Choice with a Noul that asks whether any option fits, so code can tell when none does, and how this compares with an other option. |
+| S13 | [TypeSafe AI: Screen with a Noul first](https://docs.typesafe.ai/patterns/noul-screen) | Screen a small input with one yes/no question before committing to a more expensive step. |
+| S14 | [TypeSafe AI: Model changelog](https://docs.typesafe.ai/changelog) | Release history, including image and Box support in Jev 1.14 and guidance on reevaluating thresholds when moving to Jev 1.16. |
+| S15 | [TypeSafe AI: Noul](https://docs.typesafe.ai/primitives/noul) | A yes/no judgment expressed as a probability, with examples of handling several answers in code. |
+| S16 | [TypeSafe AI: Companion Noul](https://docs.typesafe.ai/patterns/companion-noul) | Use a separate yes/no question to check whether any of the supplied choices fit. |
 <!-- catalog:sources:end -->
 
 ## Contributing
 
-Recipes are built against one contract, described in [CONTRIBUTING.md](CONTRIBUTING.md): offline by default, synthetic fixtures, Python in control of every side effect, and no quality claim without a measured run. Progress is tracked in [issues](https://github.com/Jev-Engineering/cookbook/issues) and [milestones](https://github.com/Jev-Engineering/cookbook/milestones), with each recipe's assigned issue recorded in its catalog entry (`issue` is null until one is assigned). A recipe's rank is not its issue number; see [CONTRIBUTING.md](CONTRIBUTING.md).
+[Report a problem or suggest a use case](https://github.com/Jev-Engineering/cookbook/issues). To contribute code, start with the [recipe contract](CONTRIBUTING.md), [template](recipes/_template/README.md) and [development guide](docs/development.md).
 
 <p align="center">
-<sub>An independent project by <a href="https://github.com/Jev-Engineering">Jev-Engineering</a> · Steward: CompleteTech LLC · MIT licensed<br>
-Not an official TypeSafe AI publication. The pink, ink and pixel-window styling is a nod to <a href="https://typesafe.ai">typesafe.ai</a>; Jev, System One and TypeSafe are their respective owner's names.</sub>
+<sub>A community project by <a href="https://github.com/Jev-Engineering">Jev Engineering</a>, stewarded by CompleteTech LLC · <a href="LICENSE">MIT license</a><br>
+This cookbook is independent of <a href="https://typesafe.ai">TypeSafe AI</a>, the team behind Jev and System One.</sub>
 </p>
 
 ## License

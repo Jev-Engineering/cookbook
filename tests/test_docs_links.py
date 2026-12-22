@@ -428,3 +428,55 @@ def test_linked_pages_respects_fence_closing_whitespace(tmp_path, suffix, closes
     page.write_text(f"~~~\n~~~{suffix}\n[guide](guide.md)", encoding="utf-8")
     expected = frozenset({tmp_path / "guide.md"}) if closes else frozenset()
     assert linked_pages(page) == expected
+
+
+def test_readme_category_numbers_and_titles_link_to_the_right_notebooks():
+    readme = (REPO / "README.md").read_text("utf-8")
+    catalog = json.loads((REPO / "catalog" / "recipes.json").read_text("utf-8"))
+    groups = section(readme, "## Browse by category")
+    entries = section(readme, "## The recipes")
+    for recipe in catalog["recipes"]:
+        folder = f"recipes/{recipe['slug']}"
+        notebook = f"{folder}/notebook.ipynb"
+        guide = f"{folder}/README.md"
+        assert (REPO / notebook).is_file()
+        assert (REPO / guide).is_file()
+        assert f"[{recipe['rank']:02d}]({notebook})" in groups
+        assert f"[**{recipe['title']}**]({notebook}) · [Guide]({guide})" in entries
+
+
+def test_readme_totals_and_level_links_match_the_labs_and_both_tracks():
+    from jev_cookbook.labs.catalog import LABS
+
+    readme = (REPO / "README.md").read_text("utf-8")
+    index = (REPO / "labs" / "README.md").read_text("utf-8")
+    catalog = json.loads((REPO / "catalog" / "recipes.json").read_text("utf-8"))
+    assert f"[{len(catalog['recipes'])} recipes](#the-recipes)" in readme
+    assert f"[{len(LABS)} labs](labs/README.md)" in readme
+    assert f"[{2 * len(LABS)} lab scenarios](labs/README.md#run-a-comparison)" in readme
+    assert f"{len(LABS)} labs · {2 * len(LABS)} scripted scenarios" in index
+    assert "## Run a comparison\n" in index
+    for row in catalog["levels"]:
+        n, name = row["level"], row["name"]
+        anchor = f"level-{n}--{name.lower()}"
+        assert f"#### Level {n} · {name}\n" in readme
+        assert f"#### Multimodal level {n} · {name}\n" in readme
+        assert (
+            f"[Text](#{anchor}) · [Vision](#multimodal-{anchor}) · [Labs](labs/README.md#{name.lower()})"
+            in readme
+        )
+        assert f"## {name}\n" in index
+
+
+def test_readme_sailboats_come_from_the_workbook():
+    from base64 import b64encode
+
+    image = "docs/images/sailboats.png"
+    assert f"]({image})](labs/seam_shift.md)" in (REPO / "README.md").read_text("utf-8")
+    workbook = json.loads((REPO / "labs" / "notebook.ipynb").read_text("utf-8"))
+    pngs = {
+        "".join(output.get("data", {}).get("image/png", ""))
+        for cell in workbook["cells"]
+        for output in cell.get("outputs", [])
+    }
+    assert b64encode((REPO / image).read_bytes()).decode("ascii") in pngs
