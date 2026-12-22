@@ -1,0 +1,47 @@
+# Preview a smart light command
+
+Easy · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/smart_lights.py)
+
+“Set the hall pendant to half brightness.” What happens if the speaker
+changes just one word and asks for the **studio** pendant?
+
+```sh
+python -m jev_cookbook.labs smart_lights --compare
+```
+
+Append `--trace` to see each question, its answer and the resulting preview.
+
+## Read one request four ways
+
+One call asks four `Choice` questions together. Python reads intent first.
+If the speaker is asking a question, the program ignores any guesses about
+the room, device and action. For a command, each answer needs at least
+0.80 probability. An unclear answer or a tie prompts clarification.
+An explicitly unsupported answer stops the preview.
+
+| Run | Intent | Room | Device | Action | Result |
+| --- | --- | --- | --- | --- | --- |
+| Default | command | hall | pendant | half | Preview at 50% |
+| Challenge | command | studio | pendant | half | Reject unsupported combination |
+
+Look up the pair of room and device in `SUPPORTED`. The hall pendant can
+dim. So can the studio desk lamp. The studio pendant has a simple switch.
+Even though each challenge answer has at least 0.97 probability, Python
+rejects that specific combination and leaves `details.preview` empty.
+
+For a supported command, Python converts the action to a percentage using
+`BRIGHTNESS`. Both runs use offline scripted answers and a fictional
+inventory. The program only returns a preview and never contacts a device.
+
+## Try it
+
+Add `"half"` to the settings for `("studio", "pendant")` in `SUPPORTED`.
+The challenge now previews the studio pendant at 50%. The answers stay
+the same because the inventory check happens after the decision.
+
+## Sources
+
+TypeSafe's [smart home assistant demo](https://docs.typesafe.ai/demos/smart-home)
+inspired the command questions. Its [speculative fan-out guide](https://docs.typesafe.ai/patterns/fan-out)
+explains why the program can ask about a device before it knows whether
+the user wants to control one.

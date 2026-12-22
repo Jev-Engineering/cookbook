@@ -1,0 +1,63 @@
+# Find the right key in a contact-sheet tournament
+
+Advanced · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/contact_tournament.py)
+
+Find a key with a round handle and two downward teeth. The longer tooth must
+be at the tip. On a board full of similar icons, swapping two tooth lengths
+is enough to send the wrong key to the final.
+
+```sh
+python -m jev_cookbook.labs contact_tournament --compare
+```
+
+## Follow one key across two sheets
+
+Python draws twelve keys, then finds them again from the pixels. It groups
+foreground pixels that share an edge and assigns each group a stable ID in
+reading order. This works on a solid background with separated silhouettes.
+A bridge of pixels between keys would merge them into one candidate.
+
+Each qualifying sheet magnifies four candidates. A `Choice` picks a letter
+or `NONE`. Python stops for review if the top two probabilities differ by
+less than 0.15. Otherwise, up to one key per sheet advances. In a notebook,
+inspect the second sheet and compare C with D.
+
+```python
+from jev_cookbook.labs.contact_tournament import gallery
+
+gallery()
+```
+
+| Stage | Default | Challenge |
+| --- | --- | --- |
+| First sheet | C advances key 3 with a square handle | Same |
+| Second sheet | D advances key 8 | C advances key 7 with reversed tooth lengths |
+| Third sheet | `NONE` | `NONE` |
+| Final sheet | B selects key 8 | B selects key 7 |
+| Isolated crop | `Noul` gives 0.96 | `Noul` gives 0.09 |
+| Outcome | `Located key 8` | `Review key 7` |
+
+Both runs take five calls. Check `state.slots` in the trace to see why B
+means a different key in each final. Python crops that key from the original
+board and requires a match probability of at least 0.85 to release its bounds.
+The default returns `[338, 135, 387, 164]` in pixels, with right and bottom
+edges excluded. The challenge returns `null`. Verification can reject key 7,
+but key 8 was already eliminated.
+
+## Try it
+
+Raise `MIN_LEAD` to 0.25. The first sheet splits 0.61 versus 0.39, so both
+runs stop after a single call. This avoids advancing the square handle at
+the cost of sending the whole puzzle to review.
+
+The answers are scripted offline, including the verifier's response for
+each ID. The cutoffs illustrate a policy and have no measured accuracy.
+
+## Sources
+
+[Jev Engineering's contact tournament](https://github.com/Jev-Engineering/jev-contact-tournament)
+inspired the labeled sheets and final check.
+[TypeSafe's Choice guide](https://docs.typesafe.ai/primitives/choice)
+explains the option probabilities and the role of a no-match option.
+For a search that starts with overlapping tiles, see
+[Recipe 83](../recipes/83-hierarchical-visual-search/README.md).

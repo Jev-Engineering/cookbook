@@ -23,7 +23,7 @@
 <!-- catalog:progress:end -->
 ![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-F386A1?style=flat-square&labelColor=1E1E1E) [![License: MIT](https://img.shields.io/badge/License-MIT-64748B?style=flat-square&labelColor=1E1E1E)](LICENSE)
 
-[Quick start](#quick-start) · [How a recipe works](#how-a-recipe-works) · [Decision types](#decision-types) · [Levels](#difficulty-levels) · [Categories](#browse-by-category) · [Recipes](#the-recipes) · [Sources](#sources) · [Contributing](#contributing)
+[Quick start](#quick-start) · [Decision labs](labs/README.md) · [How a recipe works](#how-a-recipe-works) · [Decision types](#decision-types) · [Levels](#difficulty-levels) · [Categories](#browse-by-category) · [Recipes](#the-recipes) · [Sources](#sources) · [Contributing](#contributing)
 
 </div>
 
@@ -33,6 +33,8 @@ Jev is TypeSafe AI's System One model. It does not write text. You send it a **s
 
 > [!NOTE]
 > **All 100 recipes are published.** Each row in the table links to a runnable notebook. Each notebook and its README name the run mode. The examples use synthetic answers or a scripted backend, so the scores show how the pipeline handles these examples. Jev quality, latency and cost were not measured live. For a live evaluation, report the number of held-out examples, the model version the API returned and the capture date.
+
+**Try a decision twice.** [25 decision labs](labs/README.md) extend the notebook track with five new problems at each level. Run a case, change one condition and see why the action changes. Start with a [café correction](labs/cafe_cart.md) or inspect an [eight-request image search](labs/switchback.md) in the [guided workbook](labs/notebook.ipynb).
 
 ## Quick start
 
@@ -45,6 +47,7 @@ python -m venv .venv
 . .venv/bin/activate   # Git Bash: source .venv/Scripts/activate; PowerShell: .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 python tools/execute_notebook.py recipes/_template   # run the template notebook offline
+python -m jev_cookbook.labs cafe_cart --compare      # compare two offline decisions
 ```
 
 The template in `recipes/_template/` is a small, complete recipe, and every recipe works the same

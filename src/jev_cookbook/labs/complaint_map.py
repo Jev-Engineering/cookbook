@@ -1,0 +1,120 @@
+"""Map the mean impact per rated 311 report on a fictional park grid."""
+
+from __future__ import annotations
+
+from collections import Counter
+from math import fsum, isclose
+
+from jev_cookbook import Backend, Noul, Score
+from jev_cookbook.labs.trial import Trial
+
+
+def cell(x: int, y: int) -> str:
+    """Use local coordinates in metres, with the origin at the southwest corner."""
+    if not (0 <= x < 200 and 0 <= y < 200):
+        raise ValueError("Report outside the park grid")
+    return ("N" if y >= 100 else "S") + ("E" if x >= 100 else "W")
+
+
+def heatmap(reports: list[tuple[int, int, str]], trial: Trial) -> dict:
+    """Judge each distinct text once, retaining its count separately in every cell."""
+    counts = {name: Counter() for name in ("NW", "NE", "SW", "SE")}
+    for x, y, text in reports:
+        counts[cell(x, y)][text] += 1
+
+    questions = {
+        "specific": Noul(instructions="The report explains how use of a facility is affected."),
+        "impact": Score(
+            instructions="How much use of the reported facility is lost?",
+            criteria=["Cosmetic only, fully usable", "Partially usable", "Unusable"],
+        ),
+    }
+    scores = {}
+    for text in dict.fromkeys(text for _, _, text in reports):
+        answer = trial.decide({"report": text}, questions)
+        # Require yes to outweigh no. The expected level uses the entire Score distribution.
+        if answer["specific"].noul > 0.5:
+            scores[text] = answer["impact"].score
+
+    cells = {}
+    for name, bucket in counts.items():
+        rated = {text: n for text, n in bucket.items() if text in scores}
+        n_rated = sum(rated.values())
+        total = fsum(scores[text] * n for text, n in rated.items())
+        naive_total = fsum(scores[text] for text in rated)
+        cells[name] = {
+            "reports": sum(bucket.values()),
+            "rated": n_rated,
+            "per_report": total / n_rated if n_rated else None,
+            "per_text": naive_total / len(rated) if rated else None,
+        }
+    return cells
+
+
+def highest(cells: dict, metric: str) -> list[str]:
+    """Omit missing cells and keep all ties, allowing for floating-point roundoff."""
+    available = {name: row[metric] for name, row in cells.items() if row[metric] is not None}
+    if not available:
+        return []
+    peak = max(available.values())
+    return [name for name, value in available.items() if isclose(value, peak)]
+
+
+def plot(cells: dict):
+    """Draw comparable heatmaps in memory, with grey for missing observations."""
+    from matplotlib.figure import Figure
+
+    figure = Figure(figsize=(7, 3.5), layout="constrained")
+    rows = (("NW", "NE"), ("SW", "SE"))
+    panels = (("per_text", "One vote per text"), ("per_report", "One vote per report"))
+    for axis, (key, title) in zip(figure.subplots(1, 2), panels, strict=True):
+        grid = [[cells[name][key] for name in row] for row in rows]
+        values = [[v if v is not None else float("nan") for v in row] for row in grid]
+        axis.set_facecolor("#e1e5eb")
+        axis.imshow(values, cmap="YlOrRd", vmin=0, vmax=2, origin="upper", interpolation="nearest")
+        axis.set(title=title, xticks=[], yticks=[])
+        for y, row in enumerate(rows):
+            for x, name in enumerate(row):
+                value = grid[y][x]
+                label = "No rating" if value is None else f"{value:.2f}"
+                ink = "white" if value is not None and value >= 1.3 else "black"
+                cell_data = cells[name]
+                coverage = f"{cell_data['rated']} of {cell_data['reports']} rated"
+                if not cell_data["reports"]:
+                    coverage = "No reports"
+                axis.text(x, y, f"{name}\n{label}\n{coverage}", ha="center", va="center", color=ink)
+    return figure
+
+
+def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
+    """Compare report-weighted impact to the biased one-vote-per-text baseline."""
+    paint = "The bench paint has chipped but we can still sit here."
+    closure = "The climbing frame is fenced off. Nobody can use it."
+    courts = "One of the two tennis courts is closed."
+    vague = "Please check the park."
+    reports = [
+        (25, 160, paint),
+        (60, 130, closure),
+        (145, 155, courts),
+        (80, 70, paint),
+        (35, 50, vague),
+    ]
+    if challenge:
+        reports.extend([(12, 120, paint), (75, 115, paint), (88, 177, paint)])
+
+    def script(state, questions, rng):
+        specific, weights = {
+            paint: (0.98, [9, 1, 0]),
+            closure: (0.96, [0, 1, 9]),
+            courts: (0.93, [2, 8, 0]),
+            vague: (0.12, [1, 1, 1]),
+        }[state["report"]]
+        return {"specific": specific, "impact": weights}
+
+    trial = Trial(backend, script)
+    cells = heatmap(reports, trial)
+    leaders = highest(cells, "per_report")
+    outcome = f"Highest mean impact in {', '.join(leaders)}" if leaders else "No rated reports"
+    return trial.finish(
+        outcome, cells=cells, highest=leaders, naive_highest=highest(cells, "per_text")
+    )

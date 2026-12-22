@@ -1,0 +1,126 @@
+"""Check a proposed drawer number against two views of the same plate."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from math import isclose
+
+from PIL import Image, ImageDraw
+
+from jev_cookbook import Backend, Box, BoxAnswer, Noul, Provenance
+from jev_cookbook.labs.trial import Trial, picture
+from jev_cookbook.vision import (
+    ImageTransform,
+    box_iou,
+    crop_bounds,
+    normalized_to_pixels,
+    prepare_image,
+)
+
+
+def draw_drawer() -> Image.Image:
+    """Draw a parts drawer with a single number plate, without system fonts."""
+    image = Image.new("RGB", (640, 384), "#183349")
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((22, 18, 617, 365), 24, "#2c6979", outline="#50989b", width=6)
+    draw.rounded_rectangle((194, 61, 445, 99), 15, "#183349")
+    draw.rounded_rectangle((204, 65, 435, 80), 7, "#98c5bf")
+    draw.rectangle((170, 134, 469, 249), "#183349")
+    draw.rectangle((180, 144, 459, 239), "#ffdc78")
+    for x in (198, 442):
+        draw.ellipse((x - 6, 186, x + 6, 198), "#58697a")
+    # Each row is a three-bit mask for the strokes of one digit.
+    for x, rows in zip(
+        (236, 296, 356), ((7, 1, 7, 1, 7), (2, 6, 2, 2, 7), (7, 5, 7, 5, 7)), strict=True
+    ):
+        for y, mask in enumerate(rows):
+            for col in range(3):
+                if mask & (4 >> col):
+                    left, top = x + 12 * col, 162 + 12 * y
+                    draw.rectangle((left, top, left + 11, top + 11), "#183349")
+    return image
+
+
+def dspy_round_trip(edges: Mapping[str, float]) -> dict[str, float]:
+    """Validate normalized edges through DSPy 3.5. Only this optional exercise imports DSPy."""
+    import dspy
+
+    return dspy.BoundingBox(**edges).model_dump()
+
+
+def verify_location(
+    transform: ImageTransform, plate: BoxAnswer, detail: BoxAnswer
+) -> tuple[list[int] | None, float | None]:
+    """Map the second rectangle to the drawer. Refuse any padding in the prediction."""
+    mapped = transform.to_original(detail)
+    if mapped is None:
+        return None, None
+    # Mapping to the drawer clips padding. Reproject to detect even a partly clipped box.
+    restored = transform.to_derived(mapped)
+    if restored is None or not isclose(box_iou(restored, detail), 1.0):
+        return None, None
+    return list(normalized_to_pixels(mapped, *transform.original_size)), box_iou(plate, mapped)
+
+
+def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
+    """Check a proposed OCR reading, never asking the model to transcribe text."""
+    candidate = "316" if challenge else "318"
+
+    def script(state, questions, rng):
+        full = state["photo"] == "<drawer>"
+        if full:
+            edges = dict(left=0.28125, top=0.375, right=0.71875, bottom=0.625)
+            match = {"318": 0.97, "316": 0.84}
+        else:
+            edges = dict(left=0.17, top=0.325, right=0.83, bottom=0.675)
+            match = {"318": 0.99, "316": 0.12}
+        return {
+            "visible": 0.98,
+            "matches": match[state["candidate"]],
+            "plate": BoxAnswer(edges, confidence=0.91, provenance=Provenance.synthetic()),
+        }
+
+    trial = Trial(backend, script)
+    questions = {
+        "visible": Noul(instructions="Is a complete yellow number plate visible in photo?"),
+        "matches": Noul(
+            instructions="Do all digits on the yellow plate in photo match candidate exactly?"
+        ),
+        "plate": Box(
+            instructions="Locate the entire yellow plate in photo, including both screws."
+        ),
+    }
+    drawer = draw_drawer()
+    full = trial.decide(
+        {"candidate": candidate, "photo": "<drawer>"},
+        questions,
+        assets={"<drawer>": picture(drawer)},
+    )
+    if full["visible"].noul < 0.8:
+        return trial.finish("Review plate visibility", candidate=candidate)
+
+    bounds = crop_bounds(full["plate"], *drawer.size, expand=0.25)
+    crop, padding = prepare_image(drawer.crop(bounds))
+    transform = ImageTransform.crop(bounds, *drawer.size).then(padding)
+    detail = trial.decide(
+        {"candidate": candidate, "photo": "<crop>"}, questions, assets={"<crop>": picture(crop)}
+    )
+    pixels, overlap = None, None
+    if detail["visible"].noul >= 0.8:
+        pixels, overlap = verify_location(transform, full["plate"], detail["plate"])
+    matches = [full["matches"].noul, detail["matches"].noul]
+    if overlap is None or overlap < 0.75:
+        outcome = "Review plate location"
+    elif min(matches) < 0.8:
+        outcome = "Review OCR candidate"
+    else:
+        outcome = "Accept OCR candidate"
+    return trial.finish(
+        outcome,
+        candidate=candidate,
+        matches=matches,
+        drawer_box=dict(full["plate"].box),
+        crop_size=list(crop.size),
+        mapped_pixels=pixels,
+        overlap=round(overlap, 4) if overlap is not None else None,
+    )
