@@ -41,7 +41,7 @@ def test_challenge_skips_the_timeout_and_still_offers_a_real_choice_for_the_chan
 def test_injected_answer_selects_another_line():
     backend = ScriptedBackend(lambda state, questions, rng: {"cue": "score"})
     report = run(backend=backend)
-    assert report["outcome"] == "Timeout → score / Chant → score"
+    assert report["outcome"] == "Timeout -> score / Chant -> score"
     assert report["details"]["timeout"]["text"] == "All square at forty."
 
 

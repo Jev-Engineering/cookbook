@@ -55,7 +55,7 @@ def test_injected_uncertainty_sends_even_the_short_draft_for_review():
         lambda state, questions, rng: {"bundled": 0.2, "unsupported": 0.5, "overlap": 0.1}
     )
     report = run(backend=backend)
-    assert report["outcome"] == "Review draft → unsupported"
+    assert report["outcome"] == "Review draft -> unsupported"
     assert report["details"] == {"status": "review", "errors": [], "review": ["unsupported"]}
 
 

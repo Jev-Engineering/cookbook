@@ -131,3 +131,18 @@ def test_guided_workbook_replays_in_a_fresh_kernel(tmp_path):
     text, panels = results(copy)
     assert "5 unanswered" in text and panels == 5
     assert (text, panels) == results(source)
+
+
+def test_cli_redirected_to_a_windows_text_file_uses_printable_outcomes(tmp_path, monkeypatch):
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
+    path = tmp_path / "comparison.txt"
+    with path.open("wb") as stream:
+        subprocess.run(
+            [sys.executable, "-m", "jev_cookbook.labs", "--all", "--compare"],
+            stdout=stream,
+            check=True,
+            timeout=60,
+        )
+    text = path.read_text(encoding="cp1252")
+    assert "A café order" in text
+    assert text.count("scripted call") == 2 * len(LABS)

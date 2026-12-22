@@ -48,7 +48,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
     first = choose_cue(trial, timeout, 3 if challenge else 8, lines)
     second = choose_cue(trial, chant, 4, lines)
     return trial.finish(
-        f"Timeout → {first['cue']} / Chant → {second['cue']}",
+        f"Timeout -> {first['cue']} / Chant -> {second['cue']}",
         timeout=first,
         chant=second,
     )

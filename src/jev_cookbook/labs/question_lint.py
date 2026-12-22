@@ -73,5 +73,5 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
     findings = report["errors"] + report["review"]
     outcome = "Draft passes"
     if findings:
-        outcome = f"{report['status'].capitalize()} draft → {', '.join(findings)}"
+        outcome = f"{report['status'].capitalize()} draft -> {', '.join(findings)}"
     return trial.finish(outcome, **report)
