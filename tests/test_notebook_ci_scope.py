@@ -345,9 +345,12 @@ def test_readme_marker_edit_is_rejected(repo):
 
 def test_readme_generated_row_edit_is_rejected(repo):
     with_notebook(repo)
+    before, marker, rest = published_readme().partition("<!-- catalog:recipes:start -->")
+    rows, end, after = rest.partition("<!-- catalog:recipes:end -->")
     link = f"](recipes/{SLUG1}/notebook.ipynb)"
-    text = published_readme().replace(link, f"](recipes/{SLUG2}/notebook.ipynb)", 1)
-    assert text != published_readme()
+    assert marker and end and rows.count(link) == 1
+    edited = rows.replace(link, f"](recipes/{SLUG2}/notebook.ipynb)")
+    text = before + marker + edited + end + after
     repo.put("README.md", text)
     rejected(run_check(repo), "does not equal the renderer's output")
 

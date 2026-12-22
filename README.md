@@ -43,6 +43,8 @@ See [Getting started](docs/getting-started.md) for notebook setup and [the test 
 
 </details>
 
+After installation, run the comparison from the repository root.
+
 ```bash
 python -m jev_cookbook.labs cafe_cart --compare
 ```
