@@ -1,0 +1,65 @@
+# Find a seal across a seam in eight requests
+
+Expert · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/switchback.py)
+
+Find the gold ring containing three navy dots on a printer’s proof. Similar
+rings have one or two dots. Some teal rings have the right dots. The target
+straddles a tile boundary. You can inspect many small pictures but make at
+most eight requests. When should you withhold the mark?
+
+```sh
+python -m jev_cookbook.labs switchback --compare
+```
+
+## Spend the eight requests
+
+1. **Score two grids.** Take 280-pixel squares from the 840 × 560 sheet.
+   The first grid starts at the left edge. The second starts 140 pixels
+   farther right. Both use rows starting at 0, 140 and 280. The 9 and 6
+   crops each get a `Score` question in their grid’s request. A seal 80
+   pixels across fits in at least one crop even at a corner. Retain up to
+   three expected scores of at least 1 on the 0–2 scale. Stop on a tie
+   that would split the shortlist.
+2. **Spend two votes on the same views.** Use `Choice` with a `NONE` exit.
+   Reverse the order and assign new letters. A followed by C identifies
+   the same crop here. Stop if the votes disagree on the source or either
+   winner gets less than 0.70.
+3. **Check the design, then locate it.** A third `Choice` asks which dot
+   pattern appears in the winning view. Require 0.80 for three dots before
+   asking `Box` for a rectangle. Require box confidence of at least 0.80.
+   The crop starts at (140, 280). A local upper left corner of (100, 100)
+   therefore maps to (240, 380).
+4. **Test the proposed location twice.** Ask the same two `Noul` questions
+   before and after covering the central half of the proposed rectangle.
+   If no pixels change, stop before either check. Otherwise the design
+   should disappear (at least 0.80 to at most 0.20), while
+   the gold rim should survive (at least 0.80 both times).
+
+| Run | Proposed pixels, right and bottom exclusive | Confidence | Design before → after | Rim before → after | Action |
+| --- | --- | ---: | ---: | ---: | --- |
+| Default | 240, 380, 320, 460 | 0.95 | 0.96 → 0.04 | 0.97 → 0.97 | Mark |
+| Challenge | 140, 380, 220, 460 | 0.95 | 0.96 → 0.91 | 0.97 → 0.97 | Review |
+
+The challenge covers the neighbor’s dot. The three-dot seal stays visible.
+Use the [walkthrough](notebook.ipynb) to see both interventions. The returned
+`proposal` lets you inspect a failed box without publishing it as `box`.
+
+## Try it
+
+In the script, change `ballots` from `["A", "C"]` to `["A", "A"]`. A voter
+that always picks the first view will now cause a stop after four calls.
+Look at the asset digests for A in the two votes with `--trace`.
+
+The images, coordinates and edits are real. The judgments are scripted
+offline, including the answers after each edit. The cutoffs illustrate one
+policy. Consistent votes can still share a mistake, and a printed border
+with a different shape would need a different control.
+
+## Sources
+
+John Lindquist’s [Switchback demonstration](https://jev-switchback.johnlindquist.here.now/)
+and [solver](https://jev-switchback.johnlindquist.here.now/find-logo.mjs)
+inspired the request budget, offset search, reordered choice and intervention.
+This exercise uses an original printing proof, overlaps both axes and checks
+a surviving rim. Compare the single-grid failure in [the sailboat lab](seam_shift.md)
+and the shape control in [the diamond lab](mask_test.md).

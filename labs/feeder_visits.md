@@ -1,0 +1,55 @@
+# Count feeder visits through an occlusion
+
+Intermediate · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/feeder_visits.py)
+
+A branch swings across the left perch of a bird feeder. When a red bird
+comes back into view, should its appearance start a new visit? A blue bird
+can use the right perch at the same time.
+
+```sh
+python -m jev_cookbook.labs feeder_visits --compare
+```
+
+## Follow each perch
+
+In a notebook, import `draw_frame` from `jev_cookbook.labs.feeder_visits`.
+Compare `draw_frame()` with `draw_frame("blocked", "jay")` to see the change.
+
+Each drawing gets one request with two `Choice` questions, one per perch.
+The options are `cardinal`, `jay`, `empty` and `blocked`. Below a winning
+probability of 0.80, Python marks that perch uncertain and records its
+timestamp for review. A tie always takes this path.
+
+Python checks timestamp order and builds a separate log for each perch.
+An empty perch, an uncertain reading or a change of species ends a visit.
+A blocked view adds no sighting and leaves the last confirmed time alone.
+The same species may continue a visit if the gap between sightings is at
+most two seconds. The comparison allows one nanosecond of rounding error
+so sightings at 2.001 and 4.001 seconds stay together.
+
+| Run | Left perch in order | Right perch in order | Visits |
+| --- | --- | --- | ---: |
+| Default | cardinal, blocked, cardinal, cardinal, empty | empty, jay, jay, empty, empty | 2 |
+| Challenge | cardinal, blocked, blocked, cardinal, empty | empty, jay, jay, empty, empty | 3 |
+
+Both runs make five calls. The challenge changes only the middle drawing.
+The cardinal sightings are now three seconds apart, so Python opens a second
+left visit. The jay still has one visit with two sightings.
+
+## Try it
+
+In `run`, change `visit_log(rows)` to `visit_log(rows, max_gap=3)`.
+The challenge now joins the cardinal sightings and returns two visits.
+Check `sightings` in the left log. It stays at two because neither blocked
+frame supplies a bird observation.
+
+This offline lab uses original drawings and scripted probabilities. Visits
+group observations by species and perch. A returning bird and a different
+bird of the same species can produce the same record.
+
+## Source
+
+[TypeSafe's feeder camera example](https://docs.typesafe.ai/cookbooks/feeder_watch)
+inspired the separation between per-frame questions and a visit log.
+Here two fixed perches make it possible to study a missed view on one side
+while keeping the other side unchanged.

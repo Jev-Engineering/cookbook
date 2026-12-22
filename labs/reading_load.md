@@ -1,0 +1,57 @@
+# Catch a dropped condition in a game rule
+
+Expert · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/reading_load.py)
+
+Does the ferry condition still apply when the pawn moves? An editor wants
+a game rule to ask the reader to track at most two ideas at once. A tempting
+way to meet that budget is to forget what makes the move legal.
+
+```sh
+python -m jev_cookbook.labs reading_load --compare
+```
+
+## Follow the rule one clause at a time
+
+Each call sees only the text so far. A separate `Choice` for each idea already
+introduced marks it `active`, `background` or `unknown`. An answer without a
+majority also becomes `unknown` and sends the rule for review.
+
+| Clause | Default active ideas | Challenge active ideas |
+| --- | --- | --- |
+| If the ferry is running, | ferry | ferry |
+| find the island marked with a star | ferry, island | ferry, island |
+| and move the blue pawn there. | ferry, island, pawn | island, pawn |
+| In all cases, reset the timer. | timer | timer |
+
+Both runs use the same words. The challenge changes one scripted judgment.
+Counting only the proposed ideas would let the entire rule pass.
+
+## Check the last use
+
+The editor supplies `{"ferry": (1, 3)}` separately. Python takes the union of
+the proposed active ideas and all ideas required at each clause. That keeps
+the ferry condition active through the move, counts it only once and lets it
+go at the timer reset. The budget never forces an idea out.
+
+The default returns **Split the game rule**. In the challenge, inspect
+`details.history[2]`. Its `restored` list contains `ferry`, bringing the count
+back to three. Both runs flag clause 3 in `over_budget`. The challenge returns
+**Review the dropped condition** so the editor can check the judgment first.
+
+## Try it
+
+Change `budget=2` to `budget=3` in `run`. Both lists of over-budget clauses
+should clear. The default rule now fits, while the challenge still flags the
+premature release.
+
+This offline exercise uses original scripted judgments. It checks only the
+dependencies the editor supplies. The budget is a writing constraint and
+cannot measure a learner's memory or comprehension.
+
+## Sources
+
+[AustinAWay's Working-Memory-Jev](https://github.com/AustinAWay/Working-Memory-Jev)
+inspired tracking ideas as a passage unfolds. That project has a custom
+license. This example uses only the general concept.
+[Cornell's notes on live variable analysis](https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/livevar/)
+suggested checking whether an idea still has a use ahead of it.

@@ -1,0 +1,138 @@
+"""Controls for the image intervention, ranking and abstention in the mask lab."""
+
+from __future__ import annotations
+
+from itertools import count
+
+import pytest
+from PIL import ImageChops, ImageDraw
+
+from jev_cookbook import ScriptedBackend
+from jev_cookbook.labs import mask_test
+from jev_cookbook.labs.trial import picture
+from jev_cookbook.vision import image_reference
+
+
+def _backend(readings):
+    samples = count()
+
+    def script(state, questions, rng):
+        match, outline = readings.get(next(samples), (0.0, 0.0))
+        return {"match": match, "outline": outline}
+
+    return ScriptedBackend(script)
+
+
+def test_counterexample_changes_one_reading_and_fools_the_largest_drop_rule():
+    default = mask_test.run()
+    challenge = mask_test.run(challenge=True)
+    assert default["outcome"] == "Largest drop selects A. Accept A after checks."
+    assert challenge["outcome"] == "Largest drop selects E. Accept A after checks."
+    assert default["details"]["match_drop"]["E"] == 0.29
+    details = challenge["details"]
+    assert details["match_drop"] == dict(A=0.83, B=0.0, C=0.28, D=0.20, E=0.96, F=0.57)
+    assert details["guarded_score"]["E"] == details["outline_floor"]["E"] == 0.14
+    assert details["lead"] == 0.26
+    original = default["trace"]
+    original[8]["result"]["answers"]["match"]["noul"] = 0.98
+    assert original == challenge["trace"]
+
+
+def test_every_request_uses_the_expected_crop_and_only_the_center_changes():
+    sheet = mask_test.scene()
+    report = mask_test.run()
+    assert report["calls"] == len(report["trace"]) == 12
+    for i in range(6):
+        bounds = mask_test.bounds(i)
+        tile = sheet.crop(bounds)
+        solid = mask_test.filled(tile)
+        assert tile.tobytes() == sheet.crop(bounds).tobytes()
+        assert tile.size == solid.size == (320, 320)
+        assert tile.mode == solid.mode == "RGB"
+        difference = ImageChops.difference(tile, solid)
+        exceptions = {1: None, 5: (145, 145, 176, 176)}
+        assert difference.getbbox() == exceptions.get(i, (130, 130, 191, 191))
+        rim = tile.getpixel((160, 110))
+        assert solid.crop((130, 130, 191, 191)).getcolors(1) == [(61**2, rim)]
+        for sample, image in enumerate((tile, solid), start=2 * i):
+            request = report["trace"][sample]
+            assert request["state"] == {"image": "<tile>"}
+            assert request["questions"] == report["trace"][0]["questions"]
+            assert request["assets"] == {"<tile>": image_reference(picture(image))}
+            types = {k: q["type"] for k, q in request["questions"].items()}
+            assert types == {"match": "noul", "outline": "noul"}
+
+
+def test_an_open_edge_cannot_flood_the_background():
+    tile = mask_test.scene().crop(mask_test.bounds(0))
+    ImageDraw.Draw(tile).line([(160, 160), (304, 160)], fill=mask_test.PAPER, width=4)
+    assert mask_test.filled(tile).tobytes() == tile.tobytes()
+
+
+def test_a_solid_diamond_cannot_pass_even_if_the_backend_claims_a_large_drop():
+    report = mask_test.run(backend=_backend({2: (0.98, 0.99), 3: (0.02, 0.98)}))
+    details = report["details"]
+    assert details["guarded_score"]["B"] == 0.96
+    assert details["largest_drop"] == "B"
+    assert not details["leader_checks"]["center_changed"]
+    assert details["accepted"] is None
+    assert report["calls"] == 12
+
+
+def test_same_outline_wrong_size_is_rejected_despite_both_answers():
+    sheet = mask_test.scene()
+    a, f = (mask_test.filled(sheet.crop(mask_test.bounds(i))) for i in (0, 5))
+    # Ignore the registration ticks. Filling either opening leaves the same diamond.
+    region = (48, 48, 272, 272)
+    assert a.crop(region).tobytes() == f.crop(region).tobytes()
+    report = mask_test.run(backend=_backend({10: (0.99, 0.97), 11: (0.01, 0.96)}))
+    details = report["details"]
+    assert details["opening_pixels"]["A"] == [61, 61]
+    assert details["opening_pixels"]["F"] == [31, 31]
+    assert details["leader"] == "F"
+    assert [key for key, ok in details["leader_checks"].items() if not ok] == ["size"]
+    assert details["accepted"] is None
+    assert report["calls"] == 12
+
+
+def test_without_any_target_the_hollow_square_wins_the_drop_but_fails_the_outline(monkeypatch):
+    sheet = mask_test.scene()
+    position = mask_test.bounds(0)
+    sheet.paste(mask_test.filled(sheet.crop(position)), position)
+    monkeypatch.setattr(mask_test, "scene", lambda: sheet)
+    report = mask_test.run(backend=_backend({8: (0.98, 0.18), 9: (0.02, 0.14)}))
+    details = report["details"]
+    assert details["largest_drop"] == details["leader"] == "E"
+    assert not details["leader_checks"]["diamond"]
+    assert details["lead"] == 0.14
+    assert details["accepted"] is None
+    assert report["calls"] == 12
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "rival", "expected"),
+    [
+        ((0.79, 0.99), (0.0, 0.99), 0.0, None),
+        ((1.0, 1.0), (0.21, 1.0), 0.0, None),
+        ((0.99, 1.0), (0.0, 0.89), 0.0, None),
+        ((0.90, 0.95), (0.0, 0.95), 0.9, None),
+        ((0.90, 0.95), (0.0, 0.95), 0.81, None),
+        ((0.90, 0.95), (0.0, 0.95), 0.80, "A"),
+    ],
+)
+def test_absolute_evidence_stability_and_clear_lead(before, after, rival, expected):
+    report = mask_test.run(backend=_backend({0: before, 1: after, 4: (rival, 1.0), 5: (0.0, 1.0)}))
+    assert report["details"]["accepted"] == expected
+    if before[0] == rival:
+        assert report["details"]["largest_drop"] is None
+
+
+def test_moving_the_target_and_its_evidence_moves_the_acceptance(monkeypatch):
+    sheet = mask_test.scene()
+    a, c = mask_test.bounds(0), mask_test.bounds(2)
+    first, third = sheet.crop(a), sheet.crop(c)
+    sheet.paste(first, c)
+    sheet.paste(third, a)
+    monkeypatch.setattr(mask_test, "scene", lambda: sheet)
+    report = mask_test.run(backend=_backend({4: (0.90, 0.95), 5: (0.03, 0.96)}))
+    assert report["details"]["accepted"] == "C"
