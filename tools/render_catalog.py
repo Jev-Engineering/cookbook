@@ -31,11 +31,18 @@ def is_published(recipe: dict) -> bool:
     return (ROOT / "recipes" / recipe["slug"] / "notebook.ipynb").is_file()
 
 
-def status_cell(recipe: dict) -> str:
+def notebook_link(recipe: dict, text: str) -> str:
+    """Use one destination for a published title and its category number."""
+    return f"[{text}](recipes/{recipe['slug']}/notebook.ipynb)"
+
+
+def recipe_heading(recipe: dict) -> str:
+    title = f"**{recipe['title']}**"
     if is_published(recipe):
-        return f"[Open notebook](recipes/{recipe['slug']}/notebook.ipynb)"
+        return f"{notebook_link(recipe, title)} · [Guide](recipes/{recipe['slug']}/README.md)"
     issue = recipe.get("issue")
-    return f"Coming soon · [#{issue}]({REPO_URL}/issues/{issue})" if issue else "Coming soon"
+    link = f" · [#{issue}]({REPO_URL}/issues/{issue})" if issue else ""
+    return f"{title} · Coming soon{link}"
 
 
 def decision_cell(recipe: dict) -> str:
@@ -72,17 +79,33 @@ def number_ranges(numbers: list[int], width: int = 1) -> str:
     )
 
 
+def level_links(catalog: dict, level: dict, ranks: list[int]) -> str:
+    """Only link to sections that render_recipes will emit for this level."""
+    name = level["name"].lower()
+    anchor = f"level-{level['level']}--{name}"
+    links = []
+    if not catalog.get("tracks") and ranks:
+        links.append(f"[Recipes](#{anchor})")
+    for track in catalog.get("tracks", []):
+        if not any(track["first_rank"] <= n <= track["last_rank"] for n in ranks):
+            continue
+        if track["id"] == "multimodal":
+            links.append(f"[Vision](#multimodal-{anchor})")
+        else:
+            links.append(f"[Text](#{anchor})")
+    links.append(f"[Labs](labs/README.md#{name})")
+    return " · ".join(links)
+
+
 def render_levels(catalog: dict) -> str:
-    lines = [
-        "| Level | Name | What a notebook at this level involves | Recipes |",
-        "| :---: | --- | --- | :---: |",
-    ]
+    lines = ["| Level | What you’ll practice |", "| --- | --- |"]
     for level in catalog["levels"]:
         ranks = [r["rank"] for r in catalog["recipes"] if r["level"] == level["level"]]
-        anchor = f"#level-{level['level']}--{level['name'].lower()}"
+        links = level_links(catalog, level, ranks)
         lines.append(
-            f"| **{level['level']}** | [{level['name']}]({anchor}) | {level['scope']} | "
-            f"{len(ranks)}<br><sub>{number_ranges(ranks, width=2)}</sub> |"
+            f"| **{level['level']} · {level['name']}**<br>"
+            f"{len(ranks)} {'recipe' if len(ranks) == 1 else 'recipes'}"
+            f"<br><sub>{number_ranges(ranks, width=2)}</sub> | {level['scope']}<br>{links} |"
         )
     return "\n".join(lines)
 
@@ -91,12 +114,17 @@ def render_categories(catalog: dict) -> str:
     groups: dict[str, list[dict]] = {}
     for recipe in catalog["recipes"]:
         groups.setdefault(recipe["category"], []).append(recipe)
-    lines = ["| Category | Recipes | Levels | Recipe numbers |", "| --- | :---: | :---: | --- |"]
+    lines = ["| Category | Open a notebook |", "| --- | --- |"]
     for name, items in sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         levels = sorted({r["level"] for r in items})
         span = number_ranges(levels)
-        numbers = " ".join(f"`{r['rank']:02d}`" for r in items)
-        lines.append(f"| **{name}** | {len(items)} | {span} | {numbers} |")
+        numbers = []
+        for recipe in items:
+            rank = f"{recipe['rank']:02d}"
+            numbers.append(notebook_link(recipe, rank) if is_published(recipe) else rank)
+        count = f"{len(items)} {'recipe' if len(items) == 1 else 'recipes'}"
+        scope = f"{'Level' if len(levels) == 1 else 'Levels'} {span}"
+        lines.append(f"| **{name}**<br>{count} · {scope} | {' · '.join(numbers)} |")
     return "\n".join(lines)
 
 
@@ -122,13 +150,13 @@ def render_recipes(catalog: dict) -> str:
                 "",
                 f"{level['scope']}",
                 "",
-                "| # | Recipe | Category | Decision | Status |",
-                "| :---: | --- | --- | --- | --- |",
+                "| # | Recipe |",
+                "| :---: | --- |",
             ]
             for r in items:
                 lines.append(
-                    f"| {r['rank']:02d} | **{r['title']}**<br>{r['use_case']} | {r['category']} | "
-                    f"{decision_cell(r)} | {status_cell(r)} |"
+                    f"| {r['rank']:02d} | {recipe_heading(r)}<br>{r['use_case']}<br>"
+                    f"{decision_cell(r)} · {r['category']} |"
                 )
             blocks.append("\n".join(lines))
     return "\n\n".join(blocks)

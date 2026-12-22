@@ -1,12 +1,16 @@
 # Decision labs
 
+[Cookbook](../README.md) · [Guided workbook](notebook.ipynb) · [Run a comparison](#run-a-comparison)
+
+**25 labs · 50 scripted scenarios · 5 levels**
+
 A customer says “Make Blue a large.” Change that to “Make one of those
 large.” The first correction produces a $6.90 quote. The second leaves
 the $6.15 cart alone. Which answer changed, and which line of Python
 stopped the edit?
 
-Each of these **25 labs** pairs a working implementation with a second
-scenario, a trace and a small change to try. The [guided workbook](notebook.ipynb)
+Each lab pairs a default case with a challenge. Inspect the request trace,
+then try the suggested change. The [guided workbook](notebook.ipynb)
 asks you to compare two cases and predict a third at each level. The labs
 stand on their own alongside the [100 notebook recipes](../README.md#the-recipes).
 
@@ -40,63 +44,63 @@ on independent data before using a similar policy in an application.
 Start with a short request. Identify what the question decides and what
 the program can calculate or rule out on its own.
 
-| Lab | Questions | What changes in the challenge? |
-| --- | --- | --- |
-| [Which day is pickup?](date_anchor.md) | Choice | Two dates are plausible. Keep the calendar empty. |
-| [A café order with a correction](cafe_cart.md) | Choice | The customer omits the cup name. Protect the original cart. |
-| [Leave room for the crowd](quiet_cues.md) | Choice | A shorter break leaves no time for commentary. |
-| [Check a draft question before you ask it](question_lint.md) | Noul | An extra fee bundles two decisions together. |
-| [Check a learner’s explanation twice](teach_back.md) | Score | A confident first reading hides a mistake in the next line. |
+| Lab and questions | What changes in the challenge? |
+| --- | --- |
+| [Which day is pickup?](date_anchor.md)<br>Choice | Two dates are plausible. Keep the calendar empty. |
+| [A café order with a correction](cafe_cart.md)<br>Choice | The customer omits the cup name. Protect the original cart. |
+| [Leave room for the crowd](quiet_cues.md)<br>Choice | A shorter break leaves no time for commentary. |
+| [Check a draft question before you ask it](question_lint.md)<br>Noul | An extra fee bundles two decisions together. |
+| [Check a learner’s explanation twice](teach_back.md)<br>Score | A confident first reading hides a mistake in the next line. |
 
 ## Easy
 
 Decide what to reuse when a document, input stream or camera view changes.
 
-| Lab | Questions | What changes in the challenge? |
-| --- | --- | --- |
-| [Refresh a product facet index](facet_index.md) | Choice, Noul | One description changes. Remove its stale tag. |
-| [Catch new meeting commitments](meeting_delta.md) | Noul | A tentative reply needs review. Repeated turns stay free. |
-| [Rebuild an outline from wrapped text](outline_reflow.md) | Noul, Choice | A tie over a line break leaves the original lines intact. |
-| [Preview a smart light command](smart_lights.md) | Choice | Valid fields combine into a setting the fixture cannot support. |
-| [Keep a sailboat in one crop](seam_shift.md) | Score | A lookalike wins even though a full view exists. |
+| Lab and questions | What changes in the challenge? |
+| --- | --- |
+| [Refresh a product facet index](facet_index.md)<br>Choice, Noul | One description changes. Remove its stale tag. |
+| [Catch new meeting commitments](meeting_delta.md)<br>Noul | A tentative reply needs review. Repeated turns need no extra call. |
+| [Rebuild an outline from wrapped text](outline_reflow.md)<br>Noul, Choice | A tie over a line break leaves the original lines intact. |
+| [Preview a smart light command](smart_lights.md)<br>Choice | Valid fields combine into a setting the fixture cannot support. |
+| [Keep a sailboat in one crop](seam_shift.md)<br>Score | A lookalike wins even though a full view exists. |
 
 ## Intermediate
 
 Combine local judgments, then check what the complete system counted,
 located or connected.
 
-| Lab | Questions | What changes in the challenge? |
-| --- | --- | --- |
-| [Map 311 reports without losing repeats](complaint_map.md) | Noul, Score | Three repeat reports move the highest mean to a different cell. |
-| [Recover a flowchart from named steps](workflow_graph.md) | Choice | A plausible route strands a required step. |
-| [Wait for the end of a voice request](end_of_turn.md) | Noul | A long pause would cut off the recipient’s name. |
-| [Count feeder visits through an occlusion](feeder_visits.md) | Choice | A longer obstruction splits a bird’s visit. |
-| [Verify a drawer number with two views](ocr_check.md) | Box, Noul | The boxes agree while the close-up rejects the last digit. |
+| Lab and questions | What changes in the challenge? |
+| --- | --- |
+| [Map 311 reports without losing repeats](complaint_map.md)<br>Noul, Score | Three repeat reports move the highest mean to a different cell. |
+| [Recover a flowchart from named steps](workflow_graph.md)<br>Choice | A plausible route strands a required step. |
+| [Wait for the end of a voice request](end_of_turn.md)<br>Noul | A long pause would cut off the recipient’s name. |
+| [Count feeder visits through an occlusion](feeder_visits.md)<br>Choice | A longer obstruction splits a bird’s visit. |
+| [Verify a drawer number with two views](ocr_check.md)<br>Box, Noul | The boxes agree while the close-up rejects the last digit. |
 
 ## Advanced
 
 Use a control or a baseline to challenge a convincing result.
 
-| Lab | Questions | What changes in the challenge? |
-| --- | --- | --- |
-| [Guard a circuit breaker against late advice](circuit_breaker.md) | Choice | A failed recovery probe outweighs a stale success. |
-| [Compare repeatability with accuracy](repeatability.md) | Choice, Noul | A higher cutoff improves consistency and hurts accuracy. |
-| [Find the right key in a contact-sheet tournament](contact_tournament.md) | Choice, Noul | An early vote eliminates the target. Verify the finalist. |
-| [Find a connector by pooling neighboring cells](probability_islands.md) | Choice, Box, Noul | A weak bridge disappears. The crop moves to a decoy. |
-| [When the wrong symbol wins the mask test](mask_test.md) | Noul | A square loses the most evidence. Check its outline too. |
+| Lab and questions | What changes in the challenge? |
+| --- | --- |
+| [Guard a circuit breaker against late advice](circuit_breaker.md)<br>Choice | A duplicate success cannot override a failed recovery probe. |
+| [Compare repeatability with accuracy](repeatability.md)<br>Choice, Noul | A higher cutoff improves consistency and hurts accuracy. |
+| [Find the right key in a contact-sheet tournament](contact_tournament.md)<br>Choice, Noul | An early vote eliminates the target. Verify the finalist. |
+| [Find a connector by pooling neighboring cells](probability_islands.md)<br>Choice, Box, Noul | A weak bridge disappears. The crop moves to a decoy. |
+| [When the wrong symbol wins the mask test](mask_test.md)<br>Noul | A square loses the most evidence. Check its outline too. |
 
 ## Expert
 
 Track the consequences of an earlier decision through time, competing
 requests or a fixed budget.
 
-| Lab | Questions | What changes in the challenge? |
-| --- | --- | --- |
-| [Catch a dropped condition in a game rule](reading_load.md) | Choice | Releasing one rule too soon hides a dependency. |
-| [Route a correction before queued work starts](message_router.md) | Choice, Noul | Cancel an older task without losing the next one. |
-| [Retire a drifting local classifier](proxy_drift.md) | Choice | Shifting an audit schedule hides every new error. |
-| [Compile and resume a question graph](plan_compiler.md) | Noul | A smaller budget expires after a pause. |
-| [Find a seal across a seam in eight requests](switchback.md) | Score, Choice, Box, Noul | A confident box misses the target. Cover its center to test it. |
+| Lab and questions | What changes in the challenge? |
+| --- | --- |
+| [Catch a dropped condition in a game rule](reading_load.md)<br>Choice | Releasing one rule too soon hides a dependency. |
+| [Route a correction before queued work starts](message_router.md)<br>Choice, Noul | Cancel an older task without losing the next one. |
+| [Retire a drifting local classifier](proxy_drift.md)<br>Choice | Shifting the audit schedule misses new errors in remote event labels. |
+| [Compile and resume a question graph](plan_compiler.md)<br>Noul | A smaller budget expires after a pause. |
+| [Find a seal across a seam in eight requests](switchback.md)<br>Score, Choice, Box, Noul | A confident box misses the target. Cover its center to test it. |
 
 ## Inspect or change a decision
 

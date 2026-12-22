@@ -92,15 +92,21 @@ def test_render_fills_every_region_and_keeps_prose(project, tool_module):
     out = tool_module.render(make_readme(), CATALOG)
     assert out.startswith("# Title\n\nHand-written intro.\n")
     assert out.endswith("Hand-written outro.\n")
-    assert "**Alpha**<br>First use case." in out
-    assert "| **Cat A** | 1 | 1 | `01` |" in out
+    assert (
+        "**Alpha** · Coming soon · [#11](https://github.com/Jev-Engineering/cookbook/issues/11)<br>First use case."
+        in out
+    )
+    assert "| **Cat A**<br>1 recipe · Level 1 | 01 |" in out
     assert "| S01 | [Docs](https://example.test/docs) | Facts |" in out
     assert "`Choice` + `Score`" in out
     assert (
-        "| **1** | [Beginner](#level-1--beginner) | One bounded judgment. | 1<br><sub>01</sub> |"
+        "| **1 · Beginner**<br>1 recipe<br><sub>01</sub> | One bounded judgment.<br>[Recipes](#level-1--beginner) · [Labs](labs/README.md#beginner) |"
         in out
     )
-    assert "| **2** | [Intermediate](#level-2--intermediate) | Several judgments. |" in out
+    assert (
+        "| **2 · Intermediate**<br>1 recipe<br><sub>02</sub> | Several judgments.<br>[Recipes](#level-2--intermediate)"
+        in out
+    )
     assert "Categories-2-" in out
     assert "Levels-2-" in out
 
@@ -141,14 +147,18 @@ def test_separate_tracks_show_recipe_100_without_a_fictional_issue_or_publicatio
     assert "**Handoff**" not in original
     assert "**Handoff**" in multimodal and "**Alpha**" not in multimodal
     assert "#### Multimodal level 1 · Beginner" in multimodal
-    assert "`Box` + `Noul` | Coming soon |" in multimodal
+    assert "**Handoff** · Coming soon" in multimodal
+    assert "`Box` + `Noul` · Cat A" in multimodal
+    assert "[Text](#level-1--beginner) · [Vision](#multimodal-level-1--beginner)" in out
+    assert "[Text](#level-2--intermediate) · [Labs](labs/README.md#intermediate)" in out
+    assert "#multimodal-level-2--intermediate" not in out
     assert "issues/100" not in out
     assert "0 of 3 published" in out
-    assert "2<br><sub>01, 100</sub>" in out
+    assert "2 recipes<br><sub>01, 100</sub>" in out
     assert "01 to 100" not in out
     publish(project, recipe100["slug"])
     published = tool_module.render(make_readme(), catalog)
-    assert "[Open notebook](recipes/100-handoff/notebook.ipynb)" in published
+    assert "[**Handoff**](recipes/100-handoff/notebook.ipynb)" in published
     assert "1 of 3 published" in published
 
 
@@ -162,7 +172,7 @@ def test_noncontiguous_level_ranges_do_not_claim_intervening_recipes(project, to
     assert "01 to 100" not in out
     catalog["recipes"][1]["category"] = "Cat A"
     catalog["recipes"][1]["level"] = 5
-    assert "| **Cat A** | 7 | 1, 5 |" in tool_module.render_categories(catalog)
+    assert "| **Cat A**<br>7 recipes · Levels 1, 5 |" in tool_module.render_categories(catalog)
 
 
 def test_render_replaces_stale_region_content(project, tool_module):
@@ -202,7 +212,8 @@ def test_render_missing_markers_exits_naming_the_region(project, tool_module):
 def test_unpublished_recipes_are_coming_soon(project, tool_module):
     out = tool_module.render(make_readme(), CATALOG)
     assert "Coming soon · [#11](https://github.com/Jev-Engineering/cookbook/issues/11)" in out
-    assert "Open notebook" not in out
+    assert "notebook.ipynb" not in out
+    assert "[Guide]" not in out
     assert "0 of 2 published" in out
     assert "Status-coming%20soon" in out
 
@@ -212,11 +223,15 @@ def test_notebook_marks_a_recipe_published(project, tool_module):
     assert tool_module.is_published(CATALOG["recipes"][0])
     assert not tool_module.is_published(CATALOG["recipes"][1])
     out = tool_module.render(make_readme(), CATALOG)
-    assert "[Open notebook](recipes/01-alpha/notebook.ipynb)" in out
+    assert (
+        "[**Alpha**](recipes/01-alpha/notebook.ipynb) · [Guide](recipes/01-alpha/README.md)" in out
+    )
+    assert "[01](recipes/01-alpha/notebook.ipynb)" in out
+    assert "recipes/02-beta/" not in out
     assert "1 of 2 published" in out
     assert "Status-in%20progress" in out
     # The other recipe is still listed as coming soon, without an issue link.
-    assert "| Coming soon |" in out
+    assert "**Beta** · Coming soon<br>Second use case." in out
 
 
 def test_all_notebooks_present_is_complete(project, tool_module):

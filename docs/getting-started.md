@@ -1,9 +1,10 @@
 # Getting started
 
-From a clone to a notebook running offline, in a few minutes, with no API key. You need Python 3.10
-or newer and git. This page covers install, opening a notebook, running it offline, running a
-recipe's tests, and switching to live. What an offline run does and does not show is in
-[offline-and-live.md](offline-and-live.md), and the words are in the [glossary](glossary.md).
+[Cookbook](../README.md) · [Documentation](README.md) · [Glossary](glossary.md)
+
+Compare two café orders, then run a notebook and try a routing rule of your own.
+You need Git and Python 3.10 or newer. Once installed, these examples run offline
+without an API key.
 
 ## 1. Install
 
@@ -11,128 +12,116 @@ recipe's tests, and switching to live. What an offline run does and does not sho
 git clone https://github.com/Jev-Engineering/cookbook.git
 cd cookbook
 python -m venv .venv
-# Activate it, depending on your shell:
-#   Linux / macOS:        . .venv/bin/activate
-#   Windows, Git Bash:    source .venv/Scripts/activate
-#   Windows, PowerShell:  .venv\Scripts\Activate.ps1
-#   Windows, cmd:         .venv\Scripts\activate.bat
-pip install -e ".[dev]"
 ```
 
-The repository is private for now, so the clone needs a GitHub account with access. On Debian or
-Ubuntu you may need `python3` instead of `python`. `.[dev]` installs the package `jev_cookbook`
-with the tools to run and test notebooks. It needs no network at run time and installs no TypeSafe
-SDK; that is the optional `.[live]` extra in step 6. Everything below is run from the repository
-root, with the environment active.
+If your system calls Python 3 `python3`, use that name to create the environment.
+Activate it with the command for your shell.
+
+- **Linux or macOS** in Bash or Zsh — `. .venv/bin/activate`
+- **Windows** in Git Bash — `source .venv/Scripts/activate`
+- **Windows** in PowerShell — `.\.venv\Scripts\Activate.ps1`
+- **Windows** in Command Prompt — `.venv\Scripts\activate.bat`
+
+Run the remaining commands from the repository root. Install the cookbook and its
+development tools, then try the [café lab](../labs/cafe_cart.md).
+
+```bash
+python -m pip install -e ".[dev]"
+python -m jev_cookbook.labs cafe_cart --compare
+```
+
+“Make Blue a large” identifies one cup and gives a **$6.90** quote. “Make one of
+those large” leaves the **$6.15** cart unchanged and asks for clarification.
+Add `--trace` and look for `ask` in the final cup decision. Python knows the
+new size but needs to know which drink to change.
 
 ## 2. Pick a notebook
 
-Each recipe is a folder, `recipes/NN-slug/` (`NN` is the recipe number and `slug` its name, for example `01-sentiment-classification`), with `notebook.ipynb`, a one-page `README.md`, and
-`fixtures/`. The recipe numbers and their status are in the table in the
-[README](../README.md#the-recipes): a row links to its notebook once the recipe is published, and
-to its issue until then.
+- **Predict a decision.** The [guided workbook](../labs/notebook.ipynb) draws on the [25 labs](../labs/README.md).
+- **Start the [100 recipes](../README.md#the-recipes).** [Recipe 01](../recipes/01-sentiment-classification/notebook.ipynb) classifies customer reviews.
+- **Adapt an example.** [The template](../recipes/_template/notebook.ipynb) routes support tickets.
 
-- **Recipe 01**, `recipes/01-sentiment-classification/`, is where the curriculum starts, once its
-  row in the README table links to a notebook.
-- **The template**, `recipes/_template/`, is a small, complete recipe that routes a support message.
-  It is always there, it works the same way every recipe does, and the commands below use it. To
-  use another recipe, replace `recipes/_template` with its folder.
-
-Whichever you pick, start with the folder's `README.md`: it says what the recipe teaches, how to
-run it, and what was and was not measured.
+Each recipe’s README explains its questions, examples and results. The
+[template](../recipes/_template/README.md) is a separate teaching example outside the catalog.
 
 ## 3. Run it offline
 
-```bash
-python -m jev_cookbook.fixtures validate recipes/_template   # the fixtures are valid
-python tools/execute_notebook.py recipes/_template           # run notebook.ipynb, outputs written back
-```
-
-The first command prints `recipes/_template: fixtures valid (mode replay)` and exits 0. The second
-runs the notebook top to bottom in a fresh kernel with the recipe folder as its working directory,
-and writes the outputs into `notebook.ipynb`. It prints `_template: executed notebook.ipynb
-offline` and exits 0. On Windows it may also print warnings of its own on stderr; judge success by
-the exit status. Only the text outputs are expected to match what is committed: the chart images
-are PNG bytes that differ with the matplotlib version, so on another Python version `git status`
-may show `notebook.ipynb` as modified even though nothing changed that matters (the staleness rule
-is in [recipe-template.md](recipe-template.md#executing-a-notebook)). The executor removes every `JEV_COOKBOOK_*` and `TYPESAFE_*`
-variable from the kernel's environment, so it never runs live, even from a shell set up for live
-calls ([recipe-template.md](recipe-template.md#executing-a-notebook)).
-
-To read and step through the notebook yourself, install Jupyter, which is not a dependency of this
-repository, and open the notebook from its own folder:
+Pick the command for your notebook. Each one runs the cells in a fresh kernel
+and **writes the outputs back to that folder’s `notebook.ipynb`**.
 
 ```bash
-pip install jupyterlab
-cd recipes/_template
-jupyter lab notebook.ipynb
+python tools/execute_notebook.py labs
+python tools/execute_notebook.py recipes/01-sentiment-classification
+python tools/execute_notebook.py recipes/_template
 ```
 
-With no `JEV_COOKBOOK_LIVE` set, the notebook runs offline. The first output of the notebook is its
-run-mode header. For a synthetic run it reads:
+The [executor](recipe-template.md#executing-a-notebook) strips `JEV_COOKBOOK_*` and
+`TYPESAFE_*` from the kernel environment, even if you have enabled live calls elsewhere.
+Chart images can differ across plotting library versions. The examples use stored or
+scripted answers, so their [metrics](offline-and-live.md) show how the code behaves
+on those inputs. Measuring Jev’s performance requires live inference.
 
-```text
-Recipe template: Route a support message
-Mode: offline replay of synthetic fixtures, pipeline check on a fixture sample of 20 examples
-Metrics in this run are checks that the pipeline works. They are not Jev results.
-```
-
-That last line matters: in this mode the numbers below it check the pipeline and are not Jev
-results. Read [offline-and-live.md](offline-and-live.md) for what that means and for the other three
-modes.
+To step through the cells, install JupyterLab with `python -m pip install jupyterlab`.
+Start `jupyter lab` from the repository root with `JEV_COOKBOOK_LIVE` unset or set to `0`.
+Open the notebook in its own folder and select the environment you installed above.
+For the workbook, clear the saved outputs before making your predictions.
 
 ## 4. Run a recipe's tests
 
 ```bash
-pytest recipes/_template
+python -m jev_cookbook.fixtures validate recipes/_template
+python -m pytest recipes/_template
 ```
 
-This runs the recipe's own tests (11 for the template): that the rule Python enforces in
-`helpers.py` holds whatever the model answers, and that the stored answers still match the current
-question. `pytest` with no argument runs every test in the repository, which is what CI runs (CI also
-installs the `ml` extra, so a recipe whose `helpers.py` uses scikit-learn needs
-`pip install -e ".[dev,ml]"` here); the other checks are in [development.md](development.md).
+The first command checks the template’s stored examples. The tests check that each
+request still matches its saved answer and that Python routes uncertain tickets to
+review. Substitute `recipes/01-sentiment-classification` in both commands to check
+recipe 01. For the full suite, extras and separate catalog audit, see
+[Development](development.md).
 
 ## 5. Make your own recipe
 
-```bash
-# replace NN with the recipe rank, 1 to 100
-python tools/new_recipe.py NN                  # recipes/<slug>/ from the catalog
-python tools/new_recipe.py NN --mode scripted  # the same, for a scripted or simulator recipe
+Try changing one decision rule before writing a notebook. Start `python` at the
+repository root and paste this example. It uses the template’s [routing code](../recipes/_template/helpers.py)
+and a synthetic answer. No ticket is sent.
+
+```python
+from jev_cookbook import ChoiceAnswer, Provenance, load_helpers
+
+helpers = load_helpers("recipes/_template")
+answer = ChoiceAnswer.from_probabilities(
+    {"billing": 0.85, "bug": 0.05, "account": 0.05, "none": 0.05},
+    Provenance.synthetic(),
+)
+print(helpers.route("T-1", answer, 0.75).outcome)
+print(helpers.route("T-1", answer, 0.90).outcome)
 ```
 
-Ranks 01–60 form the original track; 61–100 form the multimodal track. Slugs have a two-digit
-prefix through `99` and a three-digit prefix for `100`. A rank is not an issue number: an entry
-with `issue: null` may be scaffolded locally, but a recipe pull request must wait for a real
-issue assignment in the trusted base catalog.
+The answer has confidence 0.80. The first rule returns `billing-team`
+and the second returns `review`. Swap the weights of `billing` and `none`. Why do
+both rules now return `review`? Look at which destinations Python allows.
 
-The command never overwrites a folder that exists. Every place left for you to write is marked
-`TODO`. The walkthrough from scaffold to a finished recipe is in
-[recipe-template.md](recipe-template.md#from-scaffold-to-a-running-notebook), and the contract it
-has to meet is [CONTRIBUTING.md](../CONTRIBUTING.md).
+All 100 catalog folders already exist. The [scaffolder](recipe-template.md#the-scaffolder)
+refuses to overwrite them.
+For a new contribution, read the [recipe contract](../CONTRIBUTING.md) and
+[template walkthrough](recipe-template.md#from-scaffold-to-a-running-notebook).
 
 ## 6. Switch to live
 
-Live calls send the same questions to the TypeSafe API and change nothing else. They need your own
-key and are opt-in. The install line for the optional SDK is:
+This step is optional. Check the recipe’s **Switch to live** section for supported
+models and request counts before sending any data. The labs command stays scripted.
+In a comparison notebook, a backend built for replay stays offline even when
+another backend sends live requests.
 
-```bash
-pip install -e ".[live]"
-```
+Install the SDK with `python -m pip install -e ".[live]"`. For a live run in Jupyter,
+set these variables in the shell that starts the server, then start a fresh kernel.
 
-Then set three environment variables in the shell you open Jupyter from (the model has no default,
-and the key goes in the environment and nowhere else):
+- `TYPESAFE_API_KEY` holds your private key. Keep it out of notebooks, fixtures and committed files.
+- `JEV_COOKBOOK_LIVE` must be `1` to opt in.
+- `JEV_COOKBOOK_LIVE_MODEL` selects a supported [model](https://docs.typesafe.ai/models) unless the recipe sets it in code.
+- `JEV_COOKBOOK_LIVE_MAX_REQUESTS` limits attempts per backend, including retries. The default is 25.
 
-| Variable | Value |
-| --- | --- |
-| `TYPESAFE_API_KEY` | your API key |
-| `JEV_COOKBOOK_LIVE` | `1` |
-| `JEV_COOKBOOK_LIVE_MODEL` | the model to ask, for example `jev-1.13.0` |
-
-`JEV_COOKBOOK_LIVE_MAX_REQUESTS` (optional, default 25) caps how many requests one backend may send.
-Open the notebook from its own folder, as in step 3. The header now says `Mode: live` and the model,
-and any number it prints describes only the examples in that run. Never put a key in a notebook,
-fixture or committed file. The budget guard, the recorder that turns live answers into fixtures, and
-every error message are in [live.md](live.md) and [offline-and-live.md](offline-and-live.md#the-live-path).
-Model names are listed in the TypeSafe documentation, reachable from
-<https://docs.typesafe.ai/llms.txt>.
+[Recipe 01](../recipes/01-sentiment-classification/README.md#switch-to-live) needs
+40 requests before retries, so the default budget would stop it early. Check the
+[live setup](live.md#opt-in) and [budget guard](live.md#budget-guard) before
+raising the limit. Return to [step 3](#3-run-it-offline) for an offline run.
