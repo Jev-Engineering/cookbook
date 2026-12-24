@@ -523,6 +523,75 @@ either way.
 - Recorded fixtures contain the answers and provenance only, never the state. Keep notebook
   output free of the key as always (`CONTRIBUTING.md` section 1).
 
+## Lab runs
+
+The decision labs (`src/jev_cookbook/labs/`) run offline by default and never read the key on
+their own. `jev_cookbook.labs.run` is the one place that runs a selection of labs live. It
+composes `LiveBackend` and does not reimplement its budget, retries, redaction or option checks.
+
+**Opt-in needs all of these, in code and in the environment:** a `LiveSettings(model=...,
+max_requests=...)` object (no model or cap is assumed), `JEV_COOKBOOK_LIVE=1`,
+`TYPESAFE_API_KEY`, and the optional `live` extra. An injected `client` does not waive any of
+these. A flag or a key alone changes nothing: a selection with no `LiveRun` is scripted, exactly as
+`Lab.run()` always was. A live failure never falls back to scripted answers.
+
+- **Preview.** `preview(scenarios, settings)` sends nothing and needs neither the SDK nor a key.
+  It runs each scenario offline to learn its requests, then validates the whole selection: a Box
+  lab needs `jev-1.14.0`, image labs need `images=True`, and a `TYPESAFE_BASE_URL` override to
+  another host is refused. Every refusal raises `SelectionError` with zero requests sent. For each
+  planned request the preview shows its state, the question definitions, and each image by
+  reference and size, and the image copies per request, counted as `LiveBackend` counts them (each
+  use of a reference is one copy); image bytes are never shown. Long values are cut and labelled; `text(full=True)`
+  and `as_dict(full=True)` show them whole. The estimates are labelled as estimates. Later requests
+  depend on earlier answers, so a live run may send different ones.
+- **One budget per run.** `LiveRun(name, settings)` owns exactly one `LiveBackend` and therefore one
+  attempt cap for its whole life. Every lab in a selection, both scenarios, errors and retries draw
+  on that cap. It is a context manager, and `close()` releases only a client the run built itself;
+  an injected client stays yours.
+- **Notebook pattern: fetch or create, never `new=True`.** `open_run(name, settings)` returns the run
+  already started under `name` in this process, with the budget it has left, or starts it. Use it
+  in every cell that runs a selection, and assign it (`run = open_run(...)`). Do not use `with` in a
+  cell: leaving the block closes the run, and a closed run cannot be opened again. Close the run
+  yourself once its work is finished. Opening a closed run raises `RuntimeError` and does not
+  restore its spent attempts. A direct `run.backend.decide()` holds the run's busy lock for the whole
+  call, so no selection can start beside it; it is refused, sending nothing, while a selection or
+  another direct call is running on the run, and once `JEV_COOKBOOK_LIVE` is no longer `1`.
+  `get_run(name)` fetches an existing run and raises `LookupError` if there is none. A cell that contains `new=True` refills the cap each time it runs,
+  because `new=True` discards the earlier run and starts a fresh budget. Keep `new=True` out of any
+  cell you re-run. Constructing `LiveRun` again with a name already used raises `RunNameInUse`,
+  reporting the attempts spent. `open_run` refuses a different `settings` for the same name.
+- **One selection at a time.** A second `run_selection` on a run that is still running raises
+  `RunBusy`. Two selections on one run would mix their per-scenario figures.
+- **Stopping.** `run_selection(scenarios, live=run)` validates everything before the first request,
+  then runs the labs in order. A budget exhaustion, service or response error, configuration
+  problem or lab error stops the selection: `RunReport.stop` gives the reason, the scenario, and
+  the decisions, attempts and retries sent for it. Completed scenarios stay in `RunReport.results`.
+  The stopped lab's successful requests are kept in `stop.partial_trace` (the scripted trace
+  format, labelled partial). Nothing is sent after a stop.
+- **Ctrl-C.** A KeyboardInterrupt still ends the selection. It propagates, and the report of what
+  completed and was paid for is attached to it as `exc.partial_report`, with the stop reason
+  `interrupted`. The run itself stays usable afterwards, and its `usage_complete` stays false,
+  because the interrupted request may have been billed.
+- **What a live result reports.** Per scenario: decisions (successful answers), attempts (including
+  retries), retries (only retries actually sent), the model requested and the model returned, the
+  answer source (`recorded`), and the attempts remaining. The run's ledger reports `usage` only when
+  the service returned token counts, and never shows an absent count as zero. It also reports
+  `calls_without_usage` and `usage_complete`. `usage_complete` is true only when at least one call
+  succeeded, every attempt sent succeeded, and every successful call reported its counts. An attempt
+  that did not succeed (a timeout, an answer that does not fit the questions, or a Ctrl-C) may have
+  been processed and billed, and its counts are not kept. Once false it stays false for the run.
+  Scripted results keep exactly the keys `Trial.finish` returns.
+- **Decision bounds.** `MAX_DECISIONS` in `labs/catalog.py` gives the most decisions each lab
+  scenario can make, as `(default, challenge)`, read from each lab's loops and early exits. Answers
+  can end a lab early or skip questions, so a run may make fewer decisions than its bound, but no
+  answer makes a lab ask more. `tests/test_lab_run.py` checks that scripted and alternate-answer runs
+  never exceed them. A bound of `None` would mean no fixed bound; the preview would then say so.
+- **Cap below the estimate.** Allowed. The preview then says the run may stop early. A cap is never
+  raised to fit an estimate.
+
+The per-call budget of `get_backend()` is unchanged, and recipes still rely on it. Only lab runs
+get the shared budget described here.
+
 ## Alternative backends: the System One Adapter (S08)
 
 Decision: **deferred; the interface seam exists now, and the adapter is not an optional extra in
