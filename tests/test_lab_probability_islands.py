@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from itertools import permutations
+from pathlib import Path
 
 import pytest
 
@@ -10,6 +11,7 @@ from jev_cookbook import BoxAnswer, Provenance, ScriptedBackend
 from jev_cookbook.labs.probability_islands import crop_bounds, rank_islands, run, scene
 from jev_cookbook.labs.trial import picture
 from jev_cookbook.vision import image_reference
+from tests.lab_checks import run_learner_path
 
 
 def test_one_close_up_beats_the_isolated_top_cell():
@@ -93,3 +95,53 @@ def test_backend_controls_both_crop_and_box_acceptance(confidence):
     result = run(backend=ScriptedBackend(script))
     assert result["calls"] == 2
     assert result["details"]["box"] == ([910, 430, 1050, 570] if confidence == 0.8 else None)
+
+
+# The answers this lab reveals, and the options its prediction question lists. tests/lab_checks.py
+# reads both from this file and checks the notebook before its prediction cell against them.
+ANSWER_TERMS = ("Mark the connector", "Withhold the location", "0.57", "0.40", "0.11")
+PREDICTION_OPTIONS = ("yes", "no")
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "probability_islands" / "notebook.ipynb"
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"no"', "Not yet. Check the neighboring cells"),
+    ("right", '"yes"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
+    outputs = result["outputs"]
+    assert message in outputs["islands-reveal"]
+    assert (
+        "default      0.10  B2, B3, B4        0.57  Mark the connector" in outputs["islands-reveal"]
+    )
+    assert (
+        "challenge    0.12  A7                0.40  Withhold the location"
+        in outputs["islands-reveal"]
+    )
+    assert result["figures"]["islands-input"] == 1
+    assert result["figures"]["islands-figure"] == 1
+    assert "The reset matches the first reveal." in outputs["islands-reset"]
+
+
+def test_the_learner_path_takes_a_0_11_cutoff_as_its_control(tmp_path):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None")["outputs"]
+    feedback = outputs["islands-feedback"]
+    assert "Cutoff 0.11: strongest region B2, B3, B4 with mass 0.57." in feedback
+    assert "Strongest single cell: A7 with 0.40." in feedback
+    assert "Outcome: Mark the connector" in feedback
+
+
+def test_the_learner_path_with_a_0_12_cutoff_drops_b3_and_withholds(tmp_path):
+    outputs = run_learner_path(
+        NOTEBOOK,
+        tmp_path / "withheld",
+        guess="None",
+        edits={"FLOOR = 0.11": "FLOOR = 0.12"},
+    )["outputs"]
+    feedback = outputs["islands-feedback"]
+    assert "Cutoff 0.12: strongest region A7 with mass 0.40." in feedback
+    assert "Outcome: Withhold the location" in feedback

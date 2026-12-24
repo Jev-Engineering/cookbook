@@ -1,6 +1,6 @@
 # When the wrong symbol wins the mask test
 
-Advanced · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/mask_test.py)
+Advanced · [All labs](README.md) · [Notebook](mask_test/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/mask_test.py)
 
 Find a cyan diamond with a round hole measuring 18–20% of the cell width.
 A square has the same hole. If filling it causes the biggest drop in the
@@ -62,8 +62,9 @@ five weak alternatives and still fails the outline check.
 ## Try it
 
 Change A's second outline reading from `0.95` to `0.82` in `readings`.
-A still leads, but the outline now shifts by 0.14. Run the command with
-`--trace` to see `leader_checks.stable` turn false and both runs request review.
+A still leads, but the outline now shifts by 0.14, and the lead falls from 0.26 to 0.25.
+`leader_checks.stable` turns false, so both runs send the puzzle to review. The
+[notebook](mask_test/notebook.ipynb) makes this edit from a copy of the trace's readings.
 
 These offline readings and cutoffs illustrate a policy for aligned, flat-color
 drawings. Both questions can share a mistake. A real photo would need its own

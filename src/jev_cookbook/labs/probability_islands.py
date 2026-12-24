@@ -105,10 +105,15 @@ def _script(state, questions, rng):
     raise ValueError("No scripted close-up for this region")
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Raise the cell cutoff just enough to lose the bridge between two endpoints."""
+def run(
+    *, challenge: bool = False, backend: Backend | None = None, floor: float | None = None
+) -> dict:
+    """Raise the cell cutoff just enough to lose the bridge between two endpoints.
+
+    ``floor`` overrides the cutoff of 0.10, or 0.12 in the challenge, for a notebook's own rescoring.
+    """
     trial = Trial(backend, _script)
-    floor = 0.12 if challenge else 0.10
+    floor = (0.12 if challenge else 0.10) if floor is None else floor
     grid = scene()
     question = Choice(
         instructions=f"Which tray cell best locates {TARGET}?",
