@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from importlib import import_module
 
@@ -18,6 +19,45 @@ class Lab:
         """Run this lesson offline unless the caller supplies a different backend."""
         module = import_module(f"jev_cookbook.labs.{self.slug}")
         return module.run(challenge=challenge, backend=backend)
+
+    def max_decisions(self, *, challenge: bool = False) -> int | None:
+        """Most decisions one run of this scenario can make; ``None`` when no fixed bound exists."""
+        default, changed = MAX_DECISIONS[self.slug]
+        return changed if challenge else default
+
+
+# Most successful decisions one run can make, as (default, challenge). Each number is a bound
+# derived by reading the lab's loops and early exits, not a sample: the answers never change
+# how many questions a lab asks, only which branch it takes afterwards, and each count below
+# follows from the inputs alone. A scripted or alternate-answer run must never exceed it
+# (tests/test_lab_run.py). ``None`` would mean no fixed bound; the preview then says so.
+MAX_DECISIONS: Mapping[str, tuple[int | None, int | None]] = {
+    "date_anchor": (1, 1),  # one pickup question
+    "cafe_cart": (3, 3),  # one per cup, then one correction
+    "quiet_cues": (2, 2),  # one cue choice per break
+    "question_lint": (1, 1),  # one review of three Noul questions
+    "teach_back": (4, 4),  # one per non-blank chunk
+    "facet_index": (3, 4),  # one per SKU whose listing or policy changed (3, then 1)
+    "meeting_delta": (4, 4),  # one per distinct transcript turn
+    "outline_reflow": (12, 12),  # adjacent-line joins (5) plus one role per line (7)
+    "smart_lights": (1, 1),  # one question set
+    "seam_shift": (2, 2),  # one per grid pass (fixed grid, then the half-tile extras)
+    "complaint_map": (4, 4),  # one per distinct report text
+    "workflow_graph": (2, 2),  # roles, then one batch of branch destinations
+    "end_of_turn": (3, 3),  # one per transcript revision
+    "feeder_visits": (5, 5),  # one per frame
+    "ocr_check": (2, 2),  # full photo, then the crop if the plate is visible
+    "circuit_breaker": (4, 4),  # four advice requests
+    "repeatability": (6, 6),  # two notices, three repeats each
+    "contact_tournament": (5, 5),  # three heats, one final, one verification
+    "probability_islands": (2, 2),  # coarse grid, then one close-up
+    "mask_test": (12, 12),  # two readings before and after filling, for six tiles
+    "reading_load": (4, 4),  # one per clause
+    "message_router": (3, 4),  # one routing decision per message that reaches the router
+    "proxy_drift": (12, 12),  # at most one per event, teacher-checked or teacher-served
+    "plan_compiler": (3, 2),  # one per question asked, capped at the run's cap
+    "switchback": (8, 8),  # two tile passes, two votes, design, box, two checks
+}
 
 
 LABS = (

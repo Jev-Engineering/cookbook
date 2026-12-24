@@ -491,6 +491,52 @@ either way.
 - Recorded fixtures contain the answers and provenance only, never the state. Keep notebook
   output free of the key as always (`CONTRIBUTING.md` section 1).
 
+## Lab runs
+
+The decision labs (`src/jev_cookbook/labs/`) run offline by default and never read the key on
+their own. `jev_cookbook.labs.run` is the one place that runs a selection of labs live. It
+composes `LiveBackend` and does not reimplement its budget, retries, redaction or option checks.
+
+**Opt-in needs all of these, in code and in the environment:** a `LiveSettings(model=...,
+max_requests=...)` object (no model or cap is assumed), `JEV_COOKBOOK_LIVE=1`,
+`TYPESAFE_API_KEY`, and the optional `live` extra. A flag or a key alone changes nothing: a
+selection with no `LiveRun` is scripted, exactly as `Lab.run()` always was. A live failure
+never falls back to scripted answers.
+
+- **Preview.** `preview(scenarios, settings)` sends nothing and needs neither the SDK nor a key.
+  It runs each scenario offline to learn its questions and images, then validates the whole
+  selection: a Box lab needs `jev-1.14.0`, image labs need `images=True`, and a
+  `TYPESAFE_BASE_URL` override to another host is refused. Any problem raises `SelectionError`
+  with zero requests sent. The preview's counts are estimates or bounds, labelled as such.
+- **One budget per run.** `LiveRun(name, settings)` owns exactly one `LiveBackend` and therefore
+  one attempt cap for its whole life. Every lab in a selection, both scenarios, errors and
+  retries draw on that one cap. It is a context manager, and `close()` releases only a client the
+  run built itself; an injected client stays yours.
+- **No silent refill.** Names are unique in the process. Constructing `LiveRun` again with a name
+  already used raises `RunNameInUse` and reports the attempts spent, so a re-run notebook cell
+  cannot restore the cap. Call the existing run again, or pass `new=True` to start a new budget
+  on purpose; that closes the earlier run.
+- **Stopping.** `run_selection(scenarios, live=run)` validates everything before the first request
+  and then runs the labs in order. A budget exhaustion, service or response error, configuration
+  problem or lab error stops the selection and is reported as `RunReport.stop` with its reason,
+  the scenario, and the decisions and attempts it used. Completed scenarios stay in
+  `RunReport.results`. Nothing is sent after a stop.
+- **What a live result reports.** Per scenario: decisions (successful answers), attempts (including
+  retries), retries, the model requested and the model returned, the answer source
+  (`recorded`), and the attempts remaining. The run's ledger adds `usage` only when the service
+  returned token counts; an absent count is left out, never shown as zero. Scripted results keep
+  exactly the keys `Trial.finish` returns.
+- **Decision bounds.** `MAX_DECISIONS` in `labs/catalog.py` gives the most decisions each lab
+  scenario can make, as `(default, challenge)`. Each number comes from reading the lab's loops and
+  early exits. Answers change which branch a lab takes, not how many questions it asks, so these
+  are fixed by the inputs. `tests/test_lab_run.py` checks that scripted and alternate-answer runs
+  never exceed them. A bound of `None` would mean no fixed bound; the preview would then say so.
+- **Cap below the estimate.** Allowed. The preview then says the run may stop early. A cap is
+  never raised to fit an estimate.
+
+The per-call budget of `get_backend()` is unchanged, and recipes still rely on it. Only lab runs
+get the shared budget described here.
+
 ## Alternative backends: the System One Adapter (S08)
 
 Decision: **deferred; the interface seam exists now, and the adapter is not an optional extra in
