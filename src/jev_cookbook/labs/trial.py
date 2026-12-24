@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from base64 import b64encode
-from collections.abc import Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy
 from typing import Any
 
@@ -24,6 +26,25 @@ def picture(image: Image.Image) -> dict[str, str]:
     }
     validate_image_asset(asset)
     return asset
+
+
+Observer = Callable[[Any, Mapping[str, Question], Assets | None], None]
+# Per context, so concurrent previews (threads or tasks) never see each other's observers.
+_OBSERVERS: ContextVar[tuple[Observer, ...]] = ContextVar("lab_observers", default=())
+
+
+@contextmanager
+def observe_requests(observer: Observer) -> Iterator[None]:
+    """Show each request to ``observer`` before it is answered, while the block runs.
+
+    The lab preview uses this to read the raw state, questions and images of a scripted run.
+    Nothing is added to the trace or the returned evidence, so scripted outputs are unchanged.
+    """
+    token = _OBSERVERS.set((*_OBSERVERS.get(), observer))
+    try:
+        yield
+    finally:
+        _OBSERVERS.reset(token)
 
 
 class Trial:
@@ -47,6 +68,8 @@ class Trial:
             "questions": deepcopy({name: q.to_dict() for name, q in questions.items()}),
             "assets": {name: image_reference(asset) for name, asset in (assets or {}).items()},
         }
+        for observer in _OBSERVERS.get():
+            observer(deepcopy(state), questions, assets)
         result = self.backend.decide(state, questions, assets=assets)
         self.trace.append({**request, "result": result.to_dict()})
         return result
