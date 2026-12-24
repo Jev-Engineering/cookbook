@@ -30,6 +30,7 @@ from tests.lab_checks import (  # noqa: E402
     declared,
     lab_test_file,
     leaks,
+    run_learner_path,
 )
 
 PY = sys.executable
@@ -231,8 +232,11 @@ def documented_blocks(heading: str) -> list[str]:
     return re.findall(r"```python\n(.*?)```", section, flags=re.S)
 
 
-@pytest.mark.parametrize("heading", ["Three routes for the editable control", "Authoring example"])
-def test_the_documented_examples_run_as_written(heading):
+@pytest.mark.parametrize(
+    "heading", ["Three routes for the editable control", "Authoring example", "The learner path"]
+)
+def test_the_documented_examples_run_as_written(heading, monkeypatch):
+    monkeypatch.chdir(ROOT)
     blocks = documented_blocks(heading)
     assert blocks, f"no python examples under {heading}"
     for block in blocks:
@@ -350,3 +354,69 @@ def test_the_options_the_question_lists_are_allowed_and_nothing_else():
     assert leaks(nb, ("neither",), PLANTED_OPTIONS) == []
     question["source"] = cell_source(question) + " Neither is right."
     assert leaks(nb, ("neither",), PLANTED_OPTIONS)
+
+
+def declaring_file(tmp_path: Path, body: str) -> Path:
+    path = tmp_path / "test_lab_demo.py"
+    path.write_text(body, "utf-8")
+    return path
+
+
+GOOD = """ANSWER_TERMS = ("Gold",)
+PREDICTION_OPTIONS = ("Blue", "Gold")
+
+
+def test_it():
+    run_learner_path(None)
+"""
+
+
+def test_a_complete_declaration_has_no_problems(tmp_path):
+    assert declaration_problems("demo", declaring_file(tmp_path, GOOD)) == []
+
+
+def test_an_empty_string_term_is_a_declaration_problem_not_an_error(tmp_path):
+    body = GOOD.replace('("Gold",)', '("Gold", "  ")')
+    problems = declaration_problems("demo", declaring_file(tmp_path, body))
+    assert any("ANSWER_TERMS must be a non-empty tuple of non-empty strings" in p for p in problems)
+
+
+def test_a_non_literal_declaration_is_a_declaration_problem_not_an_error(tmp_path):
+    body = GOOD.replace('("Gold",)', "tuple(['Gold'])")
+    problems = declaration_problems("demo", declaring_file(tmp_path, body))
+    assert any("ANSWER_TERMS must be a literal tuple of strings" in p for p in problems)
+
+
+def test_a_test_file_that_does_not_run_the_learner_path_is_reported(tmp_path):
+    body = GOOD.replace("    run_learner_path(None)\n", "    pass\n")
+    problems = declaration_problems("demo", declaring_file(tmp_path, body))
+    assert any("must run the learner path with run_learner_path" in p for p in problems)
+
+
+def test_a_missing_declaration_names_the_file_and_the_constant(tmp_path):
+    problems = declaration_problems("demo", declaring_file(tmp_path, "def test_it():\n    pass\n"))
+    assert any("must assign ANSWER_TERMS as a literal" in p for p in problems)
+    assert any("must assign PREDICTION_OPTIONS as a literal" in p for p in problems)
+
+
+def test_the_learner_path_reports_the_figures_a_cell_shows(tmp_path):
+
+    source = tmp_path / "source.ipynb"
+    cells = [
+        new_code_cell('guesses = {}\nguesses["cup"] = None', id="predict"),
+        new_code_cell(
+            "from IPython.display import display\n"
+            "from PIL import Image\n"
+            "display(Image.new('RGB', (4, 4)))\n"
+            "print('figure shown')",
+            id="figure",
+        ),
+    ]
+    nb = new_notebook(cells=cells)
+    nb.nbformat, nb.nbformat_minor = 4, 5
+    nbformat.write(nb, source)
+    result = run_learner_path(source, tmp_path / "copy", guess='"Gold"')
+    assert result["figures"] == {"predict": 0, "figure": 1}
+    assert "figure shown" in result["outputs"]["figure"]
+    with pytest.raises(AssertionError, match="exactly once"):
+        run_learner_path(source, tmp_path / "bad", guess="None", edits={"nowhere": "x"})
