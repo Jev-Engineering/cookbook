@@ -957,3 +957,161 @@ def test_observers_do_not_mix_between_concurrent_previews():
     for t in threads:
         t.join(timeout=120)
     assert outcomes and all(o == expected for o in outcomes)
+
+
+# -- second review round ---------------------------------------------------------------------
+
+
+def test_usage_is_not_complete_after_an_unusable_response_that_carried_usage(live_env, no_sleep):
+    bad = Resp({"model": MODEL, "usage": {"input_tokens": 500, "output_tokens": 50}, "answers": {}})
+    service = FakeService(None, bad)  # cafe_cart: one good decision, then a paid unusable one
+    with LiveRun("unusable", settings(), client=service, sleep=no_sleep) as live:
+        report = run_selection([scenario("cafe_cart")], live=live)
+    assert report.stop.reason == "unusable response"
+    assert report.ledger["failed_attempts"] == 1
+    assert report.ledger["usage"] == {"input_tokens": 120, "output_tokens": 7}
+    assert report.ledger["usage_complete"] is False
+
+
+def test_usage_is_not_complete_after_a_timeout_that_was_retried(live_env, no_sleep):
+    service = FakeService(TimeoutError("slow"))  # retried once, then answered normally
+    with LiveRun("timedout", settings(), client=service, sleep=no_sleep) as live:
+        report = run_selection([scenario("date_anchor")], live=live)
+    assert report.complete and report.ledger["failed_attempts"] == 1
+    assert report.ledger["calls_without_usage"] == 0
+    assert report.ledger["usage_complete"] is False
+
+
+@pytest.mark.parametrize(
+    "slug, challenge, copies, most_in_one_request",
+    [
+        ("seam_shift", False, 5, 3),
+        ("feeder_visits", False, 5, 1),
+        ("ocr_check", False, 2, 1),
+        ("contact_tournament", False, 10, 2),
+        ("probability_islands", False, 2, 1),
+        ("mask_test", False, 36, 3),
+        ("switchback", False, 37, 9),
+    ],
+)
+def test_image_copies_are_counted_per_use_as_the_backend_counts_them(
+    slug, challenge, copies, most_in_one_request
+):
+    from jev_cookbook.vision import image_request_profile
+
+    plan = preview([scenario(slug, challenge)]).scenarios[0]
+    assert plan.image_copies_scripted == copies
+    assert plan.max_images_per_decision == most_in_one_request
+    # Each request's count is the backend's own profile for that request.
+    assert sum(r.image_copies for r in plan.requests) == copies
+    assert all(r.distinct_images <= r.image_copies for r in plan.requests)
+    assert image_request_profile({}, {}, None).copies == 0
+
+
+def test_the_preview_line_states_the_image_copies(monkeypatch):
+    text = preview([scenario("mask_test")]).text()
+    assert "images: 36 copies scripted (each use of a reference counts)" in text
+    assert "at most 3 in one request" in text
+
+
+def test_a_closed_run_cannot_be_opened_again_and_the_message_does_not_suggest_a_refill(
+    live_env, no_sleep
+):
+    service = FakeService()
+    run = open_run("closed-cell", settings(max_requests=2), client=service, sleep=no_sleep)
+    run_selection([scenario("date_anchor")], live=run)
+    run.close()
+    with pytest.raises(RuntimeError, match="closed and cannot be used again") as err:
+        open_run("closed-cell", settings(max_requests=2), sleep=no_sleep)
+    assert "1 of 2 attempts were spent" in str(err.value)
+    assert "new=True" not in str(err.value) and "new budget" not in str(err.value)
+    assert len(service.calls) == 1
+
+
+def test_two_cells_can_share_one_run_when_they_do_not_use_with(live_env, no_sleep):
+    service = FakeService()
+    cell_one = open_run("shared-cells", settings(max_requests=3), client=service, sleep=no_sleep)
+    run_selection([scenario("date_anchor")], live=cell_one)
+    cell_two = open_run("shared-cells", settings(max_requests=3), sleep=no_sleep)
+    report = run_selection([scenario("smart_lights")], live=cell_two)
+    assert report.complete and cell_two is cell_one and len(service.calls) == 2
+    cell_two.close()
+
+
+def test_a_direct_decide_is_refused_once_the_live_switch_is_off(live_env, no_sleep, monkeypatch):
+    service = FakeService()
+    with LiveRun("switchoff", settings(), client=service, sleep=no_sleep) as live:
+        monkeypatch.setenv("JEV_COOKBOOK_LIVE", "0")
+        with pytest.raises(LiveConfigError, match="JEV_COOKBOOK_LIVE"):
+            live.backend.decide({"text": "x"}, {"ok": Noul(instructions="Is it ok?")})
+    assert service.calls == []
+
+
+def test_a_direct_decide_from_outside_while_a_selection_runs_is_refused(live_env, no_sleep):
+    started = threading.Event()
+    release = threading.Event()
+
+    class Held(FakeService):
+        def system_one(self, **kwargs):
+            started.set()
+            release.wait(timeout=30)
+            return super().system_one(**kwargs)
+
+    service = Held()
+    live = LiveRun("direct-busy", settings(), client=service, sleep=no_sleep)
+    thread = threading.Thread(target=lambda: run_selection([scenario("date_anchor")], live=live))
+    thread.start()
+    try:
+        assert started.wait(timeout=30)
+        with pytest.raises(RunBusy, match="mix its figures"):
+            live.backend.decide({"text": "x"}, {"ok": Noul(instructions="Is it ok?")})
+    finally:
+        release.set()
+        thread.join(timeout=60)
+    assert len(service.calls) == 1  # only the selection's own request was sent
+    live.close()
+
+
+def test_partial_trace_holds_only_the_stopped_labs_requests(live_env, no_sleep):
+    service = FakeService(None, None, ApiError(401))  # date_anchor ok; cafe_cart: one ok, then 401
+    with LiveRun("second-lab", settings(), client=service, sleep=no_sleep) as live:
+        report = run_selection([scenario("date_anchor"), scenario("cafe_cart")], live=live)
+    assert [r.scenario.lab.slug for r in report.results] == ["date_anchor"]
+    assert report.stop.scenario == "cafe_cart/default"
+    assert len(report.stop.partial_trace) == 1
+    entry = report.stop.partial_trace[0]
+    assert "cup" in entry["state"] and "message" not in entry["state"]
+
+
+def test_concurrent_previews_do_not_see_each_others_requests(monkeypatch):
+    sequential = preview([scenario("cafe_cart")]).as_dict()
+    original = run_module._planned_request
+    first = {}
+    first_started = threading.Event()
+    second_done = threading.Event()
+
+    def held(number, state, questions, assets):
+        # The first preview pauses on its first request until the second preview has finished.
+        if threading.current_thread() is first["thread"] and number == 1:
+            first_started.set()
+            second_done.wait(timeout=60)
+        return original(number, state, questions, assets)
+
+    monkeypatch.setattr(run_module, "_planned_request", held)
+    results = {}
+
+    def run_first():
+        results["first"] = preview([scenario("cafe_cart")]).as_dict()
+
+    def run_second():
+        first_started.wait(timeout=60)
+        preview([scenario("outline_reflow")])  # its requests must not reach the first preview
+        second_done.set()
+
+    first["thread"] = threading.Thread(target=run_first)
+    second = threading.Thread(target=run_second)
+    first["thread"].start()
+    second.start()
+    first["thread"].join(timeout=120)
+    second.join(timeout=120)
+    assert results["first"] == sequential

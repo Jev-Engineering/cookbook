@@ -508,7 +508,8 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
   lab needs `jev-1.14.0`, image labs need `images=True`, and a `TYPESAFE_BASE_URL` override to
   another host is refused. Every refusal raises `SelectionError` with zero requests sent. For each
   planned request the preview shows its state, the question definitions, and each image by
-  reference and size; image bytes are never shown. Long values are cut and labelled; `text(full=True)`
+  reference and size, and the image copies per request, counted as `LiveBackend` counts them (each
+  use of a reference is one copy); image bytes are never shown. Long values are cut and labelled; `text(full=True)`
   and `as_dict(full=True)` show them whole. The estimates are labelled as estimates. Later requests
   depend on earlier answers, so a live run may send different ones.
 - **One budget per run.** `LiveRun(name, settings)` owns exactly one `LiveBackend` and therefore one
@@ -517,7 +518,11 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
   an injected client stays yours.
 - **Notebook pattern: fetch or create, never `new=True`.** `open_run(name, settings)` returns the run
   already started under `name` in this process, with the budget it has left, or starts it. Use it
-  in every cell that runs a selection. `get_run(name)` fetches an existing run and raises
+  in every cell that runs a selection, and assign it (`run = open_run(...)`). Do not use `with` in a
+  cell: leaving the block closes the run, and a closed run cannot be opened again. Close the run
+  yourself once its work is finished. Opening a closed run raises `RuntimeError` and does not
+  restore its spent attempts. A direct `run.backend.decide()` is refused, sending nothing, once
+  `JEV_COOKBOOK_LIVE` is no longer `1`, and while a selection on the same run is running. `get_run(name)` fetches an existing run and raises
   `LookupError` if there is none. A cell that contains `new=True` refills the cap each time it runs,
   because `new=True` discards the earlier run and starts a fresh budget. Keep `new=True` out of any
   cell you re-run. Constructing `LiveRun` again with a name already used raises `RunNameInUse`,
@@ -530,14 +535,16 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
   the decisions, attempts and retries sent for it. Completed scenarios stay in `RunReport.results`.
   The stopped lab's successful requests are kept in `stop.partial_trace` (the scripted trace
   format, labelled partial). Nothing is sent after a stop.
-- **Ctrl-C.** A KeyboardInterrupt still ends the run. It propagates, and the report of what
+- **Ctrl-C.** A KeyboardInterrupt still ends the selection. It propagates, and the report of what
   completed and was paid for is attached to it as `exc.partial_report`, with the stop reason
-  `interrupted`. The run stays usable afterwards.
+  `interrupted`. The run itself stays usable afterwards.
 - **What a live result reports.** Per scenario: decisions (successful answers), attempts (including
   retries), retries (only retries actually sent), the model requested and the model returned, the
   answer source (`recorded`), and the attempts remaining. The run's ledger reports `usage` only when
   the service returned token counts, and never shows an absent count as zero. It also reports
-  `calls_without_usage` and `usage_complete`; when a call returned no counts, the total is partial.
+  `calls_without_usage` and `usage_complete`. `usage_complete` is true only when every call succeeded
+  and reported its counts and no attempt failed: a failed attempt (a timeout, or an answer that does
+  not fit the questions) may have been processed and billed, and its counts are not kept.
   Scripted results keep exactly the keys `Trial.finish` returns.
 - **Decision bounds.** `MAX_DECISIONS` in `labs/catalog.py` gives the most decisions each lab
   scenario can make, as `(default, challenge)`, read from each lab's loops and early exits. Answers

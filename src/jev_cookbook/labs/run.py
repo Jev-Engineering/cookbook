@@ -22,9 +22,11 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
+from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -32,6 +34,7 @@ from typing import Any
 from PIL import Image
 
 from jev_cookbook.answers import DecisionResult, Usage
+from jev_cookbook.backends import LIVE_ENV
 from jev_cookbook.live import (
     API_KEY_ENV,
     BOX_MODELS,
@@ -46,7 +49,7 @@ from jev_cookbook.live import (
     redact_message,
     validate_live_options,
 )
-from jev_cookbook.vision import image_reference, validate_image_asset
+from jev_cookbook.vision import image_reference, image_request_profile, validate_image_asset
 
 from .catalog import LABS, Lab
 from .trial import observe_requests
@@ -147,7 +150,9 @@ class PlannedRequest:
     number: int
     state: Any  # shown form: long values cut and labelled
     questions: tuple[dict[str, Any], ...]  # shown form
-    images: tuple[dict[str, Any], ...]
+    images: tuple[dict[str, Any], ...]  # one entry per distinct reference: name and size
+    image_copies: int  # every use of a reference, as LiveBackend counts them
+    distinct_images: int
     state_full: Any  # uncut, for preview(...).text(full=True)
     questions_full: tuple[dict[str, Any], ...]
 
@@ -173,6 +178,7 @@ def _planned_request(
             whole["criteria"] = deepcopy(described["criteria"])
         shown_questions.append(entry)
         full_questions.append(whole)
+    profile = image_request_profile(state, questions, assets)
     shown_images = []
     for reference, asset in (assets or {}).items():
         with Image.open(io.BytesIO(validate_image_asset(asset))) as image:
@@ -185,6 +191,8 @@ def _planned_request(
         state=_shown(deepcopy(state)),
         questions=tuple(shown_questions),
         images=tuple(shown_images),
+        image_copies=profile.copies,
+        distinct_images=profile.distinct_assets,
         state_full=deepcopy(state),
         questions_full=tuple(full_questions),
     )
@@ -249,7 +257,7 @@ class Preview:
         """Plain ASCII lines for a terminal or a notebook cell.
 
         Long state values and instructions are cut and labelled by default. ``full=True`` prints
-        every value as it was sent.
+        every value in full.
         """
         lines = []
         if self.mode == "live":
@@ -270,6 +278,12 @@ class Preview:
                 f"  {s.label:<28} {s.decisions_scripted:>2} requests scripted, "
                 f"at most {at_most} decisions"
             )
+            if s.images:
+                lines.append(
+                    f"    images: {s.image_copies_scripted} copies scripted "
+                    f"(each use of a reference counts), at most {s.max_images_per_decision} "
+                    "in one request"
+                )
             for request in s.requests:
                 view = _request_view(request, full)
                 state = json.dumps(view["state"], ensure_ascii=True, sort_keys=True)
@@ -323,7 +337,7 @@ def _plan(scenario: Scenario) -> PlannedScenario:
     with observe_requests(observe):
         evidence = scenario.lab.run(challenge=scenario.challenge)
     trace = evidence["trace"]
-    copies = [len(entry["assets"]) for entry in trace]
+    copies = [r.image_copies for r in requests]
     return PlannedScenario(
         label=scenario.label,
         title=scenario.lab.title,
@@ -332,7 +346,7 @@ def _plan(scenario: Scenario) -> PlannedScenario:
         decisions_at_most=scenario.lab.max_decisions(challenge=scenario.challenge),
         questions=tuple(sorted({name for entry in trace for name in entry["questions"]})),
         box=any(q["type"] == "box" for entry in trace for q in entry["questions"].values()),
-        images=any(copies),
+        images=any(bool(r.images) for r in requests),
         image_copies_scripted=sum(copies),
         max_images_per_decision=max(copies, default=0),
         requests=tuple(requests),
@@ -427,6 +441,10 @@ class RunBusy(RuntimeError):
     """Another selection is already running on this live run. Wait for it; results would mix."""
 
 
+# The run whose selection is executing in this context, so its own labs may call the backend.
+_IN_SELECTION: ContextVar[object | None] = ContextVar("live_selection_run", default=None)
+
+
 class _Metered:
     """The backend a lab sees: the run's one LiveBackend, counting what was actually sent."""
 
@@ -446,6 +464,15 @@ class _Metered:
     def decide(self, state: Any, questions: Any, *, assets: Any = None) -> DecisionResult:
         if self._run.closed:
             raise RuntimeError(f"live run {self._run.name!r} is closed; start a new run")
+        if os.environ.get(LIVE_ENV, "") != "1":
+            raise LiveConfigError(
+                f"{LIVE_ENV} is not 1 any more, so this live run refuses to send. Nothing was sent."
+            )
+        if self._run._busy.locked() and _IN_SELECTION.get() is not self._run:
+            raise RunBusy(
+                f"live run {self._run.name!r} is running a selection. A direct decide now would "
+                "mix its figures, so it was refused. Nothing was sent."
+            )
         before = self._run.live.requests_made
         try:
             result = self._run.live.decide(state, questions, assets=assets)
@@ -563,8 +590,11 @@ class LiveRun:
     def ledger(self) -> dict[str, Any]:
         """Plain data for the whole run. Usage appears only when the service returned it.
 
-        ``calls_without_usage`` counts successful calls that returned no token counts. When it is
-        not zero, ``usage`` is a partial total and ``usage_complete`` is false.
+        ``calls_without_usage`` counts successful calls that returned no token counts.
+        ``usage_complete`` is true only when every call succeeded and reported its counts, with no
+        failed attempt at all: a failed attempt (a timeout, or an answer that does not fit the
+        questions) may still have been processed and billed, and its counts are not kept. When it is
+        false, ``usage`` is a partial total.
         """
         base = self.live.ledger()
         out: dict[str, Any] = {
@@ -580,7 +610,9 @@ class LiveRun:
             "failed_attempts": base["failed_attempts"],
             "request_ids": base["request_ids"],
             "calls_without_usage": base["calls_without_usage"],
-            "usage_complete": base["successful_calls"] > 0 and base["calls_without_usage"] == 0,
+            "usage_complete": base["successful_calls"] > 0
+            and base["calls_without_usage"] == 0
+            and base["failed_attempts"] == 0,
         }
         usage = _usage_fields(self.live.usage_total)
         if usage:
@@ -614,6 +646,12 @@ def open_run(
         existing = _RUNS.get(name)
     if existing is None:
         return LiveRun(name, settings, client=client, sleep=sleep)
+    if existing.closed:
+        raise RuntimeError(
+            f"live run {name!r} is closed and cannot be used again: "
+            f"{existing.requests_made} of {existing.live.max_requests} attempts were spent, and "
+            "opening it again does not restore them."
+        )
     if client is not None:
         raise ValueError(f"live run {name!r} already exists, so a client cannot be set for it now")
     if existing.settings != settings:
@@ -760,9 +798,11 @@ def run_selection(scenarios: Sequence[Scenario], *, live: LiveRun | None = None)
             f"live run {live.name!r} is already running a selection. Wait for it to finish; "
             "a second selection on the same run would mix the per-scenario figures."
         )
+    token = _IN_SELECTION.set(live)
     try:
         return _run_live(chosen, live)
     finally:
+        _IN_SELECTION.reset(token)
         live._busy.release()
 
 
