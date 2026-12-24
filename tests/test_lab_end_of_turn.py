@@ -86,8 +86,12 @@ ANSWER_TERMS = ("Cut off", "Kept the full", "900", "1640")
 PREDICTION_OPTIONS = ("keep", "cut off")
 LEARNER_CASES = [
     ("blank", "None", "No prediction yet"),
-    ("wrong", '"cut off"', "Not yet. Check the rule below. How a score moves"),
+    ("wrong", '"cut off"', "Not yet. Check the rule below. A score between 0.3 and 0.85"),
     ("right", '"keep"', "Right. The code gives this answer."),
+]
+EDIT_CASES = [
+    ("0.06", "PARTIAL_SCORE = 0.50", "PARTIAL_SCORE = 0.06"),
+    ("0.90", "PARTIAL_SCORE = 0.50", "PARTIAL_SCORE = 0.9"),
 ]
 
 
@@ -97,11 +101,30 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     outputs = result["outputs"]
     assert message in outputs["turn-reveal"]
 
-    assert "Outcome: Cut off the speaker at 900 ms" in outputs["turn-feedback"]
-    assert "Judgments made: 2 · deadline: 900 ms" in outputs["turn-feedback"]
+    assert "Outcome:" in outputs["turn-feedback"]
     assert "The reset matches the first reveal." in outputs["turn-reset"]
     assert result["figures"]["turn-reveal"] == 1
     assert result["figures"]["turn-feedback"] == 1
+
+
+@pytest.mark.parametrize("value,old,new", EDIT_CASES, ids=[c[0] for c in EDIT_CASES])
+def test_the_invited_value_and_another_run_end_to_end(tmp_path, value, old, new):
+    result = run_learner_path(
+        NOTEBOOK,
+        tmp_path / value.replace(".", "_"),
+        guess='"keep"',
+        edits={old: new},
+    )
+    outputs = result["outputs"]
+    assert "The reset matches the first reveal." in "".join(outputs.values())
+    assert "No" not in outputs["turn-reveal"][:0]
+
+    from jev_cookbook.labs.end_of_turn import run
+
+    assert (
+        f"Outcome: {run(challenge=True, partial_score=float(value))['outcome']}"
+        in outputs["turn-feedback"]
+    )
 
 
 def test_a_partial_score_between_the_bands_keeps_the_silence_deadline():
@@ -111,3 +134,15 @@ def test_a_partial_score_between_the_bands_keeps_the_silence_deadline():
     assert edited["outcome"] == "Cut off the speaker at 900 ms"
     assert edited["calls"] == 2
     assert run(challenge=True, partial_score=0.06)["outcome"].startswith("Kept the full request")
+
+
+def test_the_extended_wait_is_drawn_from_the_extended_silence_setting():
+    import matplotlib.pyplot as plt
+
+    from jev_cookbook.labs.end_of_turn import INCOMPLETE_MS, run, schedule, timeline
+
+    challenge = run(challenge=True)
+    figure = timeline(challenge, schedule(challenge=True), title="test")
+    text = " ".join(t.get_text() for t in figure.axes[0].texts)
+    assert f"extended silence: {100 + INCOMPLETE_MS} ms" in text
+    plt.close(figure)

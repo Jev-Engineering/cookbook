@@ -22,6 +22,20 @@ class Partial:
     delay_ms: int
 
 
+def judgment_deadline(probability: float, update: Partial, now: int) -> tuple[int, str] | None:
+    """The deadline a judgment sets when it arrives at ``now``, or None to keep the silence timer.
+
+    A score of 0.85 or more ends the turn at the reply, but no sooner than 240 ms after the
+    words. A score under 0.3 extends the wait to 1800 ms after the words. Anything between
+    leaves the 800 ms silence timer alone.
+    """
+    if probability >= 0.85:
+        return max(now, update.at_ms + MIN_PAUSE_MS), "complete request"
+    if probability < 0.3:
+        return update.at_ms + INCOMPLETE_MS, "extended silence"
+    return None
+
+
 def listen(trial: Trial, updates: list[Partial]) -> dict:
     """End one turn. A new transcript wins a tie with an answer or a timeout."""
     if not updates:
@@ -63,12 +77,8 @@ def listen(trial: Trial, updates: list[Partial]) -> dict:
             heappush(events, (now + update.delay_ms, reply, revision, result["finished"].noul))
         elif revision != current:
             ignored.append(now)
-        elif probability >= 0.85:
-            deadline = max(now, update.at_ms + MIN_PAUSE_MS)
-            reason = "complete request"
-        elif probability < 0.3:
-            deadline = update.at_ms + INCOMPLETE_MS
-            reason = "extended silence"
+        elif (judged := judgment_deadline(probability, update, now)) is not None:
+            deadline, reason = judged
 
     cut_off = current < len(updates) - 1
     baseline_cut_off = baseline < updates[-1].at_ms
@@ -122,3 +132,85 @@ def run(
         return {"finished": probabilities[state["transcript"]]}
 
     return listen(Trial(backend, script), updates)
+
+
+def timeline(result: dict, updates: list[Partial], *, title: str):
+    """Draw one result's speech, replies, silence timers and judgment deadlines, in milliseconds.
+
+    Uses the trace's scores and the schedule. A reply Python ignored is grey. A judgment that set
+    a deadline is drawn from its speech to that deadline, so an extended wait is visible.
+    """
+    import matplotlib.pyplot as plt
+
+    details = result["details"]
+    scores = [step["result"]["answers"]["finished"]["noul"] for step in result["trace"]]
+    figure, axis = plt.subplots(figsize=(5, 3.6), layout="constrained")
+    for i, update in enumerate(updates):
+        lift = 0.3 * (i % 2)
+        if i >= len(scores):
+            axis.plot(update.at_ms, 2, "o", mfc="white", mec="grey")
+            axis.text(
+                update.at_ms,
+                2.2 + lift,
+                f"speech {i}: not reached",
+                ha="center",
+                fontsize=9,
+                color="dimgrey",
+            )
+            continue
+        axis.plot(update.at_ms, 2, "o", color="#1f4e79")
+        axis.text(update.at_ms, 2.2 + lift, f"speech {i}", ha="center", fontsize=9)
+        row = 0.6 - 0.25 * i
+        axis.plot(
+            [update.at_ms, update.at_ms + SILENCE_MS], [row, row], lw=3, color="#bbbbbb", marker=""
+        )
+        arrival = update.at_ms + update.delay_ms
+        if arrival in details["ignored_at_ms"]:
+            axis.plot(arrival, 1.0, "s", color="grey")
+            axis.text(
+                arrival,
+                1.15 + lift,
+                f"reply {i}: ignored",
+                ha="center",
+                fontsize=9,
+                color="dimgrey",
+            )
+            continue
+        axis.plot(arrival, 1.0, "s", color="#2e7d32")
+        axis.text(
+            arrival,
+            1.15 + lift,
+            f"reply {i}: {scores[i]:.2f}",
+            ha="center",
+            fontsize=9,
+            bbox={"fc": "white", "ec": "none", "pad": 0.5},
+        )
+        judged = judgment_deadline(scores[i], update, arrival)
+        if judged is not None:
+            end, why = judged
+            axis.plot([update.at_ms, end], [row, row], lw=3, color="#e07b00", marker="")
+            axis.text(
+                end,
+                row + 0.07,
+                f"{why}: {end} ms",
+                ha="right",
+                fontsize=9,
+                color="#7a4300",
+                bbox={"fc": "white", "ec": "none", "pad": 0.5},
+            )
+    axis.axvline(details["end_ms"], color="#b00020", ls="--")
+    axis.text(
+        details["end_ms"] + 40,
+        2.6,
+        f"final deadline {details['end_ms']} ms",
+        color="#b00020",
+        fontsize=9,
+        ha="left",
+        bbox={"fc": "white", "ec": "none", "pad": 1},
+    )
+    axis.set_yticks([2, 1, 0.6, 0.35, 0.1], ["speech", "replies", "timer 0", "timer 1", "timer 2"])
+    axis.set_ylim(-0.05, 2.9)
+    axis.set_xlim(-50, max(2000, details["end_ms"] + 300))
+    axis.set_xlabel("milliseconds from the first word", fontsize=10)
+    axis.set_title(title, loc="left", fontsize=10)
+    return figure

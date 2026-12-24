@@ -143,3 +143,69 @@ def run(
         mapped_pixels=pixels,
         overlap=round(overlap, 4) if overlap is not None else None,
     )
+
+
+def _outline(axis, box: Mapping[str, float], size: tuple[int, int], color: str) -> None:
+    import matplotlib.pyplot as plt
+
+    width, height = size
+    axis.add_patch(
+        plt.Rectangle(
+            (box["left"] * width, box["top"] * height),
+            (box["right"] - box["left"]) * width,
+            (box["bottom"] - box["top"]) * height,
+            fill=False,
+            edgecolor=color,
+            lw=2,
+        )
+    )
+
+
+def plate_figure(drawer: Image.Image, plate: Mapping[str, float]):
+    """The full drawer above its padded close-up, with the plate outlined in each view."""
+    import matplotlib.pyplot as plt
+
+    crop, transform = close_up(plate, drawer)
+    figure, axes = plt.subplots(2, 1, figsize=(4.5, 6.2), layout="constrained")
+    axes[0].imshow(drawer)
+    _outline(axes[0], plate, drawer.size, "#ff3ea5")
+    axes[0].set_title("Full drawer, plate outlined", fontsize=10, loc="left")
+    axes[1].imshow(crop)
+    _outline(axes[1], transform.to_derived(plate), crop.size, "#ff3ea5")
+    axes[1].set_title(
+        f"Padded close-up, {crop.size[0]} by {crop.size[1]} pixels", fontsize=10, loc="left"
+    )
+    for axis in axes:
+        axis.axis("off")
+    return figure
+
+
+def edge_figure(drawer: Image.Image, plate: Mapping[str, float], top: float):
+    """The padded close-up with a dashed line at a proposed top edge, and the plate's own top edge."""
+    import matplotlib.pyplot as plt
+
+    crop, transform = close_up(plate, drawer)
+    plate_top = transform.to_derived(plate)["top"]
+    figure, axis = plt.subplots(figsize=(4.5, 3.6), layout="constrained")
+    axis.imshow(crop)
+    axis.axhline(top * crop.size[1], color="#b00020", ls="--", lw=2)
+    axis.axhline(plate_top * crop.size[1], color="#ffdc78", lw=2)
+    axis.text(
+        6,
+        top * crop.size[1] - 8,
+        f"edited top {top:g} (red dashes)",
+        color="#b00020",
+        fontsize=9,
+        bbox={"fc": "white", "ec": "none", "pad": 1},
+    )
+    axis.text(
+        6,
+        plate_top * crop.size[1] - 8,
+        "plate top (yellow line)",
+        color="black",
+        fontsize=9,
+        bbox={"fc": "white", "ec": "none", "pad": 1},
+    )
+    axis.set_title("Padded close-up with the proposed top edge", fontsize=10, loc="left")
+    axis.axis("off")
+    return figure

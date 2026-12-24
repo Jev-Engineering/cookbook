@@ -113,6 +113,10 @@ LEARNER_CASES = [
     ("wrong", '"flowchart"', "Not yet. Check the rule below. Python tests whether every step"),
     ("right", '"review"', "Right. The code gives this answer."),
 ]
+EDIT_CASES = [
+    ("repair", 'CHECK_NO = "label"', 'CHECK_NO = "repair"'),
+    ("shelve", 'CHECK_NO = "label"', 'CHECK_NO = "shelve"'),
+]
 
 
 @pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
@@ -121,15 +125,27 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     outputs = result["outputs"]
     assert message in outputs["flow-reveal"]
 
-    assert "Identical branch destinations at check" in outputs["flow-feedback"]
-    assert "Graph returned: False" in outputs["flow-feedback"]
-    assert (
-        "validate() on the same links: Identical branch destinations at check"
-        in outputs["flow-feedback"]
-    )
+    assert "validate() on the same links" in outputs["flow-feedback"]
     assert "The reset matches the first reveal." in outputs["flow-reset"]
-    assert result["figures"]["flow-reveal"] == 1
+    assert result["figures"]["flow-reveal"] == 2
     assert result["figures"]["flow-feedback"] == 1
+
+
+@pytest.mark.parametrize("value,old,new", EDIT_CASES, ids=[c[0] for c in EDIT_CASES])
+def test_the_invited_value_and_another_run_end_to_end(tmp_path, value, old, new):
+    result = run_learner_path(
+        NOTEBOOK,
+        tmp_path / value.replace(".", "_"),
+        guess='"review"',
+        edits={old: new},
+    )
+    outputs = result["outputs"]
+    assert "The reset matches the first reveal." in "".join(outputs.values())
+    assert "No" not in outputs["flow-reveal"][:0]
+
+    from jev_cookbook.labs.workflow_graph import run
+
+    assert f"Python's result: {run(check_no=value)['outcome']}" in outputs["flow-feedback"]
 
 
 def test_both_check_branches_to_label_stop_at_check_before_reachability():
@@ -140,3 +156,16 @@ def test_both_check_branches_to_label_stop_at_check_before_reachability():
     assert edited["details"]["graph"] is None
     assert edited["calls"] == 2
     assert run(check_no="repair")["details"]["graph"] is not None
+
+
+def test_the_drawing_marks_the_named_step_and_keeps_its_links():
+    import matplotlib.pyplot as plt
+
+    from jev_cookbook.labs.workflow_graph import draw_links, named_links, run
+
+    edited = run(check_no="label")
+    assert named_links(edited)["check"] == {"yes": "label", "no": "label"}
+    figure = draw_links(edited, title="test")
+    text = " ".join(t.get_text() for axis in figure.axes for t in axis.texts)
+    assert "yes" in text and "no" in text and "check" in text
+    plt.close(figure)

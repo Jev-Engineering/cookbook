@@ -135,3 +135,86 @@ def run(
     except ReviewNeeded as exc:
         return trial.finish(f"Review required. {exc}", graph=None, reason=str(exc))
     return trial.finish("Flowchart ready for inspection", graph=graph, reason=None)
+
+
+POSITIONS = {
+    "intake": (0, 0),
+    "check": (1, 0),
+    "label": (2, 0.8),
+    "shelve": (3, 0.8),
+    "repair": (2, -0.8),
+}
+
+
+def named_links(result: dict) -> dict[str, dict[str, str]]:
+    """The links the destination answers name in a run's trace, one entry per step.
+
+    These come from the scripted answers, so a run that returned no graph still shows its links.
+    """
+    answers = next(
+        step["result"]["answers"]
+        for step in result["trace"]
+        if any("." in name for name in step["result"]["answers"])
+    )
+    links: dict[str, dict[str, str]] = {step: {} for step in POSITIONS}
+    for name, answer in answers.items():
+        step, port = name.rsplit(".", 1)
+        links[step][port] = answer["choice"]
+    return links
+
+
+def draw_links(result: dict, *, title: str):
+    """Draw the named links with arrows that stop at the box edges.
+
+    A red outline marks each step that Python's reason names, so a stop is shown by its label too.
+    """
+    import matplotlib.pyplot as plt
+
+    reason = result["details"]["reason"] or ""
+    named = {step for step in POSITIONS if step in reason.replace(",", " ").split()}
+    figure, axis = plt.subplots(figsize=(5, 3.4), layout="constrained")
+    for step, (x, y) in POSITIONS.items():
+        ring = "#b00020" if step in named else "#1f4e79"
+        axis.text(
+            x,
+            y,
+            step,
+            ha="center",
+            va="center",
+            fontsize=11,
+            bbox={"boxstyle": "round,pad=0.4", "fc": "white", "ec": ring, "lw": 2},
+        )
+    for step, targets in named_links(result).items():
+        for i, (port, dest) in enumerate(targets.items()):
+            rad = 0.0 if len(targets) == 1 else (0.3 if i == 0 else -0.3)
+            x0, y0 = POSITIONS[step]
+            x1, y1 = POSITIONS[dest]
+            axis.annotate(
+                "",
+                xy=(x1, y1),
+                xytext=(x0, y0),
+                arrowprops={
+                    "arrowstyle": "-|>",
+                    "connectionstyle": f"arc3,rad={rad}",
+                    "shrinkA": 18,
+                    "shrinkB": 18,
+                    "lw": 1.2,
+                },
+            )
+            # The arc's apex lies half way out along the control point, so the label sits on it.
+            mid_x, mid_y = (x0 + x1) / 2, (y0 + y1) / 2
+            label_x = mid_x + 0.5 * rad * (y1 - y0)
+            label_y = mid_y - 0.5 * rad * (x1 - x0) + (0.12 if rad == 0 else 0)
+            axis.text(
+                label_x,
+                label_y,
+                port,
+                ha="center",
+                fontsize=10,
+                bbox={"fc": "white", "ec": "none", "pad": 0.5},
+            )
+    axis.set_xlim(-0.6, 3.6)
+    axis.set_ylim(-1.3, 1.3)
+    axis.axis("off")
+    axis.set_title(title, loc="left", fontsize=10)
+    return figure

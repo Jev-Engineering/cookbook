@@ -131,3 +131,70 @@ def run(*, challenge: bool = False, backend: Backend | None = None, max_gap: flo
     unit = "visit" if count == 1 else "visits"
     outcome = "Review uncertain sightings" if review else f"Logged {count} feeder {unit}"
     return trial.finish(outcome, visits=visits, review=review)
+
+
+def strip(result: dict, *, title: str):
+    """Draw each frame's judged label per perch, with each visit as a bar over its frames.
+
+    A blocked frame is hatched and labelled "not seen", so a missing observation never looks like
+    an empty perch, which is white and labelled "empty perch".
+    """
+    import matplotlib.pyplot as plt
+
+    figure, axis = plt.subplots(figsize=(5, 4.2), layout="constrained")
+    colors = {"cardinal": "#ca312b", "jay": "#2a76ab", "empty": "white", "blocked": "#d0d0d0"}
+    text = {
+        "cardinal": "cardinal",
+        "jay": "jay",
+        "empty": "empty\nperch",
+        "blocked": "blocked\nnot seen",
+    }
+    offsets = {"right": 0.0, "left": 1.6}
+    answers = result["trace"]
+    for side, base in offsets.items():
+        for t, step in enumerate(answers):
+            label = step["result"]["answers"][side]["choice"]
+            axis.add_patch(
+                plt.Rectangle(
+                    (t, base + 0.1),
+                    0.92,
+                    0.8,
+                    facecolor=colors[label],
+                    edgecolor="black",
+                    hatch="//" if label == "blocked" else None,
+                )
+            )
+            axis.text(
+                t + 0.46,
+                base + 0.5,
+                text[label],
+                ha="center",
+                va="center",
+                fontsize=9,
+                color="white" if label in ("cardinal", "jay") else "black",
+                bbox={"fc": "white", "ec": "none", "pad": 1} if label == "blocked" else None,
+            )
+        for visit in result["details"]["visits"][side]:
+            first, last, n = int(visit["first"]), int(visit["last"]), visit["sightings"]
+            axis.plot(
+                [first + 0.05, last + 0.87],
+                [base + 0.98, base + 0.98],
+                color="black",
+                lw=2,
+                marker="",
+            )
+            axis.text(
+                first + 0.05,
+                base + 1.03,
+                f"{visit['species']} visit: {n} sighting{'s' if n != 1 else ''}",
+                fontsize=9,
+                va="bottom",
+            )
+    axis.set_yticks([offsets["right"] + 0.5, offsets["left"] + 0.5], ["right perch", "left perch"])
+    axis.set_xticks(
+        [t + 0.46 for t in range(len(answers))], [f"{t} s" for t in range(len(answers))]
+    )
+    axis.set_xlim(-0.1, len(answers) + 0.1)
+    axis.set_ylim(-0.05, 3.3)
+    axis.set_title(title, loc="left", fontsize=10)
+    return figure

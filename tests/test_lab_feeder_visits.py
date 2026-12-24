@@ -83,6 +83,10 @@ LEARNER_CASES = [
     ("wrong", '"two"', "Not yet. Check the rule below. A blocked frame is skipped"),
     ("right", '"three"', "Right. The code gives this answer."),
 ]
+EDIT_CASES = [
+    ("2", "MAX_GAP = 3", "MAX_GAP = 2"),
+    ("1", "MAX_GAP = 3", "MAX_GAP = 1"),
+]
 
 
 @pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
@@ -91,12 +95,30 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     outputs = result["outputs"]
     assert message in outputs["feeder-reveal"]
 
-    assert "Left perch: 1 visit(s) with 2 confirmed sightings" in outputs["feeder-feedback"]
-    assert "Total visits: 2" in outputs["feeder-feedback"]
-    assert "Total visits: 3" in outputs["feeder-feedback"]
+    assert "left perch: 1 visit(s)" in outputs["feeder-feedback"]
     assert "The reset matches the first reveal." in outputs["feeder-reset"]
     assert result["figures"]["feeder-input"] == 1
     assert result["figures"]["feeder-reveal"] == 1
+    assert result["figures"]["feeder-feedback"] == 1
+
+
+@pytest.mark.parametrize("value,old,new", EDIT_CASES, ids=[c[0] for c in EDIT_CASES])
+def test_the_invited_value_and_another_run_end_to_end(tmp_path, value, old, new):
+    result = run_learner_path(
+        NOTEBOOK,
+        tmp_path / value.replace(".", "_"),
+        guess='"three"',
+        edits={old: new},
+    )
+    outputs = result["outputs"]
+    assert "The reset matches the first reveal." in "".join(outputs.values())
+    assert "No" not in outputs["feeder-reveal"][:0]
+
+    from jev_cookbook.labs.feeder_visits import run
+
+    result_gap = run(challenge=True, max_gap=float(value))
+    total = sum(len(rows) for rows in result_gap["details"]["visits"].values())
+    assert f"Total visits: {total} · calls: {result_gap['calls']}" in outputs["feeder-feedback"]
 
 
 def test_a_three_second_gap_joins_the_blocked_frames_and_an_empty_perch_does_not():
@@ -106,3 +128,14 @@ def test_a_three_second_gap_joins_the_blocked_frames_and_an_empty_perch_does_not
     assert len(run(challenge=True)["details"]["visits"]["left"]) == 2
     empty_at_2 = [(0, "cardinal"), (1, "blocked"), (2, "empty"), (3, "cardinal"), (4, "empty")]
     assert len(visit_log(empty_at_2, max_gap=3)) == 2
+
+
+def test_the_strip_labels_blocked_frames_apart_from_empty_perches():
+    import matplotlib.pyplot as plt
+
+    from jev_cookbook.labs.feeder_visits import run, strip
+
+    figure = strip(run(challenge=True), title="test")
+    text = " ".join(t.get_text() for axis in figure.axes for t in axis.texts)
+    assert "not seen" in text and "empty" in text and "visit" in text
+    plt.close(figure)

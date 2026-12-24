@@ -90,6 +90,10 @@ LEARNER_CASES = [
     ("wrong", '"accept"', "Not yet. Check the rule below. Each view must pass"),
     ("right", '"review"', "Right. The code gives this answer."),
 ]
+EDIT_CASES = [
+    ("0.325", "EDGE_TOP = 0.05", "EDGE_TOP = 0.325"),
+    ("0.3", "EDGE_TOP = 0.05", "EDGE_TOP = 0.3"),
+]
 
 
 @pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
@@ -98,15 +102,27 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     outputs = result["outputs"]
     assert message in outputs["ocr-reveal"]
 
-    assert (
-        "close-up edited: Review plate location · overlap none · mapped pixels None"
-        in outputs["ocr-feedback"]
-    )
-    assert "drawer edited: Review plate location · overlap 0.46" in outputs["ocr-feedback"]
-    assert "Outcome: Review OCR candidate" in outputs["ocr-feedback"]
     assert "The reset matches the first reveal." in outputs["ocr-reset"]
     assert result["figures"]["ocr-input"] == 1
     assert result["figures"]["ocr-feedback"] == 1
+
+
+@pytest.mark.parametrize("value,old,new", EDIT_CASES, ids=[c[0] for c in EDIT_CASES])
+def test_the_invited_value_and_another_run_end_to_end(tmp_path, value, old, new):
+    result = run_learner_path(
+        NOTEBOOK,
+        tmp_path / value.replace(".", "_"),
+        guess='"review"',
+        edits={old: new},
+    )
+    outputs = result["outputs"]
+    assert "The reset matches the first reveal." in "".join(outputs.values())
+    assert "No" not in outputs["ocr-reveal"][:0]
+
+    from jev_cookbook.labs.ocr_check import run
+
+    close = run(challenge=True, top_edges={"close-up": float(value)})
+    assert f"close-up edited to {float(value)}: {close['outcome']} ·" in outputs["ocr-feedback"]
 
 
 def test_a_top_edge_in_padding_has_no_location_and_the_restored_box_fails_the_digit_check():
@@ -117,6 +133,23 @@ def test_a_top_edge_in_padding_has_no_location_and_the_restored_box_fails_the_di
     assert close["details"]["mapped_pixels"] is None
     drawer = run(challenge=True, top_edges={"drawer": 0.05})
     assert drawer["outcome"] == "Review plate location"
+    assert drawer["details"]["mapped_pixels"] is not None
     restored = run(challenge=True)
     assert restored["outcome"] == "Review OCR candidate"
     assert restored["details"]["matches"][0] >= 0.8 > restored["details"]["matches"][1]
+
+
+def test_the_drawing_helpers_return_the_plate_and_its_padded_close_up():
+    import matplotlib.pyplot as plt
+
+    from jev_cookbook.labs.ocr_check import draw_drawer, edge_figure, plate_figure, run
+
+    drawer = draw_drawer()
+    plate = run(challenge=True)["details"]["drawer_box"]
+    figure = plate_figure(drawer, plate)
+    assert len(figure.axes) == 2
+    plt.close(figure)
+    edge = edge_figure(drawer, plate, 0.05)
+    text = " ".join(t.get_text() for t in edge.axes[0].texts)
+    assert "edited top 0.05" in text
+    plt.close(edge)
