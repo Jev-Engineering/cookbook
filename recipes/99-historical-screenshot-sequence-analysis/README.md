@@ -46,14 +46,19 @@ notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does
 ## Switch to live
 
 Live calls are opt-in and change nothing but the backend. Install the SDK
-(`pip install -e ".[live]"`) and set `TYPESAFE_API_KEY`, `JEV_COOKBOOK_LIVE=1` and
-`JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
+(`pip install -e ".[live]"`) and set `TYPESAFE_API_KEY`, `JEV_COOKBOOK_LIVE=1`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
 of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
 and always runs offline.
 
+The notebook pins `jev-1.14.0` itself, so `JEV_COOKBOOK_LIVE_MODEL` is not used here; an explicit model takes precedence over it.
+
+The notebook passes `images=True`, so image assets are sent with the experimental images header; that needs no setting of its own.
+
+The notebook also passes `long_context=True`, so every request carries the experimental long-context header.
+
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **21** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=21` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **21** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=21` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.
 <!-- request-budget:end -->
 
 ## What was and was not measured

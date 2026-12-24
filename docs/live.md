@@ -35,7 +35,7 @@ Through `get_backend` (so a recipe switches mode without changing its code):
 
 ```bash
 export JEV_COOKBOOK_LIVE=1
-export JEV_COOKBOOK_LIVE_MODEL=jev-1.13.0        # required: there is no default model
+export JEV_COOKBOOK_LIVE_MODEL=jev-1.14.0        # required: no default; Box questions need jev-1.14.0
 export JEV_COOKBOOK_LIVE_MAX_REQUESTS=20         # optional, default 25
 ```
 
@@ -54,7 +54,7 @@ harness.
 
 **Recordings must pin a versioned model: use `jev-1.13.0`, not an alias.** The model is passed
 explicitly for every run, never defaulted. The documentation lists the pinned
-IDs `jev-1.13.0`, `jev-1.14.0` and the aliases `jev-latest` and `jev-preview`. An alias moves when a release
+IDs `jev-1.13.0`, `jev-1.14.0` and the aliases `jev-latest` and `jev-preview`. This is the cookbook's supported setting. The upstream models page (<https://docs.typesafe.ai/models>, read on 2026-12-24) also lists `jev-1.16.0` and says Box needs Jev 1.14 or later; the cookbook has not verified `jev-1.16.0`, so for Box it still accepts only `jev-1.14.0`. An alias moves when a release
 ships, so a recording made through an alias may not be reproducible later; the response's `model`
 field reports the versioned ID that answered. `backend.model` is the requested string until the
 first response and the returned string afterwards (`backend.requested_model` keeps what was
@@ -209,8 +209,11 @@ set and the requests the notebook makes cannot drift apart for a recipe that has
 declaration (the others keep the older check, which cannot see a repeated request)
 ([the declaration](backends.md#the-declared-count-request_budgetjson)). The audit replays the
 committed answers; a recipe whose later requests depend on earlier answers declares the longest
-path it can take, and the README's cap follows that bound. Totals for budget arithmetic are the
-sum over a recipe's backends (what is billed); the cap is the largest single backend.
+path it can take, and the README's cap follows that bound. The live total is the sum over a
+recipe's live-capable backends, the ones that bill requests. Replay-only lanes (saved answers a
+recipe replays, see [backends.md](backends.md#which-lane-goes-through-get_backend)) are left out of
+the total and out of the cap; the README says so beside them. The cap is the largest single
+live-capable backend.
 
 An injected `client` is yours: any object with `system_one(state=..., questions=..., model=...)`
 returning an SDK-style response. The backend requires no opt-in or key for it (it reads
@@ -225,6 +228,35 @@ attempt is timed. Retries use that same request snapshot. The client receives an
 mutable copy per attempt, with fresh experimental headers, so mutating a payload cannot change
 the next retry or the caller's inputs. Injected clients should treat request payloads as
 read-only; values passed in `request_kwargs` must support deep copying.
+
+### Choosing a cap
+
+A recipe's README states how many live requests its notebook makes (`exactly N`) and the cap to set
+(`JEV_COOKBOOK_LIVE_MAX_REQUESTS`). Choose the cap like this:
+
+- **Start from the stated count.** A cap at or above it lets a run with no retries finish. A recipe
+  whose README says `up to M` can take a longer path when a live answer differs from the committed
+  one, so set `M` for that recipe.
+- **Leave room for retries.** Every attempt counts against the cap, including a retry after an
+  HTTP 408, 429 or 5xx, a connection error or a timeout, and an attempt the API answered with an error
+  or whose response failed validation. A run that retries needs more than its count, and the cap
+  does not grow to fit it.
+- **Remember the cap is per backend.** A notebook with several live-capable backends gives each one
+  its own budget. The cap is the largest single count, not the total the run spends.
+- **Set it explicitly above 25.** When the variable is unset the cap is 25. Nothing in the cookbook
+  raises it: not a retry, not a longer answer path, not a second `get_backend` call, and not a
+  notebook that reaches the cap.
+
+A **deliberate early stop** is a run whose cap you set below the stated count on purpose, for
+example to see the first few answers for a small spend. The run stops at the first request over the
+cap: `BudgetExceeded` is raised before that request is sent, and nothing past it is sent. Earlier
+answers are kept only where something records them. The recorder keeps every answer it received
+and skips them when the same run is repeated with a higher cap. A notebook run records nothing, so
+an early stop there keeps no answers and the cell that raised shows the stop. Change the cap and
+run again only when you mean to spend the rest of the count.
+
+Which recipes name which model, source and cap is recorded in
+[recipe-live-coverage.md](recipe-live-coverage.md), which a test keeps equal to the recipes.
 
 ## Latency
 

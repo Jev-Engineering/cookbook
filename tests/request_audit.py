@@ -683,3 +683,233 @@ def audit_recipe(recipe_dir: Path, cells: list[dict]) -> int | None:
     check_against_declaration(evidence, budget, recipe_dir)
     check_readme_note((recipe_dir / "README.md").read_text("utf-8"), budget)
     return budget.total
+
+
+# -- "## Switch to live" facts, derived from each notebook and its declaration -----------------
+#
+# The live switch is the part of a recipe a reader edits by hand, so its prose is checked against
+# what the notebook really passes to ``get_backend`` and what ``request_budget.json`` declares.
+# Nothing here runs the recipe: the notebook is read with ``ast``, and a model that the notebook
+# names through its ``helpers`` module is read from that module's constants.
+
+RECIPES_ROOT = Path(__file__).resolve().parents[1] / "recipes"
+SWITCH_HEADING = "## Switch to live"
+# A sentence that says the environment variable is not the one in use is the only way a
+# ``JEV_COOKBOOK_LIVE_MODEL`` mention is correct in a recipe whose notebook pins its model.
+NOT_USED = re.compile(r"not used|takes precedence|precedence over|ignored", re.IGNORECASE)
+
+
+class SwitchFacts(NamedTuple):
+    slug: str
+    default_source: str  # "fixtures" or "script"
+    pinned_model: str | None  # the model the notebook passes to get_backend, if any
+    images: bool
+    long_context: bool
+    box: bool
+    live_requests: int  # the declared live total (replay-only lanes excluded)
+    live_cap: int  # the declared cap: the largest single live backend's upper bound
+    replay_lanes: tuple[str, ...]  # labels of the declared replay-only lanes
+
+
+def _attr_chain(node: ast.AST) -> list[str] | None:
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        return [node.id, *reversed(parts)]
+    return None
+
+
+def _helpers_module(recipe_dir: Path):
+    import importlib.util
+    import sys
+
+    path = recipe_dir / "helpers.py"
+    if not path.is_file():
+        return None
+    name = f"_switch_facts_{recipe_dir.name.replace('-', '_')}"
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.modules.pop(name, None)
+    return module
+
+
+def _resolve_model(node: ast.AST, recipe_dir: Path) -> str:
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    chain = _attr_chain(node)
+    module = _helpers_module(recipe_dir) if chain and chain[0] == "helpers" else None
+    if module is None:
+        raise AssertionError(
+            f"{recipe_dir.name}: get_backend(model=...) must be a literal or helpers.<name>"
+        )
+    value: object = module
+    for attr in chain[1:]:
+        value = getattr(value, attr)
+    assert isinstance(value, str), f"{recipe_dir.name}: helpers model is not a string"
+    return value
+
+
+def notebook_get_backend_calls(recipe_dir: Path) -> list[ast.Call]:
+    nb = json.loads((recipe_dir / "notebook.ipynb").read_text("utf-8"))
+    calls: list[ast.Call] = []
+    for cell in nb["cells"]:
+        if cell.get("cell_type") != "code":
+            continue
+        tree = ast.parse(_source(cell))
+        calls += [
+            n
+            for n in ast.walk(tree)
+            if isinstance(n, ast.Call)
+            and isinstance(n.func, ast.Name)
+            and n.func.id == "get_backend"
+        ]
+    return calls
+
+
+def switch_facts(recipe_dir: Path) -> SwitchFacts:
+    budget = load_budget(recipe_dir)
+    calls = notebook_get_backend_calls(recipe_dir)
+    assert len(calls) == 1, f"{recipe_dir.name}: expected one get_backend call, found {len(calls)}"
+    kwargs = {k.arg: k.value for k in calls[0].keywords}
+
+    def flag(name: str) -> bool:
+        return isinstance(kwargs.get(name), ast.Constant) and kwargs[name].value is True
+
+    if "script" in kwargs:
+        source = "script"
+    else:
+        source = "fixtures"
+    pinned = _resolve_model(kwargs["model"], recipe_dir) if "model" in kwargs else None
+    text = "\n".join(
+        _source(c)
+        for c in json.loads((recipe_dir / "notebook.ipynb").read_text("utf-8"))["cells"]
+        if c.get("cell_type") == "code"
+    )
+    helpers_text = "".join(p.read_text("utf-8") for p in recipe_dir.glob("*.py"))
+    return SwitchFacts(
+        slug=recipe_dir.name,
+        default_source=source,
+        pinned_model=pinned,
+        images=flag("images"),
+        long_context=flag("long_context"),
+        box=bool(re.search(r"\bBox\(", text + helpers_text)),
+        live_requests=budget.total,
+        live_cap=budget.cap,
+        replay_lanes=tuple(b.label for b in budget.backends if b.replay_only),
+    )
+
+
+def switch_section(readme: str) -> str:
+    start = readme.find("\n" + SWITCH_HEADING + "\n")
+    if start == -1:
+        return ""
+    end = readme.find("\n## ", start + 1)
+    return readme[start : len(readme) if end == -1 else end]
+
+
+def switch_problems(facts: SwitchFacts, readme: str) -> list[str]:
+    """Each way the ``## Switch to live`` section disagrees with the notebook and declaration."""
+    from jev_cookbook.live import BOX_MODELS, MODEL_ENV
+
+    section = switch_section(readme)
+    if not section:
+        return [f"no '{SWITCH_HEADING}' section"]
+    problems: list[str] = []
+    lowered = section.lower()
+    sentences = re.split(r"(?<=[.!?])\s+|\n\s*\n", section)
+    if facts.pinned_model is None:
+        if MODEL_ENV not in section:
+            problems.append(
+                f"the notebook takes its model from {MODEL_ENV}, which the section never names"
+            )
+    else:
+        if facts.pinned_model not in section:
+            problems.append(
+                f"the notebook pins model {facts.pinned_model!r}, which the section never names"
+            )
+        for sentence in sentences:
+            if MODEL_ENV in sentence and not NOT_USED.search(sentence):
+                problems.append(
+                    f"the notebook pins {facts.pinned_model!r}, so {MODEL_ENV} is ignored, but a "
+                    "sentence tells the reader to set it without saying so"
+                )
+                break
+    for named in re.findall(
+        re.escape(MODEL_ENV) + r"=([A-Za-z0-9][A-Za-z0-9.\-]*[A-Za-z0-9])", section
+    ):
+        if facts.box and named not in BOX_MODELS:
+            problems.append(
+                f"the notebook asks a Box question, so {MODEL_ENV}={named} is refused; "
+                f"the section must name one of {sorted(BOX_MODELS)}"
+            )
+    if facts.box and not any(m in section for m in BOX_MODELS):
+        problems.append(
+            f"the notebook asks a Box question, which needs one of {sorted(BOX_MODELS)}, and the section names none"
+        )
+    if facts.images and "image" not in lowered:
+        problems.append("images=True is passed, but the section never says images are sent")
+    if facts.long_context and not ("long" in lowered and "context" in lowered):
+        problems.append(
+            "long_context=True is passed, but the section never says long context is sent"
+        )
+    if facts.replay_lanes and not ("replay" in lowered or "saved" in lowered):
+        problems.append(
+            f"declared replay-only lanes {list(facts.replay_lanes)} stay offline, which the section never says"
+        )
+    return problems
+
+
+def recipe_dirs() -> list[Path]:
+    return sorted(p for p in RECIPES_ROOT.glob("[0-9]*-*") if (p / BUDGET_FILE).is_file())
+
+
+COVERAGE_DOC = "docs/recipe-live-coverage.md"
+
+
+def render_coverage(rows: list[SwitchFacts]) -> str:
+    """The committed coverage record: one row per recipe, from the same facts the test checks."""
+    lines = [
+        "# Recipe live coverage",
+        "",
+        "Generated from each notebook's `get_backend` call and its `request_budget.json` by",
+        "`tests/request_audit.py` (`python tests/request_audit.py --write`). A test checks that this",
+        "file equals the generated text, so it cannot go stale. The setup text lives in each recipe's",
+        "`## Switch to live` section; this file records what that text must agree with. Model IDs are",
+        "the cookbook's supported setting, not a claim about what upstream models support; see",
+        "[live mode](live.md#model) for that.",
+        "",
+        "| Recipe | Default source | Model in notebook | Images | Long context | Box | Live requests | Cap | Replay-only lanes |",
+        "| --- | --- | --- | --- | --- | --- | ---: | ---: | --- |",
+    ]
+
+    def yn(value: bool) -> str:
+        return "yes" if value else "no"
+
+    for f in rows:
+        lanes = ", ".join(f"`{x}`" for x in f.replay_lanes) or "none"
+        model = f"`{f.pinned_model}`" if f.pinned_model else "from `JEV_COOKBOOK_LIVE_MODEL`"
+        lines.append(
+            f"| `{f.slug}` | {f.default_source} | {model} | {yn(f.images)} | {yn(f.long_context)} | "
+            f"{yn(f.box)} | {f.live_requests} | {f.live_cap} | {lanes} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    rows = [switch_facts(d) for d in recipe_dirs()]
+    text = render_coverage(rows)
+    if "--write" in sys.argv:
+        (root / COVERAGE_DOC).write_text(text, "utf-8")
+        print(f"wrote {COVERAGE_DOC} ({len(rows)} recipes)")
+    else:
+        sys.stdout.write(text)

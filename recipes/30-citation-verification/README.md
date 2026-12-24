@@ -50,7 +50,7 @@ decides the claims whose citations never resolve without asking a question. Each
 decided once, and the stored answer is reused wherever it is shown again.
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **33** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=33` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **33** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=33` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.
 <!-- request-budget:end -->
 
 ## What was and was not measured

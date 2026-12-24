@@ -46,7 +46,7 @@ install Jupyter (`pip install jupyterlab`, which is not a dependency of this rep
 a committed notebook; the recorder captures answers into `fixtures/` instead.
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **22** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=22` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **22** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=22` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.
 <!-- request-budget:end -->
 
 The count above is declared once, in [`request_budget.json`](request_budget.json), and rendered

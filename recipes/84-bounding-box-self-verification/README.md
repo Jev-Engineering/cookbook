@@ -73,7 +73,7 @@ request it decides (no request is added to count them), and the notebook reports
 and stage as it runs. Every request is checked with `preflight_image_request` before it is decided.
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **73** requests, each decided once when every live answer matches the committed one, and up to **116** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=116` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **73** requests, each decided once when every live answer matches the committed one, and up to **116** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=116` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.
 <!-- request-budget:end -->
 
 ## What was and was not measured
