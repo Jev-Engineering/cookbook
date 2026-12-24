@@ -40,12 +40,33 @@ Use the same sequence in every lab notebook. The cell ids in the café notebook
 Committed outputs are visible on GitHub, so the order matters.
 
 - Say near the top that the answers are scripted, as the café notebook does in its first cell.
-- Nothing before the **prediction** cell may show the decision, the price or the outcome, and
-  no markdown before it may state the answer. Showing the input is fine.
-  `tests/test_lab_ci.py` checks every published notebook for this, using the answer terms that
-  each lab declares there.
-- The prediction cell is committed as `None`, so a reader who has not answered sees it as
-  unscored. A blank answer is never scored as wrong.
+- Nothing before the **prediction** cell may show the decision, the price or the outcome. Showing
+  the input is fine.
+- The prediction cell is committed as `None`, with no output and no code comment that names an
+  option or an answer. A blank answer is never scored as wrong.
+
+### What the leak check does
+
+Each lab declares two literals in its own `tests/test_lab_<slug>.py`:
+
+- `ANSWER_TERMS`, the words the reveal shows (the decisive answers and outcomes);
+- `PREDICTION_OPTIONS`, the choices the prediction question lists.
+
+`tests/test_lab_ci.py` runs `leaks` from `tests/lab_checks.py` on every published notebook. Before
+the prediction cell, and ignoring case, it finds any `ANSWER_TERMS` word in:
+
+- every markdown and code cell, including code comments;
+- every output: stream text and every `text/*` entry of rich output (`text/plain`, `text/html`,
+  `text/markdown`);
+- the question cell right before the prediction, after its quoted `PREDICTION_OPTIONS` are
+  removed (so the options may appear in quotes, and nowhere else).
+
+The prediction cell must have no output and must contain no term. A published notebook whose
+test file lacks the declarations fails, with the file and the missing name.
+
+What the check does not do: it cannot see paraphrases (“the correct cup is the one you did not
+pick”), answers spelled another way, image content, or wording that uses no declared term. A
+human reader must read the notebook for those before it is merged.
 - Use `check_prediction(guess, expected, hint)` from `jev_cookbook.labs.exercise`. The caller
   computes `expected` from the lab code, never by typing a result into the notebook. A wrong
   answer gets the hint, which should name the rule that refused it. A right one is confirmed.
@@ -150,14 +171,16 @@ fills in the prediction cell and runs it again.
 
 ## Where the tests go
 
-- Shared helpers: `tests/test_lab_exercise.py`.
-- A lab's edited case and its reset: `tests/test_lab_<slug>.py`. The café edits the surcharge
-  to 100 and checks the $7.15 quote and the unchanged $6.15 challenge, then resets. See
+- Shared helpers: `tests/test_lab_exercise.py` (for `check_prediction` and `temporary`).
+- A lab's own file, `tests/test_lab_<slug>.py`, holds everything specific to that lab: its
+  `ANSWER_TERMS` and `PREDICTION_OPTIONS`, its learner path (blank, wrong and right predictions,
+  run as a fresh kernel on a scratch copy), its edited case, and its reset. The café's are in
+  `tests/test_lab_cafe_cart.py`: see `test_the_learner_path_runs_offline_for_each_prediction`,
   `test_notebook_edit_to_100_cents_changes_only_the_default_quote` and
   `test_the_reset_after_an_edit_returns_the_original_outcomes_and_surcharge`.
-- Discovery, the execution path, the learner path (blank, wrong and right predictions in a
-  fresh kernel), the answer-leak check over every published notebook, and the examples on this
-  page: `tests/test_lab_ci.py`.
+- The shared checks (`tests/lab_checks.py`), discovery, the execution path, the workflow
+  contract, and the examples on this page: `tests/test_lab_ci.py`. A lab's pull request does not
+  need an edit to `tests/test_lab_ci.py`; it needs only its own `tests/test_lab_<slug>.py`.
 
 ## Discovery and CI
 

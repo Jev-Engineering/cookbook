@@ -205,8 +205,14 @@ runs on a push to `main`, or `--require-head-check` when it does not (see below)
 ```bash
 python tools/check_merge_readiness.py --pr 123 --expected-head <sha> \
   --require-check "Notebooks (execute)" --require-check "Fixtures (validate)" \
+  --require-check "Labs (execute)" \
   --require-head-check "Scope (recipe pull requests)"
 ```
+
+`Labs (execute)` (from `labs.yml`) runs on pushes to `main` as well as on pull requests, so it is
+passed with `--require-check`, like `Notebooks (execute)`. Until `labs.yml` is on `main`, the check
+is missing there, so the helper reports the pull request as not ready; add the flag only once
+that workflow has merged.
 
 **A check that only runs on a pull request is a different case, and is never required with
 `--require-check`.** `Scope (recipe pull requests)` runs on `pull_request_target` and therefore

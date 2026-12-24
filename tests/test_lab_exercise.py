@@ -58,3 +58,15 @@ def test_the_target_is_positional_only_so_a_setting_can_be_named_target():
     with temporary(settings, target=2):
         assert settings["target"] == 2
     assert settings["target"] == 1
+
+
+@pytest.mark.parametrize(
+    "guess,expected",
+    [("Neither", "neither"), ("neither ", "neither"), ([" a", "B"], ("a", "b")), (("a",), ["A"])],
+)
+def test_strings_ignore_case_and_spaces_and_lists_match_equal_tuples(guess, expected):
+    assert check_prediction(guess, expected, "hint").status == RIGHT
+
+
+def test_a_different_string_is_still_wrong_after_normalising():
+    assert check_prediction("Gold", "neither", "hint").status == WRONG

@@ -12,6 +12,15 @@ WRONG = "wrong"
 RIGHT = "right"
 
 
+def _comparable(value: Any) -> Any:
+    """Strings ignore case and surrounding spaces; a list and a tuple with equal items are equal."""
+    if isinstance(value, str):
+        return value.strip().casefold()
+    if isinstance(value, (list, tuple)):
+        return tuple(_comparable(item) for item in value)
+    return value
+
+
 @dataclass(frozen=True)
 class Verdict:
     status: str
@@ -22,14 +31,15 @@ def check_prediction(guess: Any, expected: Any, hint: str) -> Verdict:
     """Score a learner's prediction against a value the caller computed from lab code.
 
     A blank answer (None or an empty string) is unscored, a wrong one gets the hint, and a right
-    one is confirmed. Nothing here reads input, so a notebook never blocks on a prompt.
+    one is confirmed. Strings match ignoring case and surrounding spaces, and a list matches a
+    tuple with equal items. Nothing here reads input, so a notebook never blocks on a prompt.
     """
     if guess is None or (isinstance(guess, str) and not guess.strip()):
         return Verdict(
             UNSCORED,
             "No prediction yet. Fill in the prediction cell, run it, then run this cell again.",
         )
-    if guess == expected:
+    if _comparable(guess) == _comparable(expected):
         return Verdict(RIGHT, "Right. The code gives this answer.")
     return Verdict(WRONG, f"Not yet. {hint}")
 

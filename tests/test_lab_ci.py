@@ -24,6 +24,14 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import lab_ci  # noqa: E402
 
+from tests.lab_checks import (  # noqa: E402
+    cell_source,
+    declaration_problems,
+    declared,
+    lab_test_file,
+    leaks,
+)
+
 PY = sys.executable
 EXECUTE = ROOT / "tools" / "execute_notebook.py"
 FRESH = ROOT / "tools" / "check_notebook_fresh.py"
@@ -183,54 +191,6 @@ def test_a_raising_cell_fails_the_executor_and_leaves_the_file_unchanged(tmp_pat
     assert path.read_bytes() == before
 
 
-LEARNER_CASES = [
-    ("blank", "None", "No prediction yet"),
-    ("wrong", '"Gold"', "Not yet"),
-    ("right", '"neither"', "Right. The code gives this answer."),
-]
-
-
-@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
-def test_the_cafe_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
-    source = json.loads((ROOT / "labs" / "cafe_cart" / "notebook.ipynb").read_text("utf-8"))
-    for cell in source["cells"]:
-        if cell["id"] == "cafe-prediction":
-            text = "".join(cell["source"])
-            assert 'guesses["cup"] = None' in text
-            cell["source"] = text.replace('guesses["cup"] = None', f'guesses["cup"] = {guess}')
-            cell["outputs"] = []
-    folder = tmp_path / name
-    folder.mkdir()
-    (folder / "notebook.ipynb").write_text(json.dumps(source), "utf-8")
-    result = run(EXECUTE, folder)
-    assert result.returncode == 0, result.stderr
-    cells = json.loads((folder / "notebook.ipynb").read_text("utf-8"))["cells"]
-    outputs = {c["id"]: "".join(o.get("text", "")) for c in cells for o in c.get("outputs", [])}
-    assert message in outputs["cafe-reveal"]
-    assert "Derived from the code: 325 + 100 + 290 = 715 cents" in outputs["cafe-feedback"]
-    assert "Default quote: Quote $7.15" in outputs["cafe-feedback"]
-    assert "Challenge: Clarify the correction $6.15" in outputs["cafe-feedback"]
-    assert "large surcharge: 75 cents" in outputs["cafe-reset"]
-    assert "The reset matches the first reveal." in outputs["cafe-reset"]
-
-
-def test_the_cafe_notebook_is_blank_before_the_reveal_and_leaks_nothing_early():
-    cells = json.loads((ROOT / "labs" / "cafe_cart" / "notebook.ipynb").read_text("utf-8"))["cells"]
-    ids = [c["id"] for c in cells]
-    prediction = ids.index("cafe-prediction")
-    assert 'guesses["cup"] = None' in "".join(cells[prediction]["source"])
-    # Text before the prediction may show the input, never the decision or the price.
-    for cell in cells[:prediction]:
-        shown = "".join("".join(o.get("text", [])) for o in cell.get("outputs", []))
-        for spoiler in ("Quote", "Clarify", "cup answer", "Blue (", "Gold (", "$"):
-            assert spoiler not in shown, (cell["id"], spoiler)
-    text = json.dumps(cells)
-    assert not re.search(r"/home/|/tmp/|/srv/", text)
-    for cell in cells:
-        for out in cell.get("outputs", []):
-            assert out.get("name") != "stderr" and out.get("output_type") != "error"
-
-
 def test_the_labs_workflow_keeps_the_recipe_pins_and_runs_offline():
     labs = (ROOT / ".github" / "workflows" / "labs.yml").read_text("utf-8")
     recipes = (ROOT / ".github" / "workflows" / "notebooks.yml").read_text("utf-8")
@@ -264,103 +224,6 @@ def test_a_link_that_leaves_the_repository_is_a_problem_line_not_a_traceback(tmp
     assert lab_ci.main(["check", "--root", str(root)]) == 1
 
 
-def cell_source(cell):
-    return "".join(cell["source"]) if isinstance(cell["source"], list) else cell["source"]
-
-
-def cell_text(cell):
-    return "".join("".join(o.get("text", "")) for o in cell.get("outputs", []))
-
-
-def test_a_blank_prediction_message_works_when_the_cells_are_rerun_in_one_session():
-    """The learner fills in the prediction cell, then re-runs only the reveal: the verdict changes."""
-    cells = json.loads((ROOT / "labs" / "cafe_cart" / "notebook.ipynb").read_text("utf-8"))["cells"]
-    namespace: dict = {}
-    code = {c["id"]: cell_source(c) for c in cells if c["cell_type"] == "code"}
-    import contextlib
-    import io
-
-    def run_cell(cell_id):
-        buffer = io.StringIO()
-        with contextlib.redirect_stdout(buffer):
-            exec(compile(code[cell_id], cell_id, "exec"), namespace)  # noqa: S102
-        return buffer.getvalue()
-
-    for cell_id in ("cafe-input", "cafe-prediction"):
-        run_cell(cell_id)
-    assert (
-        "No prediction yet. Fill in the prediction cell, run it, then run this cell again."
-        in run_cell("cafe-reveal")
-    )
-    namespace["guesses"]["cup"] = "neither"
-    assert "Right. The code gives this answer." in run_cell("cafe-reveal")
-    namespace["guesses"]["cup"] = "Gold"
-    assert "Not yet." in run_cell("cafe-reveal")
-    assert "An answer of ask is always refused" in namespace["verdict"].message
-
-
-# The answers each published lab reveals. A lab's guide names them; the notebook must not show them
-# before its prediction cell. Every new published lab must add its entry here, or the check fails.
-REVEALED_TERMS = {
-    "cafe_cart": ("neither", "ask", "Clarify", "Quote $"),
-}
-
-
-def pre_prediction_leaks(nb: dict, terms: tuple[str, ...]) -> list[str]:
-    """Words from the reveal that appear in markdown or outputs before the prediction cell."""
-    cells = nb["cells"]
-    prediction = [
-        i
-        for i, c in enumerate(cells)
-        if c["cell_type"] == "code" and re.search(r'guesses\["\w+"\] = None', cell_source(c))
-    ]
-    assert prediction, "no prediction cell with guesses[...] = None"
-    # The question cell right before the prediction lists the choices the reader picks from; that is
-    # the question, not the reveal, so it is not scanned. Every other cell before the prediction is.
-    scanned = cells[: prediction[0] - 1]
-    leaks = []
-    for cell in scanned:
-        text = cell_source(cell) if cell["cell_type"] == "markdown" else cell_text(cell)
-        for term in terms:
-            if re.search(rf"(?<!\w){re.escape(term)}", text):
-                leaks.append(f"{cell['id']}: {term!r}")
-    return leaks
-
-
-def published_notebooks():
-    problems, published = lab_ci.check(ROOT)
-    assert problems == []
-    return [(slug, ROOT / "labs" / slug / "notebook.ipynb") for slug in published]
-
-
-@pytest.mark.parametrize("slug,path", published_notebooks(), ids=lambda v: str(v))
-def test_every_published_notebook_keeps_its_answers_until_the_prediction(slug, path):
-    assert slug in REVEALED_TERMS, f"declare the revealed answer terms for {slug} in REVEALED_TERMS"
-    nb = json.loads(path.read_text("utf-8"))
-    assert pre_prediction_leaks(nb, REVEALED_TERMS[slug]) == []
-    for cell in nb["cells"]:
-        assert all(
-            o.get("name") != "stderr" and o.get("output_type") != "error"
-            for o in cell.get("outputs", [])
-        )
-    assert not re.search(r"/home/|/tmp/|/srv/|/Users/|[A-Za-z]:\\\\", json.dumps(nb))
-
-
-def test_the_leak_check_catches_the_two_planted_leaks(tmp_path):
-    source = json.loads((ROOT / "labs" / "cafe_cart" / "notebook.ipynb").read_text("utf-8"))
-    terms = REVEALED_TERMS["cafe_cart"]
-    assert pre_prediction_leaks(source, terms) == []
-    planted = copy.deepcopy(source)
-    planted["cells"][0]["source"] = "The answer is neither cup.\n"
-    assert any(
-        "cafe-" in leak and "'neither'" in leak for leak in pre_prediction_leaks(planted, terms)
-    )
-    planted = copy.deepcopy(source)
-    input_cell = next(c for c in planted["cells"] if c["id"] == "cafe-input")
-    input_cell["outputs"][0]["text"] = ["Answer: ask, neither cup changes\n"]
-    assert pre_prediction_leaks(planted, terms)
-
-
 def documented_blocks(heading: str) -> list[str]:
     """The python blocks under one heading of docs/lab-notebooks.md, up to the next level-2 heading."""
     text = (ROOT / "docs" / "lab-notebooks.md").read_text("utf-8")
@@ -376,22 +239,114 @@ def test_the_documented_examples_run_as_written(heading):
         exec(compile(block, heading, "exec"), {})  # noqa: S102
 
 
-def test_the_reset_prints_each_price_once_and_the_wrong_hint_names_the_ask_rule(tmp_path):
-    source = json.loads((ROOT / "labs" / "cafe_cart" / "notebook.ipynb").read_text("utf-8"))
-    for cell in source["cells"]:
-        if cell["id"] == "cafe-prediction":
-            cell["source"] = cell_source(cell).replace(
-                'guesses["cup"] = None', 'guesses["cup"] = "Gold"'
-            )
-    folder = tmp_path / "wrong"
-    folder.mkdir()
-    (folder / "notebook.ipynb").write_text(json.dumps(source), "utf-8")
-    assert run(EXECUTE, folder).returncode == 0
-    cells = json.loads((folder / "notebook.ipynb").read_text("utf-8"))["cells"]
-    outputs = {c["id"]: cell_text(c) for c in cells}
-    assert (
-        "Not yet. Check the rule below. An answer of ask is always refused"
-        in outputs["cafe-reveal"]
-    )
-    assert "default: Quote $6.90\n" in outputs["cafe-reset"]
-    assert "$6.90 $6.90" not in outputs["cafe-reset"]
+def test_a_checkpoint_copy_from_jupyter_is_ignored_by_discovery(tmp_path):
+    root = make_repo(tmp_path, notebooks=("alpha",))
+    for folder in (root / "labs" / "alpha", root / "labs"):
+        checkpoints = folder / ".ipynb_checkpoints"
+        checkpoints.mkdir()
+        (checkpoints / "notebook-checkpoint.ipynb").write_text("{}", "utf-8")
+    problems, published = lab_ci.check(root)
+    assert problems == []
+    assert published == ["alpha"]
+    assert [item["name"] for item in lab_ci.matrix(root)] == ["alpha", "workbook"]
+
+
+def published_slugs() -> list[str]:
+    """The published labs, listed without asserting, so a discovery problem fails one test."""
+    return lab_ci.check(ROOT)[1]
+
+
+@pytest.mark.parametrize("slug", published_slugs() or ["none"])
+def test_each_published_lab_declares_its_answer_terms(slug):
+    problems = declaration_problems(slug)
+    assert problems == [], "\n".join(problems)
+
+
+@pytest.mark.parametrize("slug", published_slugs() or ["none"])
+def test_no_published_notebook_shows_its_answer_before_the_prediction(slug):
+    path = ROOT / "labs" / slug / "notebook.ipynb"
+    if not path.is_file():
+        pytest.skip("no published notebook for this slug")
+    if declaration_problems(slug):
+        pytest.fail(
+            f"{slug} has no complete declaration; see test_each_published_lab_declares_its_answer_terms"
+        )
+    terms = declared(lab_test_file(slug))
+    notebook = json.loads(path.read_text("utf-8"))
+    assert leaks(notebook, terms["ANSWER_TERMS"], terms["PREDICTION_OPTIONS"]) == []
+    for cell in notebook["cells"]:
+        for output in cell.get("outputs", []):
+            assert output.get("name") != "stderr" and output.get("output_type") != "error"
+    assert not re.search(r"/home/|/tmp/|/srv/|/Users/|[A-Za-z]:\\\\", json.dumps(notebook))
+
+
+# The checks above run on real notebooks. These run the same helper on planted leaks, so a change
+# that weakens the helper fails here before it reaches a lab.
+PLANTED_TERMS = ("neither", "ask", "Clarify", "Quote $")
+PLANTED_OPTIONS = ("Blue", "Gold", "neither")
+
+
+def cafe_notebook() -> dict:
+    return json.loads((ROOT / "labs" / "cafe_cart" / "notebook.ipynb").read_text("utf-8"))
+
+
+def cell_by_id(nb: dict, cell_id: str) -> dict:
+    return next(c for c in nb["cells"] if c["id"] == cell_id)
+
+
+def test_the_planted_leaks_are_caught_and_the_real_notebook_is_clean():
+    nb = cafe_notebook()
+    assert leaks(nb, PLANTED_TERMS, PLANTED_OPTIONS) == []
+    cases = {
+        "answer in the first cell": lambda n: n["cells"][0].update(
+            source="The answer is neither cup.\n"
+        ),
+        "answer in the first output": lambda n: cell_by_id(n, "cafe-input")["outputs"][0].update(
+            text=["Answer: ask, neither cup changes\n"]
+        ),
+        "capital letters in the first cell": lambda n: n["cells"][0].update(
+            source="Neither cup changes.\n"
+        ),
+        "rich output in the input cell": lambda n: cell_by_id(n, "cafe-input")["outputs"].append(
+            {
+                "output_type": "display_data",
+                "data": {"text/html": "<b>Clarify the correction</b>"},
+                "metadata": {},
+            }
+        ),
+        "rich plain text in the input cell": lambda n: cell_by_id(n, "cafe-input")[
+            "outputs"
+        ].append(
+            {
+                "output_type": "execute_result",
+                "data": {"text/plain": "Quote $6.90"},
+                "metadata": {},
+                "execution_count": 1,
+            }
+        ),
+        "answer in a code comment in the input cell": lambda n: cell_by_id(n, "cafe-input").update(
+            source="# the answer is neither cup\n" + cell_source(cell_by_id(n, "cafe-input"))
+        ),
+        "answer added to the question cell": lambda n: cell_by_id(n, "cafe-prediction-text").update(
+            source='**Prediction** · Enter `"Blue"`. The answer is neither cup.\n'
+        ),
+        "printed output in the prediction cell": lambda n: cell_by_id(n, "cafe-prediction").update(
+            outputs=[{"output_type": "stream", "name": "stdout", "text": ["Quote $6.90\n"]}]
+        ),
+        "answer in a comment in the prediction cell": lambda n: cell_by_id(
+            n, "cafe-prediction"
+        ).update(source='guesses = {}\nguesses["cup"] = None  # the answer is ask\n'),
+    }
+    for label, plant in cases.items():
+        planted = copy.deepcopy(nb)
+        plant(planted)
+        assert leaks(planted, PLANTED_TERMS, PLANTED_OPTIONS), f"not caught: {label}"
+
+
+def test_the_options_the_question_lists_are_allowed_and_nothing_else():
+    nb = cafe_notebook()
+    question = cell_by_id(nb, "cafe-prediction-text")
+    assert "neither" in cell_source(question)
+    assert leaks(nb, ("neither",), PLANTED_OPTIONS) == []
+    question["source"] = cell_source(question) + " Neither is right."
+    assert leaks(nb, ("neither",), PLANTED_OPTIONS)
