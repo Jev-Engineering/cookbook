@@ -7,6 +7,12 @@ file equals the generated text, so it cannot go stale. The setup text lives in e
 the cookbook's supported setting, not a claim about what upstream models support; see
 [live mode](live.md#model) for that.
 
+**Live requests** is the count on the committed path, summed over the live-capable backends;
+it is the number a README states as `exactly N`. **Cap** is the largest single live-capable
+backend's upper bound, the value to set in `JEV_COOKBOOK_LIVE_MAX_REQUESTS`. The two are equal
+unless a recipe's README says `up to M`: then a live answer can take a longer path, and Cap is
+M. Replay-only lanes are listed beside them and add to neither.
+
 | Recipe | Default source | Model in notebook | Images | Long context | Box | Live requests | Cap | Replay-only lanes |
 | --- | --- | --- | --- | --- | --- | ---: | ---: | --- |
 | `01-sentiment-classification` | fixtures | from `JEV_COOKBOOK_LIVE_MODEL` | no | no | no | 40 | 40 | none |

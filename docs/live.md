@@ -54,7 +54,7 @@ harness.
 
 **Recordings must pin a versioned model: use `jev-1.13.0`, not an alias.** The model is passed
 explicitly for every run, never defaulted. The documentation lists the pinned
-IDs `jev-1.13.0`, `jev-1.14.0` and the aliases `jev-latest` and `jev-preview`. This is the cookbook's supported setting. The upstream models page (<https://docs.typesafe.ai/models>, read on 2026-12-24) also lists `jev-1.16.0` and says Box needs Jev 1.14 or later; the cookbook has not verified `jev-1.16.0`, so for Box it still accepts only `jev-1.14.0`. An alias moves when a release
+IDs `jev-1.13.0`, `jev-1.14.0` and the aliases `jev-latest` and `jev-preview`. The list above is the cookbook's supported setting, not a statement about what upstream supports. The upstream models page (<https://docs.typesafe.ai/models>, read on 2026-12-24) also lists `jev-1.16.0` and says Box needs Jev 1.14 or later; the cookbook has not verified `jev-1.16.0`, so for Box it still accepts only `jev-1.14.0`. An alias moves when a release
 ships, so a recording made through an alias may not be reproducible later; the response's `model`
 field reports the versioned ID that answered. `backend.model` is the requested string until the
 first response and the returned string afterwards (`backend.requested_model` keeps what was

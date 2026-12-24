@@ -696,6 +696,12 @@ RECIPES_ROOT = Path(__file__).resolve().parents[1] / "recipes"
 SWITCH_HEADING = "## Switch to live"
 # A sentence that says the environment variable is not the one in use is the only way a
 # ``JEV_COOKBOOK_LIVE_MODEL`` mention is correct in a recipe whose notebook pins its model.
+MODEL_REF = re.compile(r"jev-(?:\d+\.\d+\.\d+|latest|preview)")
+# The statement that the images option is on; a stray use of the word "image" does not count.
+IMAGES_ON = re.compile(
+    r"images=True|images header|images option|images flag|experimental images", re.IGNORECASE
+)
+REFUSAL = re.compile(r"refus|reject", re.IGNORECASE)
 NOT_USED = re.compile(r"not used|takes precedence|precedence over|ignored", re.IGNORECASE)
 
 
@@ -841,20 +847,31 @@ def switch_problems(facts: SwitchFacts, readme: str) -> list[str]:
                     "sentence tells the reader to set it without saying so"
                 )
                 break
-    for named in re.findall(
-        re.escape(MODEL_ENV) + r"=([A-Za-z0-9][A-Za-z0-9.\-]*[A-Za-z0-9])", section
-    ):
-        if facts.box and named not in BOX_MODELS:
+    # A sentence that refuses a model names it only to say it is refused; that is not a setting.
+    named = set()
+    for sentence in sentences:
+        for clause in re.split(r"[:;]", sentence):
+            if not REFUSAL.search(clause):
+                named |= set(MODEL_REF.findall(clause))
+    if facts.box:
+        for ref in sorted(named - BOX_MODELS):
             problems.append(
-                f"the notebook asks a Box question, so {MODEL_ENV}={named} is refused; "
-                f"the section must name one of {sorted(BOX_MODELS)}"
+                f"the notebook asks a Box question, so the section must not name {ref}; "
+                f"Box accepts only {sorted(BOX_MODELS)}"
+            )
+    if facts.pinned_model is not None:
+        for ref in sorted(named - {facts.pinned_model}):
+            problems.append(
+                f"the notebook pins {facts.pinned_model!r}, but the section names {ref}"
             )
     if facts.box and not any(m in section for m in BOX_MODELS):
         problems.append(
             f"the notebook asks a Box question, which needs one of {sorted(BOX_MODELS)}, and the section names none"
         )
-    if facts.images and "image" not in lowered:
-        problems.append("images=True is passed, but the section never says images are sent")
+    if facts.images and not IMAGES_ON.search(section):
+        problems.append(
+            "images=True is passed, but the section never says the images option is switched on"
+        )
     if facts.long_context and not ("long" in lowered and "context" in lowered):
         problems.append(
             "long_context=True is passed, but the section never says long context is sent"
@@ -884,6 +901,12 @@ def render_coverage(rows: list[SwitchFacts]) -> str:
         "`## Switch to live` section; this file records what that text must agree with. Model IDs are",
         "the cookbook's supported setting, not a claim about what upstream models support; see",
         "[live mode](live.md#model) for that.",
+        "",
+        "**Live requests** is the count on the committed path, summed over the live-capable backends;",
+        "it is the number a README states as `exactly N`. **Cap** is the largest single live-capable",
+        "backend's upper bound, the value to set in `JEV_COOKBOOK_LIVE_MAX_REQUESTS`. The two are equal",
+        "unless a recipe's README says `up to M`: then a live answer can take a longer path, and Cap is",
+        "M. Replay-only lanes are listed beside them and add to neither.",
         "",
         "| Recipe | Default source | Model in notebook | Images | Long context | Box | Live requests | Cap | Replay-only lanes |",
         "| --- | --- | --- | --- | --- | --- | ---: | ---: | --- |",

@@ -1097,3 +1097,85 @@ def test_the_cap_explanation_lives_in_live_md_and_is_linked_from_every_block():
         block = (recipe / "README.md").read_text("utf-8")
         assert "docs/live.md#choosing-a-cap" in block, recipe.name
         assert "the cap is inclusive" not in block, recipe.name
+
+
+def test_a_wrong_model_beside_the_correct_one_in_the_setup_section_fails():
+    recipe = audit_guard.RECIPES_ROOT / "80-game-hud-perception"
+    facts = audit_guard.switch_facts(recipe)
+    readme = (recipe / "README.md").read_text("utf-8")
+    assert audit_guard.switch_problems(facts, readme) == []
+    wrong = readme.replace(
+        "needs the pinned `jev-1.14.0` model",
+        "needs the pinned `jev-1.14.0` model, not `jev-1.13.0`",
+        1,
+    )
+    assert wrong != readme
+    problems = audit_guard.switch_problems(facts, wrong)
+    assert any("jev-1.13.0" in p for p in problems), problems
+
+
+def test_a_refusal_sentence_may_name_the_refused_models():
+    recipe = audit_guard.RECIPES_ROOT / "83-hierarchical-visual-search"
+    facts = audit_guard.switch_facts(recipe)
+    readme = (recipe / "README.md").read_text("utf-8")
+    assert "jev-latest" in readme and audit_guard.switch_problems(facts, readme) == []
+
+
+def _section(body):
+    return (
+        "\n## Switch to live\n\n"
+        + body
+        + "\n\n<!-- request-budget:begin -->\nx\n<!-- request-budget:end -->\n"
+    )
+
+
+def _facts(**changes):
+    base = dict(
+        slug="synthetic",
+        default_source="fixtures",
+        pinned_model=None,
+        images=False,
+        long_context=False,
+        box=False,
+        live_requests=1,
+        live_cap=25,
+        replay_lanes=(),
+    )
+    base.update(changes)
+    return audit_guard.SwitchFacts(**base)
+
+
+BARE = _section("Set `TYPESAFE_API_KEY` and `JEV_COOKBOOK_LIVE=1`, and `JEV_COOKBOOK_LIVE_MODEL`.")
+
+
+def test_the_images_branch_requires_the_statement_that_images_are_on():
+    facts = _facts(images=True)
+    assert any("images" in p for p in audit_guard.switch_problems(facts, BARE))
+    # A stray use of the word "image" does not count.
+    assert any(
+        "images" in p
+        for p in audit_guard.switch_problems(
+            facts, _section("Set `JEV_COOKBOOK_LIVE_MODEL`. Image-copy totals only.")
+        )
+    )
+    stated = _section("Set `JEV_COOKBOOK_LIVE_MODEL`. The notebook passes `images=True`.")
+    assert audit_guard.switch_problems(facts, stated) == []
+    assert audit_guard.switch_problems(_facts(), BARE) == []
+
+
+def test_the_long_context_branch_requires_the_long_context_statement():
+    facts = _facts(long_context=True)
+    assert any("long context" in p for p in audit_guard.switch_problems(facts, BARE))
+    stated = _section(
+        "Set `JEV_COOKBOOK_LIVE_MODEL`. Every request carries the long context header."
+    )
+    assert audit_guard.switch_problems(facts, stated) == []
+    assert audit_guard.switch_problems(_facts(), BARE) == []
+
+
+def test_the_replay_lane_branch_requires_the_offline_statement():
+    facts = _facts(replay_lanes=("saved",))
+    assert any("offline" in p for p in audit_guard.switch_problems(facts, BARE))
+    stated = _section("Set `JEV_COOKBOOK_LIVE_MODEL`. The saved lane replays its own file.")
+    assert audit_guard.switch_problems(facts, stated) == []
+    assert audit_guard.switch_problems(_facts(), BARE) == []

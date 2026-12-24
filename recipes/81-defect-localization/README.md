@@ -50,7 +50,7 @@ and always runs offline.
 
 The notebook passes `images=True`, so image assets are sent with the experimental images header; that needs no setting of its own.
 
-The Box question needs the pinned `jev-1.14.0` model: the live backend refuses any other model for a Box, including `jev-latest`, `jev-preview` and `jev-1.13.0`, before anything is sent.
+The Box question needs the pinned `jev-1.14.0` model: the live backend refuses any other model for a Box, including the moving aliases and every other versioned ID, before anything is sent.
 
 <!-- request-budget:begin -->
 In live mode this notebook makes exactly **30** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=30` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.

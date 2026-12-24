@@ -84,6 +84,8 @@ twice, once among the four tiles and once on its own. The notebook prints the im
 step: beside each step of the walk-through, and on each picture's line for validation and test.
 Every step is checked with `preflight_image_request` before it is sent.
 
+The notebook passes `images=True`, so image assets are sent with the experimental images header; that needs no setting of its own.
+
 <!-- request-budget:begin -->
 In live mode this notebook makes exactly **42** requests, each decided once when every live answer matches the committed one, and up to **57** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=57` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.
 <!-- request-budget:end -->

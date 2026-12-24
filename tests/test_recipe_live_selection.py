@@ -21,7 +21,9 @@ from jev_cookbook import (
     Choice,
     LiveBackend,
     LiveConfigError,
+    Noul,
     ReplayBackend,
+    Score,
     ScriptedBackend,
     backends,
     get_backend,
@@ -233,8 +235,11 @@ def test_a_low_budget_stops_before_a_retry_is_sent():
 # -- the saved comparison lanes stay offline with the live switch on -------------------------
 
 SAVED_CASES = {
-    # slug: (model the live arm must be built with, saved-lane labels that must stay replay)
-    "50-model-comparison-and-calibration": ("jev-1.13.0", {"atlas-compact", "northstar-7b"}),
+    # slug: (the model the live arm is built with, or None for the environment; saved-lane labels)
+    "50-model-comparison-and-calibration": (
+        None,
+        {"atlas-compact", "northstar-7b"},
+    ),  # no pin: the env model applies
     "96-multilingual-visual-instruction-verification": ("jev-1.14.0", {"jev-1-13-saved"}),
     "98-long-context-versus-focused-context-evaluation": ("jev-1.14.0", {"saved"}),
 }
@@ -259,9 +264,9 @@ def run_notebook(recipe: Path, monkeypatch):
 
 @pytest.mark.parametrize("slug", sorted(SAVED_CASES))
 def test_saved_lanes_stay_offline_with_live_mode_enabled(slug, env, capsys):
-    pinned_or_env_model, saved_labels = SAVED_CASES[slug]
+    expected_model, saved_labels = SAVED_CASES[slug]
     recipe = RECIPES / slug
-    live_env(env, model="jev-1.13.0" if slug.startswith("50") else "jev-1.13.0")
+    live_env(env, model="jev-1.13.0")
     no_sdk(env)
     built = []
 
@@ -277,10 +282,7 @@ def test_saved_lanes_stay_offline_with_live_mode_enabled(slug, env, capsys):
     env.setattr(backends, "_make_live_backend", spy_live)
     run_notebook(recipe, env)
     assert len(built) == 1, f"{slug}: exactly one live-capable get_backend call, saw {len(built)}"
-    if slug.startswith("50"):
-        assert built[0].get("model") is None  # the env model applies: this notebook pins nothing
-    else:
-        assert built[0]["model"] == pinned_or_env_model
+    assert built[0].get("model") == expected_model
     out = capsys.readouterr()
     audits = [
         json.loads(line.split(" ", 1)[1])
@@ -323,3 +325,70 @@ def test_the_executor_strips_every_live_setting_from_the_kernel_environment():
     assert kernel == {"PATH": "/usr/bin"}
     assert not [k for k in kernel if k.upper().startswith(executor.SCRUBBED_PREFIXES)]
     assert shell["JEV_COOKBOOK_LIVE"] == "1", "the caller's own environment must not change"
+
+
+# -- the options reach the live backend through get_backend, not only LiveBackend (#913) -----
+
+IMAGE_REF = tmb.REF
+
+
+def image_questions():
+    return {
+        "billing": Noul(instructions=f"Does {IMAGE_REF} show a charge?"),
+        "tone": Choice(
+            criteria={"calm": None, "angry": None}, instructions=f"Tone of {IMAGE_REF}?"
+        ),
+        "urgency": Score(
+            criteria=["can wait", "today"], instructions=f"How urgent is {IMAGE_REF}?"
+        ),
+    }
+
+
+def test_get_backend_images_sends_the_images_header_only(env, fake_sdk):
+    live_env(env, model="jev-1.13.0")
+    client = tl.FakeClient(tl.Resp(tl.api_body(model="jev-1.13.0")))
+    fake_sdk["client"] = client
+    backend = get_backend(fixtures=recipe_fixture("01-sentiment-classification"), images=True)
+    backend.decide({"document": "x"}, image_questions(), assets=tmb.image_assets())
+    assert len(client.calls) == 1
+    assert client.calls[0]["extra_headers"] == {"TypeSafe-Danger-Zone-Images": "true"}
+
+
+def test_get_backend_images_and_long_context_send_both_headers(env, fake_sdk):
+    live_env(env, model="jev-1.13.0")
+    client = tl.FakeClient(tl.Resp(tl.api_body(model="jev-1.13.0")))
+    fake_sdk["client"] = client
+    backend = get_backend(
+        fixtures=recipe_fixture("01-sentiment-classification"), images=True, long_context=True
+    )
+    backend.decide({"document": "x"}, image_questions(), assets=tmb.image_assets())
+    assert len(client.calls) == 1
+    assert client.calls[0]["extra_headers"] == {
+        "TypeSafe-Danger-Zone-Images": "true",
+        "TypeSafe-Danger-Zone-Long-Context": "true",
+    }
+
+
+def test_get_backend_box_with_an_image_sends_the_images_header(env, fake_sdk):
+    live_env(env, model="jev-1.14.0")
+    client = tl.FakeClient(tl.ApiError(400, "stop once the request has been seen"))
+    fake_sdk["client"] = client
+    backend = get_backend(fixtures=recipe_fixture("80-game-hud-perception"), images=True)
+    with pytest.raises(tl.LiveCallError):
+        backend.decide(
+            {"document": "x"},
+            {"where": Box(instructions=f"Where is {IMAGE_REF}?")},
+            assets=tmb.image_assets(),
+        )
+    assert len(client.calls) == 1
+    assert client.calls[0]["extra_headers"] == {"TypeSafe-Danger-Zone-Images": "true"}
+
+
+def test_get_backend_long_context_alone_sends_only_its_header(env, fake_sdk):
+    live_env(env, model="jev-1.13.0")
+    client = tl.FakeClient(tl.Resp(tl.api_body(model="jev-1.13.0")))
+    fake_sdk["client"] = client
+    backend = get_backend(fixtures=recipe_fixture("01-sentiment-classification"), long_context=True)
+    backend.decide(tl.STATE, tl.QUESTIONS)
+    assert len(client.calls) == 1
+    assert client.calls[0]["extra_headers"] == {"TypeSafe-Danger-Zone-Long-Context": "true"}
