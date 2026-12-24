@@ -508,6 +508,9 @@ never falls back to scripted answers.
   selection: a Box lab needs `jev-1.14.0`, image labs need `images=True`, and a
   `TYPESAFE_BASE_URL` override to another host is refused. Any problem raises `SelectionError`
   with zero requests sent. The preview's counts are estimates or bounds, labelled as such.
+  For each planned request it shows the state (long values cut and labelled), the question
+  definitions, and each image by reference and size; image bytes are never shown. Later requests
+  depend on earlier answers, so a live run may send different ones.
 - **One budget per run.** `LiveRun(name, settings)` owns exactly one `LiveBackend` and therefore
   one attempt cap for its whole life. Every lab in a selection, both scenarios, errors and
   retries draw on that one cap. It is a context manager, and `close()` releases only a client the

@@ -20,11 +20,16 @@ See the "Lab runs" section of ``docs/live.md``.
 
 from __future__ import annotations
 
+import io
+import json
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from copy import deepcopy
 from dataclasses import asdict, dataclass
 from typing import Any
+
+from PIL import Image
 
 from jev_cookbook.answers import DecisionResult, Usage
 from jev_cookbook.live import (
@@ -41,8 +46,10 @@ from jev_cookbook.live import (
     redact_message,
     validate_live_options,
 )
+from jev_cookbook.vision import validate_image_asset
 
 from .catalog import LABS, Lab
+from .trial import observe_requests
 
 __all__ = [
     "LiveRun",
@@ -106,6 +113,69 @@ class Scenario:
 # -- preview -----------------------------------------------------------------------------
 
 
+SHOWN_TEXT = 80  # longest string shown in full in a preview; longer ones are cut and labelled
+SHOWN_ITEMS = 10  # longest list shown in full; the rest are counted
+DEPENDENCY_NOTE = (
+    "The requests below are the scripted path. Later requests depend on earlier answers, so a "
+    "live run may send different ones once a live answer differs from the scripted one."
+)
+
+
+def _shown(value: Any) -> Any:
+    """A copy of ``value`` that a reader can scan: long strings and lists are cut, and labelled."""
+    if isinstance(value, str):
+        if len(value) > SHOWN_TEXT:
+            return f"{value[:SHOWN_TEXT]}... [truncated: {len(value)} characters]"
+        return value
+    if isinstance(value, Mapping):
+        return {str(key): _shown(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        items = [_shown(item) for item in value[:SHOWN_ITEMS]]
+        if len(value) > SHOWN_ITEMS:
+            items.append(f"... [truncated: {len(value) - SHOWN_ITEMS} more items]")
+        return items
+    return value
+
+
+@dataclass(frozen=True)
+class PlannedRequest:
+    """One request of the scripted path. Images are named and sized; their bytes are never shown."""
+
+    number: int
+    state: Any
+    questions: tuple[dict[str, Any], ...]
+    images: tuple[dict[str, Any], ...]
+
+
+def _planned_request(
+    number: int, state: Any, questions: Mapping[str, Any], assets: Any
+) -> PlannedRequest:
+    shown_questions = []
+    for name, question in questions.items():
+        described = question.to_dict()
+        entry: dict[str, Any] = {
+            "name": name,
+            "type": described["type"],
+            "instructions": _shown(described["instructions"]),
+        }
+        if described.get("criteria"):
+            entry["criteria"] = _shown(described["criteria"])
+        shown_questions.append(entry)
+    shown_images = []
+    for reference, asset in (assets or {}).items():
+        with Image.open(io.BytesIO(validate_image_asset(asset))) as image:
+            width, height = image.size
+        shown_images.append(
+            {"reference": reference, "width": width, "height": height, "format": asset["format"]}
+        )
+    return PlannedRequest(
+        number=number,
+        state=_shown(deepcopy(state)),
+        questions=tuple(shown_questions),
+        images=tuple(shown_images),
+    )
+
+
 @dataclass(frozen=True)
 class PlannedScenario:
     label: str
@@ -118,6 +188,7 @@ class PlannedScenario:
     images: bool
     image_copies_scripted: int
     max_images_per_decision: int
+    requests: tuple[PlannedRequest, ...]
 
 
 @dataclass(frozen=True)
@@ -158,11 +229,23 @@ class Preview:
         for s in self.scenarios:
             at_most = "no fixed bound" if s.decisions_at_most is None else s.decisions_at_most
             lines.append(
-                f"  {s.label:<28} {s.decisions_scripted:>2} decisions scripted, "
-                f"at most {at_most}; questions: {', '.join(s.questions)}"
-                + ("; Box" if s.box else "")
-                + (f"; images {s.image_copies_scripted} copies" if s.images else "")
+                f"  {s.label:<28} {s.decisions_scripted:>2} requests scripted, "
+                f"at most {at_most} decisions"
             )
+            for request in s.requests:
+                state = json.dumps(request.state, ensure_ascii=True, sort_keys=True)
+                lines.append(f"    request {request.number}  state: {state}")
+                for q in request.questions:
+                    detail = f"{q['name']} ({q['type']}): {json.dumps(q['instructions'])}"
+                    if "criteria" in q:
+                        detail += f" options: {json.dumps(q['criteria'], ensure_ascii=True)}"
+                    lines.append(f"      question {detail}")
+                for image in request.images:
+                    lines.append(
+                        f"      image {image['reference']}: {image['width']}x{image['height']} "
+                        f"{image['format']} (bytes not shown)"
+                    )
+        lines.append(DEPENDENCY_NOTE)
         lines.append(
             f"Estimate: about {self.decisions_scripted} requests if every answer arrives first time."
         )
@@ -193,8 +276,14 @@ def _checked(scenarios: Sequence[Scenario]) -> tuple[Scenario, ...]:
 
 
 def _plan(scenario: Scenario) -> PlannedScenario:
-    """Run the lab offline once: its questions and image use are the same every live run."""
-    evidence = scenario.lab.run(challenge=scenario.challenge)
+    """Run the lab offline once, reading each request as it goes. Nothing is sent."""
+    requests: list[PlannedRequest] = []
+
+    def observe(state: Any, questions: Mapping[str, Any], assets: Any) -> None:
+        requests.append(_planned_request(len(requests) + 1, state, questions, assets))
+
+    with observe_requests(observe):
+        evidence = scenario.lab.run(challenge=scenario.challenge)
     trace = evidence["trace"]
     copies = [len(entry["assets"]) for entry in trace]
     return PlannedScenario(
@@ -208,6 +297,7 @@ def _plan(scenario: Scenario) -> PlannedScenario:
         images=any(copies),
         image_copies_scripted=sum(copies),
         max_images_per_decision=max(copies, default=0),
+        requests=tuple(requests),
     )
 
 
@@ -238,6 +328,7 @@ def preview(scenarios: Sequence[Scenario], settings: LiveSettings | None = None)
             attempts_at_most=None,
             may_stop_early=None,
             notes=(
+                DEPENDENCY_NOTE,
                 "A live run also needs a LiveSettings object, JEV_COOKBOOK_LIVE=1, "
                 f"{API_KEY_ENV} and the optional SDK. Each is checked before the first request.",
             ),
@@ -264,6 +355,7 @@ def preview(scenarios: Sequence[Scenario], settings: LiveSettings | None = None)
     else:
         may_stop_early = attempts > settings.max_requests
     notes = [
+        DEPENDENCY_NOTE,
         "The attempt cap counts every request, retries included. The estimate above assumes "
         "no failures; the cap is what protects you.",
         "Token usage is reported by the service only when it returns it. None is estimated here.",

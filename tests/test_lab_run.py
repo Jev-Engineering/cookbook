@@ -644,3 +644,66 @@ def test_no_answer_pattern_exceeds_the_decision_bound(lab):
                     pass  # odd answers may make a lab raise; decisions made still count
                 counts.append(backend.count)
         assert max(counts) <= bound, (lab.slug, challenge, max(counts), bound)
+
+
+# -- what a preview shows -------------------------------------------------------------------
+
+
+def test_preview_names_each_image_with_its_size_and_never_its_bytes():
+    plan = preview([scenario("seam_shift", True)], settings(images=True))
+    text = plan.text()
+    assert "image <tile_0>: 320x320 png (bytes not shown)" in text
+    assert "request 1" in text and "request 2" in text
+    blob = json.dumps(plan.as_dict(), allow_nan=False)
+    for shown in (text, blob):
+        assert "data_base64" not in shown
+        assert "iVBORw0KGgo" not in shown  # the PNG signature in base64
+    images = [img for req in plan.scenarios[0].requests for img in req.images]
+    assert {img["reference"] for img in images} == {
+        "<tile_0>",
+        "<tile_320>",
+        "<tile_640>",
+        "<tile_160>",
+        "<tile_480>",
+    }
+    assert all(img["width"] == 320 and img["height"] == 320 for img in images)
+
+
+def test_preview_shows_each_request_state_and_question_definitions():
+    plan = preview([scenario("cafe_cart")])
+    requests = plan.scenarios[0].requests
+    assert [r.number for r in requests] == [1, 2, 3]
+    first = requests[0]
+    assert first.state == {
+        "cup": "Blue",
+        "order": "A regular chai for Blue and a regular cocoa for Gold.",
+    }
+    assert {q["name"] for q in first.questions} == {"drink", "size"}
+    assert "Which drink goes in this cup?" in plan.text()
+    assert 'request 1  state: {"cup": "Blue"' in plan.text()
+
+
+def test_long_values_and_lists_are_cut_and_say_so():
+    long_text = "x" * 200
+    shown = run_module._shown({"text": long_text, "items": list(range(12))})
+    assert shown["text"].startswith("x" * 80)
+    assert shown["text"].endswith("[truncated: 200 characters]")
+    assert shown["items"][-1] == "... [truncated: 2 more items]"
+    assert len(shown["items"]) == 11
+
+
+def test_preview_says_later_requests_depend_on_earlier_answers():
+    scripted = preview([scenario("cafe_cart")])
+    live = preview([scenario("cafe_cart")], settings())
+    for plan in (scripted, live):
+        assert run_module.DEPENDENCY_NOTE in plan.notes
+        assert "Later requests depend on earlier answers" in plan.text()
+
+
+def test_observing_a_run_changes_neither_its_evidence_nor_leaves_an_observer_behind():
+    from jev_cookbook.labs import trial as trial_module
+
+    before = LAB["teach_back"].run()
+    preview([scenario("teach_back")])
+    assert LAB["teach_back"].run() == before
+    assert trial_module._OBSERVERS == []
