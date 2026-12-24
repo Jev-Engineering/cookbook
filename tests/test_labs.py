@@ -34,6 +34,7 @@ def test_catalog_covers_every_lesson_and_implementation():
         "trial",
         "catalog",
         "run",
+        "exercise",
     }
     index = (LESSONS / "README.md").read_text("utf-8")
     for lab in LABS:
