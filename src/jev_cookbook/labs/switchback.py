@@ -65,15 +65,23 @@ def choose(trial: Trial, names: list[str], crops: dict) -> str | None:
     return mapping.get(answer.choice) if answer.probabilities[answer.choice] >= 0.7 else None
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Shift the proposed box to a neighboring seal without lowering its confidence."""
+def run(
+    *,
+    challenge: bool = False,
+    backend: Backend | None = None,
+    ballots: tuple[str, str] = ("A", "C"),
+) -> dict:
+    """Shift the proposed box to a neighboring seal without lowering its confidence.
+
+    ballots are the two scripted letters for the tile vote (A then C in the lab).
+    """
     # Script the same two questions on the original and altered views, in that order.
     pattern = iter([0.96, 0.91 if challenge else 0.04])
-    ballots = iter(["A", "C"])
+    votes = iter(ballots)
 
     def script(state, questions, rng):
         if "pick" in questions:
-            return {"pick": next(ballots)}
+            return {"pick": next(votes)}
         if "design" in questions:
             return {"design": "three"}
         if "seal" in questions:

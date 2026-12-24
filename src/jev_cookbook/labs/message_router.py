@@ -128,8 +128,13 @@ def plan(trial: Trial, current: str, events: Sequence[Message | Start]) -> dict:
     )
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Compare a normal handoff with one last correction to the older request."""
+def run(
+    *, challenge: bool = False, backend: Backend | None = None, correction_stop: float = 0.98
+) -> dict:
+    """Compare a normal handoff with one last correction to the older request.
+
+    correction_stop is the scripted stop score for that correction (0.98 in the lab).
+    """
     opening = "Open the introduction with a failure case."
     correction = "Skip the changelog."
     messages = [
@@ -142,7 +147,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
 
     def script(state, questions, rng):
         if state["message"] == correction:
-            return {"route": {"interrupt": 96, "steer": 4}, "stop": 0.98}
+            return {"route": {"interrupt": 96, "steer": 4}, "stop": correction_stop}
         if state["message"] == opening:
             return {"route": {"steer": 95, "queue": 5}, "stop": 0.01}
         return {"route": {"queue": 94, "steer": 6}, "stop": 0.02}

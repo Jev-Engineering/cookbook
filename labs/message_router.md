@@ -1,6 +1,6 @@
 # Route a correction before queued work starts
 
-Expert · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/message_router.py)
+Expert · [All labs](README.md) · [Notebook](message_router/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/message_router.py)
 
 An editor is drafting an introduction. Two requests for later have arrived.
 The writer now replies to the **older** request with “Skip the changelog.”
@@ -51,9 +51,10 @@ task, a queue cannot promise to stop it.
 
 ## Try it
 
-Change the scripted correction’s stop score from `0.98` to `0.89`. Even
-with the same strong interrupt vote, the challenge should return
-**Review the message** and put both jobs in `details.held`.
+Pass `correction_stop=0.89` to `run`, or change `CORRECTION_STOP` in the
+[notebook](message_router/notebook.ipynb). Even with the same strong interrupt
+vote, the challenge should return **Review the message** and put both jobs in
+`details.held`.
 
 This offline simulation assumes one trusted sender. It previews work in
 memory and never starts or stops a process. The thresholds are illustrative.

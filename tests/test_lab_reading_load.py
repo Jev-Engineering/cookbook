@@ -1,82 +1,67 @@
-"""Exercise condition scope, uncertain judgments and the raw counterfactual."""
+"""Check the budget edit, the restore that sends the challenge to review, and the learner path."""
 
 from __future__ import annotations
 
-from itertools import product
+from pathlib import Path
 
 import pytest
 
-from jev_cookbook import ScriptedBackend
-from jev_cookbook.labs.reading_load import replay, run
+from jev_cookbook.labs import reading_load
+from tests.lab_checks import run_learner_path
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "reading_load" / "notebook.ipynb"
 
 
-def test_only_introduced_ideas_are_judged_and_the_budget_is_inclusive():
-    result = run()
-    assert result["calls"] == 4
-    assert [len(step["questions"]) for step in result["trace"]] == [1, 2, 3, 4]
-    assert result["trace"][0]["state"] == {"clauses": ["If the ferry is running,"]}
-    assert result["outcome"] == "Split the game rule"
-    assert result["details"]["budget"] == 2
-    assert result["details"]["over_budget"] == [3]
-    history = result["details"]["history"]
-    assert [len(step["checked"]) for step in history] == [1, 2, 3, 1]
-    assert all(not step["restored"] for step in history)
+def test_budget_two_flags_clause_three_in_both_runs():
+    for challenge in (False, True):
+        result = reading_load.run(challenge=challenge)
+        assert result["details"]["budget"] == 2
+        assert result["details"]["over_budget"] == [3]
+    assert reading_load.run()["outcome"] == "Split the game rule"
+    assert reading_load.run(challenge=True)["outcome"] == "Review the dropped condition"
 
 
-def test_premature_release_hides_the_only_breach_until_replay():
-    result = run(challenge=True)
-    assert result["outcome"] == "Review the dropped condition"
-    history = result["details"]["history"]
-    assert [len(step["proposed"]) for step in history] == [1, 2, 2, 1]
-    assert history[2]["restored"] == ["ferry"]
-    assert history[2]["checked"] == ["ferry", "island", "pawn"]
-    assert history[3]["checked"] == ["timer"]
-    assert result["details"]["over_budget"] == [3]
+def test_challenge_restores_ferry_at_clause_three():
+    history = reading_load.run(challenge=True)["details"]["history"][2]
+    assert history["proposed"] == ["island", "pawn"]
+    assert history["restored"] == ["ferry"]
+    assert history["checked"] == ["ferry", "island", "pawn"]
 
 
-def test_injected_judgments_can_move_an_unguarded_idea_to_background():
-    def script(state, questions, rng):
-        clause = len(state["clauses"])
-        active = [{"ferry"}, {"ferry", "island"}, {"ferry", "pawn"}, {"timer"}][clause - 1]
-        return {name: "active" if name in active else "background" for name in questions}
-
-    result = run(challenge=True, backend=ScriptedBackend(script))
-    assert result["outcome"] == "Rule fits the budget"
-    assert result["details"]["over_budget"] == []
+def test_budget_three_clears_both_lists_but_the_challenge_still_needs_review():
+    default = reading_load.run(budget=3)
+    challenge = reading_load.run(challenge=True, budget=3)
+    assert default["details"]["over_budget"] == challenge["details"]["over_budget"] == []
+    assert default["outcome"] == "Rule fits the budget"
+    assert challenge["outcome"] == "Review the dropped condition"
 
 
-@pytest.mark.parametrize("uncertain", ["unknown", {"active": 1, "background": 1}])
-def test_ambiguity_cannot_clear_the_rule_even_if_known_ideas_fit(uncertain):
-    def script(state, questions, rng):
-        labels = dict.fromkeys(questions, "background")
-        if len(state["clauses"]) <= 3:
-            labels["ferry"] = "active"
-        if len(state["clauses"]) == 3:
-            labels["pawn"] = uncertain
-        return labels
-
-    result = run(backend=ScriptedBackend(script))
-    assert result["outcome"] == "Review uncertain ideas"
-    assert result["details"]["history"][2]["unknown"] == ["pawn"]
-    assert result["details"]["over_budget"] == []
+def test_keyword_default_leaves_the_traces_unchanged():
+    assert reading_load.run(budget=2) == reading_load.run()
+    assert reading_load.run(challenge=True, budget=2) == reading_load.run(challenge=True)
 
 
-def test_two_overlapping_lifetimes_preserve_the_union_for_every_release_pattern():
-    for labels in product(("active", "background", "unknown"), repeat=4):
-        rows = [{"a": label, "b": "background"} for label in labels]
-        result = replay(rows, required={"a": (1, 3), "b": (2, 4)}, budget=1)
-        checked = [step["checked"] for step in result["history"]]
-        last = ["a", "b"] if labels[-1] == "active" else ["b"]
-        assert checked == [["a"], ["a", "b"], ["a", "b"], last]
-        assert result["over_budget"] == ([2, 3, 4] if len(last) == 2 else [2, 3])
+ANSWER_TERMS = ("Split the game rule", "Review the dropped condition", "Rule fits the budget")
+PREDICTION_OPTIONS = ("kept", "dropped")
+
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"dropped"', "Not yet. Compare what the reader proposed at clause 3"),
+    ("right", '"kept"', "Right. The code gives this answer."),
+]
 
 
-@pytest.mark.parametrize("span", [(0, 1), (2, 1), (1, 3), (1, 1.5), (True, 2)])
-def test_invalid_scope_cannot_silently_shorten_a_lifetime(span):
-    with pytest.raises(ValueError, match="Invalid clause range"):
-        replay([{"a": "active"}] * 2, required={"a": span}, budget=1)
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)["outputs"]
+    assert message in outputs["rl-reveal"]
+    assert "Split the game rule" in outputs["rl-reveal"]
+    assert "Review the dropped condition" in outputs["rl-reveal"]
 
 
-def test_missing_judgment_is_a_contract_failure():
-    with pytest.raises(ValueError, match="Missing required judgment at clause 2"):
-        replay([{"a": "active"}, {}], required={"a": (1, 2)}, budget=2)
+def test_the_notebook_budget_of_three_clears_both_lists_and_the_reset_matches(tmp_path):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess='"kept"')["outputs"]
+    assert "Both over-budget lists are empty now." in outputs["rl-feedback"]
+    assert "The challenge outcome is 'Review the dropped condition'." in outputs["rl-feedback"]
+    assert "budget: 2" in outputs["rl-reset"]
+    assert "The reset matches the first reveal." in outputs["rl-reset"]

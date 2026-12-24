@@ -1,6 +1,6 @@
 # Retire a drifting local classifier
 
-Expert · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/proxy_drift.py)
+Expert · [All labs](README.md) · [Notebook](proxy_drift/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/proxy_drift.py)
 
 A museum labels events as remote whenever a title contains the word
 “stream” or “online”. This cheap local rule acts as a proxy for a second
@@ -37,7 +37,9 @@ consults the register only after serving the stream.
 
 ## Try it
 
-Add `"virtual"` to the words in `proxy` and rerun the comparison. The
+Add `"virtual"` to `REMOTE_WORDS`, the module setting that `proxy` reads. The
+[notebook](proxy_drift/notebook.ipynb) does this with `temporary` and restores
+the words afterward. Then rerun the comparison. The
 default now catches events 5 and 9 locally. The disagreements at 7 and
 11 still retire the proxy, but the switch comes four events later.
 

@@ -96,11 +96,11 @@ requests or a fixed budget.
 
 | Lab and questions | What changes in the challenge? |
 | --- | --- |
-| [Catch a dropped condition in a game rule](reading_load.md)<br>Choice | Releasing one rule too soon hides a dependency. |
-| [Route a correction before queued work starts](message_router.md)<br>Choice, Noul | Cancel an older task without losing the next one. |
-| [Retire a drifting local classifier](proxy_drift.md)<br>Choice | Shifting the audit schedule misses new errors in remote event labels. |
-| [Compile and resume a question graph](plan_compiler.md)<br>Noul | A smaller budget expires after a pause. |
-| [Find a seal across a seam in eight requests](switchback.md)<br>Score, Choice, Box, Noul | A confident box misses the target. Cover its center to test it. |
+| [Catch a dropped condition in a game rule](reading_load.md) · [notebook](reading_load/notebook.ipynb)<br>Choice | Releasing one rule too soon hides a dependency. |
+| [Route a correction before queued work starts](message_router.md) · [notebook](message_router/notebook.ipynb)<br>Choice, Noul | Cancel an older task without losing the next one. |
+| [Retire a drifting local classifier](proxy_drift.md) · [notebook](proxy_drift/notebook.ipynb)<br>Choice | Shifting the audit schedule misses new errors in remote event labels. |
+| [Compile and resume a question graph](plan_compiler.md) · [notebook](plan_compiler/notebook.ipynb)<br>Noul | A smaller budget expires after a pause. |
+| [Find a seal across a seam in eight requests](switchback.md) · [notebook](switchback/notebook.ipynb)<br>Score, Choice, Box, Noul | A confident box misses the target. Cover its center to test it. |
 
 ## Inspect or change a decision
 
