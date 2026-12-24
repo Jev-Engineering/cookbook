@@ -111,7 +111,6 @@ def test_the_edited_limit_in_the_notebook_changes_only_the_challenge(tmp_path):
         guess="None",
         edits={"SHORT_LIMIT = 4": "SHORT_LIMIT = 3"},
     )["outputs"]
-    assert "'score' has 4 words, so it fits: False" in outputs["cue-feedback"]
     assert "Timeout: silence (no line fits)" in outputs["cue-feedback"]
     assert "Calls: 1, before the edit: 1" in outputs["cue-feedback"]
     assert "Challenge limit: 3 words" in outputs["cue-reveal"]

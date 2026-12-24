@@ -70,7 +70,7 @@ PREDICTION_OPTIONS = ("1", "2", "3", "4")
 NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "teach_back" / "notebook.ipynb"
 LEARNER_CASES = [
     ("blank", "None", "No prediction yet"),
-    ("wrong", '"3"', "Not yet. Count the lines"),
+    ("wrong", '"3"', "Not yet. Work out the median"),
     ("right", '"4"', "Right. The code gives this answer."),
 ]
 
