@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs import seam_shift
 from jev_cookbook.labs.trial import picture
 from jev_cookbook.vision import image_reference
+from tests.lab_checks import run_learner_path
 
 
 def test_only_the_shifted_winner_contains_the_boat():
@@ -81,3 +84,45 @@ def test_one_missing_column_counts_as_a_miss():
     almost = seam_shift.evaluate({63: 1.0})
     assert almost["coverage"] == 127 / 128
     assert not almost["contains"]
+
+
+ANSWER_TERMS = ("256", "384", "128", "64 of 128")
+PREDICTION_OPTIONS = ("none", "part", "all")
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "seam_shift" / "notebook.ipynb"
+LEARNER_CASES_SEAM_SHIFT = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"all"', "Not yet."),
+    ("right", '"part"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize(
+    "name,guess,message", LEARNER_CASES_SEAM_SHIFT, ids=[c[0] for c in LEARNER_CASES_SEAM_SHIFT]
+)
+def test_seam_shift_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)["outputs"]
+    assert message in outputs["seam-reveal"]
+
+
+def test_seam_shift_default_feedback_and_reset(tmp_path):
+    result = run_learner_path(NOTEBOOK, tmp_path / "default", guess="None")
+    outputs = result["outputs"]
+    assert (
+        "default: requests 2 -> 1, winning start 160 -> 0, keeps 64 of 128"
+        in outputs["seam-feedback"]
+    )
+    assert "The reset matches the first reveal." in outputs["seam-reset"]
+
+
+def test_seam_shift_edited_case_changes_only_the_control(tmp_path):
+    old, new, expected = (
+        "OFFSET_GRID = False",
+        "OFFSET_GRID = True",
+        ["default: requests 2 -> 2, winning start 160 -> 160, keeps 128 of 128"],
+    )
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None", edits={old: new})[
+        "outputs"
+    ]
+    for line in expected:
+        assert line in outputs["seam-feedback"]

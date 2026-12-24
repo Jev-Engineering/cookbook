@@ -1,6 +1,6 @@
 # Keep a sailboat in one crop
 
-Easy · Score · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/seam_shift.py)
+Easy · Score · [All labs](README.md) · [Notebook](seam_shift/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/seam_shift.py)
 
 A photo editor needs one square thumbnail of the boat with a yellow sail on the
 left and a coral sail on the right. Its mast sits at column 320, exactly where
@@ -38,8 +38,9 @@ They tell us nothing about how often a model would confuse the boats.
 
 ## Try it
 
-In `run`, replace `TILE // 2` with `TILE` and rerun the comparison. With no new
-positions to score, both runs should make one request and keep half the boat.
+Call `run(offset_grid=False)` and `run(challenge=True, offset_grid=False)`. With no
+new positions to score, both runs make one request and keep half the boat. The
+[notebook](seam_shift/notebook.ipynb) toggles this in a control cell.
 
 [The Jev Switchback demo](https://jev-switchback.johnlindquist.here.now/)
 inspired the two offset grids. This exercise isolates its initial tile scoring

@@ -68,8 +68,11 @@ def refillable_writing(db: sqlite3.Connection) -> list[str]:
     return [sku for (sku,) in rows]
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Revisit a stationery feed with either zero changes or one replacement."""
+def run(*, challenge: bool = False, backend: Backend | None = None, policy: str = "v1") -> dict:
+    """Revisit a stationery feed with either zero changes or one replacement.
+
+    ``policy`` is the rules version for the second import. The first import always uses v1.
+    """
     products = {
         "A": "Refillable rollerball with blue permanent ink.",
         "B": "Fountain pen accepting refill cartridges. Permanent ink.",
@@ -93,7 +96,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         initial = refresh(db, trial, products)
         if challenge:
             products["A"] = replacement
-        refreshed = refresh(db, trial, products)
+        refreshed = refresh(db, trial, products, policy=policy)
         matches = refillable_writing(db)
         tags = {sku: [] for sku in products}
         for sku, tag in db.execute("SELECT sku, tag FROM tags ORDER BY sku, tag"):

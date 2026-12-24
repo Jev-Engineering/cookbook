@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+
+import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.outline_reflow import recover, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_checks import run_learner_path
 
 
 def test_clear_wrap_feeds_the_second_pass_and_rendering():
@@ -69,3 +73,49 @@ def test_empty_input_needs_no_decisions():
     report = recover(Trial(None, lambda *_: {}), "\n  \n")
     assert report["calls"] == 0
     assert report["details"] == {"markdown": "", "outline": [], "review_lines": []}
+
+
+ANSWER_TERMS = ("eleven", "twelve", "Render the field note", "Review the marked lines", "[4]")
+PREDICTION_OPTIONS = ("ten", "eleven", "twelve")
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "outline_reflow" / "notebook.ipynb"
+LEARNER_CASES_OUTLINE_REFLOW = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"twelve"', "Not yet."),
+    ("right", '"eleven"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize(
+    "name,guess,message",
+    LEARNER_CASES_OUTLINE_REFLOW,
+    ids=[c[0] for c in LEARNER_CASES_OUTLINE_REFLOW],
+)
+def test_outline_reflow_learner_path_runs_offline_for_each_prediction(
+    tmp_path, name, guess, message
+):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)["outputs"]
+    assert message in outputs["outline-reveal"]
+
+
+def test_outline_reflow_default_feedback_and_reset(tmp_path):
+    result = run_learner_path(NOTEBOOK, tmp_path / "default", guess="None")
+    outputs = result["outputs"]
+    assert "Join decisions: 5 -> 5" in outputs["outline-feedback"]
+    assert "Block decisions: 7 -> 6" in outputs["outline-feedback"]
+    assert "Calls: 12 -> 11" in outputs["outline-feedback"]
+    assert "Review lines: [4] -> []" in outputs["outline-feedback"]
+    assert "The reset matches the first reveal." in outputs["outline-reset"]
+
+
+def test_outline_reflow_edited_case_changes_only_the_control(tmp_path):
+    old, new, expected = (
+        "PAIR_JOIN = 0.8",
+        "PAIR_JOIN = 0.5",
+        ["Calls: 12 -> 12", "Review lines: [4] -> [4]"],
+    )
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None", edits={old: new})[
+        "outputs"
+    ]
+    for line in expected:
+        assert line in outputs["outline-feedback"]

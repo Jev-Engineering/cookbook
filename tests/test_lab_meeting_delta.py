@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.meeting_delta import Turn, collect, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_checks import run_learner_path
 
 
 def test_replays_are_free_but_identical_replies_from_different_turns_count():
@@ -55,3 +58,48 @@ def test_empty_windows_do_no_work():
     report = collect(Trial(None, lambda *_: pytest.fail("unexpected decision")), [[], []])
     assert report["calls"] == 0
     assert report["details"] == {"commitments": [], "review": [], "duplicates": 0}
+
+
+ANSWER_TERMS = ("Captured", "[2, 4]", "[2, 3, 4]", "five")
+PREDICTION_OPTIONS = ("none", "one", "two")
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "meeting_delta" / "notebook.ipynb"
+LEARNER_CASES_MEETING_DELTA = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"two"', "Not yet."),
+    ("right", '"none"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize(
+    "name,guess,message",
+    LEARNER_CASES_MEETING_DELTA,
+    ids=[c[0] for c in LEARNER_CASES_MEETING_DELTA],
+)
+def test_meeting_delta_learner_path_runs_offline_for_each_prediction(
+    tmp_path, name, guess, message
+):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)["outputs"]
+    assert message in outputs["meeting-reveal"]
+
+
+def test_meeting_delta_default_feedback_and_reset(tmp_path):
+    result = run_learner_path(NOTEBOOK, tmp_path / "default", guess="None")
+    outputs = result["outputs"]
+    assert "Repeats skipped: 3 -> 5" in outputs["meeting-feedback"]
+    assert "Calls: 4 -> 4" in outputs["meeting-feedback"]
+    assert "Commitments unchanged: [2, 4]" in outputs["meeting-feedback"]
+    assert "The reset matches the first reveal." in outputs["meeting-reset"]
+
+
+def test_meeting_delta_edited_case_changes_only_the_control(tmp_path):
+    old, new, expected = (
+        "REPLAY_LAST = 2",
+        "REPLAY_LAST = 1",
+        ["Replayed turn numbers: [4]", "Repeats skipped: 3 -> 4", "Calls: 4 -> 4"],
+    )
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None", edits={old: new})[
+        "outputs"
+    ]
+    for line in expected:
+        assert line in outputs["meeting-feedback"]

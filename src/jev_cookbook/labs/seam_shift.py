@@ -72,8 +72,13 @@ def evaluate(scores: dict[int, float]) -> dict:
     }
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Compare a fixed grid with the same grid plus two views across its seams."""
+def run(
+    *, challenge: bool = False, backend: Backend | None = None, offset_grid: bool = True
+) -> dict:
+    """Compare a fixed grid with the same grid plus two views across its seams.
+
+    ``offset_grid=False`` skips the half-tile pass, so only the fixed grid is scored.
+    """
 
     def script(state, questions, rng):
         weights = {
@@ -88,7 +93,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
     trial = Trial(backend, script)
     image = scene()
     fixed = score_tiles(trial, image, grid(image.width, TILE))
-    extra = [x for x in grid(image.width, TILE // 2) if x not in fixed]
+    extra = [x for x in grid(image.width, TILE // 2) if x not in fixed] if offset_grid else []
     shifted = score_tiles(trial, image, extra) if extra else {}
     augmented = evaluate(fixed | shifted)
     outcome = f"Winning crop covers {augmented['coverage']:.0%} of the target width"
