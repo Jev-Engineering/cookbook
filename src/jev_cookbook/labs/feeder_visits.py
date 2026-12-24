@@ -70,15 +70,20 @@ def visit_log(observations: list[tuple[float, str]], *, max_gap: float = 2) -> l
     return visits
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """A branch hides the left perch for longer in the challenge."""
-    frames = [
+def frames(*, challenge: bool = False) -> list[Image.Image]:
+    """The five synthetic frames, one per second. A branch hides the left perch in the challenge."""
+    return [
         draw_frame("cardinal", "empty"),
         draw_frame("blocked", "jay"),
         draw_frame("blocked" if challenge else "cardinal", "jay"),
         draw_frame("cardinal", "empty"),
         draw_frame("empty", "empty"),
     ]
+
+
+def run(*, challenge: bool = False, backend: Backend | None = None, max_gap: float = 2) -> dict:
+    """A branch hides the left perch for longer in the challenge. ``max_gap`` is in seconds."""
+    picture_frames = frames(challenge=challenge)
 
     def script(state, questions, rng):
         # Handwritten answers for these drawings. The visit counter only reads the decisions.
@@ -108,7 +113,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
     }
     observations = {side: [] for side in questions}
     review = []
-    for t, frame in enumerate(frames):
+    for t, frame in enumerate(picture_frames):
         result = trial.decide(
             {"frame": "<frame>", "timestamp_seconds": t},
             questions,
@@ -121,7 +126,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
                 label = "uncertain"
                 review.append({"perch": side, "timestamp_seconds": t})
             observations[side].append((t, label))
-    visits = {side: visit_log(rows) for side, rows in observations.items()}
+    visits = {side: visit_log(rows, max_gap=max_gap) for side, rows in observations.items()}
     count = sum(len(log) for log in visits.values())
     unit = "visit" if count == 1 else "visits"
     outcome = "Review uncertain sightings" if review else f"Logged {count} feeder {unit}"

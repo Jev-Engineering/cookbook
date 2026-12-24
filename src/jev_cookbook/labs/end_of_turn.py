@@ -92,18 +92,31 @@ def listen(trial: Trial, updates: list[Partial]) -> dict:
     )
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Stretch a pause before the recipient's name while the first reply is in flight."""
-    updates = [
+def schedule(*, challenge: bool = False) -> list[Partial]:
+    """The three transcript revisions, with the simulated time and round trip of each."""
+    return [
         Partial(0, "Send a message", 520),
         Partial(100, "Send a message to", 80),
         Partial(1400 if challenge else 400, "Send a message to Sarah saying I have the map", 90),
     ]
 
+
+def run(
+    *,
+    challenge: bool = False,
+    backend: Backend | None = None,
+    partial_score: float = 0.06,
+) -> dict:
+    """Stretch a pause before the recipient's name while the first reply is in flight.
+
+    ``partial_score`` is the answer for the partial request, "Send a message to".
+    """
+    updates = schedule(challenge=challenge)
+
     def script(state, questions, rng):
         probabilities = {
             "Send a message": 0.90,
-            "Send a message to": 0.06,
+            "Send a message to": partial_score,
             "Send a message to Sarah saying I have the map": 0.96,
         }
         return {"finished": probabilities[state["transcript"]]}

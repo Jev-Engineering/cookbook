@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.end_of_turn import Partial, listen, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_checks import run_learner_path
 
 
 def test_fast_final_reply_still_needs_a_pause():
@@ -76,3 +79,35 @@ def test_out_of_order_words_rejected_before_the_first_call():
     with pytest.raises(ValueError, match="increase"):
         listen(trial, [Partial(20, "Play music", 30), Partial(10, "Play", 60)])
     assert trial.calls == 0
+
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "end_of_turn" / "notebook.ipynb"
+ANSWER_TERMS = ("Cut off", "Kept the full", "900", "1640")
+PREDICTION_OPTIONS = ("keep", "cut off")
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"cut off"', "Not yet. Check the rule below. How a score moves"),
+    ("right", '"keep"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
+    outputs = result["outputs"]
+    assert message in outputs["turn-reveal"]
+
+    assert "Outcome: Cut off the speaker at 900 ms" in outputs["turn-feedback"]
+    assert "Judgments made: 2 · deadline: 900 ms" in outputs["turn-feedback"]
+    assert "The reset matches the first reveal." in outputs["turn-reset"]
+    assert result["figures"]["turn-reveal"] == 1
+    assert result["figures"]["turn-feedback"] == 1
+
+
+def test_a_partial_score_between_the_bands_keeps_the_silence_deadline():
+    from jev_cookbook.labs.end_of_turn import run
+
+    edited = run(challenge=True, partial_score=0.50)
+    assert edited["outcome"] == "Cut off the speaker at 900 ms"
+    assert edited["calls"] == 2
+    assert run(challenge=True, partial_score=0.06)["outcome"].startswith("Kept the full request")

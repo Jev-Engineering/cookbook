@@ -90,9 +90,9 @@ def reconstruct(steps: dict[str, str], entry: str, trial: Trial) -> dict:
     return graph
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Follow a game donation through intake, then try a shortcut to the shelf."""
-    steps = {
+def steps(*, challenge: bool = False) -> dict[str, str]:
+    """The five named steps from the donation notes. The challenge shortcuts the yes path."""
+    result = {
         "shelve": "Put the game on the lending shelf. Finish.",
         "label": "Print a barcode, then put the game on the lending shelf.",
         "intake": "Log the donated game, then check its pieces.",
@@ -100,7 +100,18 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         "check": "Are all pieces present? If yes, print a barcode. If no, set aside for repairs.",
     }
     if challenge:
-        steps["check"] = "Are all pieces present? If yes, shelve it. If no, set aside for repairs."
+        result["check"] = "Are all pieces present? If yes, shelve it. If no, set aside for repairs."
+    return result
+
+
+def run(
+    *, challenge: bool = False, backend: Backend | None = None, check_no: str = "repair"
+) -> dict:
+    """Follow a game donation through intake, then try a shortcut to the shelf.
+
+    ``check_no`` is the destination the scripted answer gives for the no path of ``check``.
+    """
+    named = steps(challenge=challenge)
 
     def script(state, questions, rng):
         if "intake" in questions:
@@ -114,13 +125,13 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         return {
             "intake.next": "check",
             "check.yes": "shelve" if challenge else "label",
-            "check.no": "repair",
+            "check.no": check_no,
             "label.next": "shelve",
         }
 
     trial = Trial(backend, script)
     try:
-        graph = reconstruct(steps, "intake", trial)
+        graph = reconstruct(named, "intake", trial)
     except ReviewNeeded as exc:
         return trial.finish(f"Review required. {exc}", graph=None, reason=str(exc))
     return trial.finish("Flowchart ready for inspection", graph=graph, reason=None)

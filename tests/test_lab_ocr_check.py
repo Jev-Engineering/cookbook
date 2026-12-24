@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from jev_cookbook import BoxAnswer, Provenance, ScriptedBackend
 from jev_cookbook.labs.ocr_check import dspy_round_trip, run
+from tests.lab_checks import run_learner_path
 
 
 def _backend(*, visible=1.0, detail_visible=1.0, detail_box=None, full_match=1.0):
@@ -77,3 +80,43 @@ def test_optional_dspy_keeps_only_valid_normalized_edges():
     assert dspy_round_trip(edges) == edges
     with pytest.raises(ValueError):
         dspy_round_trip({**edges, "left": edges["right"]})
+
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "ocr_check" / "notebook.ipynb"
+ANSWER_TERMS = ("Accept OCR", "Review OCR", "Review plate location", "0.12", "0.84")
+PREDICTION_OPTIONS = ("accept", "review")
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"accept"', "Not yet. Check the rule below. Each view must pass"),
+    ("right", '"review"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
+    outputs = result["outputs"]
+    assert message in outputs["ocr-reveal"]
+
+    assert (
+        "close-up edited: Review plate location · overlap none · mapped pixels None"
+        in outputs["ocr-feedback"]
+    )
+    assert "drawer edited: Review plate location · overlap 0.46" in outputs["ocr-feedback"]
+    assert "Outcome: Review OCR candidate" in outputs["ocr-feedback"]
+    assert "The reset matches the first reveal." in outputs["ocr-reset"]
+    assert result["figures"]["ocr-input"] == 1
+    assert result["figures"]["ocr-feedback"] == 1
+
+
+def test_a_top_edge_in_padding_has_no_location_and_the_restored_box_fails_the_digit_check():
+    from jev_cookbook.labs.ocr_check import run
+
+    close = run(challenge=True, top_edges={"close-up": 0.05})
+    assert close["outcome"] == "Review plate location"
+    assert close["details"]["mapped_pixels"] is None
+    drawer = run(challenge=True, top_edges={"drawer": 0.05})
+    assert drawer["outcome"] == "Review plate location"
+    restored = run(challenge=True)
+    assert restored["outcome"] == "Review OCR candidate"
+    assert restored["details"]["matches"][0] >= 0.8 > restored["details"]["matches"][1]

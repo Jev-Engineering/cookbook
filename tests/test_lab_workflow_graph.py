@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.trial import Trial
 from jev_cookbook.labs.workflow_graph import ReviewNeeded, reconstruct, run, validate
+from tests.lab_checks import run_learner_path
 
 
 def test_roles_control_which_links_are_requested():
@@ -100,3 +103,40 @@ def test_injected_roles_move_the_branch_to_a_different_step():
     assert options["check"]["role"] == "action"
     assert result["details"]["graph"]["intake"] == {"yes": "check", "no": "repair"}
     assert result["details"]["graph"]["check"] == {"next": "label"}
+
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "workflow_graph" / "notebook.ipynb"
+ANSWER_TERMS = ("Review required", "Unreachable", "Identical branch", "Flowchart ready")
+PREDICTION_OPTIONS = ("flowchart", "review")
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"flowchart"', "Not yet. Check the rule below. Python tests whether every step"),
+    ("right", '"review"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
+    outputs = result["outputs"]
+    assert message in outputs["flow-reveal"]
+
+    assert "Identical branch destinations at check" in outputs["flow-feedback"]
+    assert "Graph returned: False" in outputs["flow-feedback"]
+    assert (
+        "validate() on the same links: Identical branch destinations at check"
+        in outputs["flow-feedback"]
+    )
+    assert "The reset matches the first reveal." in outputs["flow-reset"]
+    assert result["figures"]["flow-reveal"] == 1
+    assert result["figures"]["flow-feedback"] == 1
+
+
+def test_both_check_branches_to_label_stop_at_check_before_reachability():
+    from jev_cookbook.labs.workflow_graph import run
+
+    edited = run(check_no="label")
+    assert edited["outcome"] == "Review required. Identical branch destinations at check"
+    assert edited["details"]["graph"] is None
+    assert edited["calls"] == 2
+    assert run(check_no="repair")["details"]["graph"] is not None
