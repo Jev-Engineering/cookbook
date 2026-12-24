@@ -34,6 +34,7 @@ from jev_cookbook.labs.run import (
     LiveRun,
     LiveSettings,
     RunBusy,
+    RunClosed,
     RunNameInUse,
     Scenario,
     SelectionError,
@@ -1063,7 +1064,7 @@ def test_a_direct_decide_from_outside_while_a_selection_runs_is_refused(live_env
     thread.start()
     try:
         assert started.wait(timeout=30)
-        with pytest.raises(RunBusy, match="mix its figures"):
+        with pytest.raises(RunBusy, match="busy"):
             live.backend.decide({"text": "x"}, {"ok": Noul(instructions="Is it ok?")})
     finally:
         release.set()
@@ -1115,3 +1116,102 @@ def test_concurrent_previews_do_not_see_each_others_requests(monkeypatch):
     first["thread"].join(timeout=120)
     second.join(timeout=120)
     assert results["first"] == sequential
+
+
+# -- third review round ----------------------------------------------------------------------
+
+
+def test_usage_stays_incomplete_after_ctrl_c_on_the_partial_report_and_after_resuming(
+    live_env, no_sleep
+):
+    service = FakeService(None, KeyboardInterrupt())  # cafe_cart: one answer, then Ctrl-C
+    with LiveRun("ctrlc-usage", settings(), client=service, sleep=no_sleep) as live:
+        with pytest.raises(KeyboardInterrupt) as err:
+            run_selection([scenario("cafe_cart")], live=live)
+        partial = err.value.partial_report.ledger
+        assert partial["requests_made"] == 2 and partial["decisions"] == 1
+        assert partial["usage_complete"] is False
+        report = run_selection([scenario("smart_lights")], live=live)
+        assert report.complete
+        assert report.ledger["usage_complete"] is False
+        assert report.ledger["requests_made"] == 3
+
+
+def test_usage_is_complete_only_when_every_attempt_succeeded_and_reported(live_env, no_sleep):
+    service = FakeService()
+    with LiveRun("usage-positive", settings(), client=service, sleep=no_sleep) as live:
+        report = run_selection([scenario("date_anchor")], live=live)
+    assert report.ledger["requests_made"] == 1
+    assert report.ledger["usage_complete"] is True
+
+
+def test_a_direct_decide_holds_the_busy_lock_for_its_whole_duration(live_env, no_sleep):
+    started = threading.Event()
+    release = threading.Event()
+
+    class Held(FakeService):
+        def system_one(self, **kwargs):
+            started.set()
+            release.wait(timeout=30)
+            return super().system_one(**kwargs)
+
+    service = Held()
+    live = LiveRun("direct-lock", settings(), client=service, sleep=no_sleep)
+    direct = {}
+
+    def call():
+        direct["result"] = live.backend.decide(
+            {"text": "x"}, {"ok": Noul(instructions="Is it ok?")}
+        )
+
+    thread = threading.Thread(target=call)
+    thread.start()
+    try:
+        assert started.wait(timeout=30)
+        # The direct call is in flight, so a selection cannot start alongside it.
+        with pytest.raises(RunBusy, match="already running"):
+            run_selection([scenario("date_anchor")], live=live)
+    finally:
+        release.set()
+        thread.join(timeout=60)
+    assert "result" in direct and len(service.calls) == 1
+    # Once the direct call has finished, the lock is free again.
+    assert run_selection([scenario("date_anchor")], live=live).complete
+    live.close()
+
+
+def test_the_selection_context_is_reset_after_every_way_a_selection_ends(live_env, no_sleep):
+    service = FakeService(None, KeyboardInterrupt())
+    live = LiveRun("ctx-reset", settings(), client=service, sleep=no_sleep)
+    run_selection([scenario("date_anchor")], live=live)
+    assert run_module._IN_SELECTION.get() is None
+    with pytest.raises(KeyboardInterrupt):
+        run_selection([scenario("cafe_cart")], live=live)
+    assert run_module._IN_SELECTION.get() is None
+    live.close()
+    with pytest.raises(RunClosed):
+        run_selection([scenario("date_anchor")], live=live)
+    assert run_module._IN_SELECTION.get() is None
+
+
+def test_every_closed_run_path_gives_the_same_message_and_no_refill_hint(live_env, no_sleep):
+    service = FakeService()
+    live = LiveRun("closed-msg", settings(max_requests=2), client=service, sleep=no_sleep)
+    run_selection([scenario("date_anchor")], live=live)
+    live.close()
+    messages = []
+    for attempt in (
+        lambda: LiveRun("closed-msg", settings(max_requests=2), client=service, sleep=no_sleep),
+        lambda: open_run("closed-msg", settings(max_requests=2), sleep=no_sleep),
+        lambda: run_selection([scenario("date_anchor")], live=live),
+        lambda: live.backend.decide({"text": "x"}, {"ok": Noul(instructions="Is it ok?")}),
+    ):
+        with pytest.raises(RunClosed) as err:
+            attempt()
+        messages.append(str(err.value))
+    assert len(set(messages)) == 1
+    assert "closed and cannot be used again" in messages[0]
+    for text in messages:
+        assert "new=True" not in text and "new budget" not in text and "refill" not in text
+        assert "start a new run" not in text
+    assert len(service.calls) == 1

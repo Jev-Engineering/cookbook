@@ -553,9 +553,10 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
   in every cell that runs a selection, and assign it (`run = open_run(...)`). Do not use `with` in a
   cell: leaving the block closes the run, and a closed run cannot be opened again. Close the run
   yourself once its work is finished. Opening a closed run raises `RuntimeError` and does not
-  restore its spent attempts. A direct `run.backend.decide()` is refused, sending nothing, once
-  `JEV_COOKBOOK_LIVE` is no longer `1`, and while a selection on the same run is running. `get_run(name)` fetches an existing run and raises
-  `LookupError` if there is none. A cell that contains `new=True` refills the cap each time it runs,
+  restore its spent attempts. A direct `run.backend.decide()` holds the run's busy lock for the whole
+  call, so no selection can start beside it; it is refused, sending nothing, while a selection or
+  another direct call is running on the run, and once `JEV_COOKBOOK_LIVE` is no longer `1`.
+  `get_run(name)` fetches an existing run and raises `LookupError` if there is none. A cell that contains `new=True` refills the cap each time it runs,
   because `new=True` discards the earlier run and starts a fresh budget. Keep `new=True` out of any
   cell you re-run. Constructing `LiveRun` again with a name already used raises `RunNameInUse`,
   reporting the attempts spent. `open_run` refuses a different `settings` for the same name.
@@ -569,14 +570,16 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
   format, labelled partial). Nothing is sent after a stop.
 - **Ctrl-C.** A KeyboardInterrupt still ends the selection. It propagates, and the report of what
   completed and was paid for is attached to it as `exc.partial_report`, with the stop reason
-  `interrupted`. The run itself stays usable afterwards.
+  `interrupted`. The run itself stays usable afterwards, and its `usage_complete` stays false,
+  because the interrupted request may have been billed.
 - **What a live result reports.** Per scenario: decisions (successful answers), attempts (including
   retries), retries (only retries actually sent), the model requested and the model returned, the
   answer source (`recorded`), and the attempts remaining. The run's ledger reports `usage` only when
   the service returned token counts, and never shows an absent count as zero. It also reports
-  `calls_without_usage` and `usage_complete`. `usage_complete` is true only when every call succeeded
-  and reported its counts and no attempt failed: a failed attempt (a timeout, or an answer that does
-  not fit the questions) may have been processed and billed, and its counts are not kept.
+  `calls_without_usage` and `usage_complete`. `usage_complete` is true only when at least one call
+  succeeded, every attempt sent succeeded, and every successful call reported its counts. An attempt
+  that did not succeed (a timeout, an answer that does not fit the questions, or a Ctrl-C) may have
+  been processed and billed, and its counts are not kept. Once false it stays false for the run.
   Scripted results keep exactly the keys `Trial.finish` returns.
 - **Decision bounds.** `MAX_DECISIONS` in `labs/catalog.py` gives the most decisions each lab
   scenario can make, as `(default, challenge)`, read from each lab's loops and early exits. Answers

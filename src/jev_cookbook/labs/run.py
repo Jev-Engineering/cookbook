@@ -78,6 +78,19 @@ class RunNameInUse(RuntimeError):
     """A run with this name already started in this process, so its budget is not refilled."""
 
 
+class RunClosed(RunNameInUse):
+    """A closed run cannot be used again, and its spent attempts are not restored."""
+
+
+def _closed_error(run: LiveRun) -> RunClosed:
+    """The one message every closed-run path raises, so a reader is not pointed to a refill."""
+    return RunClosed(
+        f"live run {run.name!r} is closed and cannot be used again: "
+        f"{run.requests_made} of {run.live.max_requests} attempts were spent, and opening it "
+        "again does not restore them."
+    )
+
+
 @dataclass(frozen=True)
 class LiveSettings:
     """The explicit live choices for one run. There are no defaults for the model or the cap."""
@@ -462,16 +475,27 @@ class _Metered:
         return self._run.live.model
 
     def decide(self, state: Any, questions: Any, *, assets: Any = None) -> DecisionResult:
+        if _IN_SELECTION.get() is self._run:
+            # Inside this run's own selection, which already holds the busy lock.
+            return self._decide(state, questions, assets)
+        # A direct call holds the busy lock for its whole duration, so no selection can start
+        # while it is in flight and a selection cannot interleave with it.
+        if not self._run._busy.acquire(blocking=False):
+            raise RunBusy(
+                f"live run {self._run.name!r} is busy: a selection or another direct call is "
+                "running on it. Wait for it to finish. Nothing was sent."
+            )
+        try:
+            return self._decide(state, questions, assets)
+        finally:
+            self._run._busy.release()
+
+    def _decide(self, state: Any, questions: Any, assets: Any) -> DecisionResult:
         if self._run.closed:
-            raise RuntimeError(f"live run {self._run.name!r} is closed; start a new run")
+            raise _closed_error(self._run)
         if os.environ.get(LIVE_ENV, "") != "1":
             raise LiveConfigError(
                 f"{LIVE_ENV} is not 1 any more, so this live run refuses to send. Nothing was sent."
-            )
-        if self._run._busy.locked() and _IN_SELECTION.get() is not self._run:
-            raise RunBusy(
-                f"live run {self._run.name!r} is running a selection. A direct decide now would "
-                "mix its figures, so it was refused. Nothing was sent."
             )
         before = self._run.live.requests_made
         try:
@@ -527,6 +551,8 @@ class LiveRun:
         check_live_environment()
         with _RUNS_LOCK:
             previous = _RUNS.get(name)
+            if previous is not None and previous.closed and not new:
+                raise _closed_error(previous)
             if previous is not None and not new:
                 raise RunNameInUse(
                     f"live run {name!r} already started in this process: "
@@ -591,10 +617,12 @@ class LiveRun:
         """Plain data for the whole run. Usage appears only when the service returned it.
 
         ``calls_without_usage`` counts successful calls that returned no token counts.
-        ``usage_complete`` is true only when every call succeeded and reported its counts, with no
-        failed attempt at all: a failed attempt (a timeout, or an answer that does not fit the
-        questions) may still have been processed and billed, and its counts are not kept. When it is
-        false, ``usage`` is a partial total.
+        ``usage_complete`` is true only when at least one call succeeded, every attempt sent
+        succeeded (``successful_calls == requests_made``), and every successful call reported its
+        counts. An attempt that did not succeed (a timeout, an answer that does not fit the
+        questions, or a request interrupted by Ctrl-C) may still have been processed and billed,
+        and its counts are not kept, so the total is then partial. Once false it stays false for
+        the run.
         """
         base = self.live.ledger()
         out: dict[str, Any] = {
@@ -611,8 +639,8 @@ class LiveRun:
             "request_ids": base["request_ids"],
             "calls_without_usage": base["calls_without_usage"],
             "usage_complete": base["successful_calls"] > 0
-            and base["calls_without_usage"] == 0
-            and base["failed_attempts"] == 0,
+            and base["successful_calls"] == base["requests_made"]
+            and base["calls_without_usage"] == 0,
         }
         usage = _usage_fields(self.live.usage_total)
         if usage:
@@ -647,11 +675,7 @@ def open_run(
     if existing is None:
         return LiveRun(name, settings, client=client, sleep=sleep)
     if existing.closed:
-        raise RuntimeError(
-            f"live run {name!r} is closed and cannot be used again: "
-            f"{existing.requests_made} of {existing.live.max_requests} attempts were spent, and "
-            "opening it again does not restore them."
-        )
+        raise _closed_error(existing)
     if client is not None:
         raise ValueError(f"live run {name!r} already exists, so a client cannot be set for it now")
     if existing.settings != settings:
@@ -808,7 +832,7 @@ def run_selection(scenarios: Sequence[Scenario], *, live: LiveRun | None = None)
 
 def _run_live(chosen: tuple[Scenario, ...], live: LiveRun) -> RunReport:
     if live.closed:
-        raise RuntimeError(f"live run {live.name!r} is closed; start a new run")
+        raise _closed_error(live)
     plan = preview(chosen, live.settings)  # raises before any request
     sdk = check_live_environment()
     if any(p.images or p.box for p in plan.scenarios) and not hasattr(sdk, "Image"):
