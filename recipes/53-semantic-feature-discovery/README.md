@@ -59,8 +59,10 @@ Install `.[live]` and use the opt-in settings in [live.md](../../docs/live.md). 
 changes; questions, subset schedule and Python rules stay identical. Never store credentials
 in fixtures or notebook cells. The offline executor always removes live settings.
 
+This notebook does not pin a model, so `JEV_COOKBOOK_LIVE_MODEL` is required: set it to a versioned ID such as `jev-1.13.0`.
+
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **256** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=256` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **256** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=256` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.
 <!-- request-budget:end -->
 
 ## What was and was not measured

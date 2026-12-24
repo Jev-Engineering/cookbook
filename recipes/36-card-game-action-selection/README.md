@@ -48,7 +48,7 @@ set is what separates the distinct requests from the repeats. To run fewer games
 `VALIDATION_SEEDS`/`TEST_SEEDS` in the notebook first.
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **290** requests, of which 72 are distinct (the other 218 repeat a request on purpose). Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=290` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **290** requests, of which 72 are distinct (the other 218 repeat a request on purpose). Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=290` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.
 <!-- request-budget:end -->
 
 ## What was and was not measured
