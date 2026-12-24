@@ -11,6 +11,7 @@ import json
 import logging
 import random
 import sys
+import threading
 import traceback
 import types
 
@@ -32,9 +33,12 @@ from jev_cookbook.labs.catalog import LABS, MAX_DECISIONS, Lab
 from jev_cookbook.labs.run import (
     LiveRun,
     LiveSettings,
+    RunBusy,
     RunNameInUse,
     Scenario,
     SelectionError,
+    get_run,
+    open_run,
     preview,
     run_selection,
 )
@@ -307,7 +311,7 @@ def test_whole_selection_is_checked_before_the_first_lab_runs(live_env):
 
 def test_disallowed_endpoint_is_refused_with_zero_requests(live_env, monkeypatch):
     monkeypatch.setenv("TYPESAFE_BASE_URL", "https://example.invalid")
-    with pytest.raises(LiveConfigError):
+    with pytest.raises(SelectionError, match="TYPESAFE_BASE_URL"):
         preview([scenario("cafe_cart")], settings())
     service = FakeService()
     with pytest.raises(LiveConfigError):
@@ -734,4 +738,222 @@ def test_observing_a_run_changes_neither_its_evidence_nor_leaves_an_observer_beh
     before = LAB["teach_back"].run()
     preview([scenario("teach_back")])
     assert LAB["teach_back"].run() == before
-    assert trial_module._OBSERVERS == []
+    assert trial_module._OBSERVERS.get() == ()
+
+
+# -- review fixes: retries, partial results, interrupts, names, busy runs --------------------
+
+
+class Boom(FakeService):
+    """Every attempt fails with the same error, so every retry is one the run tries to send."""
+
+    def __init__(self, error, count=10):
+        super().__init__(*([error] * count))
+
+
+@pytest.mark.parametrize(
+    "error",
+    [ApiError(503), ApiError(429), TimeoutError("slow"), ConnectionError("reset")],
+    ids=["503", "429", "timeout", "connection"],
+)
+def test_retries_count_only_the_retries_actually_sent_at_cap_one(live_env, no_sleep, error):
+    service = Boom(error)
+    with LiveRun("cap1", settings(max_requests=1), client=service, sleep=no_sleep) as live:
+        report = run_selection([scenario("date_anchor")], live=live)
+    assert len(service.calls) == 1
+    assert report.stop.reason in ("budget exhausted", "service error")
+    assert report.stop.attempts == 1 and report.stop.retries == 0
+    assert report.ledger["requests_made"] == 1 and report.ledger["retries"] == 0
+
+
+@pytest.mark.parametrize(
+    "error",
+    [ApiError(503), ApiError(429), TimeoutError("slow"), ConnectionError("reset")],
+    ids=["503", "429", "timeout", "connection"],
+)
+def test_retries_count_only_the_retries_actually_sent_at_cap_two(live_env, no_sleep, error):
+    service = Boom(error)
+    with LiveRun("cap2fail", settings(max_requests=2), client=service, sleep=no_sleep) as live:
+        report = run_selection([scenario("date_anchor")], live=live)
+    # First attempt fails, one retry is sent and fails, the next retry is refused by the budget.
+    assert len(service.calls) == 2
+    assert report.stop.reason == "budget exhausted"
+    assert report.stop.attempts == 2 and report.stop.retries == 1
+    assert report.ledger["requests_made"] == 2 and report.ledger["retries"] == 1
+
+
+def test_a_stopped_lab_keeps_its_partial_trace_and_retry_count(live_env, no_sleep):
+    service = FakeService(None, ApiError(503))  # cafe_cart: one good decision, then a retry
+    with LiveRun("partial-trace", settings(max_requests=3), client=service, sleep=no_sleep) as live:
+        report = run_selection([scenario("cafe_cart")], live=live)
+    assert report.stop.decisions == 2 and report.stop.retries == 1
+    assert len(report.stop.partial_trace) == 2
+    entry = report.stop.partial_trace[0]
+    assert set(entry) == {"state", "questions", "assets", "result"}
+    assert "partial" in report.as_dict()["stopped"] and report.as_dict()["stopped"]["partial"]
+    assert "partial:" in report.text()
+    json.dumps(report.as_dict(), allow_nan=False)
+
+
+def test_ctrl_c_keeps_the_completed_paid_results_and_still_ends_the_run(live_env, no_sleep):
+    service = FakeService(None, None, KeyboardInterrupt())  # date_anchor, then cafe_cart's 2nd
+    with LiveRun("ctrlc", settings(), client=service, sleep=no_sleep) as live:
+        with pytest.raises(KeyboardInterrupt) as err:
+            run_selection([scenario("date_anchor"), scenario("cafe_cart")], live=live)
+        partial = err.value.partial_report
+        assert [r.scenario.lab.slug for r in partial.results] == ["date_anchor"]
+        assert partial.stop.reason == "interrupted" and partial.stop.decisions == 1
+        assert partial.ledger["decisions"] == 2 and partial.ledger["requests_made"] == 3
+        assert len(service.calls) == 3
+        # Not poisoned: the busy lock was released, so the same run can continue.
+        report = run_selection([scenario("smart_lights")], live=live)
+        assert report.complete
+
+
+def test_the_ledger_says_when_usage_is_partial(live_env, no_sleep):
+    class ToggleUsage(FakeService):
+        def system_one(self, **kwargs):
+            out = super().system_one(**kwargs)
+            self.usage = False  # only the first call reports tokens
+            return out
+
+    service = ToggleUsage()
+    with LiveRun("usage", settings(), client=service, sleep=no_sleep) as live:
+        report = run_selection([scenario("cafe_cart")], live=live)
+    assert report.ledger["calls_without_usage"] == 2
+    assert report.ledger["usage_complete"] is False
+    assert report.ledger["usage"] == {"input_tokens": 120, "output_tokens": 7}
+
+
+def test_the_ledger_reports_complete_usage_only_when_every_call_reported_it(live_env, no_sleep):
+    service = FakeService()
+    with LiveRun("usage-ok", settings(), client=service, sleep=no_sleep) as live:
+        report = run_selection([scenario("date_anchor")], live=live)
+    assert report.ledger["calls_without_usage"] == 0
+    assert report.ledger["usage_complete"] is True
+
+
+def test_fetching_an_existing_run_continues_its_remaining_budget(live_env, no_sleep):
+    service = FakeService()
+    first = open_run("nb", settings(max_requests=3), client=service, sleep=no_sleep)
+    run_selection([scenario("date_anchor")], live=first)
+    again = open_run("nb", settings(max_requests=3), sleep=no_sleep)
+    assert again is first and again.requests_remaining == 2
+    report = run_selection([scenario("smart_lights")], live=again)
+    assert report.complete and again.requests_remaining == 1
+    assert get_run("nb") is first
+    first.close()
+
+
+def test_open_run_refuses_different_settings_and_a_client_for_an_existing_run(live_env, no_sleep):
+    service = FakeService()
+    run = open_run("settle", settings(max_requests=3), client=service, sleep=no_sleep)
+    with pytest.raises(RunNameInUse, match="different settings"):
+        open_run("settle", settings(max_requests=9), sleep=no_sleep)
+    with pytest.raises(ValueError, match="cannot be set"):
+        open_run("settle", settings(max_requests=3), client=FakeService(), sleep=no_sleep)
+    run.close()
+
+
+def test_get_run_refuses_an_unknown_name(live_env):
+    with pytest.raises(LookupError, match="open_run"):
+        get_run("never-started")
+
+
+def test_a_second_selection_on_the_same_run_is_refused_while_one_runs(live_env, no_sleep):
+    started = threading.Event()
+    release = threading.Event()
+
+    class Held(FakeService):
+        def system_one(self, **kwargs):
+            started.set()
+            release.wait(timeout=30)
+            return super().system_one(**kwargs)
+
+    service = Held()
+    live = LiveRun("busy", settings(), client=service, sleep=no_sleep)
+    results = {}
+
+    def first():
+        results["first"] = run_selection([scenario("date_anchor")], live=live)
+
+    thread = threading.Thread(target=first)
+    thread.start()
+    try:
+        assert started.wait(timeout=30)
+        with pytest.raises(RunBusy, match="already running"):
+            run_selection([scenario("smart_lights")], live=live)
+    finally:
+        release.set()
+        thread.join(timeout=60)
+    assert results["first"].complete
+    assert len(service.calls) == 1
+    live.close()
+
+
+def test_a_closed_run_refuses_a_direct_decide_without_sending(live_env, no_sleep):
+    service = FakeService()
+    live = LiveRun("closedguard", settings(), client=service, sleep=no_sleep)
+    live.close()
+    with pytest.raises(RuntimeError, match="closed"):
+        live.backend.decide({"text": "x"}, {"ok": Noul(instructions="Is it ok?")})
+    assert service.calls == []
+
+
+def test_the_stop_message_is_scrubbed_even_when_a_lab_raises_the_key(
+    live_env, no_sleep, monkeypatch
+):
+    original = Lab.run
+
+    def leaky(self, challenge=False, backend=None):
+        if backend is None:  # the preview's offline planning run stays normal
+            return original(self, challenge=challenge)
+        raise RuntimeError(f"the lab echoed {DUMMY}")
+
+    monkeypatch.setattr(Lab, "run", leaky)
+    service = FakeService()
+    with LiveRun("leak", settings(), client=service, sleep=no_sleep) as live:
+        report = run_selection([scenario("date_anchor")], live=live)
+    assert report.stop.reason == "lab error"
+    assert DUMMY not in report.stop.message and DUMMY not in report.text()
+
+
+def test_run_selection_checks_the_environment_again_before_sending(live_env, no_sleep, monkeypatch):
+    service = FakeService()
+    with LiveRun("envchange", settings(), client=service, sleep=no_sleep) as live:
+        monkeypatch.delenv("TYPESAFE_API_KEY")
+        with pytest.raises(LiveConfigError, match="TYPESAFE_API_KEY"):
+            run_selection([scenario("date_anchor")], live=live)
+    assert service.calls == []
+
+
+def test_the_dependency_note_is_printed_once_in_both_modes():
+    for plan in (preview([scenario("cafe_cart")]), preview([scenario("cafe_cart")], settings())):
+        assert plan.text().count(run_module.DEPENDENCY_NOTE) == 1
+
+
+def test_full_text_is_available_on_request_and_cut_by_default():
+    plan = preview([scenario("teach_back")])
+    cut = plan.text()
+    whole = plan.text(full=True)
+    assert "[truncated" in cut and "[truncated" not in whole
+    assert "For 2, 4, 8, 10 I get 6." in whole or "I average those two." in whole
+    assert "[truncated" in json.dumps(plan.as_dict())
+    assert "[truncated" not in json.dumps(plan.as_dict(full=True))
+
+
+def test_observers_do_not_mix_between_concurrent_previews():
+    expected = [len(r.state) for r in preview([scenario("cafe_cart")]).scenarios[0].requests]
+    outcomes = []
+
+    def worker():
+        for _ in range(3):
+            plan = preview([scenario("cafe_cart")])
+            outcomes.append([len(r.state) for r in plan.scenarios[0].requests])
+
+    threads = [threading.Thread(target=worker) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=120)
+    assert outcomes and all(o == expected for o in outcomes)

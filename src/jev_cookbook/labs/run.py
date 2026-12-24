@@ -46,13 +46,16 @@ from jev_cookbook.live import (
     redact_message,
     validate_live_options,
 )
-from jev_cookbook.vision import validate_image_asset
+from jev_cookbook.vision import image_reference, validate_image_asset
 
 from .catalog import LABS, Lab
 from .trial import observe_requests
 
 __all__ = [
     "LiveRun",
+    "RunBusy",
+    "get_run",
+    "open_run",
     "LiveSettings",
     "Preview",
     "RunNameInUse",
@@ -142,15 +145,17 @@ class PlannedRequest:
     """One request of the scripted path. Images are named and sized; their bytes are never shown."""
 
     number: int
-    state: Any
-    questions: tuple[dict[str, Any], ...]
+    state: Any  # shown form: long values cut and labelled
+    questions: tuple[dict[str, Any], ...]  # shown form
     images: tuple[dict[str, Any], ...]
+    state_full: Any  # uncut, for preview(...).text(full=True)
+    questions_full: tuple[dict[str, Any], ...]
 
 
 def _planned_request(
     number: int, state: Any, questions: Mapping[str, Any], assets: Any
 ) -> PlannedRequest:
-    shown_questions = []
+    shown_questions, full_questions = [], []
     for name, question in questions.items():
         described = question.to_dict()
         entry: dict[str, Any] = {
@@ -158,9 +163,16 @@ def _planned_request(
             "type": described["type"],
             "instructions": _shown(described["instructions"]),
         }
+        whole: dict[str, Any] = {
+            "name": name,
+            "type": described["type"],
+            "instructions": described["instructions"],
+        }
         if described.get("criteria"):
             entry["criteria"] = _shown(described["criteria"])
+            whole["criteria"] = deepcopy(described["criteria"])
         shown_questions.append(entry)
+        full_questions.append(whole)
     shown_images = []
     for reference, asset in (assets or {}).items():
         with Image.open(io.BytesIO(validate_image_asset(asset))) as image:
@@ -173,7 +185,25 @@ def _planned_request(
         state=_shown(deepcopy(state)),
         questions=tuple(shown_questions),
         images=tuple(shown_images),
+        state_full=deepcopy(state),
+        questions_full=tuple(full_questions),
     )
+
+
+def _request_view(request: PlannedRequest, full: bool) -> dict[str, Any]:
+    if full:
+        return {
+            "number": request.number,
+            "state": request.state_full,
+            "questions": list(request.questions_full),
+            "images": list(request.images),
+        }
+    return {
+        "number": request.number,
+        "state": request.state,
+        "questions": list(request.questions),
+        "images": list(request.images),
+    }
 
 
 @dataclass(frozen=True)
@@ -208,11 +238,19 @@ class Preview:
     may_stop_early: bool | None
     notes: tuple[str, ...]
 
-    def as_dict(self) -> dict[str, Any]:
-        return asdict(self)
+    def as_dict(self, *, full: bool = False) -> dict[str, Any]:
+        """Plain data. Long values are cut unless ``full=True``, as in ``text``."""
+        out = asdict(self)
+        for scenario_out, scenario in zip(out["scenarios"], self.scenarios, strict=True):
+            scenario_out["requests"] = [_request_view(r, full) for r in scenario.requests]
+        return out
 
-    def text(self) -> str:
-        """Plain ASCII lines for a terminal or a notebook cell."""
+    def text(self, *, full: bool = False) -> str:
+        """Plain ASCII lines for a terminal or a notebook cell.
+
+        Long state values and instructions are cut and labelled by default. ``full=True`` prints
+        every value as it was sent.
+        """
         lines = []
         if self.mode == "live":
             lines.append(
@@ -233,9 +271,10 @@ class Preview:
                 f"at most {at_most} decisions"
             )
             for request in s.requests:
-                state = json.dumps(request.state, ensure_ascii=True, sort_keys=True)
+                view = _request_view(request, full)
+                state = json.dumps(view["state"], ensure_ascii=True, sort_keys=True)
                 lines.append(f"    request {request.number}  state: {state}")
-                for q in request.questions:
+                for q in view["questions"]:
                     detail = f"{q['name']} ({q['type']}): {json.dumps(q['instructions'])}"
                     if "criteria" in q:
                         detail += f" options: {json.dumps(q['criteria'], ensure_ascii=True)}"
@@ -245,7 +284,6 @@ class Preview:
                         f"      image {image['reference']}: {image['width']}x{image['height']} "
                         f"{image['format']} (bytes not shown)"
                     )
-        lines.append(DEPENDENCY_NOTE)
         lines.append(
             f"Estimate: about {self.decisions_scripted} requests if every answer arrives first time."
         )
@@ -334,7 +372,10 @@ def preview(scenarios: Sequence[Scenario], settings: LiveSettings | None = None)
             ),
         )
 
-    check_official_endpoint()
+    try:
+        check_official_endpoint()
+    except LiveConfigError as exc:
+        raise SelectionError(f"{exc} Nothing was sent.") from None
     problems = []
     for scenario, p in zip(chosen, planned, strict=True):
         if p.box and settings.model not in BOX_MODELS:
@@ -382,8 +423,12 @@ _RUNS: dict[str, LiveRun] = {}
 _RUNS_LOCK = threading.Lock()
 
 
+class RunBusy(RuntimeError):
+    """Another selection is already running on this live run. Wait for it; results would mix."""
+
+
 class _Metered:
-    """The backend a lab sees: the run's one LiveBackend, counting successes and retries."""
+    """The backend a lab sees: the run's one LiveBackend, counting what was actually sent."""
 
     mode = "live"
 
@@ -392,6 +437,7 @@ class _Metered:
         self.decisions = 0
         self.retries = 0
         self.log: list[tuple[str, str]] = []
+        self.trace: list[dict[str, Any]] = []
 
     @property
     def model(self) -> str:
@@ -400,26 +446,42 @@ class _Metered:
     def decide(self, state: Any, questions: Any, *, assets: Any = None) -> DecisionResult:
         if self._run.closed:
             raise RuntimeError(f"live run {self._run.name!r} is closed; start a new run")
+        before = self._run.live.requests_made
         try:
             result = self._run.live.decide(state, questions, assets=assets)
         finally:
-            # ``last_retried`` is reset at the start of every decide, so it is this call's list.
-            self.retries += len(self._run.live.last_retried)
+            # Every attempt after the first in this call is a retry that was really sent. A retry
+            # decided on but refused by the budget was never sent, so it is not counted.
+            self.retries += max(0, self._run.live.requests_made - before - 1)
         self.decisions += 1
         sources = {answer.provenance.source for answer in result.answers.values()}
         self.log.append((result.model, ",".join(sorted(sources))))
+        self.trace.append(_trace_entry(state, questions, assets, result))
         return result
+
+
+def _trace_entry(state: Any, questions: Any, assets: Any, result: DecisionResult) -> dict[str, Any]:
+    """The same record a scripted Trial keeps: references for images, never their bytes."""
+    return {
+        "state": deepcopy(state),
+        "questions": {name: q.to_dict() for name, q in questions.items()},
+        "assets": {ref: image_reference(asset) for ref, asset in (assets or {}).items()},
+        "result": result.to_dict(),
+    }
 
 
 class LiveRun:
     """One deliberate live run: one LiveBackend, one attempt cap, for its whole life.
 
-    Use it as a context manager, or call ``close()``. Constructing a second run with the same
-    ``name`` in the same process raises ``RunNameInUse``, so a re-run notebook cell cannot
-    refill the cap. Pass ``new=True`` to discard the earlier run (it is closed) and start a fresh
-    budget on purpose. Live runs need ``JEV_COOKBOOK_LIVE=1``, ``TYPESAFE_API_KEY`` and the SDK,
-    even when a ``client`` is injected; the key is read from the environment only when no client
-    is injected.
+    Use it as a context manager, or call ``close()``. Names are unique in the process.
+    ``open_run(name, settings)`` is the notebook pattern: it returns the run already started under
+    that name, with its remaining budget, or starts it. Constructing ``LiveRun`` with a name that is
+    taken raises ``RunNameInUse``. ``new=True`` discards the earlier run and starts a fresh budget
+    on purpose, so a cell containing ``new=True`` refills the cap every time it runs. Keep it out
+    of any cell that is re-run. Live runs need ``JEV_COOKBOOK_LIVE=1``, ``TYPESAFE_API_KEY`` and the
+    SDK, even when a ``client`` is injected; the key is read from the environment only when no
+    client is injected. One selection at a time: a second ``run_selection`` on the same run
+    raises ``RunBusy``.
     """
 
     def __init__(
@@ -442,12 +504,13 @@ class LiveRun:
                 raise RunNameInUse(
                     f"live run {name!r} already started in this process: "
                     f"{previous.requests_made} of {previous.live.max_requests} attempts spent. "
-                    "Constructing it again does not refill the cap. Use the existing run "
-                    "object, or pass new=True to start a new budget on purpose."
+                    "Constructing it again does not refill the cap. Use open_run(name, settings) "
+                    "to continue it, or pass new=True to start a new budget on purpose."
                 )
             self.name = name
             self.settings = settings
             self._closed = False
+            self._busy = threading.Lock()
             self.live = LiveBackend(
                 settings.model,
                 client=client,
@@ -498,7 +561,11 @@ class LiveRun:
         )
 
     def ledger(self) -> dict[str, Any]:
-        """Plain data for the whole run. Usage appears only when the service returned it."""
+        """Plain data for the whole run. Usage appears only when the service returned it.
+
+        ``calls_without_usage`` counts successful calls that returned no token counts. When it is
+        not zero, ``usage`` is a partial total and ``usage_complete`` is false.
+        """
         base = self.live.ledger()
         out: dict[str, Any] = {
             "name": self.name,
@@ -512,11 +579,49 @@ class LiveRun:
             "retries": self._metered.retries,
             "failed_attempts": base["failed_attempts"],
             "request_ids": base["request_ids"],
+            "calls_without_usage": base["calls_without_usage"],
+            "usage_complete": base["successful_calls"] > 0 and base["calls_without_usage"] == 0,
         }
         usage = _usage_fields(self.live.usage_total)
         if usage:
             out["usage"] = usage
         return out
+
+
+def get_run(name: str) -> LiveRun:
+    """The run already started under ``name`` in this process, with its budget as it stands."""
+    with _RUNS_LOCK:
+        run = _RUNS.get(name)
+    if run is None:
+        raise LookupError(f"no live run named {name!r} in this process; start it with open_run()")
+    return run
+
+
+def open_run(
+    name: str,
+    settings: LiveSettings,
+    *,
+    client: Any = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> LiveRun:
+    """Continue the run named ``name`` if this process has it, otherwise start it.
+
+    This is the notebook pattern. An existing run is returned unchanged, so its remaining budget
+    is what is left and the cap is never refilled. ``settings`` must equal the run's settings, and
+    ``client`` can only be given when the run is started. Never pass ``new=True`` here.
+    """
+    with _RUNS_LOCK:
+        existing = _RUNS.get(name)
+    if existing is None:
+        return LiveRun(name, settings, client=client, sleep=sleep)
+    if client is not None:
+        raise ValueError(f"live run {name!r} already exists, so a client cannot be set for it now")
+    if existing.settings != settings:
+        raise RunNameInUse(
+            f"live run {name!r} exists with different settings; keep the settings it started with "
+            "or start a new run with a new name"
+        )
+    return existing
 
 
 def _usage_fields(usage: Usage) -> dict[str, int]:
@@ -550,13 +655,20 @@ class ScenarioResult:
 
 @dataclass(frozen=True)
 class Stop:
-    """Why a live run stopped early. Its results before this point are still in the report."""
+    """Why a live run stopped early. Results before it are kept; the stopped lab's partial is too.
+
+    ``decisions``, ``attempts`` and ``retries`` count what was really sent and answered for the
+    stopped scenario. ``partial_trace`` holds its successful requests in the scripted trace format,
+    labelled partial because the lab did not finish.
+    """
 
     reason: str
     scenario: str
     message: str
     decisions: int
     attempts: int
+    retries: int
+    partial_trace: tuple[dict[str, Any], ...]
 
 
 @dataclass(frozen=True)
@@ -571,11 +683,14 @@ class RunReport:
         return self.stop is None
 
     def as_dict(self) -> dict[str, Any]:
+        stopped = None
+        if self.stop is not None:
+            stopped = {**asdict(self.stop), "partial": True}
         return {
             "mode": self.mode,
             "complete": self.complete,
             "results": [r.as_dict() for r in self.results],
-            "stopped": None if self.stop is None else asdict(self.stop),
+            "stopped": stopped,
             "ledger": self.ledger,
         }
 
@@ -596,8 +711,9 @@ class RunReport:
         if self.stop is not None:
             s = self.stop
             lines.append(
-                f"STOPPED ({s.reason}) in {s.scenario} after {s.decisions} decisions and "
-                f"{s.attempts} attempts: {s.message}"
+                f"STOPPED ({s.reason}) in {s.scenario}; partial: {s.decisions} decisions, "
+                f"{s.attempts} attempts, {s.retries} retries, {len(s.partial_trace)} trace "
+                f"entries kept. {s.message}"
             )
         if self.ledger is not None:
             lines.append(
@@ -627,6 +743,10 @@ def run_selection(scenarios: Sequence[Scenario], *, live: LiveRun | None = None)
     (budget exhausted, service or response error, configuration, or an error inside a lab)
     stops the selection and is returned as ``RunReport.stop``, next to the scenarios that
     finished. The run is not closed here; the caller owns it.
+
+    A KeyboardInterrupt is not swallowed: it propagates, with the report of what completed and
+    was paid for attached as ``exc.partial_report``. A second selection on the same run while
+    one is active raises ``RunBusy``.
     """
     chosen = _checked(scenarios)
     if live is None:
@@ -635,6 +755,18 @@ def run_selection(scenarios: Sequence[Scenario], *, live: LiveRun | None = None)
 
     if not isinstance(live, LiveRun):
         raise TypeError("live must be a LiveRun")
+    if not live._busy.acquire(blocking=False):
+        raise RunBusy(
+            f"live run {live.name!r} is already running a selection. Wait for it to finish; "
+            "a second selection on the same run would mix the per-scenario figures."
+        )
+    try:
+        return _run_live(chosen, live)
+    finally:
+        live._busy.release()
+
+
+def _run_live(chosen: tuple[Scenario, ...], live: LiveRun) -> RunReport:
     if live.closed:
         raise RuntimeError(f"live run {live.name!r} is closed; start a new run")
     plan = preview(chosen, live.settings)  # raises before any request
@@ -644,19 +776,26 @@ def run_selection(scenarios: Sequence[Scenario], *, live: LiveRun | None = None)
 
     results: list[ScenarioResult] = []
     stop: Stop | None = None
+    metered = live._metered
     for scenario in chosen:
-        metered = live._metered
-        before = (metered.decisions, metered.retries, live.requests_made, len(metered.log))
+        before = (
+            metered.decisions,
+            metered.retries,
+            live.requests_made,
+            len(metered.log),
+            len(metered.trace),
+        )
         try:
             evidence = scenario.lab.run(challenge=scenario.challenge, backend=live.backend)
-        except Exception as exc:  # any failure stops the run; nothing falls back to scripts
-            stop = Stop(
-                reason=_stop_reason(exc),
-                scenario=scenario.label,
-                message=redact_message(f"{type(exc).__name__}: {exc}"),
-                decisions=metered.decisions - before[0],
-                attempts=live.requests_made - before[2],
+        except KeyboardInterrupt as interrupt:
+            stop = _stopped(live, scenario, before, "interrupted", "the run was interrupted")
+            interrupt.partial_report = RunReport(
+                mode="live", results=tuple(results), stop=stop, ledger=live.ledger()
             )
+            raise
+        except Exception as exc:  # any failure stops the run; nothing falls back to scripts
+            message = redact_message(f"{type(exc).__name__}: {exc}")
+            stop = _stopped(live, scenario, before, _stop_reason(exc), message)
             break
         models = [m for m, _ in metered.log[before[3] :]]
         sources = sorted({s for _, s in metered.log[before[3] :]})
@@ -676,3 +815,22 @@ def run_selection(scenarios: Sequence[Scenario], *, live: LiveRun | None = None)
             )
         )
     return RunReport(mode="live", results=tuple(results), stop=stop, ledger=live.ledger())
+
+
+def _stopped(
+    live: LiveRun,
+    scenario: Scenario,
+    before: tuple[int, int, int, int, int],
+    reason: str,
+    message: str,
+) -> Stop:
+    metered = live._metered
+    return Stop(
+        reason=reason,
+        scenario=scenario.label,
+        message=message,
+        decisions=metered.decisions - before[0],
+        attempts=live.requests_made - before[2],
+        retries=metered.retries - before[1],
+        partial_trace=tuple(metered.trace[before[4] :]),
+    )

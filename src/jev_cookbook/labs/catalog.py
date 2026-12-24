@@ -26,10 +26,10 @@ class Lab:
         return changed if challenge else default
 
 
-# Most successful decisions one run can make, as (default, challenge). Each number is a bound
-# derived by reading the lab's loops and early exits, not a sample: the answers never change
-# how many questions a lab asks, only which branch it takes afterwards, and each count below
-# follows from the inputs alone. A scripted or alternate-answer run must never exceed it
+# Most successful decisions one run can make, as (default, challenge). Each number is an upper
+# bound, derived by reading the lab's loops and early exits, not a sample. Answers can end a lab
+# early or skip questions, so a run may make fewer decisions than its bound, but no answer can make
+# a lab ask more than its bound. A scripted or alternate-answer run must never exceed it
 # (tests/test_lab_run.py). ``None`` would mean no fixed bound; the preview then says so.
 MAX_DECISIONS: Mapping[str, tuple[int | None, int | None]] = {
     "date_anchor": (1, 1),  # one pickup question
