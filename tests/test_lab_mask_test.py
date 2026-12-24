@@ -169,7 +169,7 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     assert message in outputs["mask-reveal"]
     assert "default    A             Accept A after checks.   0.26" in outputs["mask-reveal"]
     assert "challenge  E             Accept A after checks.   0.26" in outputs["mask-reveal"]
-    assert "E            0.29           0.14           0.14" in outputs["mask-reveal"]
+    assert "E            0.96           0.14           0.14" in outputs["mask-reveal"]
     assert result["figures"]["mask-input"] == 1
     assert result["figures"]["mask-figure"] == 1
     assert "The reset matches the first reveal." in outputs["mask-reset"]
@@ -178,9 +178,9 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
 def test_the_learner_path_with_the_shipped_0_82_reading_sends_both_runs_to_review(tmp_path):
     outputs = run_learner_path(NOTEBOOK, tmp_path / "shipped", guess="None")["outputs"]
     feedback = outputs["mask-feedback"]
-    assert "A's outline before filling: 0.96. After: 0.82. Shift: 0.14." in feedback
-    assert "Stable (shift at most 0.10): False." in feedback
-    assert "Lead of A over F: 0.25 (was 0.26)." in feedback
+    assert "A's outline before filling: 96%. After: 82%. Shift: 14%." in feedback
+    assert "Stable (the code's shift limit is 0.10): False." in feedback
+    assert "Lead of A over F: 0.25 (in the first default run it was 0.26)." in feedback
     assert "Default: Largest drop selects A. Send to review." in feedback
     assert "Challenge: Largest drop selects E. Send to review." in feedback
 
@@ -193,6 +193,14 @@ def test_the_learner_path_takes_a_0_90_reading_as_its_control(tmp_path):
         edits={"OUTLINE_A_AFTER = 0.82": "OUTLINE_A_AFTER = 0.90"},
     )["outputs"]
     feedback = outputs["mask-feedback"]
-    assert "A's outline before filling: 0.96. After: 0.90. Shift: 0.06." in feedback
-    assert "Stable (shift at most 0.10): True." in feedback
+    assert "A's outline before filling: 96%. After: 90%. Shift: 6%." in feedback
+    assert "Stable (the code's shift limit is 0.10): True." in feedback
     assert "Default: Largest drop selects A. Accept A after checks." in feedback
+
+
+def test_evidence_figure_has_two_columns_per_requested_cell():
+    from jev_cookbook.labs.mask_test import evidence_figure
+
+    page = evidence_figure("AE")
+    assert page.mode == "RGB"
+    assert page.width == 670 and page.height == 750

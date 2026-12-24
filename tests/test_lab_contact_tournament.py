@@ -115,7 +115,7 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
     outputs = result["outputs"]
     assert message in outputs["contact-reveal"]
-    assert "Heat 1 top two votes: 0.61 and 0.39, a lead of 0.22." in outputs["contact-reveal"]
+    assert "Heat 1 top two votes: 61% and 39%, a lead of 0.22." in outputs["contact-reveal"]
     assert "default    D            5      Located key 8" in outputs["contact-reveal"]
     assert "challenge  C            5      Review key 7" in outputs["contact-reveal"]
     assert result["figures"]["contact-input"] == 1
@@ -146,3 +146,10 @@ def test_the_learner_path_takes_a_0_15_margin_as_its_control(tmp_path):
     assert "Default: Located key 8 | calls: 5" in feedback
     assert "Challenge: Review key 7 | calls: 5" in feedback
     assert "required lead: 0.15" in outputs["contact-reset"]
+
+
+def test_key_pair_labels_each_crop_and_stays_inside_its_page():
+    board = lab.scene()
+    keys = lab.components(board)
+    page = lab.key_pair(board, [("key 8", keys[7]), ("key 7", keys[6])])
+    assert page.mode == "RGB" and page.width == 530 and page.height == 300

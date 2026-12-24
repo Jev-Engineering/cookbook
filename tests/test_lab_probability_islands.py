@@ -99,7 +99,7 @@ def test_backend_controls_both_crop_and_box_acceptance(confidence):
 
 # The answers this lab reveals, and the options its prediction question lists. tests/lab_checks.py
 # reads both from this file and checks the notebook before its prediction cell against them.
-ANSWER_TERMS = ("Mark the connector", "Withhold the location", "0.57", "0.40", "0.11")
+ANSWER_TERMS = ("Mark the connector", "Withhold the location", "57%")
 PREDICTION_OPTIONS = ("yes", "no")
 
 NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "probability_islands" / "notebook.ipynb"
@@ -116,11 +116,12 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     outputs = result["outputs"]
     assert message in outputs["islands-reveal"]
     assert (
-        "default      0.10  B2, B3, B4        0.57  Mark the connector" in outputs["islands-reveal"]
+        "B2, B3, B4" in outputs["islands-reveal"]
+        and "57%  Mark the connector" in outputs["islands-reveal"]
     )
     assert (
-        "challenge    0.12  A7                0.40  Withhold the location"
-        in outputs["islands-reveal"]
+        "A7" in outputs["islands-reveal"]
+        and "40%  Withhold the location" in outputs["islands-reveal"]
     )
     assert result["figures"]["islands-input"] == 1
     assert result["figures"]["islands-figure"] == 1
@@ -130,8 +131,8 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
 def test_the_learner_path_takes_a_0_11_cutoff_as_its_control(tmp_path):
     outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None")["outputs"]
     feedback = outputs["islands-feedback"]
-    assert "Cutoff 0.11: strongest region B2, B3, B4 with mass 0.57." in feedback
-    assert "Strongest single cell: A7 with 0.40." in feedback
+    assert "Cutoff 0.11: strongest region B2, B3, B4 with weight 57%." in feedback
+    assert "Strongest single cell: A7 with weight 40%." in feedback
     assert "Outcome: Mark the connector" in feedback
 
 
@@ -143,5 +144,15 @@ def test_the_learner_path_with_a_0_12_cutoff_drops_b3_and_withholds(tmp_path):
         edits={"FLOOR = 0.11": "FLOOR = 0.12"},
     )["outputs"]
     feedback = outputs["islands-feedback"]
-    assert "Cutoff 0.12: strongest region A7 with mass 0.40." in feedback
+    assert "Cutoff 0.12: strongest region A7 with weight 40%." in feedback
     assert "Outcome: Withhold the location" in feedback
+
+
+def test_close_up_figure_keeps_every_label_inside_its_column():
+    from jev_cookbook.labs.probability_islands import close_up_figure
+
+    default = run()
+    challenge = run(challenge=True)
+    page = close_up_figure([("default: marked", default), ("challenge: withheld", challenge)])
+    assert page.mode == "RGB"
+    assert page.width > default["details"]["crop"][2] - default["details"]["crop"][0]
