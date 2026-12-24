@@ -15,9 +15,10 @@ prints one line per problem, exiting 1 if there is any. It rejects:
 Rollout is incremental: a registry slug without a notebook is fine and is not reported. A notebook
 is published once it is in ``labs/<slug>/notebook.ipynb``.
 
-``matrix`` runs the same checks, then prints the notebooks to execute as JSON, one object per
-notebook: ``{"name": ..., "notebook": ...}``. The workbook is always included as ``workbook``.
-With ``--github-output`` it also writes ``matrix=`` and ``count=`` lines for GitHub Actions.
+``matrix`` runs the same checks, then prints the notebooks to execute as JSON in the shape GitHub
+Actions needs for ``strategy.matrix``: ``{"include": [{"name": ..., "notebook": ...}, ...]}``. The
+workbook is always included as ``workbook``. With ``--github-output`` it also writes ``matrix=``
+and ``count=`` lines (count is the number of notebooks).
 
 Standard library only, so the discovery job needs no install. The registry is read with ``ast``,
 not imported, which keeps it free of the package's runtime dependencies.
@@ -135,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
     items = matrix(args.root)
-    text = json.dumps(items, separators=(",", ":"))
+    text = json.dumps({"include": items}, separators=(",", ":"))
     print(text)
     if args.github_output:
         with open(args.github_output, "a", encoding="utf-8", newline="\n") as handle:

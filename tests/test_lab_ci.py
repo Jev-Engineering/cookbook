@@ -106,6 +106,20 @@ def test_the_matrix_lists_published_labs_then_the_workbook(tmp_path):
     ]
 
 
+def test_the_github_matrix_is_an_include_object_with_a_count(tmp_path):
+    root = make_repo(tmp_path, notebooks=("alpha",))
+    out = tmp_path / "github_output"
+    assert lab_ci.main(["matrix", "--root", str(root), "--github-output", str(out)]) == 0
+    values = dict(line.split("=", 1) for line in out.read_text("utf-8").splitlines())
+    assert json.loads(values["matrix"]) == {
+        "include": [
+            {"name": "alpha", "notebook": "labs/alpha/notebook.ipynb"},
+            {"name": "workbook", "notebook": "labs/notebook.ipynb"},
+        ]
+    }
+    assert values["count"] == "2"
+
+
 def test_the_real_repository_is_consistent_and_publishes_the_pilot():
     problems, published = lab_ci.check(ROOT)
     assert problems == []
