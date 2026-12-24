@@ -5,8 +5,6 @@ from __future__ import annotations
 import contextlib
 import io
 import json
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -14,6 +12,7 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.cafe_cart import SIZE_CENTS, run
 from jev_cookbook.labs.exercise import temporary
+from tests.lab_checks import run_learner_path
 
 
 def test_only_the_named_cup_changes_and_the_quote_is_in_cents():
@@ -113,11 +112,10 @@ def test_the_reset_after_an_edit_returns_the_original_outcomes_and_surcharge():
 
 # The answers this lab reveals, and the options its prediction question lists. tests/lab_checks.py
 # reads both from this file, and checks the café notebook before its prediction cell against them.
-ANSWER_TERMS = ("neither", "ask", "Clarify", "Quote $")
+ANSWER_TERMS = ("neither", "ask", "Clarify", "Quote $", "6.15")
 PREDICTION_OPTIONS = ("Blue", "Gold", "neither")
 
 NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "cafe_cart" / "notebook.ipynb"
-EXECUTE = Path(__file__).resolve().parents[1] / "tools" / "execute_notebook.py"
 
 
 def notebook_json() -> dict:
@@ -165,21 +163,7 @@ LEARNER_CASES = [
 
 @pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
 def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
-    source = notebook_json()
-    for cell in source["cells"]:
-        if cell["id"] == "cafe-prediction":
-            text = "".join(cell["source"])
-            assert 'guesses["cup"] = None' in text
-            cell["source"] = text.replace('guesses["cup"] = None', f'guesses["cup"] = {guess}')
-    folder = tmp_path / name
-    folder.mkdir()
-    (folder / "notebook.ipynb").write_text(json.dumps(source), "utf-8")
-    result = subprocess.run(
-        [sys.executable, str(EXECUTE), str(folder)], capture_output=True, text=True, timeout=240
-    )
-    assert result.returncode == 0, result.stderr
-    cells = json.loads((folder / "notebook.ipynb").read_text("utf-8"))["cells"]
-    outputs = {c["id"]: cell_text(c) for c in cells}
+    outputs = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)["outputs"]
     assert message in outputs["cafe-reveal"]
     assert "Derived from the code: 325 + 100 + 290 = 715 cents" in outputs["cafe-feedback"]
     assert "Default quote: Quote $7.15" in outputs["cafe-feedback"]
@@ -188,3 +172,17 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     assert "default: Quote $6.90\n" in outputs["cafe-reset"]
     assert "$6.90 $6.90" not in outputs["cafe-reset"]
     assert "The reset matches the first reveal." in outputs["cafe-reset"]
+
+
+def test_the_learner_path_takes_an_edited_surcharge_as_its_control(tmp_path):
+    result = run_learner_path(
+        NOTEBOOK,
+        tmp_path / "edited",
+        guess="None",
+        edits={"LARGE_CENTS = 100": "LARGE_CENTS = 125"},
+    )
+    outputs = result["outputs"]
+    assert "Derived from the code: 325 + 125 + 290 = 740 cents" in outputs["cafe-feedback"]
+    assert "Default quote: Quote $7.40" in outputs["cafe-feedback"]
+    assert "Challenge: Clarify the correction $6.15" in outputs["cafe-feedback"]
+    assert result["figures"]["cafe-feedback"] == 0

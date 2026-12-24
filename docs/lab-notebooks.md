@@ -44,6 +44,13 @@ Committed outputs are visible on GitHub, so the order matters.
   the input is fine.
 - The prediction cell is committed as `None`, with no output and no code comment that names an
   option or an answer. A blank answer is never scored as wrong.
+- Use `check_prediction(guess, expected, hint)` from `jev_cookbook.labs.exercise`. The caller
+  computes `expected` from the lab code, never by typing a result into the notebook. A wrong
+  answer gets the hint, which should name the rule that refused it. A right one is confirmed.
+  Strings match ignoring case and surrounding spaces, and a list matches a tuple with equal items.
+- Compute every number in the notebook. Do not type one into prose unless a test pins it.
+- No stderr output, no absolute paths, no secrets, no widgets, no `input()` prompt.
+- Commit the notebook with fresh outputs from `python tools/execute_notebook.py labs/<slug>`.
 
 ### What the leak check does
 
@@ -59,10 +66,14 @@ the prediction cell, and ignoring case, it finds any `ANSWER_TERMS` word in:
 - every output: stream text and every `text/*` entry of rich output (`text/plain`, `text/html`,
   `text/markdown`);
 - the question cell right before the prediction, after its quoted `PREDICTION_OPTIONS` are
-  removed (so the options may appear in quotes, and nowhere else).
+  removed. A quoted option in that cell is never flagged; any other use of a term there is.
 
 The prediction cell must have no output and must contain no term. A published notebook whose
-test file lacks the declarations fails, with the file and the missing name.
+test file lacks the declarations, or does not run the learner path, fails with the file and the
+missing name. An empty term, or a declaration that is not a literal, is reported the same way.
+
+Prices and other numbers that the reveal shows later are answers too. Declare them as terms: the
+café declares `"6.15"`, the challenge total, along with its outcomes.
 
 What the check does not do: it cannot see paraphrases (“the correct cup is the one you did not
 pick”), answers spelled another way, image content, or wording that uses no declared term. A
@@ -168,6 +179,33 @@ assert run(challenge=True)["details"] == challenge["details"]
 
 With `guesses["cup"] = None` the first line says the prediction is unscored. The reader then
 fills in the prediction cell and runs it again.
+
+## The learner path
+
+`run_learner_path(notebook, folder, guess=..., edits=...)` in `tests/lab_checks.py` runs a
+scratch copy of a lab's notebook in a fresh offline kernel. It sets the prediction cell to `guess`
+(Python source: `None` for blank, `'"Gold"'` for wrong, `'"neither"'` for right). Optionally it
+replaces one line of code in `edits`, which must occur exactly once, such as the control value. It
+returns the text of each cell, how many output images each cell shows, and the executed notebook,
+so the lab's own assertions can read them. The notebook file itself is not changed.
+
+```python
+import tempfile
+from pathlib import Path
+
+from tests.lab_checks import run_learner_path
+
+result = run_learner_path(
+    Path("labs/cafe_cart/notebook.ipynb"),
+    Path(tempfile.mkdtemp()),
+    guess='"neither"',
+    edits={"LARGE_CENTS = 100": "LARGE_CENTS = 125"},
+)
+assert "Default quote: Quote $7.40" in result["outputs"]["cafe-feedback"]
+```
+
+Each lab calls it from its own `tests/test_lab_<slug>.py`, with blank, wrong and right
+predictions, as `tests/test_lab_cafe_cart.py` does. Run it from the repository root.
 
 ## Where the tests go
 
