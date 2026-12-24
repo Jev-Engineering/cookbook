@@ -54,8 +54,11 @@ __all__ = [
     "LiveResponseError",
     "RecordConflict",
     "RecordReport",
+    "check_live_environment",
+    "check_official_endpoint",
     "dump_responses",
     "live_backend_from_env",
+    "redact_message",
     "load_ledger_latencies",
     "load_ledger_latency",
     "merge_responses",
@@ -349,6 +352,54 @@ def _import_sdk() -> Any:
     return typesafe_sdk
 
 
+def validate_live_options(
+    model: str,
+    *,
+    max_requests: int = DEFAULT_MAX_REQUESTS,
+    max_retries: int = DEFAULT_MAX_RETRIES,
+    images: bool = False,
+    long_context: bool = False,
+) -> None:
+    """Check the options of a live backend without building a client or reading the key.
+
+    Raises ``ValueError`` or ``TypeError`` for a bad model, budget or flag. Both
+    ``LiveBackend`` and the lab runner (``jev_cookbook.labs.run``) call this, so a preview
+    refuses the same settings a live run would.
+    """
+    if type(model) is not str or not model.strip():
+        raise ValueError("model must be a non-empty string such as 'jev-latest'")
+    for name, value in (("images", images), ("long_context", long_context)):
+        if type(value) is not bool:
+            raise TypeError(f"{name} must be a bool")
+    for name, value, low in (
+        ("max_requests", max_requests, 1),
+        ("max_retries", max_retries, 0),
+    ):
+        if type(value) is not int or value < low:
+            raise ValueError(f"{name} must be an int >= {low}, got {value!r}")
+
+
+def check_official_endpoint() -> None:
+    """Refuse a ``TYPESAFE_BASE_URL`` that would send the key to another host. No key is read."""
+    _check_base_url()
+
+
+def check_live_environment() -> Any:
+    """Refuse a live run before any client exists, and return the SDK module.
+
+    Checks the explicit ``JEV_COOKBOOK_LIVE=1`` switch, that ``TYPESAFE_API_KEY`` is set, that the
+    endpoint is the official one, and that the optional SDK imports. Sends nothing.
+    """
+    _read_key()
+    _check_base_url()
+    return _import_sdk()
+
+
+def redact_message(text: str) -> str:
+    """``text`` with the key from the environment removed, for an error message to show."""
+    return _redact(text, _secret_variants(os.environ.get(API_KEY_ENV)))
+
+
 def _check_base_url() -> None:
     """Refuse to send the key anywhere but the official host (the SDK reads this variable)."""
     raw = os.environ.get(BASE_URL_ENV, "").strip()
@@ -636,21 +687,17 @@ class LiveBackend:
         today: Callable[[], str] = _today_utc,
         clock: Callable[[], float] = time.perf_counter,
     ) -> None:
-        if type(model) is not str or not model.strip():
-            raise ValueError("model must be a non-empty string such as 'jev-latest'")
+        validate_live_options(
+            model,
+            max_requests=max_requests,
+            max_retries=max_retries,
+            images=images,
+            long_context=long_context,
+        )
         if not callable(clock):
             raise TypeError("clock must be a callable returning float seconds")
-        for name, value in (("images", images), ("long_context", long_context)):
-            if type(value) is not bool:
-                raise TypeError(f"{name} must be a bool")
         self.images = images
         self.long_context = long_context
-        for name, value, low in (
-            ("max_requests", max_requests, 1),
-            ("max_retries", max_retries, 0),
-        ):
-            if type(value) is not int or value < low:
-                raise ValueError(f"{name} must be an int >= {low}, got {value!r}")
         self.requested_model: str = model
         self.model: str = model
         self.max_requests: int = max_requests
