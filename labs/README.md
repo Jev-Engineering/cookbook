@@ -1,6 +1,6 @@
 # Decision labs
 
-[Cookbook](../README.md) · [Guided workbook](notebook.ipynb) · [Run a comparison](#run-a-comparison)
+[Cookbook](../README.md) · [Guided workbook](notebook.ipynb) · [Café notebook](cafe_cart/notebook.ipynb) · [Run a comparison](#run-a-comparison)
 
 **25 labs · 50 scripted scenarios · 5 levels**
 
@@ -22,7 +22,9 @@ From the repository root, follow the [quick start](../README.md#quick-start).
 The core package alone is enough for the labs. The optional DSPy exercise
 in [drawer verification](ocr_check.md) uses DSPy 3.5.
 Open [the workbook](notebook.ipynb) in Jupyter or refresh its saved
-outputs with `python tools/execute_notebook.py labs`.
+outputs with `python tools/execute_notebook.py labs`. The first per-lab
+notebook, [the café order](cafe_cart/notebook.ipynb), runs with
+`python tools/execute_notebook.py labs/cafe_cart`.
 
 ```sh
 python -m jev_cookbook.labs

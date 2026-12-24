@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import pytest
+
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.cafe_cart import SIZE_CENTS, run
+from jev_cookbook.labs.exercise import temporary
 
 
 def test_only_the_named_cup_changes_and_the_quote_is_in_cents():
@@ -74,3 +77,28 @@ def test_surcharge_changes_the_price_without_changing_the_answers(monkeypatch):
     assert result["trace"] == before["trace"]
     assert result["outcome"] == "Quote $7.15"
     assert run(challenge=True)["details"]["total_cents"] == 615
+
+
+def test_notebook_edit_to_100_cents_changes_only_the_default_quote():
+    original = run()
+    original_challenge = run(challenge=True)
+    with temporary(SIZE_CENTS, large=100):
+        edited = run()
+        edited_challenge = run(challenge=True)
+    assert edited["outcome"] == "Quote $7.15"
+    assert edited["details"]["total_cents"] == 715
+    assert edited_challenge["outcome"] == "Clarify the correction"
+    assert edited_challenge["details"]["total_cents"] == 615
+    assert edited["trace"] == original["trace"]
+    assert edited_challenge["trace"] == original_challenge["trace"]
+
+
+def test_the_reset_after_an_edit_returns_the_original_outcomes_and_surcharge():
+    original = run()
+    original_challenge = run(challenge=True)
+    with pytest.raises(ValueError):
+        with temporary(SIZE_CENTS, large=125):
+            raise ValueError("the edited cell failed")
+    assert SIZE_CENTS["large"] == 75
+    assert run() == original
+    assert run(challenge=True) == original_challenge
