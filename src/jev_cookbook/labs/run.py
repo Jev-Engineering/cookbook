@@ -20,7 +20,6 @@ See the "Lab runs" section of ``docs/live.md``.
 
 from __future__ import annotations
 
-import os
 import threading
 import time
 from collections.abc import Callable, Sequence
@@ -28,7 +27,6 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from jev_cookbook.answers import DecisionResult, Usage
-from jev_cookbook.backends import LIVE_ENV
 from jev_cookbook.live import (
     API_KEY_ENV,
     BOX_MODELS,
@@ -38,10 +36,9 @@ from jev_cookbook.live import (
     LiveCallError,
     LiveConfigError,
     LiveResponseError,
-    _check_base_url,
-    _import_sdk,
-    _redact,
-    _secret_variants,
+    check_live_environment,
+    check_official_endpoint,
+    redact_message,
     validate_live_options,
 )
 
@@ -246,7 +243,7 @@ def preview(scenarios: Sequence[Scenario], settings: LiveSettings | None = None)
             ),
         )
 
-    _check_base_url()
+    check_official_endpoint()
     problems = []
     for scenario, p in zip(chosen, planned, strict=True):
         if p.box and settings.model not in BOX_MODELS:
@@ -291,23 +288,6 @@ def preview(scenarios: Sequence[Scenario], settings: LiveSettings | None = None)
 
 _RUNS: dict[str, LiveRun] = {}
 _RUNS_LOCK = threading.Lock()
-
-
-def _preflight() -> None:
-    """Refuse before any client exists: the explicit live switch, the key and the SDK."""
-    flag = os.environ.get(LIVE_ENV, "")
-    if flag != "1":
-        raise LiveConfigError(
-            f"a live lab run is opt-in: set {LIVE_ENV}=1 (it is "
-            f"{'unset' if flag == '' else repr(flag)} now). Nothing was sent."
-        )
-    if not os.environ.get(API_KEY_ENV, "").strip():
-        raise LiveConfigError(
-            f"{API_KEY_ENV} is not set. Export it in the environment, never in code, a notebook "
-            "or a file you commit. Nothing was sent."
-        )
-    _check_base_url()
-    _import_sdk()
 
 
 class _Metered:
@@ -363,7 +343,7 @@ class LiveRun:
             raise ValueError("a live run needs a name, such as 'cafe-tour'")
         if not isinstance(settings, LiveSettings):
             raise TypeError("settings must be a LiveSettings")
-        _preflight()
+        check_live_environment()
         with _RUNS_LOCK:
             previous = _RUNS.get(name)
             if previous is not None and not new:
@@ -566,7 +546,8 @@ def run_selection(scenarios: Sequence[Scenario], *, live: LiveRun | None = None)
     if live.closed:
         raise RuntimeError(f"live run {live.name!r} is closed; start a new run")
     plan = preview(chosen, live.settings)  # raises before any request
-    if any(p.images or p.box for p in plan.scenarios) and not hasattr(_import_sdk(), "Image"):
+    sdk = check_live_environment()
+    if any(p.images or p.box for p in plan.scenarios) and not hasattr(sdk, "Image"):
         raise LiveConfigError("image labs require typesafe-sdk>=0.7.5,<0.8. Nothing was sent.")
 
     results: list[ScenarioResult] = []
@@ -577,11 +558,10 @@ def run_selection(scenarios: Sequence[Scenario], *, live: LiveRun | None = None)
         try:
             evidence = scenario.lab.run(challenge=scenario.challenge, backend=live.backend)
         except Exception as exc:  # any failure stops the run; nothing falls back to scripts
-            secrets = tuple(live.live._secrets) + _secret_variants(os.environ.get(API_KEY_ENV))
             stop = Stop(
                 reason=_stop_reason(exc),
                 scenario=scenario.label,
-                message=_redact(f"{type(exc).__name__}: {exc}", secrets),
+                message=redact_message(f"{type(exc).__name__}: {exc}"),
                 decisions=metered.decisions - before[0],
                 attempts=live.requests_made - before[2],
             )

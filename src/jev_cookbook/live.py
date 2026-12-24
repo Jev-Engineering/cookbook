@@ -54,8 +54,11 @@ __all__ = [
     "LiveResponseError",
     "RecordConflict",
     "RecordReport",
+    "check_live_environment",
+    "check_official_endpoint",
     "dump_responses",
     "live_backend_from_env",
+    "redact_message",
     "load_ledger_latencies",
     "load_ledger_latency",
     "merge_responses",
@@ -374,6 +377,27 @@ def validate_live_options(
     ):
         if type(value) is not int or value < low:
             raise ValueError(f"{name} must be an int >= {low}, got {value!r}")
+
+
+def check_official_endpoint() -> None:
+    """Refuse a ``TYPESAFE_BASE_URL`` that would send the key to another host. No key is read."""
+    _check_base_url()
+
+
+def check_live_environment() -> Any:
+    """Refuse a live run before any client exists, and return the SDK module.
+
+    Checks the explicit ``JEV_COOKBOOK_LIVE=1`` switch, that ``TYPESAFE_API_KEY`` is set, that the
+    endpoint is the official one, and that the optional SDK imports. Sends nothing.
+    """
+    _read_key()
+    _check_base_url()
+    return _import_sdk()
+
+
+def redact_message(text: str) -> str:
+    """``text`` with the key from the environment removed, for an error message to show."""
+    return _redact(text, _secret_variants(os.environ.get(API_KEY_ENV)))
 
 
 def _check_base_url() -> None:
