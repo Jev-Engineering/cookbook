@@ -552,8 +552,9 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
   already started under `name` in this process, with the budget it has left, or starts it. Use it
   in every cell that runs a selection, and assign it (`run = open_run(...)`). Do not use `with` in a
   cell: leaving the block closes the run, and a closed run cannot be opened again. Close the run
-  yourself once its work is finished. Opening a closed run raises `RuntimeError` and does not
-  restore its spent attempts. A direct `run.backend.decide()` holds the run's busy lock for the whole
+  yourself once its work is finished. Opening a closed run raises `RunClosed` and does not
+  restore its spent attempts. `RunClosed` is a subclass of `RunNameInUse` (both are `RuntimeError`),
+  so catch `RunClosed` first when the two need different handling. A direct `run.backend.decide()` holds the run's busy lock for the whole
   call, so no selection can start beside it; it is refused, sending nothing, while a selection or
   another direct call is running on the run, and once `JEV_COOKBOOK_LIVE` is no longer `1`.
   `get_run(name)` fetches an existing run and raises `LookupError` if there is none. A cell that contains `new=True` refills the cap each time it runs,
@@ -588,6 +589,16 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
   never exceed them. A bound of `None` would mean no fixed bound; the preview would then say so.
 - **Cap below the estimate.** Allowed. The preview then says the run may stop early. A cap is never
   raised to fit an estimate.
+- **Model mismatch.** A pinned model (`jev-1.13.0`, `jev-1.14.0`) that answers with a different
+  model stops the run as `model mismatch` before that answer is counted or recorded. An alias such
+  as `jev-latest` may answer with any version.
+- **Terminal (`python -m jev_cookbook.labs`).** The CLI is a thin wrapper over this module. Without
+  `--live` every command is unchanged and scripted. `--preview` calls `preview()` and sends nothing.
+  `--live` needs `--model` and `--max-requests`, the environment switch and key, and the SDK. A
+  whole level or `--all` also needs `--confirm-bulk`, and shares one cap. Exit codes: `0` complete,
+  `1` stopped with labelled partial results, `2` nothing was sent (bad settings, a refused selection,
+  or a missing key, switch or SDK), `130` Ctrl-C. Messages go to stderr, and `--json` writes only
+  JSON to stdout. No flag accepts a key. See the examples in [the lab guide](../labs/README.md#preview-live-and-back-to-offline).
 
 The per-call budget of `get_backend()` is unchanged, and recipes still rely on it. Only lab runs
 get the shared budget described here.

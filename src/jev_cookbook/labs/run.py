@@ -23,6 +23,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -51,12 +52,17 @@ from jev_cookbook.live import (
 )
 from jev_cookbook.vision import image_reference, image_request_profile, validate_image_asset
 
-from .catalog import LABS, Lab
+from .catalog import LABS, SAME_INPUT_CHALLENGES, Lab
 from .trial import observe_requests
+
+# A pinned model ID such as jev-1.13.0. An alias (jev-latest) may answer with any version.
+PINNED_MODEL = re.compile(r"jev-\d+\.\d+\.\d+")
 
 __all__ = [
     "LiveRun",
+    "ModelMismatch",
     "RunBusy",
+    "RunClosed",
     "get_run",
     "open_run",
     "LiveSettings",
@@ -80,6 +86,10 @@ class RunNameInUse(RuntimeError):
 
 class RunClosed(RunNameInUse):
     """A closed run cannot be used again, and its spent attempts are not restored."""
+
+
+class ModelMismatch(RuntimeError):
+    """The service answered with a different model than the pinned one that was requested."""
 
 
 def _closed_error(run: LiveRun) -> RunClosed:
@@ -240,6 +250,7 @@ class PlannedScenario:
     image_copies_scripted: int
     max_images_per_decision: int
     requests: tuple[PlannedRequest, ...]
+    same_input: bool  # a challenge that changes only scripted answers: live sends the default input
 
 
 @dataclass(frozen=True)
@@ -363,6 +374,18 @@ def _plan(scenario: Scenario) -> PlannedScenario:
         image_copies_scripted=sum(copies),
         max_images_per_decision=max(copies, default=0),
         requests=tuple(requests),
+        same_input=scenario.challenge and scenario.lab.slug in SAME_INPUT_CHALLENGES,
+    )
+
+
+def _same_input_note(planned: Sequence[PlannedScenario]) -> tuple[str, ...]:
+    labels = [p.label for p in planned if p.same_input]
+    if not labels:
+        return ()
+    return (
+        f"Same input: {', '.join(labels)} changes only scripted answers. A live challenge sends "
+        "the same first request as its default. Later requests depend on the answers, live or "
+        "scripted, so they may differ.",
     )
 
 
@@ -396,6 +419,7 @@ def preview(scenarios: Sequence[Scenario], settings: LiveSettings | None = None)
                 DEPENDENCY_NOTE,
                 "A live run also needs a LiveSettings object, JEV_COOKBOOK_LIVE=1, "
                 f"{API_KEY_ENV} and the optional SDK. Each is checked before the first request.",
+                *_same_input_note(planned),
             ),
         )
 
@@ -427,6 +451,7 @@ def preview(scenarios: Sequence[Scenario], settings: LiveSettings | None = None)
         "The attempt cap counts every request, retries included. The estimate above assumes "
         "no failures; the cap is what protects you.",
         "Token usage is reported by the service only when it returns it. None is estimated here.",
+        *_same_input_note(planned),
     ]
     return Preview(
         mode="live",
@@ -504,6 +529,14 @@ class _Metered:
             # Every attempt after the first in this call is a retry that was really sent. A retry
             # decided on but refused by the budget was never sent, so it is not counted.
             self.retries += max(0, self._run.live.requests_made - before - 1)
+        requested = self._run.live.requested_model
+        if PINNED_MODEL.fullmatch(requested) and result.model != requested:
+            # Refused before it is counted or recorded: the answer is not used, and the lab stops.
+            raise ModelMismatch(
+                f"model {requested!r} was requested, but the service answered with "
+                f"{result.model!r}. That answer is not used and nothing else is sent. Check the "
+                "model ID, or request the model it returned on purpose."
+            )
         self.decisions += 1
         sources = {answer.provenance.source for answer in result.answers.values()}
         self.log.append((result.model, ",".join(sorted(sources))))
@@ -786,6 +819,8 @@ class RunReport:
 
 
 def _stop_reason(exc: BaseException) -> str:
+    if isinstance(exc, ModelMismatch):
+        return "model mismatch"
     if isinstance(exc, BudgetExceeded):
         return "budget exhausted"
     if isinstance(exc, LiveResponseError):

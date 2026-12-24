@@ -148,3 +148,354 @@ def test_cli_redirected_to_a_windows_text_file_uses_printable_outcomes(tmp_path,
     text = path.read_text(encoding="cp1252")
     assert "A café order" in text
     assert text.count("scripted call") == 2 * len(LABS)
+
+
+# -- terminal live option: offline by default, explicit live, preview, and stops ----------
+
+from jev_cookbook.labs.catalog import SAME_INPUT_CHALLENGES  # noqa: E402
+from jev_cookbook.labs.run import Scenario, preview  # noqa: E402
+from tests.test_lab_run import (  # noqa: E402
+    DUMMY,
+    ApiError,
+    FakeService,
+    Resp,
+    sdk_for_fake_clients,  # noqa: F401  (autouse stand-in for the SDK)
+)
+
+PINNED = "jev-1.13.0"
+
+
+class Counting(FakeService):
+    """A fake service: every send is recorded in ``calls`` and answered like a real one."""
+
+
+class OtherModel(FakeService):
+    """Answers normally, but names a different pinned model than the one requested."""
+
+    def system_one(self, **kwargs):
+        resp = super().system_one(**kwargs)
+        body = json.loads(resp.model_dump_json())
+        body["model"] = "jev-1.12.0"
+        return Resp(body)
+
+
+@pytest.fixture
+def live_env(monkeypatch):
+    monkeypatch.setenv("JEV_COOKBOOK_LIVE", "1")
+    monkeypatch.setenv("TYPESAFE_API_KEY", DUMMY)
+    monkeypatch.delenv("TYPESAFE_BASE_URL", raising=False)
+    return monkeypatch
+
+
+def _cli(capsys, argv, client=None):
+    try:
+        main(argv, client=client)
+        code = 0
+    except SystemExit as exc:
+        code = exc.code
+    captured = capsys.readouterr()
+    return code, captured.out, captured.err
+
+
+def test_offline_commands_ignore_the_key_and_the_live_switch(capsys, live_env):
+    client = Counting()
+    code, out, _ = _cli(capsys, ["cafe_cart", "--compare"], client=client)
+    assert code == 0 and "Quote $6.90" in out and "scripted calls" in out
+    assert client.calls == []
+    code, out, _ = _cli(capsys, ["--level", "easy", "--json"], client=client)
+    assert code == 0 and len(json.loads(out)) == 5
+
+
+def test_key_alone_and_flag_alone_stay_scripted(capsys, monkeypatch):
+    client = Counting()
+    monkeypatch.setenv("TYPESAFE_API_KEY", DUMMY)
+    monkeypatch.delenv("JEV_COOKBOOK_LIVE", raising=False)
+    code, out, _ = _cli(capsys, ["cafe_cart"], client=client)
+    assert code == 0 and "scripted" in out and client.calls == []
+    monkeypatch.setenv("JEV_COOKBOOK_LIVE", "1")
+    monkeypatch.delenv("TYPESAFE_API_KEY")
+    code, out, _ = _cli(capsys, ["cafe_cart"], client=client)
+    assert code == 0 and "scripted" in out and client.calls == []
+
+
+def test_help_and_listing_need_no_sdk_or_key(capsys, monkeypatch):
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
+    monkeypatch.delenv("JEV_COOKBOOK_LIVE", raising=False)
+    with pytest.raises(SystemExit) as exc:
+        main(["--help"])
+    assert exc.value.code == 0
+    assert "--preview" in capsys.readouterr().out
+    code, out, _ = _cli(capsys, ["--level", "Expert"])
+    assert code == 0 and out.count("\n") == 5
+
+
+def test_a_raw_key_is_never_a_flag(capsys):
+    code, _, err = _cli(capsys, ["cafe_cart", "--live", "--api-key", DUMMY])
+    assert code == 2 and DUMMY not in err
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["cafe_cart", "--model", PINNED],
+        ["cafe_cart", "--max-requests", "5"],
+        ["cafe_cart", "--allow-images"],
+    ],
+)
+def test_live_options_need_live(capsys, argv):
+    code, _, err = _cli(capsys, argv)
+    assert code == 2 and "only applies with --live" in err
+
+
+def test_live_needs_an_explicit_model_and_cap(capsys, live_env):
+    client = Counting()
+    code, _, err = _cli(capsys, ["cafe_cart", "--live", "--model", PINNED], client=client)
+    assert code == 2 and "--max-requests" in err and client.calls == []
+    code, _, err = _cli(capsys, ["cafe_cart", "--live", "--max-requests", "5"], client=client)
+    assert code == 2 and "--model" in err and client.calls == []
+
+
+def test_explicit_live_run_one_lab_reports_live_not_scripted(capsys, live_env):
+    client = Counting()
+    code, out, err = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "10", "--json", "--trace"],
+        client=client,
+    )
+    assert code == 0 and err == ""
+    (row,) = json.loads(out)
+    assert row["mode"] == "live" and row["complete"] is True
+    assert row["live"]["model_returned"] == [PINNED]
+    assert row["ledger"]["requests_made"] == len(client.calls) == 3
+    assert row["ledger"]["requests_remaining"] == 7
+    assert DUMMY not in out and DUMMY not in err
+    code, out, _ = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "10"],
+        client=Counting(),
+    )
+    assert code == 0 and "scripted" not in out and "live" in out
+    assert "Attempts used 3 of 10; remaining 7." in out
+    out.encode("cp1252")  # a Windows console can print it
+
+
+def test_same_input_challenge_is_said_in_preview_and_live_output(capsys, live_env):
+    client = Counting()
+    code, out, _ = _cli(
+        capsys,
+        [
+            "seam_shift",
+            "--compare",
+            "--live",
+            "--model",
+            PINNED,
+            "--max-requests",
+            "40",
+            "--allow-images",
+        ],
+        client=client,
+    )
+    assert code == 0 and "Same input: seam_shift/challenge" in out
+    code, out, _ = _cli(
+        capsys,
+        [
+            "seam_shift",
+            "--compare",
+            "--preview",
+            "--live",
+            "--model",
+            PINNED,
+            "--max-requests",
+            "40",
+            "--allow-images",
+        ],
+    )
+    assert code == 0 and "Same input: seam_shift/challenge" in out
+
+
+def test_same_input_labs_really_send_the_same_first_request():
+    # Later requests can depend on scripted answers, so only the first request is the input.
+    for lab in LABS:
+        default, challenge = preview([Scenario(lab, False), Scenario(lab, True)]).scenarios
+        assert challenge.same_input is (lab.slug in SAME_INPUT_CHALLENGES)
+        assert default.same_input is False
+        if lab.slug in SAME_INPUT_CHALLENGES:
+            first, first_changed = default.requests[0], challenge.requests[0]
+            assert first.state_full == first_changed.state_full
+            assert first.questions_full == first_changed.questions_full
+            assert first.images == first_changed.images
+
+
+def test_preview_sends_nothing_and_needs_no_key_or_sdk(capsys, monkeypatch):
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
+    monkeypatch.delenv("JEV_COOKBOOK_LIVE", raising=False)
+    code, out, _ = _cli(capsys, ["cafe_cart", "--compare", "--preview"])
+    assert code == 0 and "Scripted run: offline, no request is sent" in out
+    client = Counting()
+    monkeypatch.setenv("JEV_COOKBOOK_LIVE", "1")
+    monkeypatch.setenv("TYPESAFE_API_KEY", DUMMY)
+    code, out, _ = _cli(
+        capsys,
+        [
+            "cafe_cart",
+            "--compare",
+            "--preview",
+            "--live",
+            "--model",
+            PINNED,
+            "--max-requests",
+            "6",
+            "--json",
+        ],
+        client=client,
+    )
+    payload = json.loads(out)
+    assert code == 0 and client.calls == [] and payload["mode"] == "live"
+    assert payload["max_requests"] == 6 and DUMMY not in out
+
+
+@pytest.mark.parametrize(
+    "argv, setup",
+    [
+        (["cafe_cart", "--live", "--model", PINNED, "--max-requests", "0"], None),
+        (["cafe_cart", "--live", "--model", "", "--max-requests", "5"], None),
+        (
+            [
+                "cafe_cart",
+                "--live",
+                "--model",
+                PINNED,
+                "--max-requests",
+                "5",
+                "--max-retries",
+                "-1",
+            ],
+            None,
+        ),
+        (["seam_shift", "--live", "--model", PINNED, "--max-requests", "5"], None),
+        (["ocr_check", "--live", "--model", PINNED, "--max-requests", "5", "--allow-images"], None),
+        (
+            ["seam_shift", "--compare", "--live", "--model", "jev-latest", "--max-requests", "9"],
+            None,
+        ),
+        (["--level", "Easy", "--live", "--model", PINNED, "--max-requests", "50"], None),
+        (["cafe_cart", "--live", "--model", PINNED, "--max-requests", "5"], "no-key"),
+        (["cafe_cart", "--live", "--model", PINNED, "--max-requests", "5"], "no-switch"),
+    ],
+)
+def test_every_validation_failure_sends_zero_requests(capsys, live_env, argv, setup):
+    if setup == "no-key":
+        live_env.delenv("TYPESAFE_API_KEY")
+    if setup == "no-switch":
+        live_env.delenv("JEV_COOKBOOK_LIVE")
+    client = Counting()
+    code, out, err = _cli(capsys, argv, client=client)
+    assert code == 2 and out == "" and client.calls == []
+    assert DUMMY not in err and "error:" in err
+
+
+def test_mixed_image_requirements_refuse_the_whole_selection(capsys, live_env):
+    client = Counting()
+    code, _, err = _cli(
+        capsys,
+        [
+            "--level",
+            "Beginner",
+            "--live",
+            "--model",
+            PINNED,
+            "--max-requests",
+            "100",
+            "--confirm-bulk",
+        ],
+        client=client,
+    )
+    assert code == 0 and client.calls  # text labs alone need no images
+    code, _, err = _cli(
+        capsys,
+        ["--level", "Easy", "--live", "--model", PINNED, "--max-requests", "100", "--confirm-bulk"],
+        client=Counting(),
+    )
+    assert code == 2 and "images=True" in err
+
+
+def test_bulk_live_needs_confirmation_and_shares_one_cap(capsys, live_env):
+    client = Counting()
+    code, _, err = _cli(
+        capsys,
+        ["--level", "Beginner", "--live", "--model", PINNED, "--max-requests", "100"],
+        client=client,
+    )
+    assert code == 2 and "--confirm-bulk" in err and client.calls == []
+    code, out, _ = _cli(
+        capsys,
+        [
+            "--level",
+            "Beginner",
+            "--live",
+            "--model",
+            PINNED,
+            "--max-requests",
+            "100",
+            "--confirm-bulk",
+            "--json",
+        ],
+        client=client,
+    )
+    rows = json.loads(out)
+    assert code == 0 and len(rows) == 5 and all(row["complete"] for row in rows)
+    assert {row["ledger"]["max_requests"] for row in rows} == {100}
+    assert rows[-1]["ledger"]["requests_made"] == len(client.calls)
+    assert rows[-1]["live"]["remaining"] == 100 - len(client.calls)
+
+
+def test_depleted_budget_keeps_partial_results_and_exits_nonzero(capsys, live_env):
+    client = Counting()
+    code, out, err = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "2", "--json", "--trace"],
+        client=client,
+    )
+    (row,) = json.loads(out)
+    assert code == 1 and row["complete"] is False
+    assert row["stopped"]["reason"] == "budget exhausted"
+    assert row["stopped"]["attempts"] == len(client.calls) == 2
+    assert len(row["trace"]) == row["stopped"]["decisions"] == 2
+    assert "--max-requests" in err and DUMMY not in err
+
+
+def test_model_mismatch_stops_without_using_the_answer(capsys, live_env):
+    client = OtherModel()
+    code, out, err = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "10", "--json"],
+        client=client,
+    )
+    (row,) = json.loads(out)
+    assert code == 1 and row["stopped"]["reason"] == "model mismatch"
+    assert row["stopped"]["decisions"] == 0 and len(client.calls) == 1
+    assert "jev-1.12.0" in err and DUMMY not in err
+
+
+def test_service_failure_stops_with_an_actionable_message(capsys, live_env):
+    client = FakeService(ApiError(401))
+    code, out, err = _cli(
+        capsys, ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "10"], client=client
+    )
+    assert code == 1 and "stopped (service error)" in out
+    assert "Check the key" in err and "No scripted answer" in err
+    assert "Traceback" not in err and DUMMY not in out + err
+    assert len(client.calls) == 1
+
+
+def test_ctrl_c_reports_completed_results_and_exits_130(capsys, live_env):
+    client = FakeService(None, None, KeyboardInterrupt())
+    code, out, err = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "10", "--json"],
+        client=client,
+    )
+    rows = json.loads(out)
+    assert code == 130 and rows[-1]["stopped"]["reason"] == "interrupted"
+    assert rows[-1]["complete"] is False and "Ctrl-C" in err
+    assert len(client.calls) == 3
