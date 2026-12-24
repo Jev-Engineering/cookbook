@@ -1,0 +1,109 @@
+name: Labs
+
+# Executes every published decision-lab notebook and the guided workbook offline, in scratch copies,
+# and checks that each committed notebook is what a fresh run produces (#904). It is separate from
+# notebooks.yml, which runs the recipe sandbox and is left unchanged. Labs use only the synthetic,
+# scripted backend, so this runs on a plain runner with no secret and no network use by the code.
+# The job names are part of the contract (they become required checks): "Labs (execute)" is the
+# one stable name, green only when discovery succeeded and every lab and the workbook passed. The
+# per-lab "Lab (<name>)" jobs are dynamic. See docs/lab-notebooks.md.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: labs-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  discover:
+    name: Labs (discover)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+      count: ${{ steps.matrix.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      # Stands alone: tools/lab_ci.py reads the registry with ast and needs no install. It fails on
+      # a duplicate, an unknown slug, a broken link or a published notebook that is not advertised.
+      - name: Check the labs and list the notebooks
+        id: matrix
+        run: python tools/lab_ci.py matrix --github-output "$GITHUB_OUTPUT"
+
+  execute:
+    name: Lab (${{ matrix.name }})
+    needs: discover
+    if: needs.discover.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    env:
+      NAME: ${{ matrix.name }}
+      NOTEBOOK: ${{ matrix.notebook }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The same interpreter, constraints file and install line as the recipe notebooks.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            .github/constraints-notebooks.txt
+      - name: Install
+        run: pip install -e ".[ml]" -c .github/constraints-notebooks.txt --no-compile
+      # The committed notebook is read from git, not the working tree. Each lab runs from its own
+      # scratch folder, so the executor writes only there and the checkout stays untouched.
+      - name: Copy the committed notebook to a scratch folder
+        run: |
+          mkdir -p "$RUNNER_TEMP/labs/$NAME"
+          git show "HEAD:$NOTEBOOK" > "$RUNNER_TEMP/committed-$NAME.ipynb"
+          cp "$RUNNER_TEMP/committed-$NAME.ipynb" "$RUNNER_TEMP/labs/$NAME/notebook.ipynb"
+      # The Python-level network guard (tools/netguard) reaches the kernel too, as in the recipe
+      # job. The executor strips every TypeSafe variable before the kernel starts.
+      - name: Execute the notebook offline
+        env:
+          PYTHONPATH: ${{ github.workspace }}/tools/netguard
+        run: python tools/execute_notebook.py "$RUNNER_TEMP/labs/$NAME"
+      - name: Committed outputs match the fresh run
+        run: python tools/check_notebook_fresh.py "$RUNNER_TEMP/committed-$NAME.ipynb" "$RUNNER_TEMP/labs/$NAME/notebook.ipynb"
+      - name: Hygiene of the freshly executed notebook
+        run: python tools/check_hygiene.py "$RUNNER_TEMP/labs/$NAME/notebook.ipynb"
+      - name: The checkout is untouched after execution
+        run: test -z "$(git status --porcelain)"
+
+  summary:
+    name: Labs (execute)
+    needs: [discover, execute]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Summarise
+        env:
+          DISCOVER: ${{ needs.discover.result }}
+          EXECUTE: ${{ needs.execute.result }}
+          COUNT: ${{ needs.discover.outputs.count }}
+        run: |
+          echo "discover=$DISCOVER execute=$EXECUTE notebooks=$COUNT"
+          [ "$DISCOVER" = "success" ] || { echo "discovery did not succeed"; exit 1; }
+          # Every published lab and the workbook is in the matrix, so a skipped run is a failure.
+          [ "$COUNT" != "0" ] || { echo "no lab notebook was found"; exit 1; }
+          [ "$EXECUTE" = "success" ] || { echo "a lab notebook job did not succeed"; exit 1; }

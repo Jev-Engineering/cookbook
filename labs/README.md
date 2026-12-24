@@ -47,7 +47,7 @@ the program can calculate or rule out on its own.
 | Lab and questions | What changes in the challenge? |
 | --- | --- |
 | [Which day is pickup?](date_anchor.md)<br>Choice | Two dates are plausible. Keep the calendar empty. |
-| [A café order with a correction](cafe_cart.md)<br>Choice | The customer omits the cup name. Protect the original cart. |
+| [A café order with a correction](cafe_cart.md) · [notebook](cafe_cart/notebook.ipynb)<br>Choice | The customer omits the cup name. Protect the original cart. |
 | [Leave room for the crowd](quiet_cues.md)<br>Choice | A shorter break leaves no time for commentary. |
 | [Check a draft question before you ask it](question_lint.md)<br>Noul | An extra fee bundles two decisions together. |
 | [Check a learner’s explanation twice](teach_back.md)<br>Score | A confident first reading hides a mistake in the next line. |

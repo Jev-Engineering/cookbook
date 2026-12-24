@@ -19,6 +19,7 @@
 | Follow a target across crops or frames | [Multimodal track](multimodal-track.md) · [Image coordinates and frames](vision.md) |
 | Draw repeatable test images | [Synthetic images and gallery](synthetic-images.md) |
 | Opt in to the API and limit requests | [Live backend and recorder](live.md) |
+| Add a predict-and-reset notebook for a decision lab | [Lab notebooks](lab-notebooks.md) |
 
 ## Contribute
 
