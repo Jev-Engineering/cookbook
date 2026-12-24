@@ -1,6 +1,6 @@
 # Which day is pickup?
 
-Beginner · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/date_anchor.py)
+Beginner · [All labs](README.md) · [Notebook](date_anchor/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/date_anchor.py)
 
 On Thursday, December 31, 2026, the camera desk receives this note.
 

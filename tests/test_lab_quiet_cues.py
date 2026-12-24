@@ -1,10 +1,13 @@
 """A commentary menu includes only approved lines the producer can fit."""
 
+from pathlib import Path
+
 import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.quiet_cues import choose_cue, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_checks import run_learner_path
 
 
 def test_default_plays_prepared_words_and_preserves_the_chant():
@@ -71,3 +74,44 @@ def test_cannot_shadow_the_silence_option():
     with pytest.raises(ValueError, match="reserved"):
         choose_cue(trial, "Timeout", 2, {"silence": "Speak up."})
     assert trial.calls == 0
+
+
+# The answers this lab reveals, and the options its prediction question lists. tests/lab_checks.py
+# reads both from this file, and checks the notebook before its prediction cell against them.
+ANSWER_TERMS = ("silence", "comeback", "no line fits", "Timeout -> score")
+PREDICTION_OPTIONS = ("comeback", "score", "silence")
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "quiet_cues" / "notebook.ipynb"
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"score"', "Not yet. Count the words"),
+    ("right", '"silence"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)["outputs"]
+    assert message in outputs["cue-reveal"]
+    assert "The reset matches the first reveal." in outputs["cue-reset"]
+
+
+def test_a_four_word_limit_restores_the_second_call_and_three_words_do_not():
+    widened = run(challenge=True, short_limit=4)
+    assert widened["calls"] == 2
+    assert widened["outcome"] == "Timeout -> score / Chant -> silence"
+    assert widened["details"]["timeout"]["text"] == "All square at forty."
+    assert run(challenge=True, short_limit=3) == run(challenge=True)
+
+
+def test_the_edited_limit_in_the_notebook_changes_only_the_challenge(tmp_path):
+    outputs = run_learner_path(
+        NOTEBOOK,
+        tmp_path / "edited",
+        guess="None",
+        edits={"SHORT_LIMIT = 4": "SHORT_LIMIT = 3"},
+    )["outputs"]
+    assert "'score' has 4 words, so it fits: False" in outputs["cue-feedback"]
+    assert "Timeout: silence (no line fits)" in outputs["cue-feedback"]
+    assert "Calls: 1, before the edit: 1" in outputs["cue-feedback"]
+    assert "Challenge limit: 3 words" in outputs["cue-reveal"]

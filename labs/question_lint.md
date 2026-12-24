@@ -1,6 +1,6 @@
 # Check a draft question before you ask it
 
-Beginner · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/question_lint.py)
+Beginner · [All labs](README.md) · [Notebook](question_lint/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/question_lint.py)
 
 An editor wants to route a pitch to the notice or profile section. The sample
 pitch reads “The footbridge reopens to pedestrians on Friday.” Can the editor
