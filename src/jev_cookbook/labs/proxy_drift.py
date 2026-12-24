@@ -24,9 +24,8 @@ TITLES = (
 )
 
 
-REMOTE_WORDS = frozenset(
-    {"online", "stream"}
-)  # The old feed used just two words for remote events.
+# The old feed used just two words for remote events.
+REMOTE_WORDS = frozenset({"online", "stream"})
 
 
 def proxy(title: str) -> str:
