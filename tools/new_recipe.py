@@ -170,9 +170,9 @@ def request_budget_note(requests: int) -> str:
         f"{NOTE_BEGIN}\n"
         f"In live mode this notebook makes exactly **{requests}** {noun}, each decided once. "
         f"Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS={requests}` or higher before running it live (the "
-        f"default cap is {DEFAULT_MAX_REQUESTS}): the cap is inclusive and every attempt counts "
-        "against it, retries included, so a lower cap stops the run partway through with "
-        "`BudgetExceeded` and a run that retries needs more.\n"
+        f"default cap is {DEFAULT_MAX_REQUESTS}); retries count against it. "
+        "[Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a "
+        "deliberate early stop looks like.\n"
         f"{NOTE_END}\n"
     )
 

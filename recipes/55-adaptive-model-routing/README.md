@@ -123,7 +123,7 @@ use Jupyter or the [response recorder](../../docs/live.md). Do not place credent
 `tools/execute_notebook.py` deliberately always runs offline.
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **23** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=23` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **23** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=23` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.
 <!-- request-budget:end -->
 
 A separately authorized real routing/evaluation study would record responses from actual tier

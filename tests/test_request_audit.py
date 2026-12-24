@@ -10,6 +10,7 @@ import copy
 import importlib.util
 import io
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -620,7 +621,7 @@ def test_the_rendered_paragraph_passes():
     [
         (lambda b: b.replace("**3**", "**2**"), "differs from the one rendered"),
         (lambda b: b.replace("=3", "=2"), "differs from the one rendered"),
-        (lambda b: b.replace("retries included", "retries excluded"), "differs"),
+        (lambda b: b.replace("retries count against it", "retries do not count"), "differs"),
         (lambda b: b + b, "exactly one"),
         (lambda b: b.replace(NOTE_END, ""), "exactly one"),
         (lambda b: b.replace(NOTE_BEGIN, ""), "exactly one"),
@@ -1020,3 +1021,161 @@ def test_an_unedited_image_profile_passes_the_same_rewrite(monkeypatch):
     cells = execute((IMAGE_SETUP, IMAGE_CALLS, FINAL), monkeypatch)
     alter_payload(cells, lambda payload: None)
     audit_guard.audited_evidence(cells)
+
+
+# -- "## Switch to live" agrees with each notebook and its declaration (#913) -----------------
+
+_SWITCH_CASES = audit_guard.recipe_dirs()
+
+
+@pytest.mark.parametrize("recipe", _SWITCH_CASES, ids=lambda p: p.name)
+def test_switch_to_live_agrees_with_the_notebook_and_its_declaration(recipe):
+    facts = audit_guard.switch_facts(recipe)
+    readme = (recipe / "README.md").read_text("utf-8")
+    assert audit_guard.switch_problems(facts, readme) == []
+
+
+def test_all_one_hundred_recipes_are_inventoried():
+    assert len(_SWITCH_CASES) == 100
+
+
+def test_a_wrong_model_in_a_temporary_copy_of_recipe_80_fails(tmp_path):
+    """Recipe 80 asks a Box question, so its section must name jev-1.14.0. A copy that names a
+    model Box refuses must fail with the Box message, and the same copy with the pin passes."""
+    recipe = audit_guard.RECIPES_ROOT / "80-game-hud-perception"
+    facts = audit_guard.switch_facts(recipe)
+    good = (recipe / "README.md").read_text("utf-8")
+    assert audit_guard.switch_problems(facts, good) == []
+    wrong = good.replace("JEV_COOKBOOK_LIVE_MODEL=jev-1.14.0", "JEV_COOKBOOK_LIVE_MODEL=jev-1.13.0")
+    assert wrong != good, "the temporary copy must change the pinned model"
+    copy_dir = tmp_path / recipe.name
+    copy_dir.mkdir()
+    (copy_dir / "README.md").write_text(wrong, "utf-8")
+    problems = audit_guard.switch_problems(facts, (copy_dir / "README.md").read_text("utf-8"))
+    assert any("Box" in p and "jev-1.14.0" in p for p in problems), problems
+
+
+def test_setting_the_variable_on_a_pinned_recipe_without_saying_so_fails():
+    recipe = audit_guard.RECIPES_ROOT / "97-photo-based-equipment-troubleshooting"
+    facts = audit_guard.switch_facts(recipe)
+    readme = (recipe / "README.md").read_text("utf-8")
+    assert audit_guard.switch_problems(facts, readme) == []
+    stale, hits = re.subn(
+        r"takes\s+precedence\s+over\s+`JEV_COOKBOOK_LIVE_MODEL`",
+        "and `JEV_COOKBOOK_LIVE_MODEL` must also be set",
+        readme,
+    )
+    assert hits == 1
+    problems = audit_guard.switch_problems(facts, stale)
+    assert any("ignored" in p for p in problems), problems
+
+
+def test_a_recipe_with_no_pin_must_name_the_model_variable():
+    recipe = audit_guard.RECIPES_ROOT / "50-model-comparison-and-calibration"
+    facts = audit_guard.switch_facts(recipe)
+    readme = (recipe / "README.md").read_text("utf-8")
+    assert audit_guard.switch_problems(facts, readme) == []
+    assert audit_guard.switch_problems(
+        facts, readme.replace("JEV_COOKBOOK_LIVE_MODEL", "THE_MODEL")
+    )
+
+
+def test_the_coverage_record_matches_the_generated_text():
+    root = Path(__file__).resolve().parents[1]
+    rows = [audit_guard.switch_facts(d) for d in _SWITCH_CASES]
+    committed = (root / audit_guard.COVERAGE_DOC).read_text("utf-8")
+    assert committed == audit_guard.render_coverage(rows), (
+        f"{audit_guard.COVERAGE_DOC} is stale; run: python tests/request_audit.py --write"
+    )
+
+
+def test_the_cap_explanation_lives_in_live_md_and_is_linked_from_every_block():
+    root = Path(__file__).resolve().parents[1]
+    live = (root / "docs" / "live.md").read_text("utf-8")
+    assert "### Choosing a cap" in live
+    for recipe in _SWITCH_CASES:
+        block = (recipe / "README.md").read_text("utf-8")
+        assert "docs/live.md#choosing-a-cap" in block, recipe.name
+        assert "the cap is inclusive" not in block, recipe.name
+
+
+def test_a_wrong_model_beside_the_correct_one_in_the_setup_section_fails():
+    recipe = audit_guard.RECIPES_ROOT / "80-game-hud-perception"
+    facts = audit_guard.switch_facts(recipe)
+    readme = (recipe / "README.md").read_text("utf-8")
+    assert audit_guard.switch_problems(facts, readme) == []
+    wrong = readme.replace(
+        "needs the pinned `jev-1.14.0` model",
+        "needs the pinned `jev-1.14.0` model, not `jev-1.13.0`",
+        1,
+    )
+    assert wrong != readme
+    problems = audit_guard.switch_problems(facts, wrong)
+    assert any("jev-1.13.0" in p for p in problems), problems
+
+
+def test_a_refusal_sentence_may_name_the_refused_models():
+    recipe = audit_guard.RECIPES_ROOT / "83-hierarchical-visual-search"
+    facts = audit_guard.switch_facts(recipe)
+    readme = (recipe / "README.md").read_text("utf-8")
+    assert "jev-latest" in readme and audit_guard.switch_problems(facts, readme) == []
+
+
+def _section(body):
+    return (
+        "\n## Switch to live\n\n"
+        + body
+        + "\n\n<!-- request-budget:begin -->\nx\n<!-- request-budget:end -->\n"
+    )
+
+
+def _facts(**changes):
+    base = dict(
+        slug="synthetic",
+        default_source="fixtures",
+        pinned_model=None,
+        images=False,
+        long_context=False,
+        box=False,
+        live_requests=1,
+        live_cap=25,
+        replay_lanes=(),
+    )
+    base.update(changes)
+    return audit_guard.SwitchFacts(**base)
+
+
+BARE = _section("Set `TYPESAFE_API_KEY` and `JEV_COOKBOOK_LIVE=1`, and `JEV_COOKBOOK_LIVE_MODEL`.")
+
+
+def test_the_images_branch_requires_the_statement_that_images_are_on():
+    facts = _facts(images=True)
+    assert any("images" in p for p in audit_guard.switch_problems(facts, BARE))
+    # A stray use of the word "image" does not count.
+    assert any(
+        "images" in p
+        for p in audit_guard.switch_problems(
+            facts, _section("Set `JEV_COOKBOOK_LIVE_MODEL`. Image-copy totals only.")
+        )
+    )
+    stated = _section("Set `JEV_COOKBOOK_LIVE_MODEL`. The notebook passes `images=True`.")
+    assert audit_guard.switch_problems(facts, stated) == []
+    assert audit_guard.switch_problems(_facts(), BARE) == []
+
+
+def test_the_long_context_branch_requires_the_long_context_statement():
+    facts = _facts(long_context=True)
+    assert any("long context" in p for p in audit_guard.switch_problems(facts, BARE))
+    stated = _section(
+        "Set `JEV_COOKBOOK_LIVE_MODEL`. Every request carries the long context header."
+    )
+    assert audit_guard.switch_problems(facts, stated) == []
+    assert audit_guard.switch_problems(_facts(), BARE) == []
+
+
+def test_the_replay_lane_branch_requires_the_offline_statement():
+    facts = _facts(replay_lanes=("saved",))
+    assert any("offline" in p for p in audit_guard.switch_problems(facts, BARE))
+    stated = _section("Set `JEV_COOKBOOK_LIVE_MODEL`. The saved lane replays its own file.")
+    assert audit_guard.switch_problems(facts, stated) == []
+    assert audit_guard.switch_problems(_facts(), BARE) == []

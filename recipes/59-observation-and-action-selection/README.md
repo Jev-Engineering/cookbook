@@ -71,7 +71,7 @@ of this repository), or record answers with the recorder described in
 and always runs offline.
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **79** requests, of which 25 are distinct (the other 54 repeat a request on purpose) when every live answer matches the committed one, and up to **91** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=91` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **79** requests, of which 25 are distinct (the other 54 repeat a request on purpose) when every live answer matches the committed one, and up to **91** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=91` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.
 <!-- request-budget:end -->
 
 The count above is declared once, in [`request_budget.json`](request_budget.json), and rendered

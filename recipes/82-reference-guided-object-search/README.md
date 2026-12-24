@@ -35,13 +35,17 @@ notebook — the `dev` extra above adds `ruff` and `pytest`, which that job does
 
 Live calls are opt-in and change nothing but the backend. Install the SDK
 (`pip install -e ".[live]"`) and set `TYPESAFE_API_KEY`, `JEV_COOKBOOK_LIVE=1` and
-`JEV_COOKBOOK_LIVE_MODEL`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
+`JEV_COOKBOOK_LIVE_MODEL=jev-1.14.0`; then open `notebook.ipynb` from this folder in Jupyter (not a dependency
 of this repository), or record answers with the recorder described in
 [docs/live.md](../../docs/live.md). `tools/execute_notebook.py` removes those variables on purpose
 and always runs offline.
 
+The notebook passes `images=True`, so image assets are sent with the experimental images header; that needs no setting of its own.
+
+The Box question needs the pinned `jev-1.14.0` model: the live backend refuses any other model for a Box, including the moving aliases and every other versioned ID, before anything is sent.
+
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **25** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=25` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **25** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=25` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.
 <!-- request-budget:end -->
 
 
