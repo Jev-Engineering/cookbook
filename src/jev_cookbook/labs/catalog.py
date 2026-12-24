@@ -59,9 +59,10 @@ MAX_DECISIONS: Mapping[str, tuple[int | None, int | None]] = {
     "switchback": (8, 8),  # two tile passes, two votes, design, box, two checks
 }
 
+
 # Labs whose challenge changes only the scripted answers, not the input. A live run has no
-# scripted answers to change, so its challenge sends the same requests as its default. Checked
-# by tests/test_labs.py against the labs themselves.
+# scripted answers to change, so its challenge sends the same first request as its default.
+# tests/test_labs.py checks this against the labs themselves.
 SAME_INPUT_CHALLENGES: frozenset[str] = frozenset(
     {"seam_shift", "mask_test", "reading_load", "contact_tournament", "switchback"}
 )

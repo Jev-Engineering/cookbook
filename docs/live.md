@@ -598,7 +598,8 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
   whole level or `--all` also needs `--confirm-bulk`, and shares one cap. Exit codes: `0` complete,
   `1` stopped with labelled partial results, `2` nothing was sent (bad settings, a refused selection,
   or a missing key, switch or SDK), `130` Ctrl-C. Messages go to stderr, and `--json` writes only
-  JSON to stdout. No flag accepts a key. See the examples in [the lab guide](../labs/README.md#preview-live-and-back-to-offline).
+  JSON to stdout. No flag accepts a key. See the examples in
+  [the lab guide](../labs/README.md#preview-live-and-back-to-offline).
 
 The per-call budget of `get_backend()` is unchanged, and recipes still rely on it. Only lab runs
 get the shared budget described here.

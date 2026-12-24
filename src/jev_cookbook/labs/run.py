@@ -249,8 +249,8 @@ class PlannedScenario:
     images: bool
     image_copies_scripted: int
     max_images_per_decision: int
-    requests: tuple[PlannedRequest, ...]
     same_input: bool  # a challenge that changes only scripted answers: live sends the default input
+    requests: tuple[PlannedRequest, ...]
 
 
 @dataclass(frozen=True)
