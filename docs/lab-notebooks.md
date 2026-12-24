@@ -5,7 +5,8 @@
 Each decision lab can have its own notebook at `labs/<slug>/notebook.ipynb`. The
 notebook lets a reader predict, run the same code the CLI runs, change one value,
 and reset. It runs offline with the scripted backend. It never edits the installed
-package, and it never adds a parameter to a lab's `run()`.
+package, and it never changes a lab's `run()` except as described under
+[Three routes](#three-routes-for-the-editable-control).
 
 The first one is [the café order](../labs/cafe_cart/notebook.ipynb). Its guide is
 [labs/cafe_cart.md](../labs/cafe_cart.md). The workbook at `labs/notebook.ipynb` is
@@ -16,20 +17,21 @@ separate: a tour of all five levels, not a per-lab notebook.
 Use the same sequence in every lab notebook. The cell ids in the café notebook
 (`cafe-question`, `cafe-prediction`, and so on) show one way to name them.
 
-1. **Question and input.** A markdown cell states the question and what the lab decides.
-   A code cell reads the input from the lab's own trace (or prints it). It shows no answer.
+1. **Question, input and mode.** A markdown cell states the question, what the lab decides,
+   and that its answers are scripted (synthetic typed answers, not a model's output). A code
+   cell reads the input from the lab's own trace (or prints it). It shows no answer.
 2. **Prediction.** A markdown cell asks one concrete question with a fixed set of answers.
    The code cell sets `guesses["<name>"] = None`. Leave it `None` until the reader decides.
 3. **Reveal.** The reveal scores the prediction with `check_prediction`, then runs the default
    and the challenge through the lab's `run()`. It shows the decisive typed answer, the
    price or outcome, and the Python rule that acted on it, read from the code.
 4. **One editable control.** A single cell holds one value, such as `LARGE_CENTS = 100`. It
-   runs the lab inside `temporary(...)`, which changes a settings entry or a module attribute
-   for that block only.
+   changes the lab for that cell only, using one of the [three routes](#three-routes-for-the-editable-control).
 5. **Feedback from new evidence.** A code cell derives the expected result from lab code,
    checks it with an `assert`, and prints what changed and what stayed fixed.
-6. **Reset.** A code cell leaves the `temporary` block, runs the original cases again and
-   asserts that the outcomes equal the first reveal. The reset proves the original state returns.
+6. **Reset.** The edit ends with the control cell: `temporary` restores the original value
+   when that cell finishes, so the reset cell does not need to restore anything. The reset cell
+   runs the original cases again and asserts that the outcomes equal the first reveal.
 7. **Reflection.** A short markdown list: what changed, what stayed fixed, and when the
    program should ask for help.
 
@@ -37,38 +39,114 @@ Use the same sequence in every lab notebook. The cell ids in the café notebook
 
 Committed outputs are visible on GitHub, so the order matters.
 
-- Nothing before the **prediction** cell may show the decision, the price or the outcome.
-  Showing the input is fine. `labs/cafe_cart/notebook.ipynb` is checked for this by
-  `tests/test_lab_ci.py`.
+- Say near the top that the answers are scripted, as the café notebook does in its first cell.
+- Nothing before the **prediction** cell may show the decision, the price or the outcome, and
+  no markdown before it may state the answer. Showing the input is fine.
+  `tests/test_lab_ci.py` checks every published notebook for this, using the answer terms that
+  each lab declares there.
 - The prediction cell is committed as `None`, so a reader who has not answered sees it as
   unscored. A blank answer is never scored as wrong.
 - Use `check_prediction(guess, expected, hint)` from `jev_cookbook.labs.exercise`. The caller
   computes `expected` from the lab code, never by typing a result into the notebook. A wrong
-  answer gets the hint. A right one is confirmed.
+  answer gets the hint, which should name the rule that refused it. A right one is confirmed.
 - Compute every number in the notebook. Do not type one into prose unless a test pins it.
 - No stderr output, no absolute paths, no secrets, no widgets, no `input()` prompt.
 - Commit the notebook with fresh outputs from `python tools/execute_notebook.py labs/<slug>`.
 
-## Authoring example
+## Three routes for the editable control
 
-This is the shape of a lab cell, with the café names. Adapt the names to your lab; keep the order.
+Pick the smallest route that changes the value the learner names. Each example below is
+executed by `tests/test_lab_ci.py`, so it stays correct.
+
+### 1. A scoped settings change with `temporary`
+
+Use this when the value is a module-level setting, such as `SIZE_CENTS` in the café.
+`temporary` changes existing entries of a mapping, or attributes of a module, and restores
+them even if the block raises. A misspelled name raises before anything changes.
 
 ```python
 from jev_cookbook.labs.cafe_cart import SIZE_CENTS, run
-from jev_cookbook.labs.exercise import check_prediction, temporary
+from jev_cookbook.labs.exercise import temporary
 
-expected = "neither"  # computed from the lab's result, not typed in
-verdict = check_prediction(guesses["cup"], expected, "Check the rule below.")
-print(verdict.message)
-
-with temporary(SIZE_CENTS, large=LARGE_CENTS):  # the one editable control
+with temporary(SIZE_CENTS, large=100):
     edited = run()
-
-assert run()["outcome"] == "Quote $6.90"  # the reset: original outcomes return
+assert edited["details"]["total_cents"] == 715
+assert run()["details"]["total_cents"] == 690
 ```
 
-`temporary` accepts a mapping (it sets and then restores each key, removing keys it
-added) or a module (it sets and restores attributes). Both restore even if the block raises.
+A setting whose key is not a valid keyword (a tuple key, for example) cannot be passed to
+`temporary`. Replace the module attribute instead, with the same `temporary` call on the module.
+
+### 2. Calling the lab's own inner function with a different argument
+
+Use this when the value is an argument of a function the lab already defines, such as the
+budget in `reading_load.replay`. Call that function directly; the lab's `run()` stays as it is.
+
+```python
+from jev_cookbook.labs.reading_load import replay
+
+judgments = [
+    {"ferry": "active"},
+    {"ferry": "active", "island": "active"},
+    {"ferry": "active", "island": "active", "pawn": "active"},
+    {"timer": "active"},
+]
+assert replay(judgments, required={"ferry": (1, 3)}, budget=1)["over_budget"] == [2, 3]
+assert replay(judgments, required={"ferry": (1, 3)}, budget=2)["over_budget"] == [3]
+```
+
+### 3. A scripted backend with an edited script
+
+Use this when the learner should change an answer the model would give, such as a cup the
+customer names. Pass a `ScriptedBackend` to `run(backend=...)`. The script returns the typed
+answers, so the learner edits the script, not the lab.
+
+```python
+from jev_cookbook import ScriptedBackend
+from jev_cookbook.labs.cafe_cart import run
+
+
+def unsure_about_the_cup(state, questions, rng):
+    if "order" in state:
+        return {"drink": "chai" if state["cup"] == "Blue" else "cocoa", "size": "regular"}
+    return {"cup": "ask", "size": "large"}
+
+
+assert run(backend=ScriptedBackend(unsure_about_the_cup))["outcome"] == "Clarify the correction"
+```
+
+### When none of these fits
+
+Add one optional keyword argument to the lab's `run()`, with a default that leaves behavior,
+calls and traces unchanged. Test that the default run is identical to the previous one, and
+that the new value changes only what the notebook shows. Do not add a parameter that is
+required, and do not add prompts, widgets or a second implementation of the decision.
+
+## Authoring example
+
+This is the shape of a lab's prediction, reveal and reset, with the café's names. Every value
+the notebook checks is computed from the lab's own result. The test runs it as written.
+
+```python
+from jev_cookbook.labs.cafe_cart import CUPS, run
+from jev_cookbook.labs.exercise import check_prediction
+
+guesses = {"cup": None}  # the reader fills this in and runs the prediction cell
+default = run()
+challenge = run(challenge=True)
+
+# The expected answer comes from the code: the cups whose size the correction changed.
+before = challenge["trace"][-1]["state"]["cart"]
+changed = [cup for cup in CUPS if challenge["details"]["cart"][cup] != before[cup]]
+expected = changed[0] if changed else "neither"
+print(check_prediction(guesses["cup"], expected, "Check the rule below.").message)
+
+# The reset: after the edit ends, the same run must give the same details as the first run.
+assert run(challenge=True)["details"] == challenge["details"]
+```
+
+With `guesses["cup"] = None` the first line says the prediction is unscored. The reader then
+fills in the prediction cell and runs it again.
 
 ## Where the tests go
 
@@ -77,15 +155,17 @@ added) or a module (it sets and restores attributes). Both restore even if the b
   to 100 and checks the $7.15 quote and the unchanged $6.15 challenge, then resets. See
   `test_notebook_edit_to_100_cents_changes_only_the_default_quote` and
   `test_the_reset_after_an_edit_returns_the_original_outcomes_and_surcharge`.
-- Discovery, the execution path, and the learner path (blank, wrong, right predictions in a
-  fresh kernel): `tests/test_lab_ci.py`.
+- Discovery, the execution path, the learner path (blank, wrong and right predictions in a
+  fresh kernel), the answer-leak check over every published notebook, and the examples on this
+  page: `tests/test_lab_ci.py`.
 
 ## Discovery and CI
 
 `tools/lab_ci.py` matches each `labs/<slug>/notebook.ipynb` to an entry in
-`src/jev_cookbook/labs/catalog.py`. It accepts a partial rollout, and it fails on a
-duplicate registry entry, an unknown slug, a link to a notebook that does not exist, or a
-published notebook that its guide or `labs/README.md` does not link to.
+`src/jev_cookbook/labs/catalog.py`. It accepts a partial rollout. It fails on a duplicate
+registry entry, an unknown slug, a notebook in any other place under `labs/`, a link to a
+notebook that does not exist or that leaves the repository, and a published notebook that its
+guide or `labs/README.md` does not link to.
 
 ```sh
 python tools/lab_ci.py check

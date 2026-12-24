@@ -25,24 +25,31 @@ def check_prediction(guess: Any, expected: Any, hint: str) -> Verdict:
     one is confirmed. Nothing here reads input, so a notebook never blocks on a prompt.
     """
     if guess is None or (isinstance(guess, str) and not guess.strip()):
-        return Verdict(UNSCORED, "No prediction yet. Fill in the blank and run this cell again.")
+        return Verdict(
+            UNSCORED,
+            "No prediction yet. Fill in the prediction cell, run it, then run this cell again.",
+        )
     if guess == expected:
         return Verdict(RIGHT, "Right. The code gives this answer.")
     return Verdict(WRONG, f"Not yet. {hint}")
 
 
 @contextmanager
-def temporary(target: MutableMapping[str, Any] | Any, **changes: Any) -> Iterator[None]:
-    """Change entries of a settings mapping, or attributes of a module, then restore them.
+def temporary(target: MutableMapping[str, Any] | Any, /, **changes: Any) -> Iterator[None]:
+    """Change existing entries of a settings mapping, or attributes of a module, then restore them.
 
-    The original values come back even if the block raises. A key or attribute that did not
-    exist before is removed again.
+    Every name must already exist, so a misspelled key raises KeyError or AttributeError before
+    anything changes. The original values come back even if the block raises. A key whose name is
+    not a valid Python keyword (such as a tuple key) cannot be passed here: replace the module
+    attribute instead, or use one of the other routes in docs/lab-notebooks.md.
     """
-    missing = object()
     is_mapping = isinstance(target, Mapping)
-    saved: dict[str, Any] = {}
     for name in changes:
-        saved[name] = target.get(name, missing) if is_mapping else getattr(target, name, missing)
+        if is_mapping and name not in target:
+            raise KeyError(f"no setting named {name!r} to change")
+        if not is_mapping and not hasattr(target, name):
+            raise AttributeError(f"{target!r} has no attribute {name!r} to change")
+    saved = {name: target[name] if is_mapping else getattr(target, name) for name in changes}
     try:
         for name, value in changes.items():
             if is_mapping:
@@ -53,11 +60,6 @@ def temporary(target: MutableMapping[str, Any] | Any, **changes: Any) -> Iterato
     finally:
         for name, value in saved.items():
             if is_mapping:
-                if value is missing:
-                    target.pop(name, None)
-                else:
-                    target[name] = value
-            elif value is missing:
-                delattr(target, name)
+                target[name] = value
             else:
                 setattr(target, name, value)

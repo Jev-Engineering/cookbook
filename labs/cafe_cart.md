@@ -34,8 +34,8 @@ large drink adds 75 cents exactly once. Compare the third call's cart with
 
 Open the [café notebook](cafe_cart/notebook.ipynb). It asks which cup the
 correction can change before it shows the trace. Then one cell changes the
-large surcharge for that run only, and a reset cell restores the original
-outcomes. Nothing in the installed package is edited.
+large surcharge for that run only. The change ends with that cell, and a reset
+cell confirms the original outcomes return. Nothing in the installed package is edited.
 
 The answers are scripted offline. This lab handles one drink per named
 cup and one size correction. It never sends an order or takes payment.

@@ -1,6 +1,6 @@
 # Decision labs
 
-[Cookbook](../README.md) · [Guided workbook](notebook.ipynb) · [Café notebook](cafe_cart/notebook.ipynb) · [Run a comparison](#run-a-comparison)
+[Cookbook](../README.md) · [Guided workbook](notebook.ipynb) · [Run a comparison](#run-a-comparison)
 
 **25 labs · 50 scripted scenarios · 5 levels**
 
@@ -22,9 +22,7 @@ From the repository root, follow the [quick start](../README.md#quick-start).
 The core package alone is enough for the labs. The optional DSPy exercise
 in [drawer verification](ocr_check.md) uses DSPy 3.5.
 Open [the workbook](notebook.ipynb) in Jupyter or refresh its saved
-outputs with `python tools/execute_notebook.py labs`. The first per-lab
-notebook, [the café order](cafe_cart/notebook.ipynb), runs with
-`python tools/execute_notebook.py labs/cafe_cart`.
+outputs with `python tools/execute_notebook.py labs`.
 
 ```sh
 python -m jev_cookbook.labs
@@ -49,7 +47,7 @@ the program can calculate or rule out on its own.
 | Lab and questions | What changes in the challenge? |
 | --- | --- |
 | [Which day is pickup?](date_anchor.md)<br>Choice | Two dates are plausible. Keep the calendar empty. |
-| [A café order with a correction](cafe_cart.md)<br>Choice | The customer omits the cup name. Protect the original cart. |
+| [A café order with a correction](cafe_cart.md) · [notebook](cafe_cart/notebook.ipynb)<br>Choice | The customer omits the cup name. Protect the original cart. |
 | [Leave room for the crowd](quiet_cues.md)<br>Choice | A shorter break leaves no time for commentary. |
 | [Check a draft question before you ask it](question_lint.md)<br>Noul | An extra fee bundles two decisions together. |
 | [Check a learner’s explanation twice](teach_back.md)<br>Score | A confident first reading hides a mistake in the next line. |

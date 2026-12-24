@@ -8,6 +8,8 @@ prints one line per problem, exiting 1 if there is any. It rejects:
 
 - a registry entry that appears twice (a slug can have only one notebook, so this is the duplicate);
 - a notebook folder whose name is not a registry slug (an unknown slug);
+- a notebook anywhere under ``labs/`` other than ``labs/notebook.ipynb`` and ``labs/<slug>/notebook.ipynb``
+  (a misnamed file would otherwise never be executed);
 - a notebook that a guide or ``labs/README.md`` links to but that does not exist (a broken link);
 - a published notebook that its own guide (``labs/<slug>.md``) or the index does not link to;
 - a missing ``labs/notebook.ipynb`` (the guided workbook, which is discovered separately).
@@ -61,14 +63,22 @@ def registry_slugs(root: Path) -> tuple[list[str], list[str]]:
     return slugs, problems
 
 
-def linked_notebooks(markdown: Path, root: Path) -> set[str]:
-    """Repository paths of every notebook a markdown file links to, resolved from its own folder."""
-    targets = set()
+def linked_notebooks(markdown: Path, root: Path) -> tuple[set[str], list[str]]:
+    """Repository paths of every notebook a markdown file links to, resolved from its own folder.
+
+    The second value names links that leave the repository, which are reported as problems.
+    """
+    targets: set[str] = set()
+    outside: list[str] = []
     for target in LINK.findall(markdown.read_text("utf-8")):
         path = target.split("#", 1)[0]
         if path.endswith(".ipynb") and "://" not in path:
-            targets.add((markdown.parent / path).resolve().relative_to(root.resolve()).as_posix())
-    return targets
+            resolved = (markdown.parent / path).resolve()
+            try:
+                targets.add(resolved.relative_to(root.resolve()).as_posix())
+            except ValueError:
+                outside.append(path)
+    return targets, outside
 
 
 def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
@@ -77,9 +87,19 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     labs = root / "labs"
     registered = set(slugs)
     published: dict[str, str] = {}
-    for path in sorted(labs.glob("*/notebook.ipynb")):
-        folder = path.parent.name
+    for path in sorted(labs.rglob("*.ipynb")):
         rel = path.relative_to(root).as_posix()
+        if path.relative_to(labs).parts not in (
+            ("notebook.ipynb",),
+            (path.parent.name, "notebook.ipynb"),
+        ):
+            problems.append(
+                f"{rel}: misplaced notebook; only labs/notebook.ipynb and labs/<slug>/notebook.ipynb are allowed"
+            )
+            continue
+        if path == labs / "notebook.ipynb":
+            continue
+        folder = path.parent.name
         if folder not in registered:
             problems.append(f"{rel}: unknown slug '{folder}' (not in the lab registry)")
             continue
@@ -88,13 +108,13 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
         problems.append(f"{WORKBOOK}: the guided workbook is missing")
 
     index = labs / "README.md"
-    advertised_index = linked_notebooks(index, root) if index.is_file() else set()
+    advertised_index = linked_notebooks(index, root)[0] if index.is_file() else set()
     for slug in sorted(published):
         rel = published[slug]
         guide = labs / f"{slug}.md"
         if not guide.is_file():
             problems.append(f"{rel}: has no guide labs/{slug}.md")
-        elif rel not in linked_notebooks(guide, root):
+        elif rel not in linked_notebooks(guide, root)[0]:
             problems.append(f"{rel}: not linked from its guide labs/{slug}.md")
         if rel not in advertised_index:
             problems.append(f"{rel}: not linked from labs/README.md")
@@ -102,9 +122,12 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     for markdown in [index, *sorted(labs.glob("*.md"))]:
         if not markdown.is_file():
             continue
-        for rel in sorted(linked_notebooks(markdown, root)):
+        where = markdown.relative_to(root).as_posix()
+        targets, outside = linked_notebooks(markdown, root)
+        for path in outside:
+            problems.append(f"{where}: links to {path}, which leaves the repository")
+        for rel in sorted(targets):
             if not (root / rel).is_file():
-                where = markdown.relative_to(root).as_posix()
                 problems.append(f"{where}: links to {rel}, which does not exist")
     return problems, sorted(published)
 
