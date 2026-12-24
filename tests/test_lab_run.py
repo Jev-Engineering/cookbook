@@ -6,11 +6,13 @@ SDK client) and never reaches the network. The dummy key is assembled at run tim
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import logging
 import random
 import sys
 import traceback
+import types
 
 import pytest
 
@@ -125,6 +127,32 @@ def settings(**kw) -> LiveSettings:
     base = dict(model=MODEL, max_requests=25, max_retries=2)
     base.update(kw)
     return LiveSettings(**base)
+
+
+@pytest.fixture(autouse=True)
+def sdk_for_fake_clients(monkeypatch):
+    """An explicit live run needs the SDK installed, even with a fake client (the rule under test).
+
+    The py3.10 CI shards do not install the optional extra, so there a stand-in module supplies
+    the names the cookbook reads. The 3.14 shards run with the real SDK.
+    """
+    if importlib.util.find_spec("typesafe_sdk") is None:
+        stub = types.ModuleType("typesafe_sdk")
+
+        class RetryPolicy:
+            def __init__(self, **options):
+                self.options = options
+
+        class TypeSafeClient:
+            def __init__(self, **options):
+                raise AssertionError("tests inject a fake client; no SDK client is built")
+
+        class Image:
+            def __init__(self, data):
+                self.data = data
+
+        stub.RetryPolicy, stub.TypeSafeClient, stub.Image = RetryPolicy, TypeSafeClient, Image
+        monkeypatch.setitem(sys.modules, "typesafe_sdk", stub)
 
 
 @pytest.fixture
