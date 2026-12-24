@@ -35,10 +35,9 @@ inventory. The program only returns a preview and never contacts a device.
 
 ## Try it
 
-Use `temporary(smart_lights, SUPPORTED=...)` to add `"half"` to the settings for
-`("studio", "pendant")` for one run. The [notebook](smart_lights/notebook.ipynb) does this in a control cell.
-The challenge now previews the studio pendant at 50%. The answers stay
-the same because the inventory check happens after the decision.
+Use `temporary(smart_lights, SUPPORTED=...)` to add `"half"` to the settings
+for `("studio", "pendant")` for one run. The
+[notebook](smart_lights/notebook.ipynb) does this in a control cell.
 
 ## Sources
 

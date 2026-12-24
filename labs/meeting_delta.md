@@ -32,9 +32,9 @@ three repeats and make four calls.
 
 ## Try it
 
-Call `run(replay_last=2)`, which replays the last two turns as one more window.
-The repeat count rises from three to five. The [notebook](meeting_delta/notebook.ipynb) runs it. The four calls and the commitments stay the
-same.
+Call `run(replay_last=2)`, which replays the last two turns as one more
+window. The repeat count rises from three to five. The
+[notebook](meeting_delta/notebook.ipynb) runs it.
 
 This offline script uses invented dialogue and answers. Each turn needs a
 stable number. A correction or a previously unseen older turn raises an error

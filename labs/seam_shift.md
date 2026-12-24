@@ -38,9 +38,10 @@ They tell us nothing about how often a model would confuse the boats.
 
 ## Try it
 
-Call `run(offset_grid=False)` and `run(challenge=True, offset_grid=False)`. With no
-new positions to score, both runs make one request and keep half the boat. The
-[notebook](seam_shift/notebook.ipynb) toggles this in a control cell.
+Call `run(offset_grid=False)` and `run(challenge=True, offset_grid=False)`.
+With no new positions to score, both runs make one request and keep half the
+boat. The [notebook](seam_shift/notebook.ipynb) toggles this in a control
+cell.
 
 [The Jev Switchback demo](https://jev-switchback.johnlindquist.here.now/)
 inspired the two offset grids. This exercise isolates its initial tile scoring

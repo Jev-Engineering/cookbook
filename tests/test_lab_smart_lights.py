@@ -71,42 +71,50 @@ def test_unknown_device_and_missing_inventory_entry_cannot_act():
     assert hall_lamp["details"] == {"field": "combination", "preview": None}
 
 
-ANSWER_TERMS = ("Reject unsupported", "Preview studio", "Preview hall", "50%")
+ANSWER_TERMS = ("Reject unsupported", "Preview studio", "Preview hall", "50%", "reject")
 PREDICTION_OPTIONS = ("preview", "reject")
-
 NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "smart_lights" / "notebook.ipynb"
-LEARNER_CASES_SMART_LIGHTS = [
+LEARNER_CASES = [
     ("blank", "None", "No prediction yet"),
     ("wrong", '"preview"', "Not yet."),
     ("right", '"reject"', "Right. The code gives this answer."),
 ]
 
 
-@pytest.mark.parametrize(
-    "name,guess,message", LEARNER_CASES_SMART_LIGHTS, ids=[c[0] for c in LEARNER_CASES_SMART_LIGHTS]
-)
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
 def test_smart_lights_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
     outputs = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)["outputs"]
     assert message in outputs["smart-reveal"]
 
 
 def test_smart_lights_default_feedback_and_reset(tmp_path):
-    result = run_learner_path(NOTEBOOK, tmp_path / "default", guess="None")
-    outputs = result["outputs"]
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "default", guess="None")["outputs"]
     assert "Typed answers, identical before and after: True" in outputs["smart-feedback"]
     assert (
         "Outcome: Reject unsupported combination -> Preview studio pendant at 50%"
         in outputs["smart-feedback"]
     )
+    assert (
+        "Only the table changed: 'half' is now listed for the studio pendant"
+        in outputs["smart-feedback"]
+    )
     assert "The reset matches the first reveal." in outputs["smart-reset"]
 
 
-def test_smart_lights_edited_case_changes_only_the_control(tmp_path):
-    old, new, expected = (
-        'STUDIO_PENDANT = ("on", "off", "half")',
-        'STUDIO_PENDANT = ("on", "off")',
-        ["Outcome: Reject unsupported combination -> Reject unsupported combination"],
-    )
+@pytest.mark.parametrize(
+    "old,new,expected",
+    [
+        (
+            'STUDIO_PENDANT = ("on", "off", "half")',
+            'STUDIO_PENDANT = ("on", "off")',
+            [
+                "Outcome: Reject unsupported combination -> Reject unsupported combination",
+                "The table is unchanged, so the studio pendant still refuses the setting.",
+            ],
+        )
+    ],
+)
+def test_smart_lights_edited_case_0(tmp_path, old, new, expected):
     outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None", edits={old: new})[
         "outputs"
     ]

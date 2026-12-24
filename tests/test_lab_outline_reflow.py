@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from jev_cookbook import ScriptedBackend
+from jev_cookbook.labs import outline_reflow
 from jev_cookbook.labs.outline_reflow import recover, run
 from jev_cookbook.labs.trial import Trial
 from tests.lab_checks import run_learner_path
@@ -77,20 +78,15 @@ def test_empty_input_needs_no_decisions():
 
 ANSWER_TERMS = ("eleven", "twelve", "Render the field note", "Review the marked lines", "[4]")
 PREDICTION_OPTIONS = ("ten", "eleven", "twelve")
-
 NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "outline_reflow" / "notebook.ipynb"
-LEARNER_CASES_OUTLINE_REFLOW = [
+LEARNER_CASES = [
     ("blank", "None", "No prediction yet"),
     ("wrong", '"twelve"', "Not yet."),
     ("right", '"eleven"', "Right. The code gives this answer."),
 ]
 
 
-@pytest.mark.parametrize(
-    "name,guess,message",
-    LEARNER_CASES_OUTLINE_REFLOW,
-    ids=[c[0] for c in LEARNER_CASES_OUTLINE_REFLOW],
-)
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
 def test_outline_reflow_learner_path_runs_offline_for_each_prediction(
     tmp_path, name, guess, message
 ):
@@ -99,23 +95,65 @@ def test_outline_reflow_learner_path_runs_offline_for_each_prediction(
 
 
 def test_outline_reflow_default_feedback_and_reset(tmp_path):
-    result = run_learner_path(NOTEBOOK, tmp_path / "default", guess="None")
-    outputs = result["outputs"]
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "default", guess="None")["outputs"]
     assert "Join decisions: 5 -> 5" in outputs["outline-feedback"]
     assert "Block decisions: 7 -> 6" in outputs["outline-feedback"]
     assert "Calls: 12 -> 11" in outputs["outline-feedback"]
     assert "Review lines: [4] -> []" in outputs["outline-feedback"]
+    assert (
+        "The join removed 1 block, so the second pass made 1 decision fewer."
+        in outputs["outline-feedback"]
+    )
     assert "The reset matches the first reveal." in outputs["outline-reset"]
 
 
-def test_outline_reflow_edited_case_changes_only_the_control(tmp_path):
-    old, new, expected = (
-        "PAIR_JOIN = 0.8",
-        "PAIR_JOIN = 0.5",
-        ["Calls: 12 -> 12", "Review lines: [4] -> [4]"],
-    )
+@pytest.mark.parametrize(
+    "old,new,expected",
+    [
+        (
+            "PAIR_JOIN = 0.8",
+            "PAIR_JOIN = 0.5",
+            [
+                "Calls: 12 -> 12",
+                "Review lines: [4] -> [4]",
+                "The join did not change the number of blocks, so the calls stay the same.",
+            ],
+        )
+    ],
+)
+def test_outline_reflow_edited_case_0(tmp_path, old, new, expected):
     outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None", edits={old: new})[
         "outputs"
     ]
     for line in expected:
         assert line in outputs["outline-feedback"]
+
+
+@pytest.mark.parametrize(
+    "old,new,expected",
+    [
+        (
+            "PAIR_JOIN = 0.8",
+            "PAIR_JOIN = 0.9",
+            [
+                "Calls: 12 -> 11",
+                "Review lines: [4] -> []",
+                "The join removed 1 block, so the second pass made 1 decision fewer.",
+            ],
+        )
+    ],
+)
+def test_outline_reflow_edited_case_1(tmp_path, old, new, expected):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None", edits={old: new})[
+        "outputs"
+    ]
+    for line in expected:
+        assert line in outputs["outline-feedback"]
+
+
+def test_pair_join_keyword_moves_only_the_challenge_pair():
+    assert outline_reflow.run(pair_join=0.5) == outline_reflow.run()
+    assert outline_reflow.run(challenge=True, pair_join=0.5) == outline_reflow.run(challenge=True)
+    joined = outline_reflow.run(challenge=True, pair_join=0.8)
+    assert joined["calls"] == 11
+    assert joined["details"]["review_lines"] == []

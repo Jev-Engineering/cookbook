@@ -35,8 +35,8 @@ tags in one transaction.
 ## Try it
 
 Call `run(policy="v2")`. Both runs now make six calls. The
-[notebook](facet_index/notebook.ipynb) has a control cell that sets the policy. The scripted answers stay the same. Bump this
-version when you want to apply revised rules to unchanged listings.
+[notebook](facet_index/notebook.ipynb) has a control cell that sets the
+policy.
 
 This offline example uses synthetic answers and an in-memory database. It
 processes inserts and updates only. Removing a listing from a feed leaves its

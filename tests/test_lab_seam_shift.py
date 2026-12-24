@@ -86,43 +86,67 @@ def test_one_missing_column_counts_as_a_miss():
     assert not almost["contains"]
 
 
-ANSWER_TERMS = ("256", "384", "128", "64 of 128")
+ANSWER_TERMS = ("256", "384", "128", "64 of 128", "part")
 PREDICTION_OPTIONS = ("none", "part", "all")
-
 NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "seam_shift" / "notebook.ipynb"
-LEARNER_CASES_SEAM_SHIFT = [
+LEARNER_CASES = [
     ("blank", "None", "No prediction yet"),
     ("wrong", '"all"', "Not yet."),
     ("right", '"part"', "Right. The code gives this answer."),
 ]
 
 
-@pytest.mark.parametrize(
-    "name,guess,message", LEARNER_CASES_SEAM_SHIFT, ids=[c[0] for c in LEARNER_CASES_SEAM_SHIFT]
-)
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
 def test_seam_shift_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
     outputs = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)["outputs"]
     assert message in outputs["seam-reveal"]
 
 
 def test_seam_shift_default_feedback_and_reset(tmp_path):
-    result = run_learner_path(NOTEBOOK, tmp_path / "default", guess="None")
-    outputs = result["outputs"]
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "default", guess="None")["outputs"]
     assert (
         "default: requests 2 -> 1, winning start 160 -> 0, keeps 64 of 128"
         in outputs["seam-feedback"]
     )
+    assert "Bad crop: no scored square covers the whole boat" in outputs["seam-feedback"]
     assert "The reset matches the first reveal." in outputs["seam-reset"]
 
 
-def test_seam_shift_edited_case_changes_only_the_control(tmp_path):
-    old, new, expected = (
-        "OFFSET_GRID = False",
-        "OFFSET_GRID = True",
-        ["default: requests 2 -> 2, winning start 160 -> 160, keeps 128 of 128"],
-    )
+@pytest.mark.parametrize(
+    "old,new,expected",
+    [
+        (
+            "OFFSET_GRID = False",
+            "OFFSET_GRID = True",
+            [
+                "default: requests 2 -> 2, winning start 160 -> 160, keeps 128 of 128",
+                "The ranking chose a square that covers the whole boat, at 160.",
+                "Bad ranking: the full view at 160 was scored",
+                "but the square at 480 scored",
+            ],
+        )
+    ],
+)
+def test_seam_shift_edited_case_0(tmp_path, old, new, expected):
     outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None", edits={old: new})[
         "outputs"
     ]
     for line in expected:
         assert line in outputs["seam-feedback"]
+
+
+def test_offset_grid_keyword_skips_the_second_pass_only():
+    assert seam_shift.run(offset_grid=True) == seam_shift.run()
+    off = seam_shift.run(offset_grid=False)
+    assert off["calls"] == 1
+    assert off["details"]["augmented"]["coverage"] == 0.5
+    assert off["details"]["augmented"]["left"] == 0
+
+
+def test_overlay_and_crop_drawings_have_the_expected_size_and_seam():
+    canvas = seam_shift.overlay([("A", 0), ("B", 160), ("C", 480)])
+    assert canvas.width == 960 and canvas.mode == "RGB"
+    assert canvas.getpixel((321, 100)) == (0, 0, 0)  # the seam at column 320 is drawn in black
+    panel = seam_shift.crop_panel(0, "A")
+    assert panel.width == 640
+    assert panel.getpixel((641 - 2, 200)) == (0, 0, 0)  # the seam sits on the crop's right edge
