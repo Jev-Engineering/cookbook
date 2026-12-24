@@ -493,9 +493,9 @@ def render_budget_note(budget: RequestBudget) -> str:
     )
     second = (
         f"{scope}Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS={cap}` or higher before running it live "
-        f"(the default cap is {DEFAULT_MAX_REQUESTS}): the cap is inclusive and every attempt counts "
-        "against it, retries included, so a lower cap stops the run partway through with "
-        "`BudgetExceeded` and a run that retries needs more."
+        f"(the default cap is {DEFAULT_MAX_REQUESTS}); retries count against it. "
+        "[Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a "
+        "deliberate early stop looks like."
     )
     if not backends:
         second = "No live request cap is needed."

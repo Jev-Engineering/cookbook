@@ -51,7 +51,7 @@ every arm, the short retrieved and staged requests included, so the arms differ 
 and not in how it is sent.
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **64** requests, each decided once when every live answer matches the committed one, and up to **68** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=68` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more. Declared replay-only lanes (`saved` 64) count logical replay calls separately; they make no live requests and add nothing to the live total or cap. Their source labels describe saved answers, not new inference.
+In live mode this notebook makes exactly **64** requests, each decided once when every live answer matches the committed one, and up to **68** when a live answer sends it down a longer path. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=68` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like. Declared replay-only lanes (`saved` 64) count logical replay calls separately; they make no live requests and add nothing to the live total or cap. Their source labels describe saved answers, not new inference.
 <!-- request-budget:end -->
 
 To record, run `capture.py --output <a new folder>` with the same variables. It copies this recipe

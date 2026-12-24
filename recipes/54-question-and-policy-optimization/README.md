@@ -32,7 +32,7 @@ Committable outputs require Python 3.14 and `.github/constraints-notebooks.txt`,
 ## Switch to live
 
 <!-- request-budget:begin -->
-In live mode this notebook makes exactly **34** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=34` or higher before running it live (the default cap is 25): the cap is inclusive and every attempt counts against it, retries included, so a lower cap stops the run partway through with `BudgetExceeded` and a run that retries needs more.
+In live mode this notebook makes exactly **34** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=34` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.
 <!-- request-budget:end -->
 
 The paragraph above is generated from `request_budget.json`. The notebook uses `get_backend` with the same state and question builders offline and live. Live mode requires `JEV_COOKBOOK_LIVE=1`, `TYPESAFE_API_KEY`, a pinned `JEV_COOKBOOK_LIVE_MODEL`, and the optional live extra; see [live mode](../../docs/live.md). The ordinary executor always strips live settings. No live call is part of this recipe's source checks.
