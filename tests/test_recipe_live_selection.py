@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -47,6 +48,20 @@ def env(monkeypatch):
     for name in LIVE_ENV + ("TYPESAFE_BASE_URL",):
         monkeypatch.delenv(name, raising=False)
     return monkeypatch
+
+
+@pytest.fixture
+def fake_sdk(monkeypatch):
+    """The SDK module the live path imports, replaced by a stand-in: the test's own FakeClient is
+    the only client, so CI shards without the optional extra run these tests too."""
+    box = {"client": tl.FakeClient()}
+    module = types.SimpleNamespace(
+        TypeSafeClient=lambda **kwargs: box["client"],
+        RetryPolicy=lambda **kwargs: kwargs,
+        Image=lambda data: data,
+    )
+    monkeypatch.setattr(live_module, "_import_sdk", lambda: module)
+    return box
 
 
 def live_env(monkeypatch, model="jev-1.14.0", cap=None):
@@ -100,7 +115,7 @@ def test_a_key_alone_never_starts_inference(env):
 # -- live selection: what get_backend builds, and what it refuses ---------------------------
 
 
-def test_text_selection_builds_a_live_backend_on_the_env_model(env):
+def test_text_selection_builds_a_live_backend_on_the_env_model(env, fake_sdk):
     live_env(env, model="jev-1.13.0")
     backend = get_backend(fixtures=recipe_fixture("01-sentiment-classification"))
     assert isinstance(backend, LiveBackend)
@@ -108,7 +123,7 @@ def test_text_selection_builds_a_live_backend_on_the_env_model(env):
     assert backend.requests_remaining == 25
 
 
-def test_an_explicit_model_wins_over_the_environment(env):
+def test_an_explicit_model_wins_over_the_environment(env, fake_sdk):
     live_env(env, model="jev-1.13.0")
     backend = get_backend(
         fixtures=recipe_fixture("01-sentiment-classification"), model="jev-1.14.0"
@@ -139,7 +154,7 @@ def test_missing_sdk_is_named_through_get_backend(env, monkeypatch):
         )
 
 
-def test_a_box_question_refuses_every_model_but_the_pinned_one(env):
+def test_a_box_question_refuses_every_model_but_the_pinned_one(fake_sdk):
     client = tl.FakeClient()
     questions = {
         "where": Box(instructions=f"Where is {BOX_IMAGE}?"),
@@ -152,7 +167,7 @@ def test_a_box_question_refuses_every_model_but_the_pinned_one(env):
     assert client.calls == [], "a refused Box question must send nothing"
 
 
-def test_a_box_question_needs_the_images_flag_before_anything_is_sent():
+def test_a_box_question_needs_the_images_flag_before_anything_is_sent(fake_sdk):
     client = tl.FakeClient()
     questions = {"where": Box(instructions=f"Where is {BOX_IMAGE}?")}
     with pytest.raises(LiveConfigError, match="images"):
@@ -162,7 +177,7 @@ def test_a_box_question_needs_the_images_flag_before_anything_is_sent():
     assert client.calls == []
 
 
-def test_a_box_question_with_images_and_the_pin_sends_the_images_header():
+def test_a_box_question_with_images_and_the_pin_sends_the_images_header(fake_sdk):
     client = tl.FakeClient(tl.ApiError(400, "stop after the header is seen"))
     backend = LiveBackend("jev-1.14.0", client=client, images=True, max_retries=0)
     with pytest.raises(tl.LiveCallError):
