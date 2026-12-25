@@ -80,7 +80,8 @@ class _Fake:
         if os.environ.get("PILOT_INTERRUPT_AT") == str(number):
             raise KeyboardInterrupt
         answers = {name: _answer(q) for name, q in kwargs["questions"].items()}
-        return _Resp({"model": kwargs["model"], "usage": {"input_tokens": 1, "output_tokens": 1}, "answers": answers})
+        served = os.environ.get("PILOT_RETURN_MODEL") or kwargs["model"]
+        return _Resp({"model": served, "usage": {"input_tokens": 1, "output_tokens": 1}, "answers": answers})
 
     def close(self):
         pass
@@ -130,7 +131,9 @@ def switch(source: str, *, live=None, send=None, model=None, cap=None) -> str:
     return source
 
 
-def run_kernel(tmp_path, cells, *, key=True, live_env=True, interrupt_at=None, patch=None):
+def run_kernel(
+    tmp_path, cells, *, key=True, live_env=True, interrupt_at=None, patch=None, returned_model=None
+):
     """Run ``cells`` in one fresh kernel, after the fake is installed. Returns (texts, sends, errors)."""
     count = tmp_path / "count.txt"
     count.write_text("", "utf-8")
@@ -144,6 +147,9 @@ def run_kernel(tmp_path, cells, *, key=True, live_env=True, interrupt_at=None, p
     env["PILOT_COUNT"] = str(count)
     env.pop("PILOT_INTERRUPT_AT", None)
     env.pop("PILOT_PATCH", None)
+    env.pop("PILOT_RETURN_MODEL", None)
+    if returned_model is not None:
+        env["PILOT_RETURN_MODEL"] = returned_model
     if interrupt_at is not None:
         env["PILOT_INTERRUPT_AT"] = str(interrupt_at)
     if patch is not None:
@@ -327,6 +333,27 @@ def test_a_pasted_key_as_model_or_cap_is_refused_and_never_printed(tmp_path):
     assert DUMMY not in "".join(texts)
     assert "MODEL must be a pinned model name" in texts[-2]
     assert "MAX_REQUESTS must be a whole number" in texts[-1]
+
+
+def test_a_returned_model_that_differs_from_the_pinned_one_stops_the_run(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path, [cafe_cell(live=True, send=True, cap=6)], returned_model="jev-9.9.9"
+    )
+    assert not errors and sends == 1  # the first answer is refused, and nothing after it is sent
+    assert "stopped in cafe_cart/challenge (model mismatch)" in texts[-1]
+    assert "Jev live  not reached" in texts[-1]
+    assert "Attempts: 1 of 6 spent, 5 left." in texts[-1]
+
+
+def test_the_same_input_note_is_in_the_workbook_preview(tmp_path):
+    setup = cell_with(WORKBOOK, "labs = {lab.slug")
+    source = switch(cell_with(WORKBOOK, "live_section("), live=True, send=False, cap=30)
+    texts, sends, errors = run_kernel(tmp_path, [setup, source])
+    assert not errors and sends == 0
+    assert (
+        "Same input: contact_tournament/challenge, switchback/challenge changes only scripted answers."
+        in texts[-1]
+    )
 
 
 def test_without_the_environment_switch_a_send_is_refused_and_nothing_is_sent(tmp_path):

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable, Iterator, Mapping, MutableMapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -11,6 +10,7 @@ from typing import Any
 from jev_cookbook.live import LiveConfigError
 
 from .run import (
+    PINNED_MODEL,
     LiveSettings,
     RunNameInUse,
     Scenario,
@@ -93,9 +93,6 @@ def temporary(target: MutableMapping[str, Any] | Any, /, **changes: Any) -> Iter
 #
 # A notebook's live section is one call, in one code cell. It composes labs/run.py and keeps no
 # results: each call asks again, inside the cap of the run it names, and prints everything it knows.
-
-# The same rule as labs/run.py in PR #930, repeated until #930 is on main; then import it.
-PINNED_MODEL = re.compile(r"jev-\d+\.\d+\.\d+")
 
 
 def stop_explanation(stop: Any) -> str:
