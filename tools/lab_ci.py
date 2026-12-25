@@ -130,7 +130,7 @@ def check(root: Path = ROOT, *, complete: bool = False) -> tuple[list[str], list
     registered = set(slugs)
     published: dict[str, str] = {}
     for path in sorted(labs.rglob("*.ipynb")):
-        if ".ipynb_checkpoints" in path.parts:
+        if ".ipynb_checkpoints" in path.relative_to(labs).parts:  # match inside labs/, not above it
             # Jupyter's autosave copies are local state, not published notebooks (git ignores them).
             continue
         rel = path.relative_to(root).as_posix()

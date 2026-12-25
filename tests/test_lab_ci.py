@@ -414,6 +414,15 @@ def test_the_documented_examples_run_as_written(heading, monkeypatch):
         exec(compile(block, heading, "exec"), {})  # noqa: S102
 
 
+def test_a_checkpoint_under_a_checkout_named_like_one_is_still_discovered(tmp_path):
+    # The absolute path is not what is matched: a checkout that lives under a folder named
+    # .ipynb_checkpoints must still have its notebooks found.
+    root = make_repo(tmp_path / ".ipynb_checkpoints" / "repo", notebooks=("alpha",))
+    problems, published = lab_ci.check(root)
+    assert problems == []
+    assert published == ["alpha"]
+
+
 def test_a_checkpoint_copy_from_jupyter_is_ignored_by_discovery(tmp_path):
     root = make_repo(tmp_path, notebooks=("alpha",))
     for folder in (root / "labs" / "alpha", root / "labs"):

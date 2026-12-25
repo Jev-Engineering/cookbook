@@ -101,6 +101,7 @@ def test_meeting_delta_default_feedback_and_reset(tmp_path):
             ],
         )
     ],
+    ids=["replay-last-2-to-1"],
 )
 def test_meeting_delta_edited_case_0(tmp_path, old, new, expected):
     outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None", edits={old: new})[
