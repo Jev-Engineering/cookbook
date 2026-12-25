@@ -256,6 +256,76 @@ def test_a_notebook_that_does_not_link_back_to_its_guide_is_rejected(tmp_path):
     assert problems == ["labs/easy_b/notebook.ipynb: has no link back to its guide labs/easy_b.md"]
 
 
+def _swap_text(path: Path, first: str, second: str) -> None:
+    text = path.read_text("utf-8")
+    path.write_text(
+        text.replace(first, "@@SWAP@@").replace(second, first).replace("@@SWAP@@", second), "utf-8"
+    )
+
+
+def test_a_lab_listed_in_two_rows_of_the_index_is_rejected(tmp_path):
+    root = make_collection(tmp_path)
+    index = root / "labs" / "README.md"
+    index.write_text(
+        index.read_text("utf-8")
+        + "| [Again](easy_b.md) · [notebook](easy_b/notebook.ipynb) | Choice |\n",
+        "utf-8",
+    )
+    problems, _ = lab_ci.check(root, complete=True)
+    assert any("lists 'easy_b' in 2 rows; one row per lab" in p for p in problems)
+
+
+def test_swapped_notebook_links_between_two_rows_are_rejected(tmp_path):
+    root = make_collection(tmp_path)
+    _swap_text(
+        root / "labs" / "README.md",
+        "[notebook](easy_a/notebook.ipynb)",
+        "[notebook](easy_b/notebook.ipynb)",
+    )
+    problems, _ = lab_ci.check(root, complete=True)
+    assert any("the row for 'easy_a' links the notebook of easy_b" in p for p in problems)
+    assert any("the row for 'easy_b' links the notebook of easy_a" in p for p in problems)
+
+
+def test_a_link_inside_an_html_comment_does_not_count(tmp_path):
+    root = make_collection(tmp_path)
+    guide = root / "labs" / "easy_b.md"
+    guide.write_text(
+        "# Title easy_b\n\nEasy · [All labs](README.md) <!-- [Notebook](easy_b/notebook.ipynb) -->\n",
+        "utf-8",
+    )
+    problems, _ = lab_ci.check(root, complete=True)
+    assert any("not linked from its guide labs/easy_b.md" in p for p in problems)
+
+
+def test_a_notebook_that_names_its_guide_only_in_plain_text_is_rejected(tmp_path):
+    root = make_collection(tmp_path)
+    notebook = root / "labs" / "easy_b" / "notebook.ipynb"
+    notebook.write_text(
+        json.dumps(
+            {"cells": [{"cell_type": "markdown", "source": ["See easy_b.md for the guide."]}]}
+        ),
+        "utf-8",
+    )
+    problems, _ = lab_ci.check(root, complete=True)
+    assert problems == ["labs/easy_b/notebook.ipynb: has no link back to its guide labs/easy_b.md"]
+
+
+def test_a_guide_in_a_subfolder_is_rejected(tmp_path):
+    root = make_collection(tmp_path)
+    (root / "labs" / "easy_b").mkdir(exist_ok=True)
+    (root / "labs" / "easy_b" / "guide.md").write_text("# Moved\n", "utf-8")
+    problems, _ = lab_ci.check(root, complete=True)
+    assert any("labs/easy_b/guide.md: a guide must sit directly in labs/" in p for p in problems)
+
+
+def test_a_leftover_folder_without_a_notebook_is_rejected(tmp_path):
+    root = make_collection(tmp_path)
+    (root / "labs" / "ghost").mkdir()
+    problems, _ = lab_ci.check(root, complete=True)
+    assert "labs/ghost/: unknown folder (not a registry slug)" in problems
+
+
 def test_an_orphaned_guide_is_rejected(tmp_path):
     problems = collection_problems_for(tmp_path, extra_guides=("ghost",))
     assert any("labs/ghost.md: orphaned guide" in p for p in problems)
@@ -442,7 +512,7 @@ def published_slugs() -> list[str]:
 
 
 @pytest.mark.parametrize("slug", lab_ci.registry_slugs(ROOT)[0])
-def test_each_registry_lab_declares_its_answer_terms(slug):
+def test_each_published_lab_declares_its_answer_terms(slug):
     problems = declaration_problems(slug)
     assert problems == [], "\n".join(problems)
 

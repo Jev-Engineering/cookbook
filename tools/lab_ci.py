@@ -100,6 +100,14 @@ def registry_slugs(root: Path) -> tuple[list[str], list[str]]:
     return [slug for slug, _ in entries], problems
 
 
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
+
+
+def without_comments(text: str) -> str:
+    """Markdown with its HTML comments removed: a link inside a comment is not shown, so not a link."""
+    return HTML_COMMENT.sub("", text)
+
+
 def linked_notebooks(markdown: Path, root: Path) -> tuple[set[str], list[str]]:
     """Repository paths of every notebook a markdown file links to, resolved from its own folder.
 
@@ -107,7 +115,7 @@ def linked_notebooks(markdown: Path, root: Path) -> tuple[set[str], list[str]]:
     """
     targets: set[str] = set()
     outside: list[str] = []
-    text = markdown.read_text("utf-8")
+    text = without_comments(markdown.read_text("utf-8"))
     for target in [*LINK.findall(text), *REFERENCE.findall(text)]:
         path = target.split("#", 1)[0]
         if path.endswith(".ipynb") and "://" not in path:
@@ -324,22 +332,23 @@ def check(root: Path = ROOT, *, complete: bool = False) -> tuple[list[str], list
     return problems, sorted(published)
 
 
-def index_levels(root: Path) -> dict[str, str]:
-    """The level heading (``## Beginner`` and so on) of the table row that lists each lab guide."""
-    found: dict[str, str] = {}
+def index_rows(root: Path) -> dict[str, list[tuple[str, str]]]:
+    """Each table row of labs/README.md that links a lab guide, as slug -> [(level heading, row)]."""
+    rows: dict[str, list[tuple[str, str]]] = {}
     heading = ""
     index = root / "labs" / "README.md"
     if not index.is_file():
-        return found
-    for line in index.read_text("utf-8").splitlines():
+        return rows
+    for line in without_comments(index.read_text("utf-8")).splitlines():
         if line.startswith("## "):
             heading = line[3:].strip()
             continue
         if not line.startswith("| ["):
             continue  # only the lab rows of the level tables place a lab; prose links do not
-        for slug in re.findall(r"\]\(([a-z_]+)\.md\)", line):
-            found.setdefault(slug, heading)
-    return found
+        guides = re.findall(r"\]\(([a-z_]+)\.md\)", line)
+        if guides:
+            rows.setdefault(guides[0], []).append((heading, line))
+    return rows
 
 
 def guide_level(root: Path, slug: str) -> str | None:
@@ -367,7 +376,7 @@ def collection_problems(
         count = sum(1 for _, lv in entries if lv == level)
         if count != LABS_PER_LEVEL:
             problems.append(f"registry: {level} has {count} lab(s); expected {LABS_PER_LEVEL}")
-    listed = index_levels(root)
+    rows = index_rows(root)
     for slug, level in entries:
         if level not in LEVELS:
             problems.append(f"registry: lab '{slug}' has unknown level '{level}' (misclassified)")
@@ -382,24 +391,50 @@ def collection_problems(
             problems.append(
                 f"labs/{slug}.md: level line says '{guide_level(root, slug)}', registry says '{level}' (misclassified)"
             )
-        if slug not in listed:
+        found = rows.get(slug, [])
+        if not found:
             problems.append(f"labs/README.md: does not list lab '{slug}' (missing from the index)")
-        elif listed[slug] != level:
+            continue
+        if len(found) > 1:
+            problems.append(f"labs/README.md: lists '{slug}' in {len(found)} rows; one row per lab")
+        heading, line = found[0]
+        if heading != level:
             problems.append(
-                f"labs/README.md: lists '{slug}' under {listed[slug]}, registry says {level} (misclassified)"
+                f"labs/README.md: lists '{slug}' under {heading}, registry says {level} (misclassified)"
+            )
+        notebooks = set(re.findall(r"\]\(([a-z_]+)/notebook\.ipynb\)", line))
+        if notebooks != {slug}:
+            problems.append(
+                f"labs/README.md: the row for '{slug}' links the notebook of "
+                f"{', '.join(sorted(notebooks)) or 'nothing'}; it must link only {slug}'s"
             )
     for slug in sorted(distinct & published):
         # The link runs both ways: the guide names its notebook (above), and the notebook names its guide.
         notebook = root / "labs" / slug / "notebook.ipynb"
         cells = json.loads(notebook.read_text("utf-8")).get("cells", [])
-        text = "\n".join(
-            "".join(cell.get("source", [])) for cell in cells if cell.get("cell_type") == "markdown"
+        text = without_comments(
+            "\n".join(
+                "".join(cell.get("source", []))
+                for cell in cells
+                if cell.get("cell_type") == "markdown"
+            )
         )
-        if f"{slug}.md" not in text:
+        if not re.search(rf"\]\((?:\.\./)?(?:labs/)?{re.escape(slug)}\.md\)", text):
             problems.append(
                 f"labs/{slug}/notebook.ipynb: has no link back to its guide labs/{slug}.md"
             )
-    for guide in sorted((root / "labs").glob("*.md")):
+    labs = root / "labs"
+    for guide in sorted(labs.rglob("*.md")):
+        if guide.parent != labs:
+            problems.append(
+                f"{guide.relative_to(root).as_posix()}: a guide must sit directly in labs/"
+            )
+    for folder in sorted(p for p in labs.iterdir() if p.is_dir()):
+        if folder.name.startswith((".", "__")):
+            continue
+        if folder.name not in distinct:
+            problems.append(f"labs/{folder.name}/: unknown folder (not a registry slug)")
+    for guide in sorted(labs.glob("*.md")):
         if guide.name != "README.md" and guide.stem not in distinct:
             problems.append(
                 f"labs/{guide.name}: orphaned guide; no registry entry for '{guide.stem}'"

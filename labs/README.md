@@ -2,7 +2,7 @@
 
 [Cookbook](../README.md) · [Guided workbook](notebook.ipynb) · [Run a comparison](#run-a-comparison) · [Setup](../docs/getting-started.md)
 
-Each lab below has a guide and its own notebook, linked in its row. Open a notebook on GitHub to read it, or run it in Jupyter after the [setup steps](../docs/getting-started.md#1-install). Each notebook starts with its question, makes one prediction, and resets after a change.
+Each row links a lab's guide and its notebook. To run one lab, follow [step 3 of the setup guide](../docs/getting-started.md#3-run-it-offline), then run `python tools/execute_notebook.py labs/cafe_cart`. To step through cells in Jupyter, install JupyterLab there first.
 
 **25 labs · 50 scripted scenarios · 5 levels**
 
