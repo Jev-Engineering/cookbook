@@ -62,7 +62,7 @@ Python rates a text only when its yes probability for `specific` is above 0.5.
 A value of exactly 0.5 counts as no. Each rated report then adds its text's
 impact to its cell. The outcome names the highest per-report mean. Ties keep
 every tied cell. When only one cell has a rated report, the outcome says that
-no cell can be compared, so one cell is not called the highest.
+no cell can be compared, and `details.highest` is empty.
 
 When Jev answers differently, read `details.cells`. `rated` against `reports`
 shows how many reports in each cell were rated. Comparing `per_report` with

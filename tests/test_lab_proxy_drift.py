@@ -8,9 +8,8 @@ from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs import proxy_drift
 from jev_cookbook.labs.proxy_drift import TITLES, run, serve
 from jev_cookbook.labs.trial import Trial
-from tests.lab_answers import enable_live
+from tests.lab_answers import enable_live, live_lab, route_capped, route_run
 from tests.lab_checks import run_learner_path
-from tests.lab_route import direct, run_once, scenario_stop
 
 
 def test_demotion_applies_only_to_future_releases():
@@ -187,26 +186,40 @@ def teacher(**overrides):
 
 def test_live_route_matches_the_scripted_outcomes(monkeypatch):
     enable_live(monkeypatch)
-    default, _, service = run_once("proxy_drift", teacher())
+    default, _, service = route_run("proxy_drift", teacher())
     assert default["outcome"] == "Proxy retired after event 7. Readers saw 3 errors."
     assert default["calls"] == len(service.calls) == 11
-    challenge, _, service = run_once("proxy_drift", teacher(), challenge=True)
+    challenge, _, service = route_run("proxy_drift", teacher(), challenge=True)
     assert challenge["outcome"] == "Proxy still active. Readers saw 5 errors."
     assert challenge["calls"] == len(service.calls) == 8
 
 
 def test_unexpected_remote_judgment_for_the_virtual_qa_changes_the_error_count(monkeypatch):
     enable_live(monkeypatch)
-    evidence, _, service = run_once("proxy_drift", teacher(**{"Virtual Q&A from home": 0.2}))
+    evidence, _, service = route_run("proxy_drift", teacher(**{"Virtual Q&A from home": 0.2}))
     assert evidence["outcome"] == "Proxy retired after event 7. Readers saw 4 errors."
     assert 9 in evidence["details"]["error_events"]
     assert evidence["details"]["withheld"] == []
     assert len(service.calls) == 11
 
 
+def test_two_withheld_events_are_counted_in_the_plural(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run(
+        "proxy_drift",
+        teacher(**{"Bookbinding in Studio A": 0.5, "Dial in for an artist talk": 0.5}),
+    )
+    assert evidence["details"]["withheld"] == [10, 11]
+    assert evidence["outcome"] == (
+        "Proxy retired after event 7. Readers saw 3 errors. "
+        "2 events withheld, because the teacher was unsure."
+    )
+    assert len(service.calls) == 11
+
+
 def test_a_withheld_event_is_counted_in_the_outcome(monkeypatch):
     enable_live(monkeypatch)
-    evidence, _, service = run_once("proxy_drift", teacher(**{"Bookbinding in Studio A": 0.5}))
+    evidence, _, service = route_run("proxy_drift", teacher(**{"Bookbinding in Studio A": 0.5}))
     assert evidence["details"]["withheld"] == [10]
     assert evidence["outcome"] == (
         "Proxy retired after event 7. Readers saw 3 errors. "
@@ -219,9 +232,9 @@ def test_a_withheld_event_is_counted_in_the_outcome(monkeypatch):
 @pytest.mark.parametrize(("remote", "judgment"), [(0.20, "onsite"), (0.21, None)])
 def test_teacher_cutoff_is_inclusive_on_the_live_route(monkeypatch, remote, judgment):
     enable_live(monkeypatch)
-    # Event 7 is a local audit of an onsite title. Its remote probability 0.20 gives onsite 0.80
+    # Event 7 is a local audit. The proxy labels it onsite; the teacher's remote 0.20 gives onsite 0.80
     # (accepted, and it matches the proxy); 0.21 gives onsite 0.79 (unsure, so not scored).
-    evidence, _, service = run_once(
+    evidence, _, service = route_run(
         "proxy_drift", teacher(**{"Join a video-only sketch club": remote})
     )
     assert evidence["details"]["history"][6]["teacher"] == judgment
@@ -231,7 +244,7 @@ def test_teacher_cutoff_is_inclusive_on_the_live_route(monkeypatch, remote, judg
 
 def test_request_cap_stops_the_stream_at_the_sixth_event(monkeypatch):
     enable_live(monkeypatch)
-    report, service = scenario_stop("proxy_drift", teacher(), challenge=False, max_requests=5)
+    report, service = route_capped("proxy_drift", teacher(), challenge=False, max_requests=5)
     assert report.stop is not None and report.stop.reason == "budget exhausted"
     assert report.stop.decisions == len(service.calls) == 5
     assert report.results == ()
@@ -241,7 +254,7 @@ def test_an_empty_stream_serves_nothing_and_makes_no_request(monkeypatch):
     from jev_cookbook.labs.trial import Trial
 
     enable_live(monkeypatch)
-    report, service, _ = direct(
+    report, service = live_lab(
         "proxy_drift-empty", teacher(), lambda backend: serve(Trial(backend, None), [], False)
     )
     assert report == {

@@ -10,9 +10,8 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.complaint_map import cell, heatmap, run
 from jev_cookbook.labs.trial import Trial
-from tests.lab_answers import enable_live
+from tests.lab_answers import enable_live, live_lab, route_capped, route_run
 from tests.lab_checks import run_learner_path
-from tests.lab_route import direct, run_once, scenario_stop
 
 
 def test_repeated_text_is_judged_once_across_cells():
@@ -226,10 +225,10 @@ def rated(**overrides):
 
 def test_live_route_matches_the_scripted_outcomes(monkeypatch):
     enable_live(monkeypatch)
-    default, _, service = run_once("complaint_map", rated())
+    default, _, service = route_run("complaint_map", rated())
     assert default["outcome"] == "Highest mean impact in NW"
     assert default["calls"] == len(service.calls) == 4
-    challenge, _, service = run_once("complaint_map", rated(), challenge=True)
+    challenge, _, service = route_run("complaint_map", rated(), challenge=True)
     assert challenge["outcome"] == "Highest mean impact in NE"
     assert challenge["calls"] == len(service.calls) == 4
 
@@ -237,17 +236,17 @@ def test_live_route_matches_the_scripted_outcomes(monkeypatch):
 @pytest.mark.parametrize(("specific", "is_rated"), [(0.51, True), (0.50, False)])
 def test_yes_must_outweigh_no_strictly_on_the_live_route(monkeypatch, specific, is_rated):
     enable_live(monkeypatch)
-    evidence, _, service = run_once("complaint_map", rated(courts=(specific, [0.2, 0.8, 0.0])))
+    evidence, _, service = route_run("complaint_map", rated(courts=(specific, [0.2, 0.8, 0.0])))
     assert (evidence["details"]["cells"]["NE"]["rated"] == 1) is is_rated
     assert len(service.calls) == 4
 
 
 def test_a_single_rated_cell_is_not_called_the_highest(monkeypatch):
     enable_live(monkeypatch)
-    evidence, _, service = run_once(
+    evidence, _, service = route_run(
         "complaint_map", rated(paint=(0.10, [0.9, 0.1, 0.0]), courts=(0.10, [0.2, 0.8, 0.0]))
     )
-    assert evidence["details"]["highest"] == ["NW"]
+    assert evidence["details"]["highest"] == []
     assert evidence["outcome"] == "Only NW has a rated report, so no cell can be compared"
     assert len(service.calls) == 4
 
@@ -255,7 +254,7 @@ def test_a_single_rated_cell_is_not_called_the_highest(monkeypatch):
 def test_no_rated_report_reads_as_no_rated_reports(monkeypatch):
     enable_live(monkeypatch)
     unrated = (0.10, [0.2, 0.8, 0.0])
-    evidence, _, service = run_once(
+    evidence, _, service = route_run(
         "complaint_map",
         rated(paint=unrated, closure=unrated, courts=unrated, vague=unrated),
     )
@@ -266,7 +265,7 @@ def test_no_rated_report_reads_as_no_rated_reports(monkeypatch):
 def test_a_tie_for_highest_keeps_every_tied_cell(monkeypatch):
     enable_live(monkeypatch)
     # Paint in NW and in SW both score 1.0 per report, so both are the highest.
-    evidence, _, service = run_once(
+    evidence, _, service = route_run(
         "complaint_map", rated(paint=(0.98, [0.0, 1.0, 0.0]), closure=(0.1, [0.0, 0.1, 0.9]))
     )
     assert evidence["details"]["highest"] == ["NW", "SW"]
@@ -275,7 +274,7 @@ def test_a_tie_for_highest_keeps_every_tied_cell(monkeypatch):
 
 def test_request_cap_stops_after_two_distinct_texts(monkeypatch):
     enable_live(monkeypatch)
-    report, service = scenario_stop("complaint_map", rated(), challenge=False, max_requests=2)
+    report, service = route_capped("complaint_map", rated(), challenge=False, max_requests=2)
     assert report.stop is not None and report.stop.decisions == len(service.calls) == 2
     assert report.results == ()
 
@@ -285,7 +284,7 @@ def test_no_reports_send_no_request(monkeypatch):
     from jev_cookbook.labs.trial import Trial
 
     enable_live(monkeypatch)
-    cells, service, _ = direct(
+    cells, service = live_lab(
         "complaint_map-empty", rated(), lambda backend: heatmap([], Trial(backend, None))
     )
     assert all(row["per_report"] is None for row in cells.values())

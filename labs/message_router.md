@@ -51,21 +51,11 @@ task, a queue cannot promise to stop it.
 
 ## Compare live routes
 
-The challenge adds one message that addresses the changelog request. Both cases
-share the first three messages, so a live run of either case sends the same first
-three requests. The challenge sends a fourth. Jev's route for each message is
-drawn afresh, so any of them can differ.
+The challenge adds one message that addresses the changelog request. The first request is the same in both cases. Later requests depend on earlier routes: a steered message becomes guidance in later requests, and a correction that addresses a message that is not pending gets no request. So a live run sends at most four requests, and fewer when Jev steers. Jev's route for each message is drawn afresh.
 
-Python accepts steer or queue only at a route probability of at least 0.90 and a
-stop score of at most 0.10. An interrupt needs a stop score of at least 0.90 and
-a valid target. Anything else holds the queue for review. Steered messages are
-guidance for later routes. They never become queued work.
+Python accepts steer or queue only at a route probability of at least 0.90 and a stop score of at most 0.10. An interrupt needs a stop score of at least 0.90 and a valid target. Anything else holds the queue for review. Steered messages are guidance for later routes. They never become queued work.
 
-When Jev answers differently, read the outcome, then `steered`, `naive_replay`,
-`replay`, `held` and `unread`. `Steered N messages. No follow-ups.` means every
-message was steered and nothing is queued. `Review the message` means the queue
-was held, so the work in `held` has not started and the messages in `unread`
-were never read.
+When Jev answers differently, read the outcome, then `steered`, `naive_replay`, `replay`, `held`, `cancelled` and `unread`. `Steered N messages, cancelled X. No follow-ups.` means nothing is left in the queue. `Review the message` means the queue is held: the work in `held` has not started, and `unread` lists the messages that were never read.
 
 ## Try it
 

@@ -10,9 +10,8 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.end_of_turn import Partial, listen, run
 from jev_cookbook.labs.trial import Trial
-from tests.lab_answers import enable_live
+from tests.lab_answers import capped, enable_live, route_capped, route_run
 from tests.lab_checks import run_learner_path
-from tests.lab_route import direct, run_once, scenario_stop
 
 
 def test_fast_final_reply_still_needs_a_pause():
@@ -254,10 +253,10 @@ def completion(**overrides):
 
 def test_live_route_matches_the_scripted_outcomes(monkeypatch):
     enable_live(monkeypatch)
-    default, _, service = run_once("end_of_turn", completion())
+    default, _, service = route_run("end_of_turn", completion())
     assert default["outcome"] == "Kept the full request at 640 ms (1200 ms with silence alone)"
     assert default["calls"] == len(service.calls) == 3
-    challenge, _, service = run_once("end_of_turn", completion(), challenge=True)
+    challenge, _, service = route_run("end_of_turn", completion(), challenge=True)
     assert challenge["outcome"] == (
         "Kept the full request at 1640 ms (silence alone cuts off at 900 ms)"
     )
@@ -266,7 +265,7 @@ def test_live_route_matches_the_scripted_outcomes(monkeypatch):
 
 def test_a_mid_band_final_score_ends_on_silence_without_claiming_completeness(monkeypatch):
     enable_live(monkeypatch)
-    evidence, _, service = run_once("end_of_turn", completion(final=0.50))
+    evidence, _, service = route_run("end_of_turn", completion(final=0.50))
     assert evidence["details"]["reason"] == "silence"
     assert evidence["outcome"] == (
         "Ended the turn at 1200 ms on silence alone; no judgment confirmed the request was complete"
@@ -276,13 +275,12 @@ def test_a_mid_band_final_score_ends_on_silence_without_claiming_completeness(mo
 
 def test_a_low_final_score_waits_for_the_extended_silence_and_says_why(monkeypatch):
     enable_live(monkeypatch)
-    evidence, _, service = run_once("end_of_turn", completion(final=0.02))
+    evidence, _, service = route_run("end_of_turn", completion(final=0.02))
     assert evidence["details"]["reason"] == "extended silence"
     assert evidence["details"]["end_ms"] == 2200
     assert evidence["outcome"] == (
         "Waited to 2200 ms for an unfinished request, since the score was under 0.30"
     )
-    assert "Kept the full request" not in evidence["outcome"]
     assert len(service.calls) == 3
 
 
@@ -305,14 +303,14 @@ def test_a_low_final_score_waits_for_the_extended_silence_and_says_why(monkeypat
 )
 def test_completion_cutoffs_are_inclusive_on_the_live_route(monkeypatch, final, outcome):
     enable_live(monkeypatch)
-    evidence, _, service = run_once("end_of_turn", completion(final=final))
+    evidence, _, service = route_run("end_of_turn", completion(final=final))
     assert evidence["outcome"] == outcome
     assert len(service.calls) == 3
 
 
 def test_an_early_complete_judgment_can_cut_off_a_later_revision(monkeypatch):
     enable_live(monkeypatch)
-    evidence, _, service = run_once("end_of_turn", completion(partial=0.90))
+    evidence, _, service = route_run("end_of_turn", completion(partial=0.90))
     assert evidence["details"]["cut_off"] is True
     assert evidence["outcome"] == "Cut off the speaker at 340 ms"
     assert len(service.calls) == 2
@@ -320,7 +318,7 @@ def test_an_early_complete_judgment_can_cut_off_a_later_revision(monkeypatch):
 
 def test_request_cap_of_two_stops_before_the_last_revision(monkeypatch):
     enable_live(monkeypatch)
-    report, service = scenario_stop("end_of_turn", completion(), challenge=False, max_requests=2)
+    report, service = route_capped("end_of_turn", completion(), challenge=False, max_requests=2)
     assert report.stop is not None and report.stop.decisions == len(service.calls) == 2
     assert report.results == ()
 
@@ -330,5 +328,8 @@ def test_an_empty_transcript_is_refused_before_any_request(monkeypatch):
     from jev_cookbook.labs.trial import Trial
 
     enable_live(monkeypatch)
-    with pytest.raises(ValueError, match="At least one transcript"):
-        direct("end_of_turn-empty", completion(), lambda backend: listen(Trial(backend, None), []))
+    live, service = capped("end_of_turn-empty", completion())
+    with live:
+        with pytest.raises(ValueError, match="At least one transcript"):
+            listen(Trial(live.backend, None), [])
+    assert service.calls == []

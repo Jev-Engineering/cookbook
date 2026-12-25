@@ -118,7 +118,8 @@ def plan(trial: Trial, current: str, events: Sequence[Message | Start]) -> dict:
         elif steered:
             count = len(steered)
             noun = "message" if count == 1 else "messages"
-            outcome = f"Steered {count} {noun}. No follow-ups."
+            cancel = f", cancelled {', '.join(cancelled)}" if cancelled else ""
+            outcome = f"Steered {count} {noun}{cancel}. No follow-ups."
         else:
             outcome = "No follow-ups"
 

@@ -9,9 +9,8 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.repeatability import draw, rescore, run, score, summarize
 from jev_cookbook.labs.run import Scenario, run_selection
-from tests.lab_answers import LAB, enable_live
+from tests.lab_answers import LAB, capped, enable_live
 from tests.lab_checks import run_learner_path
-from tests.lab_route import capped
 
 
 def test_experiment_repeats_exactly_the_same_public_requests():

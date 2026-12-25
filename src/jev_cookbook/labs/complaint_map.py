@@ -133,8 +133,9 @@ def run(
 
     trial = Trial(backend, script)
     cells = heatmap(reports_list, trial)
-    leaders = highest(cells, "per_report")
     rated = [name for name, row in cells.items() if row["per_report"] is not None]
+    # One rated cell has nothing to compare against, so it is not listed as a highest either.
+    leaders = highest(cells, "per_report") if len(rated) > 1 else []
     if not rated:
         outcome = "No rated reports"
     elif len(rated) == 1:

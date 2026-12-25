@@ -42,10 +42,11 @@ requests again, which gives new readings even at the same cutoff. The challenge
 in this lab is a cutoff change on scripted readings. A live run of the challenge
 draws new readings, so comparing two live runs does not isolate the cutoff.
 
-Use `draw` once, then `rescore(readings, cutoff=...)` for each cutoff. Rescoring
+Use `readings, trial = draw()` once, then `rescore(readings, cutoff=...)` for each cutoff. Rescoring
 sends no request, so the request count stays the same. This guide calls each new set
 of requests a fresh draw. A fresh draw can disagree with an earlier draw at the
-same cutoff. A reading counts as yes only when it is above the
+same cutoff. Offline, the scripted readings are the same on every draw; only a live backend
+gives new readings. A reading counts as yes only when it is above the
 cutoff, so a reading exactly at the cutoff counts as no. A single reading cannot
 be scored.
 

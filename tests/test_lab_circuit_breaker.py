@@ -8,9 +8,8 @@ import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.circuit_breaker import Advice, Breaker, run
-from tests.lab_answers import enable_live
+from tests.lab_answers import enable_live, route_capped, route_run
 from tests.lab_checks import run_learner_path
-from tests.lab_route import run_once, scenario_stop
 
 
 def test_recovery_rejects_expired_and_superseded_recommendations():
@@ -178,10 +177,10 @@ def advice_in_order(*specs):
 
 def test_live_route_matches_both_scripted_controls(monkeypatch):
     enable_live(monkeypatch)
-    default, _, service = run_once("circuit_breaker", advice_in_order(OPEN, PROBE, PROBE, PROBE))
+    default, _, service = route_run("circuit_breaker", advice_in_order(OPEN, PROBE, PROBE, PROBE))
     assert default["outcome"] == "Breaker closed"
     assert default["calls"] == len(service.calls) == 4
-    challenge, _, service = run_once(
+    challenge, _, service = route_run(
         "circuit_breaker", advice_in_order(OPEN, PROBE, PROBE, PROBE), challenge=True
     )
     assert challenge["outcome"] == "Breaker open"
@@ -192,7 +191,7 @@ def test_live_route_matches_both_scripted_controls(monkeypatch):
 def test_unexpected_hold_keeps_the_first_pause_and_starts_no_probe(monkeypatch):
     enable_live(monkeypatch)
     hold = {"hold": 0.9, "probe": 0.1}
-    evidence, _, service = run_once("circuit_breaker", advice_in_order(OPEN, hold, hold, hold))
+    evidence, _, service = route_run("circuit_breaker", advice_in_order(OPEN, hold, hold, hold))
     assert evidence["details"]["probe_ticket"] is None
     assert evidence["outcome"] == "Breaker open"
     assert evidence["details"]["events"][0] == "traffic paused"
@@ -211,7 +210,7 @@ def test_unexpected_hold_keeps_the_first_pause_and_starts_no_probe(monkeypatch):
 def test_probe_weight_floor_is_inclusive_on_the_live_route(monkeypatch, probe, event, outcome):
     enable_live(monkeypatch)
     hold = {"hold": 0.9, "probe": 0.1}
-    evidence, _, service = run_once("circuit_breaker", advice_in_order(OPEN, PROBE, probe, hold))
+    evidence, _, service = route_run("circuit_breaker", advice_in_order(OPEN, PROBE, probe, hold))
     assert event in evidence["details"]["events"]
     assert evidence["outcome"] == outcome
     assert len(service.calls) == 4
@@ -219,7 +218,7 @@ def test_probe_weight_floor_is_inclusive_on_the_live_route(monkeypatch, probe, e
 
 def test_request_cap_stops_before_the_fourth_request_with_no_probe(monkeypatch):
     enable_live(monkeypatch)
-    report, service = scenario_stop(
+    report, service = route_capped(
         "circuit_breaker",
         advice_in_order(OPEN, PROBE, PROBE, PROBE),
         challenge=False,
@@ -237,7 +236,7 @@ def test_request_cap_stops_before_the_fourth_request_with_no_probe(monkeypatch):
 
 def test_resumed_probe_cannot_spend_past_a_cap_of_two(monkeypatch):
     enable_live(monkeypatch)
-    report, service = scenario_stop(
+    report, service = route_capped(
         "circuit_breaker",
         advice_in_order(OPEN, PROBE, PROBE, PROBE),
         challenge=True,
@@ -250,7 +249,7 @@ def test_resumed_probe_cannot_spend_past_a_cap_of_two(monkeypatch):
 def test_all_hold_advice_leaves_the_breaker_closed_with_no_probe(monkeypatch):
     enable_live(monkeypatch)
     hold = {"hold": 0.95, "open": 0.05}
-    evidence, _, service = run_once("circuit_breaker", advice_in_order(hold, hold, hold, hold))
+    evidence, _, service = route_run("circuit_breaker", advice_in_order(hold, hold, hold, hold))
     assert evidence["outcome"] == "Breaker closed"
     # The first pause's sample is re-read at tick 3, after the cooldown, so it is too old.
     assert evidence["details"]["events"] == [
@@ -266,7 +265,7 @@ def test_all_hold_advice_leaves_the_breaker_closed_with_no_probe(monkeypatch):
 
 def test_a_cap_of_one_sends_only_the_first_recommendation(monkeypatch):
     enable_live(monkeypatch)
-    report, service = scenario_stop(
+    report, service = route_capped(
         "circuit_breaker", advice_in_order(OPEN), challenge=False, max_requests=1
     )
     assert report.stop is not None and report.stop.decisions == len(service.calls) == 1

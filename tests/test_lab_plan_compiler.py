@@ -8,9 +8,8 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.plan_compiler import FORM, Runner, Step, run
 from jev_cookbook.labs.trial import Trial
-from tests.lab_answers import enable_live
+from tests.lab_answers import capped, enable_live, route_capped, route_run
 from tests.lab_checks import run_learner_path
-from tests.lab_route import capped, run_once, scenario_stop
 
 
 def test_checkpoint_preserves_progress_and_does_not_repeat_work():
@@ -195,10 +194,10 @@ def form_respond(**overrides):
 
 def test_live_route_matches_both_scripted_controls(monkeypatch):
     enable_live(monkeypatch)
-    default, _, service = run_once("plan_compiler", form_respond())
+    default, _, service = route_run("plan_compiler", form_respond())
     assert default["outcome"] == "List the seed offer"
     assert default["calls"] == len(service.calls) == 3
-    challenge, _, service = run_once("plan_compiler", form_respond(), challenge=True)
+    challenge, _, service = route_run("plan_compiler", form_respond(), challenge=True)
     assert challenge["outcome"] == "Budget exhausted before window. Hold for review."
     assert challenge["details"]["cap"] == 2
     assert challenge["calls"] == len(service.calls) == 2
@@ -206,7 +205,7 @@ def test_live_route_matches_both_scripted_controls(monkeypatch):
 
 def test_an_unexpected_no_on_the_offer_takes_the_wanted_branch(monkeypatch):
     enable_live(monkeypatch)
-    evidence, _, service = run_once("plan_compiler", form_respond(offers=0.03, wanted=0.95))
+    evidence, _, service = route_run("plan_compiler", form_respond(offers=0.03, wanted=0.95))
     assert evidence["details"]["visited"] == ["offers", "wanted"]
     assert evidence["outcome"] == "List the seed request"
     assert len(service.calls) == 2
@@ -223,7 +222,7 @@ def test_an_unexpected_no_on_the_offer_takes_the_wanted_branch(monkeypatch):
 )
 def test_near_tie_at_each_cutoff_on_the_live_route(monkeypatch, window, terminal, outcome):
     enable_live(monkeypatch)
-    evidence, _, service = run_once("plan_compiler", form_respond(window=window), challenge=False)
+    evidence, _, service = route_run("plan_compiler", form_respond(window=window), challenge=False)
     assert evidence["details"]["terminal"] == terminal
     assert evidence["outcome"] == outcome
     assert len(service.calls) == 3
@@ -231,7 +230,7 @@ def test_near_tie_at_each_cutoff_on_the_live_route(monkeypatch, window, terminal
 
 def test_a_low_confidence_named_answer_holds_the_plan_for_review(monkeypatch):
     enable_live(monkeypatch)
-    evidence, _, service = run_once("plan_compiler", form_respond(named=0.5))
+    evidence, _, service = route_run("plan_compiler", form_respond(named=0.5))
     assert evidence["outcome"] == "Review an uncertain answer"
     assert evidence["details"]["visited"] == ["offers", "named"]
     assert evidence["details"]["terminal"] == "review"
@@ -281,9 +280,7 @@ def test_checkpoint_and_resume_charge_one_cap_across_both_pauses(monkeypatch):
 
 def test_a_live_budget_below_the_lab_cap_stops_the_resumed_plan(monkeypatch):
     enable_live(monkeypatch)
-    report, service = scenario_stop(
-        "plan_compiler", form_respond(), challenge=False, max_requests=2
-    )
+    report, service = route_capped("plan_compiler", form_respond(), challenge=False, max_requests=2)
     assert report.stop is not None and report.stop.reason == "budget exhausted"
     assert report.stop.decisions == len(service.calls) == 2
     questions = [list(call["questions"]) for call in service.calls]

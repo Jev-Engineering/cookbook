@@ -9,10 +9,8 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.message_router import Message, Start, plan, run
 from jev_cookbook.labs.trial import Trial
-from tests.lab_answers import enable_live
+from tests.lab_answers import enable_live, live_lab, route_capped, route_run
 from tests.lab_checks import run_learner_path
-from tests.lab_route import direct, scenario_stop
-from tests.lab_route import run_once as route_run
 
 
 def test_only_the_challenge_retracts_the_older_entry():
@@ -259,12 +257,8 @@ def test_near_tie_at_each_cutoff_on_the_live_route(monkeypatch, route, stop, out
     assert len(service.calls) == 3
 
 
-@pytest.mark.parametrize(
-    ("stop", "outcome"), [(0.90, "Pause current work"), (0.89, "Review the message")]
-)
-def test_interrupt_needs_a_stop_score_of_at_least_0_90_on_the_live_route(
-    monkeypatch, stop, outcome
-):
+@pytest.mark.parametrize("stop", [0.90, 0.89])
+def test_interrupt_needs_a_stop_score_of_at_least_0_90_on_the_live_route(monkeypatch, stop):
     enable_live(monkeypatch)
     evidence, live, service = route_run(
         "message_router", routed(correction_stop=stop), challenge=True
@@ -273,7 +267,7 @@ def test_interrupt_needs_a_stop_score_of_at_least_0_90_on_the_live_route(
         assert evidence["outcome"] == "Replay index"
         assert evidence["details"]["cancelled"] == ["changelog"]
     else:
-        assert evidence["outcome"] == outcome
+        assert evidence["outcome"] == "Review the message"
         assert evidence["details"]["held"] == ["changelog", "index"]
         assert evidence["details"]["cancelled"] == []
     assert len(service.calls) == 4
@@ -281,7 +275,7 @@ def test_interrupt_needs_a_stop_score_of_at_least_0_90_on_the_live_route(
 
 def test_request_cap_of_two_stops_before_the_third_message_and_sends_nothing_more(monkeypatch):
     enable_live(monkeypatch)
-    report, service = scenario_stop("message_router", routed(), challenge=False, max_requests=2)
+    report, service = route_capped("message_router", routed(), challenge=False, max_requests=2)
     assert report.stop is not None and report.stop.decisions == 2
     assert report.stop.reason == "budget exhausted"
     assert len(service.calls) == 2 and report.results == ()
@@ -307,8 +301,36 @@ def test_an_empty_session_makes_no_request(monkeypatch):
     from jev_cookbook.labs.trial import Trial
 
     enable_live(monkeypatch)
-    evidence, service, live = direct(
+    evidence, service = live_lab(
         "message_router-empty", routed(), lambda backend: plan(Trial(backend, None), "Draft.", [])
     )
     assert evidence["outcome"] == "No follow-ups"
     assert evidence["calls"] == 0 and service.calls == []
+
+
+def test_steered_count_and_cancelled_job_when_nothing_else_is_queued(monkeypatch):
+    enable_live(monkeypatch)
+    # lead steers, changelog queues, index steers, and the correction cancels the changelog.
+    evidence, _, service = route_run(
+        "message_router",
+        routed({INDEX: ({"steer": 0.95, "queue": 0.05}, 0.01)}, correction_stop=0.98),
+        challenge=True,
+    )
+    assert evidence["outcome"] == "Steered 2 messages, cancelled changelog. No follow-ups."
+    assert evidence["details"]["steered"] == ["lead", "index"]
+    assert evidence["details"]["replay"] == []
+    assert len(service.calls) == 4
+
+
+def test_a_single_steered_message_is_singular(monkeypatch):
+    from jev_cookbook.labs.message_router import Message, plan
+    from jev_cookbook.labs.trial import Trial
+
+    enable_live(monkeypatch)
+    evidence, service = live_lab(
+        "message_router",
+        routed(),
+        lambda backend: plan(Trial(backend, None), "Draft.", [Message("lead", OPENING)]),
+    )
+    assert evidence["outcome"] == "Steered 1 message. No follow-ups."
+    assert len(service.calls) == 1
