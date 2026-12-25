@@ -40,7 +40,7 @@ jobs:
       # a duplicate, an unknown slug, a broken link or a published notebook that is not advertised.
       - name: Check the labs and list the notebooks
         id: matrix
-        run: python tools/lab_ci.py matrix --github-output "$GITHUB_OUTPUT"
+        run: python tools/lab_ci.py matrix --complete --github-output "$GITHUB_OUTPUT"
 
   execute:
     name: Lab (${{ matrix.name }})

@@ -1,0 +1,1686 @@
+[
+  {
+    "slug": "date_anchor",
+    "title": "Which day is pickup?",
+    "level": "Beginner",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 1,
+    "outcome": "Pickup on 2027-01-07",
+    "details": {
+      "pickup_date": "2027-01-07",
+      "phrase": "next Thursday",
+      "message": "I'll pick up the camera next Thursday. Send a reminder next Tuesday.",
+      "received": "2026-12-31"
+    }
+  },
+  {
+    "slug": "date_anchor",
+    "title": "Which day is pickup?",
+    "level": "Beginner",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 1,
+    "outcome": "Confirm which day is pickup",
+    "details": {
+      "pickup_date": null,
+      "message": "I could pick up the camera next Thursday or next Tuesday. Let me check.",
+      "received": "2026-12-31"
+    }
+  },
+  {
+    "slug": "cafe_cart",
+    "title": "A caf\u00e9 order with a correction",
+    "level": "Beginner",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 3,
+    "outcome": "Quote $6.90",
+    "details": {
+      "cart": {
+        "Blue": {
+          "drink": "chai",
+          "size": "large"
+        },
+        "Gold": {
+          "drink": "cocoa",
+          "size": "regular"
+        }
+      },
+      "original_cents": 615,
+      "total_cents": 690
+    }
+  },
+  {
+    "slug": "cafe_cart",
+    "title": "A caf\u00e9 order with a correction",
+    "level": "Beginner",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 3,
+    "outcome": "Clarify the correction",
+    "details": {
+      "cart": {
+        "Blue": {
+          "drink": "chai",
+          "size": "regular"
+        },
+        "Gold": {
+          "drink": "cocoa",
+          "size": "regular"
+        }
+      },
+      "total_cents": 615
+    }
+  },
+  {
+    "slug": "quiet_cues",
+    "title": "Leave room for the crowd",
+    "level": "Beginner",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 2,
+    "outcome": "Timeout -> comeback / Chant -> silence",
+    "details": {
+      "timeout": {
+        "cue": "comeback",
+        "reason": "line selected",
+        "text": "Riverside scored ten unanswered points to draw level."
+      },
+      "chant": {
+        "cue": "silence",
+        "reason": "crowd selected",
+        "text": ""
+      }
+    }
+  },
+  {
+    "slug": "quiet_cues",
+    "title": "Leave room for the crowd",
+    "level": "Beginner",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 1,
+    "outcome": "Timeout -> silence / Chant -> silence",
+    "details": {
+      "timeout": {
+        "cue": "silence",
+        "reason": "no line fits",
+        "text": ""
+      },
+      "chant": {
+        "cue": "silence",
+        "reason": "crowd selected",
+        "text": ""
+      }
+    }
+  },
+  {
+    "slug": "question_lint",
+    "title": "Check a draft question before you ask it",
+    "level": "Beginner",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 1,
+    "outcome": "Draft passes",
+    "details": {
+      "status": "pass",
+      "errors": [],
+      "review": []
+    }
+  },
+  {
+    "slug": "question_lint",
+    "title": "Check a draft question before you ask it",
+    "level": "Beginner",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 1,
+    "outcome": "Revise draft -> bundled, unsupported",
+    "details": {
+      "status": "revise",
+      "errors": [
+        "bundled",
+        "unsupported"
+      ],
+      "review": []
+    }
+  },
+  {
+    "slug": "teach_back",
+    "title": "Check a learner\u2019s explanation twice",
+    "level": "Beginner",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 4,
+    "outcome": "Both steps covered",
+    "details": {
+      "first_pass_on": {
+        "order": 1,
+        "even": 3
+      },
+      "confirmed_on": {
+        "order": 2,
+        "even": 4
+      },
+      "pending": []
+    }
+  },
+  {
+    "slug": "teach_back",
+    "title": "Check a learner\u2019s explanation twice",
+    "level": "Beginner",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 4,
+    "outcome": "Ask how to handle an even count",
+    "details": {
+      "first_pass_on": {
+        "order": 1,
+        "even": 3
+      },
+      "confirmed_on": {
+        "order": 2
+      },
+      "pending": [
+        "even"
+      ]
+    }
+  },
+  {
+    "slug": "facet_index",
+    "title": "Refresh a product facet index",
+    "level": "Easy",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 3,
+    "outcome": "Found 2 refillable writing tools",
+    "details": {
+      "initial": [
+        "A",
+        "B",
+        "C"
+      ],
+      "refreshed": [],
+      "matches": [
+        "A",
+        "B"
+      ],
+      "tags": {
+        "A": [
+          "refillable"
+        ],
+        "B": [
+          "refillable"
+        ],
+        "C": [
+          "refillable"
+        ]
+      },
+      "review": []
+    }
+  },
+  {
+    "slug": "facet_index",
+    "title": "Refresh a product facet index",
+    "level": "Easy",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 4,
+    "outcome": "Found 1 refillable writing tool",
+    "details": {
+      "initial": [
+        "A",
+        "B",
+        "C"
+      ],
+      "refreshed": [
+        "A"
+      ],
+      "matches": [
+        "B"
+      ],
+      "tags": {
+        "A": [
+          "erasable"
+        ],
+        "B": [
+          "refillable"
+        ],
+        "C": [
+          "refillable"
+        ]
+      },
+      "review": []
+    }
+  },
+  {
+    "slug": "meeting_delta",
+    "title": "Catch new meeting commitments",
+    "level": "Easy",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 4,
+    "outcome": "Captured 2 commitments",
+    "details": {
+      "commitments": [
+        2,
+        4
+      ],
+      "review": [],
+      "duplicates": 3
+    }
+  },
+  {
+    "slug": "meeting_delta",
+    "title": "Catch new meeting commitments",
+    "level": "Easy",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 4,
+    "outcome": "Captured 1 commitment",
+    "details": {
+      "commitments": [
+        2
+      ],
+      "review": [
+        4
+      ],
+      "duplicates": 3
+    }
+  },
+  {
+    "slug": "outline_reflow",
+    "title": "Rebuild an outline from wrapped text",
+    "level": "Easy",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 11,
+    "outcome": "Render the field note",
+    "details": {
+      "markdown": "# Harbor survey\n\n## Bird count\n\nLook for herons near the jetty.\n\n## What to pack\n\n- Pocket guide\n- Warm socks",
+      "outline": [
+        "Harbor survey",
+        "Bird count",
+        "What to pack"
+      ],
+      "review_lines": []
+    }
+  },
+  {
+    "slug": "outline_reflow",
+    "title": "Rebuild an outline from wrapped text",
+    "level": "Easy",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 12,
+    "outcome": "Review the marked lines",
+    "details": {
+      "markdown": "# Harbor survey\n\n## Bird count\n\nMorning watch\n\nCove at dawn\n\n## What to pack\n\n- Pocket guide\n- Warm socks",
+      "outline": [
+        "Harbor survey",
+        "Bird count",
+        "What to pack"
+      ],
+      "review_lines": [
+        4
+      ]
+    }
+  },
+  {
+    "slug": "smart_lights",
+    "title": "Preview a smart light command",
+    "level": "Easy",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 1,
+    "outcome": "Preview hall pendant at 50%",
+    "details": {
+      "preview": {
+        "room": "hall",
+        "device": "pendant",
+        "brightness_pct": 50
+      }
+    }
+  },
+  {
+    "slug": "smart_lights",
+    "title": "Preview a smart light command",
+    "level": "Easy",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 1,
+    "outcome": "Reject unsupported combination",
+    "details": {
+      "field": "combination",
+      "preview": null
+    }
+  },
+  {
+    "slug": "seam_shift",
+    "title": "Keep a sailboat in one crop",
+    "level": "Easy",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 2,
+    "outcome": "Winning crop covers 100% of the target width",
+    "details": {
+      "fixed": {
+        "left": 0,
+        "score": 1.1,
+        "coverage": 0.5,
+        "contains": false
+      },
+      "augmented": {
+        "left": 160,
+        "score": 1.9,
+        "coverage": 1.0,
+        "contains": true
+      }
+    }
+  },
+  {
+    "slug": "seam_shift",
+    "title": "Keep a sailboat in one crop",
+    "level": "Easy",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 2,
+    "outcome": "Winning crop covers 0% of the target width",
+    "details": {
+      "fixed": {
+        "left": 0,
+        "score": 1.1,
+        "coverage": 0.5,
+        "contains": false
+      },
+      "augmented": {
+        "left": 480,
+        "score": 1.97,
+        "coverage": 0.0,
+        "contains": false
+      }
+    }
+  },
+  {
+    "slug": "complaint_map",
+    "title": "Map 311 reports without losing repeats",
+    "level": "Intermediate",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 4,
+    "outcome": "Highest mean impact in NW",
+    "details": {
+      "cells": {
+        "NW": {
+          "reports": 2,
+          "rated": 2,
+          "per_report": 1.0,
+          "per_text": 1.0
+        },
+        "NE": {
+          "reports": 1,
+          "rated": 1,
+          "per_report": 0.8,
+          "per_text": 0.8
+        },
+        "SW": {
+          "reports": 2,
+          "rated": 1,
+          "per_report": 0.1,
+          "per_text": 0.1
+        },
+        "SE": {
+          "reports": 0,
+          "rated": 0,
+          "per_report": null,
+          "per_text": null
+        }
+      },
+      "highest": [
+        "NW"
+      ],
+      "naive_highest": [
+        "NW"
+      ]
+    }
+  },
+  {
+    "slug": "complaint_map",
+    "title": "Map 311 reports without losing repeats",
+    "level": "Intermediate",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 4,
+    "outcome": "Highest mean impact in NE",
+    "details": {
+      "cells": {
+        "NW": {
+          "reports": 5,
+          "rated": 5,
+          "per_report": 0.4600000000000001,
+          "per_text": 1.0
+        },
+        "NE": {
+          "reports": 1,
+          "rated": 1,
+          "per_report": 0.8,
+          "per_text": 0.8
+        },
+        "SW": {
+          "reports": 2,
+          "rated": 1,
+          "per_report": 0.1,
+          "per_text": 0.1
+        },
+        "SE": {
+          "reports": 0,
+          "rated": 0,
+          "per_report": null,
+          "per_text": null
+        }
+      },
+      "highest": [
+        "NE"
+      ],
+      "naive_highest": [
+        "NW"
+      ]
+    }
+  },
+  {
+    "slug": "workflow_graph",
+    "title": "Recover a flowchart from named steps",
+    "level": "Intermediate",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 2,
+    "outcome": "Flowchart ready for inspection",
+    "details": {
+      "graph": {
+        "shelve": {},
+        "label": {
+          "next": "shelve"
+        },
+        "intake": {
+          "next": "check"
+        },
+        "repair": {},
+        "check": {
+          "yes": "label",
+          "no": "repair"
+        }
+      },
+      "reason": null
+    }
+  },
+  {
+    "slug": "workflow_graph",
+    "title": "Recover a flowchart from named steps",
+    "level": "Intermediate",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 2,
+    "outcome": "Review required. Unreachable steps include label",
+    "details": {
+      "graph": null,
+      "reason": "Unreachable steps include label"
+    }
+  },
+  {
+    "slug": "end_of_turn",
+    "title": "Wait for the end of a voice request",
+    "level": "Intermediate",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 3,
+    "outcome": "Kept the full request at 640 ms (1200 ms with silence alone)",
+    "details": {
+      "transcript": "Send a message to Sarah saying I have the map",
+      "end_ms": 640,
+      "cut_off": false,
+      "reason": "complete request",
+      "ignored_at_ms": [
+        520
+      ],
+      "silence_only_end_ms": 1200,
+      "silence_only_cut_off": false
+    }
+  },
+  {
+    "slug": "end_of_turn",
+    "title": "Wait for the end of a voice request",
+    "level": "Intermediate",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 3,
+    "outcome": "Kept the full request at 1640 ms (silence alone cuts off at 900 ms)",
+    "details": {
+      "transcript": "Send a message to Sarah saying I have the map",
+      "end_ms": 1640,
+      "cut_off": false,
+      "reason": "complete request",
+      "ignored_at_ms": [
+        520
+      ],
+      "silence_only_end_ms": 900,
+      "silence_only_cut_off": true
+    }
+  },
+  {
+    "slug": "feeder_visits",
+    "title": "Count feeder visits through an occlusion",
+    "level": "Intermediate",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 5,
+    "outcome": "Logged 2 feeder visits",
+    "details": {
+      "visits": {
+        "left": [
+          {
+            "species": "cardinal",
+            "first": 0.0,
+            "last": 3.0,
+            "sightings": 3
+          }
+        ],
+        "right": [
+          {
+            "species": "jay",
+            "first": 1.0,
+            "last": 2.0,
+            "sightings": 2
+          }
+        ]
+      },
+      "review": []
+    }
+  },
+  {
+    "slug": "feeder_visits",
+    "title": "Count feeder visits through an occlusion",
+    "level": "Intermediate",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 5,
+    "outcome": "Logged 3 feeder visits",
+    "details": {
+      "visits": {
+        "left": [
+          {
+            "species": "cardinal",
+            "first": 0.0,
+            "last": 0.0,
+            "sightings": 1
+          },
+          {
+            "species": "cardinal",
+            "first": 3.0,
+            "last": 3.0,
+            "sightings": 1
+          }
+        ],
+        "right": [
+          {
+            "species": "jay",
+            "first": 1.0,
+            "last": 2.0,
+            "sightings": 2
+          }
+        ]
+      },
+      "review": []
+    }
+  },
+  {
+    "slug": "ocr_check",
+    "title": "Verify a drawer number with two views",
+    "level": "Intermediate",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 2,
+    "outcome": "Accept OCR candidate",
+    "details": {
+      "candidate": "318",
+      "matches": [
+        0.97,
+        0.99
+      ],
+      "drawer_box": {
+        "top": 0.375,
+        "bottom": 0.625,
+        "left": 0.28125,
+        "right": 0.71875
+      },
+      "crop_size": [
+        420,
+        280
+      ],
+      "mapped_pixels": [
+        181,
+        143,
+        459,
+        241
+      ],
+      "overlap": 0.97
+    }
+  },
+  {
+    "slug": "ocr_check",
+    "title": "Verify a drawer number with two views",
+    "level": "Intermediate",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 2,
+    "outcome": "Review OCR candidate",
+    "details": {
+      "candidate": "316",
+      "matches": [
+        0.84,
+        0.12
+      ],
+      "drawer_box": {
+        "top": 0.375,
+        "bottom": 0.625,
+        "left": 0.28125,
+        "right": 0.71875
+      },
+      "crop_size": [
+        420,
+        280
+      ],
+      "mapped_pixels": [
+        181,
+        143,
+        459,
+        241
+      ],
+      "overlap": 0.97
+    }
+  },
+  {
+    "slug": "circuit_breaker",
+    "title": "Guard a circuit breaker against late advice",
+    "level": "Advanced",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 4,
+    "outcome": "Breaker closed",
+    "details": {
+      "events": [
+        "traffic paused",
+        "cooling down",
+        "invalid sample age",
+        "probe started",
+        "probe in flight",
+        "traffic restored",
+        "ignored result",
+        "outdated revision"
+      ],
+      "revision": 3,
+      "retry_at": null,
+      "probe_ticket": 2
+    }
+  },
+  {
+    "slug": "circuit_breaker",
+    "title": "Guard a circuit breaker against late advice",
+    "level": "Advanced",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 4,
+    "outcome": "Breaker open",
+    "details": {
+      "events": [
+        "traffic paused",
+        "cooling down",
+        "invalid sample age",
+        "probe started",
+        "probe in flight",
+        "cooldown restarted",
+        "ignored result",
+        "outdated revision"
+      ],
+      "revision": 3,
+      "retry_at": 8,
+      "probe_ticket": 2
+    }
+  },
+  {
+    "slug": "repeatability",
+    "title": "Compare repeatability with accuracy",
+    "level": "Advanced",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 6,
+    "outcome": "2/12 pairs disagree, 8/12 decisions correct",
+    "details": {
+      "cutoff": 0.5,
+      "disagreement_rate": 0.16666666666666666,
+      "accuracy": 0.6666666666666666,
+      "groups": {
+        "Fri schedule": {
+          "gold": true,
+          "decisions": [
+            false,
+            true,
+            true
+          ],
+          "flips": 2,
+          "pairs": 3,
+          "correct": 2
+        },
+        "Fri gear": {
+          "gold": true,
+          "decisions": [
+            true,
+            true,
+            true
+          ],
+          "flips": 0,
+          "pairs": 3,
+          "correct": 3
+        },
+        "Thu schedule": {
+          "gold": false,
+          "decisions": [
+            false,
+            false,
+            false
+          ],
+          "flips": 0,
+          "pairs": 3,
+          "correct": 3
+        },
+        "Thu gear": {
+          "gold": false,
+          "decisions": [
+            true,
+            true,
+            true
+          ],
+          "flips": 0,
+          "pairs": 3,
+          "correct": 0
+        }
+      }
+    }
+  },
+  {
+    "slug": "repeatability",
+    "title": "Compare repeatability with accuracy",
+    "level": "Advanced",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 6,
+    "outcome": "0/12 pairs disagree, 3/12 decisions correct",
+    "details": {
+      "cutoff": 0.75,
+      "disagreement_rate": 0.0,
+      "accuracy": 0.25,
+      "groups": {
+        "Fri schedule": {
+          "gold": true,
+          "decisions": [
+            false,
+            false,
+            false
+          ],
+          "flips": 0,
+          "pairs": 3,
+          "correct": 0
+        },
+        "Fri gear": {
+          "gold": true,
+          "decisions": [
+            false,
+            false,
+            false
+          ],
+          "flips": 0,
+          "pairs": 3,
+          "correct": 0
+        },
+        "Thu schedule": {
+          "gold": false,
+          "decisions": [
+            false,
+            false,
+            false
+          ],
+          "flips": 0,
+          "pairs": 3,
+          "correct": 3
+        },
+        "Thu gear": {
+          "gold": false,
+          "decisions": [
+            true,
+            true,
+            true
+          ],
+          "flips": 0,
+          "pairs": 3,
+          "correct": 0
+        }
+      }
+    }
+  },
+  {
+    "slug": "contact_tournament",
+    "title": "Find the right key in a contact-sheet tournament",
+    "level": "Advanced",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 5,
+    "outcome": "Located key 8",
+    "details": {
+      "finalists": [
+        3,
+        8
+      ],
+      "candidate": 8,
+      "bounds": [
+        338,
+        135,
+        387,
+        164
+      ]
+    }
+  },
+  {
+    "slug": "contact_tournament",
+    "title": "Find the right key in a contact-sheet tournament",
+    "level": "Advanced",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 5,
+    "outcome": "Review key 7",
+    "details": {
+      "finalists": [
+        3,
+        7
+      ],
+      "candidate": 7,
+      "bounds": null
+    }
+  },
+  {
+    "slug": "probability_islands",
+    "title": "Find a connector by pooling neighboring cells",
+    "level": "Advanced",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 2,
+    "outcome": "Mark the connector",
+    "details": {
+      "floor": 0.1,
+      "top_choice": "A7",
+      "top_probability": 0.4,
+      "none_probability": 0.03,
+      "islands": [
+        {
+          "cells": [
+            "B2",
+            "B3",
+            "B4"
+          ],
+          "mass": 0.57
+        },
+        {
+          "cells": [
+            "A7"
+          ],
+          "mass": 0.4
+        }
+      ],
+      "crop": [
+        40,
+        40,
+        760,
+        440
+      ],
+      "presence": 0.96,
+      "confidence": 0.95,
+      "box": [
+        200,
+        210,
+        600,
+        270
+      ]
+    }
+  },
+  {
+    "slug": "probability_islands",
+    "title": "Find a connector by pooling neighboring cells",
+    "level": "Advanced",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 2,
+    "outcome": "Withhold the location",
+    "details": {
+      "floor": 0.12,
+      "top_choice": "A7",
+      "top_probability": 0.4,
+      "none_probability": 0.03,
+      "islands": [
+        {
+          "cells": [
+            "A7"
+          ],
+          "mass": 0.4
+        },
+        {
+          "cells": [
+            "B2"
+          ],
+          "mass": 0.24
+        },
+        {
+          "cells": [
+            "B4"
+          ],
+          "mass": 0.22
+        }
+      ],
+      "crop": [
+        840,
+        0,
+        1120,
+        280
+      ],
+      "presence": 0.05,
+      "confidence": 0.95,
+      "box": null
+    }
+  },
+  {
+    "slug": "mask_test",
+    "title": "When the wrong symbol wins the mask test",
+    "level": "Advanced",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 12,
+    "outcome": "Largest drop selects A. Accept A after checks.",
+    "details": {
+      "largest_drop": "A",
+      "accepted": "A",
+      "match_drop": {
+        "A": 0.83,
+        "B": 0.0,
+        "C": 0.28,
+        "D": 0.2,
+        "E": 0.29,
+        "F": 0.57
+      },
+      "outline_floor": {
+        "A": 0.95,
+        "B": 0.97,
+        "C": 0.12,
+        "D": 0.19,
+        "E": 0.14,
+        "F": 0.94
+      },
+      "opening_pixels": {
+        "A": [
+          61,
+          61
+        ],
+        "B": [
+          0,
+          0
+        ],
+        "C": [
+          61,
+          61
+        ],
+        "D": [
+          61,
+          61
+        ],
+        "E": [
+          61,
+          61
+        ],
+        "F": [
+          31,
+          31
+        ]
+      },
+      "guarded_score": {
+        "A": 0.83,
+        "B": 0.0,
+        "C": 0.12,
+        "D": 0.19,
+        "E": 0.14,
+        "F": 0.57
+      },
+      "leader": "A",
+      "leader_checks": {
+        "center_changed": true,
+        "size": true,
+        "present": true,
+        "removed": true,
+        "diamond": true,
+        "stable": true
+      },
+      "lead": 0.26
+    }
+  },
+  {
+    "slug": "mask_test",
+    "title": "When the wrong symbol wins the mask test",
+    "level": "Advanced",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 12,
+    "outcome": "Largest drop selects E. Accept A after checks.",
+    "details": {
+      "largest_drop": "E",
+      "accepted": "A",
+      "match_drop": {
+        "A": 0.83,
+        "B": 0.0,
+        "C": 0.28,
+        "D": 0.2,
+        "E": 0.96,
+        "F": 0.57
+      },
+      "outline_floor": {
+        "A": 0.95,
+        "B": 0.97,
+        "C": 0.12,
+        "D": 0.19,
+        "E": 0.14,
+        "F": 0.94
+      },
+      "opening_pixels": {
+        "A": [
+          61,
+          61
+        ],
+        "B": [
+          0,
+          0
+        ],
+        "C": [
+          61,
+          61
+        ],
+        "D": [
+          61,
+          61
+        ],
+        "E": [
+          61,
+          61
+        ],
+        "F": [
+          31,
+          31
+        ]
+      },
+      "guarded_score": {
+        "A": 0.83,
+        "B": 0.0,
+        "C": 0.12,
+        "D": 0.19,
+        "E": 0.14,
+        "F": 0.57
+      },
+      "leader": "A",
+      "leader_checks": {
+        "center_changed": true,
+        "size": true,
+        "present": true,
+        "removed": true,
+        "diamond": true,
+        "stable": true
+      },
+      "lead": 0.26
+    }
+  },
+  {
+    "slug": "reading_load",
+    "title": "Catch a dropped condition in a game rule",
+    "level": "Expert",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 4,
+    "outcome": "Split the game rule",
+    "details": {
+      "budget": 2,
+      "history": [
+        {
+          "clause": 1,
+          "proposed": [
+            "ferry"
+          ],
+          "restored": [],
+          "checked": [
+            "ferry"
+          ],
+          "unknown": []
+        },
+        {
+          "clause": 2,
+          "proposed": [
+            "ferry",
+            "island"
+          ],
+          "restored": [],
+          "checked": [
+            "ferry",
+            "island"
+          ],
+          "unknown": []
+        },
+        {
+          "clause": 3,
+          "proposed": [
+            "ferry",
+            "island",
+            "pawn"
+          ],
+          "restored": [],
+          "checked": [
+            "ferry",
+            "island",
+            "pawn"
+          ],
+          "unknown": []
+        },
+        {
+          "clause": 4,
+          "proposed": [
+            "timer"
+          ],
+          "restored": [],
+          "checked": [
+            "timer"
+          ],
+          "unknown": []
+        }
+      ],
+      "over_budget": [
+        3
+      ]
+    }
+  },
+  {
+    "slug": "reading_load",
+    "title": "Catch a dropped condition in a game rule",
+    "level": "Expert",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 4,
+    "outcome": "Review the dropped condition",
+    "details": {
+      "budget": 2,
+      "history": [
+        {
+          "clause": 1,
+          "proposed": [
+            "ferry"
+          ],
+          "restored": [],
+          "checked": [
+            "ferry"
+          ],
+          "unknown": []
+        },
+        {
+          "clause": 2,
+          "proposed": [
+            "ferry",
+            "island"
+          ],
+          "restored": [],
+          "checked": [
+            "ferry",
+            "island"
+          ],
+          "unknown": []
+        },
+        {
+          "clause": 3,
+          "proposed": [
+            "island",
+            "pawn"
+          ],
+          "restored": [
+            "ferry"
+          ],
+          "checked": [
+            "ferry",
+            "island",
+            "pawn"
+          ],
+          "unknown": []
+        },
+        {
+          "clause": 4,
+          "proposed": [
+            "timer"
+          ],
+          "restored": [],
+          "checked": [
+            "timer"
+          ],
+          "unknown": []
+        }
+      ],
+      "over_budget": [
+        3
+      ]
+    }
+  },
+  {
+    "slug": "message_router",
+    "title": "Route a correction before queued work starts",
+    "level": "Expert",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 3,
+    "outcome": "Replay changelog then index",
+    "details": {
+      "naive_replay": [
+        "changelog",
+        "index"
+      ],
+      "replay": [
+        "changelog",
+        "index"
+      ],
+      "held": [],
+      "steered": [
+        "lead"
+      ],
+      "cancelled": [],
+      "started": [],
+      "blocked_by": null,
+      "unread": []
+    }
+  },
+  {
+    "slug": "message_router",
+    "title": "Route a correction before queued work starts",
+    "level": "Expert",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 4,
+    "outcome": "Replay index",
+    "details": {
+      "naive_replay": [
+        "changelog",
+        "index"
+      ],
+      "replay": [
+        "index"
+      ],
+      "held": [],
+      "steered": [
+        "lead"
+      ],
+      "cancelled": [
+        "changelog"
+      ],
+      "started": [],
+      "blocked_by": null,
+      "unread": []
+    }
+  },
+  {
+    "slug": "proxy_drift",
+    "title": "Retire a drifting local classifier",
+    "level": "Expert",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 11,
+    "outcome": "Proxy retired after event 7. Readers saw 3 errors.",
+    "details": {
+      "error_events": [
+        4,
+        5,
+        7
+      ],
+      "withheld": [],
+      "history": [
+        {
+          "event": 1,
+          "source": "proxy",
+          "released": "remote",
+          "audit": true,
+          "teacher": "remote"
+        },
+        {
+          "event": 2,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": true,
+          "teacher": "onsite"
+        },
+        {
+          "event": 3,
+          "source": "proxy",
+          "released": "remote",
+          "audit": true,
+          "teacher": "remote"
+        },
+        {
+          "event": 4,
+          "source": "proxy",
+          "released": "remote",
+          "audit": true,
+          "teacher": "remote"
+        },
+        {
+          "event": 5,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": true,
+          "teacher": "remote"
+        },
+        {
+          "event": 6,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": false,
+          "teacher": null
+        },
+        {
+          "event": 7,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": true,
+          "teacher": "remote"
+        },
+        {
+          "event": 8,
+          "source": "teacher",
+          "released": "onsite",
+          "audit": false,
+          "teacher": "onsite"
+        },
+        {
+          "event": 9,
+          "source": "teacher",
+          "released": "remote",
+          "audit": false,
+          "teacher": "remote"
+        },
+        {
+          "event": 10,
+          "source": "teacher",
+          "released": "onsite",
+          "audit": false,
+          "teacher": "onsite"
+        },
+        {
+          "event": 11,
+          "source": "teacher",
+          "released": "remote",
+          "audit": false,
+          "teacher": "remote"
+        },
+        {
+          "event": 12,
+          "source": "teacher",
+          "released": "onsite",
+          "audit": false,
+          "teacher": "onsite"
+        }
+      ],
+      "demoted_after": 7,
+      "audit_matches": 4,
+      "scorable_audits": 6
+    }
+  },
+  {
+    "slug": "proxy_drift",
+    "title": "Retire a drifting local classifier",
+    "level": "Expert",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 8,
+    "outcome": "Proxy still active. Readers saw 5 errors.",
+    "details": {
+      "error_events": [
+        4,
+        5,
+        7,
+        9,
+        11
+      ],
+      "withheld": [],
+      "history": [
+        {
+          "event": 1,
+          "source": "proxy",
+          "released": "remote",
+          "audit": true,
+          "teacher": "remote"
+        },
+        {
+          "event": 2,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": true,
+          "teacher": "onsite"
+        },
+        {
+          "event": 3,
+          "source": "proxy",
+          "released": "remote",
+          "audit": true,
+          "teacher": "remote"
+        },
+        {
+          "event": 4,
+          "source": "proxy",
+          "released": "remote",
+          "audit": true,
+          "teacher": "remote"
+        },
+        {
+          "event": 5,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": false,
+          "teacher": null
+        },
+        {
+          "event": 6,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": true,
+          "teacher": "onsite"
+        },
+        {
+          "event": 7,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": false,
+          "teacher": null
+        },
+        {
+          "event": 8,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": true,
+          "teacher": "onsite"
+        },
+        {
+          "event": 9,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": false,
+          "teacher": null
+        },
+        {
+          "event": 10,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": true,
+          "teacher": "onsite"
+        },
+        {
+          "event": 11,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": false,
+          "teacher": null
+        },
+        {
+          "event": 12,
+          "source": "proxy",
+          "released": "onsite",
+          "audit": true,
+          "teacher": "onsite"
+        }
+      ],
+      "demoted_after": null,
+      "audit_matches": 8,
+      "scorable_audits": 8
+    }
+  },
+  {
+    "slug": "plan_compiler",
+    "title": "Compile and resume a question graph",
+    "level": "Expert",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 3,
+    "outcome": "List the seed offer",
+    "details": {
+      "cap": 3,
+      "checkpoint": {
+        "visited": [
+          "offers"
+        ],
+        "attempts": 1,
+        "pending": "named",
+        "terminal": null
+      },
+      "visited": [
+        "offers",
+        "named",
+        "window"
+      ],
+      "attempts": 3,
+      "pending": null,
+      "terminal": "list_offer"
+    }
+  },
+  {
+    "slug": "plan_compiler",
+    "title": "Compile and resume a question graph",
+    "level": "Expert",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 2,
+    "outcome": "Budget exhausted before window. Hold for review.",
+    "details": {
+      "cap": 2,
+      "checkpoint": {
+        "visited": [
+          "offers"
+        ],
+        "attempts": 1,
+        "pending": "named",
+        "terminal": null
+      },
+      "visited": [
+        "offers",
+        "named"
+      ],
+      "attempts": 2,
+      "pending": "window",
+      "terminal": null
+    }
+  },
+  {
+    "slug": "switchback",
+    "title": "Find a seal across a seam in eight requests",
+    "level": "Expert",
+    "scenario": "default",
+    "mode": "scripted",
+    "calls": 8,
+    "outcome": "Mark the three-dot seal",
+    "details": {
+      "shortlist": [
+        "t140_280",
+        "t280_280",
+        "t0_280"
+      ],
+      "box": [
+        240,
+        380,
+        320,
+        460
+      ],
+      "tile": [
+        140,
+        280,
+        420,
+        560
+      ],
+      "proposal": [
+        240,
+        380,
+        320,
+        460
+      ],
+      "readings": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.04,
+          0.97
+        ]
+      ]
+    }
+  },
+  {
+    "slug": "switchback",
+    "title": "Find a seal across a seam in eight requests",
+    "level": "Expert",
+    "scenario": "challenge",
+    "mode": "scripted",
+    "calls": 8,
+    "outcome": "Review the proposed seal",
+    "details": {
+      "shortlist": [
+        "t140_280",
+        "t280_280",
+        "t0_280"
+      ],
+      "box": null,
+      "tile": [
+        140,
+        280,
+        420,
+        560
+      ],
+      "proposal": [
+        140,
+        380,
+        220,
+        460
+      ],
+      "readings": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.91,
+          0.97
+        ]
+      ]
+    }
+  }
+]
