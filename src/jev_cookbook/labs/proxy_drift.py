@@ -24,9 +24,13 @@ TITLES = (
 )
 
 
+# The old feed used just two words for remote events.
+REMOTE_WORDS = frozenset({"online", "stream"})
+
+
 def proxy(title: str) -> str:
-    """The old feed used just two words for remote events."""
-    return "remote" if {"online", "stream"}.intersection(title.lower().split()) else "onsite"
+    """Label an event remote when its title contains one of REMOTE_WORDS."""
+    return "remote" if REMOTE_WORDS.intersection(title.lower().split()) else "onsite"
 
 
 def teacher(trial: Trial, title: str) -> str | None:

@@ -1,6 +1,6 @@
 # Compile and resume a question graph
 
-Expert · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/plan_compiler.py)
+Expert · [All labs](README.md) · [Notebook](plan_compiler/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/plan_compiler.py)
 
 A seed exchange gets the message “I have spare basil seeds. Pick them up
 Saturday between 9 and 11.” The desk can list an offer once it knows the
@@ -35,7 +35,8 @@ the same question pending and a retry spends another attempt.
 
 ## Try it
 
-Change the scripted probability for `offers` to 0.10. Both runs should
+Pass `offers_probability=0.10` to `run`, or change `OFFERS_PROBABILITY` in the
+[notebook](plan_compiler/notebook.ipynb). Both runs should
 visit only `offers` and `wanted`. The scripted 0.11 for `wanted` takes the
 no edge, so both runs ask the writer for details within two calls.
 

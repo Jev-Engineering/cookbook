@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
 from PIL import Image, ImageChops, ImageDraw
 
 from jev_cookbook import Backend, Box, BoxAnswer, Choice, Noul, Provenance, Score
 from jev_cookbook.labs.trial import Trial, picture
-from jev_cookbook.vision import normalized_to_pixels, tile_to_image
+from jev_cookbook.vision import image_reference, normalized_to_pixels, tile_to_image
 
 TARGET = "a gold ring with three navy dots in a triangle"
 PAPER = "#fff4dc"
@@ -65,15 +67,23 @@ def choose(trial: Trial, names: list[str], crops: dict) -> str | None:
     return mapping.get(answer.choice) if answer.probabilities[answer.choice] >= 0.7 else None
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Shift the proposed box to a neighboring seal without lowering its confidence."""
+def run(
+    *,
+    challenge: bool = False,
+    backend: Backend | None = None,
+    ballots: tuple[str, str] = ("A", "C"),
+) -> dict:
+    """Shift the proposed box to a neighboring seal without lowering its confidence.
+
+    ballots are the two scripted letters for the tile vote (A then C in the lab).
+    """
     # Script the same two questions on the original and altered views, in that order.
     pattern = iter([0.96, 0.91 if challenge else 0.04])
-    ballots = iter(["A", "C"])
+    votes = iter(ballots)
 
     def script(state, questions, rng):
         if "pick" in questions:
-            return {"pick": next(ballots)}
+            return {"pick": next(votes)}
         if "design" in questions:
             return {"design": "three"}
         if "seal" in questions:
@@ -151,3 +161,83 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         return trial.finish("Review the proposed seal", **details)
     details["box"] = list(proposal)
     return trial.finish("Mark the three-dot seal", **details)
+
+
+def tile_bounds() -> dict[str, Bounds]:
+    """Every tile of the two grids by name. Grid 1 starts at x = 0, grid 2 at x = 140."""
+    return {**windows(0), **windows(SIZE // 2)}
+
+
+def tile_crops() -> dict[str, Image.Image]:
+    """The crops the lab sends, by tile name."""
+    sheet = scene()
+    return {name: sheet.crop(bounds) for name, bounds in tile_bounds().items()}
+
+
+def votes(result: dict) -> list[dict[str, tuple[str, str]]]:
+    """For each ballot, letter -> (tile name, image digest). Names come from the scoring requests.
+
+    Raises ValueError if a digest does not match the crop of the tile it is named after.
+    """
+    crops = tile_crops()
+    names: dict[str, str] = {}
+    for call in result["trace"]:
+        if set(call["questions"]) <= set(crops):
+            for label, digest in call["assets"].items():
+                names[digest] = label.strip("<>")
+    for digest, name in names.items():
+        if image_reference(picture(crops[name])) != digest:
+            raise ValueError(f"digest for {name} does not match its crop")
+    ballots = []
+    for call in result["trace"]:
+        if "pick" in call["questions"]:
+            ballots.append(
+                {
+                    label.strip("<>"): (names[digest], digest)
+                    for label, digest in call["assets"].items()
+                }
+            )
+    return ballots
+
+
+def sheet_figure() -> Figure:
+    """The proof sheet with grid 1 solid and grid 2 dashed. The rows are shared by both grids."""
+    fig = Figure(figsize=(6.4, 4.3))
+    FigureCanvasAgg(fig)
+    ax = fig.add_subplot()
+    ax.imshow(scene())
+    tiles = {offset: windows(offset).values() for offset in (0, SIZE // 2)}
+    for offset, style, color in ((0, "-", "white"), (SIZE // 2, "--", "#ffd166")):
+        xs = sorted({edge for left, _, right, _ in tiles[offset] for edge in (left, right)})
+        ax.vlines(xs, 0, 559, colors=color, linestyles=style, linewidth=2)
+    rows = sorted({edge for _, top, _, bottom in tiles[0] for edge in (top, bottom)})
+    ax.hlines(rows, 0, 839, colors="white", linewidth=2)
+    ax.set_axis_off()
+    ax.set_title("Two tile grids: solid = grid 1, dashed = grid 2", fontsize=10, loc="center")
+    fig.tight_layout()
+    return fig
+
+
+def votes_figure(result: dict) -> Figure:
+    """Two rows of three tiles, one row per ballot. Each title gives the letter, tile and digest,
+    and says "(picked)" on the letter the ballot chose."""
+    fig = Figure(figsize=(4.8, 5.6))
+    FigureCanvasAgg(fig)
+    axes = fig.subplots(2, 3)
+    crops = tile_crops()
+    picks = [
+        c["result"]["answers"]["pick"]["choice"]
+        for c in result["trace"]
+        if "pick" in c["questions"]
+    ]
+    for row, ballot in enumerate(votes(result)):
+        for ax, (letter, (tile, digest)) in zip(axes[row], ballot.items(), strict=True):
+            ax.imshow(crops[tile])
+            ax.set_axis_off()
+            short = digest.split(":")[2][:8]
+            mark = " (picked)" if letter == picks[row] else ""
+            ax.set_title(
+                f"Vote {row + 1}, {letter}{mark}\n{tile}\ndigest {short}", fontsize=9, loc="center"
+            )
+    fig.tight_layout()
+    return fig
