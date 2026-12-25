@@ -27,8 +27,8 @@ def choose_cue(trial: Trial, event: str, word_limit: int, lines: dict[str, str])
     return {"cue": answer.choice, "reason": "line selected", "text": available[answer.choice]}
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Plan two breaks after a tying basket. The challenge shortens the first break."""
+def run(*, challenge: bool = False, backend: Backend | None = None, short_limit: int = 3) -> dict:
+    """Plan two breaks after a tying basket. The challenge shortens the first break to short_limit words."""
     lines = {
         "score": "All square at forty.",
         "comeback": "Riverside scored ten unanswered points to draw level.",
@@ -45,7 +45,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         return {"cue": {name: weights.get(name, 0) for name in questions["cue"].criteria}}
 
     trial = Trial(backend, script)
-    first = choose_cue(trial, timeout, 3 if challenge else 8, lines)
+    first = choose_cue(trial, timeout, short_limit if challenge else 8, lines)
     second = choose_cue(trial, chant, 4, lines)
     return trial.finish(
         f"Timeout -> {first['cue']} / Chant -> {second['cue']}",
