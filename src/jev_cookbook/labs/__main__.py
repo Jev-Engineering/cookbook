@@ -250,7 +250,9 @@ def main(argv: list[str] | None = None, *, client: Any = None) -> None:
         and (args.name is None or args.name == lab.slug)
     ]
     if not labs:
-        close = difflib.get_close_matches(args.name or "", [lab.slug for lab in LABS], n=1)
+        names = [lab.slug for lab in LABS]
+        # A known name that only --level filtered out is not a mistyped name, so no hint.
+        close = [] if args.name in names else difflib.get_close_matches(args.name or "", names, n=1)
         hint = f" Did you mean {close[0]}?" if close else ""
         parser.error(f"no matching lab.{hint} Run without arguments to list the names")
     run = (

@@ -618,6 +618,12 @@ def test_a_mistyped_lab_name_is_suggested_not_echoed(capsys):
     assert code == 2 and "Did you mean cafe_cart?" in err and "cafe_crat" not in err
 
 
+def test_a_known_lab_name_outside_the_level_gets_no_typo_hint(capsys):
+    """Fails if the hint is offered for a real name that --level filters out."""
+    code, out, err = _cli(capsys, ["cafe_cart", "--level", "Expert"])
+    assert code == 2 and "no matching lab." in err and "Did you mean" not in err
+
+
 def test_bulk_refusal_explains_confirm_bulk(capsys, live_env):
     client = Counting()
     code, _, err = _cli(
@@ -797,7 +803,8 @@ def test_a_model_outside_the_shape_is_refused_before_anything_is_sent(capsys, li
 
 
 def test_a_budget_message_names_the_flag_not_the_python_argument(capsys, live_env):
-    """Fails if the message translation for --max-requests or --max-retries is removed."""
+    """Fails if the message translation for --max-requests is removed. (--max-retries is refused
+    earlier, by the argument check, so it has no settings message to translate here.)"""
     code, _, err = _cli(
         capsys,
         ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "2"],

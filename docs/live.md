@@ -607,7 +607,9 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
   whole level or `--all` also needs `--confirm-bulk`, and shares one cap. Exit codes: `0` complete,
   `1` stopped with labelled partial results, `2` nothing was sent (bad settings, a refused selection,
   or a missing key, switch or SDK), `130` Ctrl-C. Messages go to stderr, and `--json` writes only
-  JSON to stdout: a list of rows, or one object with `--preview`. No flag accepts a key. A value that fails its check is refused without being printed, and an unknown argument is never printed. A model ID or cap that passed its check can appear in later messages. See the examples in
+  JSON to stdout: a list of rows, or one object with `--preview`. No flag accepts a key. A value
+  that fails its check is refused without being printed, and an unknown argument is never printed. A
+  model ID or cap that passed its check can appear in later messages. See the examples in
   [the lab guide](../labs/README.md#preview-live-and-back-to-offline).
 
 The per-call budget of `get_backend()` is unchanged, and recipes still rely on it. Only lab runs
@@ -663,8 +665,9 @@ after a restart. Set `SEND` back to `False` before you save.
 in the same cell. An edit reaches the call whether it was made in that cell or in an earlier one. The
 preview shows it only when it changes what is asked, for example a new drink option. A price or a
 threshold, such as the café's surcharge, is in no request, so the preview is the same; it changes only
-what Python does with the answers. Here the surcharge is 125 cents, and the default quote becomes
-`$7.40` where the code had `$6.90`:
+what Python does with the answers. Here the surcharge is 125 cents. In the lesson's default case,
+the quote becomes `$7.40` where the code had `$6.90`. This cell runs the challenge, where the change
+shows only if Jev names a cup:
 
 ```python
 with temporary(SIZE_CENTS, large=LARGE_CENTS):
