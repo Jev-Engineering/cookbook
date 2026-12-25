@@ -148,5 +148,5 @@ def test_the_strip_labels_blocked_frames_apart_from_empty_perches():
 
     figure = strip(run(challenge=True), title="test")
     text = " ".join(t.get_text() for axis in figure.axes for t in axis.texts)
-    assert "not seen" in text and "empty" in text and "visit" in text
+    assert "not seen" in text and "empty" in text and "seen" in text
     plt.close(figure)

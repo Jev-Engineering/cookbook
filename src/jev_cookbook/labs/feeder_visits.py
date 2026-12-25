@@ -186,7 +186,7 @@ def strip(result: dict, *, title: str):
             axis.text(
                 first + 0.05,
                 base + 1.03,
-                f"{visit['species']} visit: {n} sighting{'s' if n != 1 else ''}",
+                f"{visit['species']}\n{n} seen",
                 fontsize=9,
                 va="bottom",
             )
