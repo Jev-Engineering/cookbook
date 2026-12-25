@@ -23,7 +23,10 @@ scene()
 ## Follow the bridge
 
 The first call asks one `Choice` question over 28 labeled cells and
-`NONE`. Both runs use the same generated image and scripted distribution.
+`NONE`. Both runs send the same tray and get the same scripted distribution.
+Only the cutoff differs, so the challenge changes a policy, not an input. A
+live challenge also sends the same first request. Its cutoff then decides which
+cells join the region, and so which close-up is sent second.
 
 | A7 | B2 | B3 | B4 | NONE | All remaining cells |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -51,7 +54,11 @@ Python gives the strongest region 120 pixels of context on each side,
 clipped to the tray. The second call sees the clean crop without labels.
 `Noul` asks whether the whole connector is present. `Box` locates it.
 Python requires both presence and a reported box confidence of at least
-0.80. The challenge shows why the presence check matters.
+0.80. A missing confidence is withheld, not read as certain. The box must also
+be at least 60 pixels on each side, the width of one connector ring. A smaller
+box, even a one-pixel one, is withheld with `Withhold the location: the box is
+smaller than one connector ring`. The challenge shows why the presence check
+matters.
 
 The default crop starts at (40, 40) and measures 720 × 400 pixels.
 The left edge of the box is 160/720 of the crop width, so its tray
@@ -59,12 +66,21 @@ coordinate is 40 + 160 = 200. Applying the same transform to every edge
 gives `[200, 210, 600, 270]` in left, top, right, bottom order. The right
 and bottom edges are exclusive.
 
+## Live runs
+
+Live runs need `images=True` and the Box model `jev-1.14.0`. The tray and the close-up are images, and `preview()` gives the close-up's tray pixels before anything is sent. A different model stops the whole selection with zero requests.
+
 ## Try it
 
 Change the challenge cutoff from `0.12` to `0.11`. The inclusive comparison
 restores B3, so both runs should mark the same connector. These offline
 answers illustrate the policy. A low cutoff could also join unrelated
 objects, so evaluate it on labeled trays before relying on it.
+
+`rank_islands(probabilities, floor)` rescores answers you already have. Pass it
+the saved cell probabilities and a new cutoff, and it sends nothing. Calling
+`run(floor=...)` again is a new run: a live run sends its requests again, and
+the model's answers for it are new ones.
 
 ## Sources
 

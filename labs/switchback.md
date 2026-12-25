@@ -40,10 +40,27 @@ python -m jev_cookbook.labs switchback --compare
 | Default | 240, 380, 320, 460 | 0.95 | 0.96 → 0.04 | 0.97 → 0.97 | Mark |
 | Challenge | 140, 380, 220, 460 | 0.95 | 0.96 → 0.91 | 0.97 → 0.97 | Review |
 
-The challenge covers the neighbor’s dot. The three-dot seal stays visible.
+The challenge is a **scripted control**. It moves the scripted seal's left
+edge from 100 to 0, so the proposal lands on the neighbor's dot, and it lowers
+one scripted "after" reading. A live run sends the same requests as the default,
+including the same box question and the same crops, so the control changes no
+input. Live answers come from the model for that run. The table shows what the
+checks do with a changed proposal. It does not show how a model would box the
+seal.
+
 Use the [walkthrough](notebook.ipynb) to see both interventions, and the
 [notebook](switchback/notebook.ipynb) for the final box check. The returned
 `proposal` lets you inspect a failed box without publishing it as `box`.
+
+Every stop returns the same keys. `box` is null for every stop. `tile`,
+`proposal` and `readings` are null when the run stopped before that step: at
+the shortlist, the votes, the design check or the box check. A stop after a
+proposal, such as `No pixels changed`, has `proposal` but no `readings`. Read
+the outcome first, then check the keys before you use a value.
+
+## Live runs
+
+Live runs need `images=True` and the Box model `jev-1.14.0`. Every tile, vote and check is an image, and `preview()` gives each one's sheet bounds before anything is sent. A different model stops the whole selection with zero requests.
 
 ## Try it
 
@@ -51,6 +68,9 @@ Pass `ballots=("A", "A")` to `run`, or change `BALLOTS` in the
 [notebook](switchback/notebook.ipynb). A voter that always picks the first view
 will now cause a stop after four calls.
 Look at the asset digests for A in the two votes with `--trace`.
+
+A new ballot or cutoff is a new run. Live, it sends its requests again, and the
+model's answers are new ones. Changing a cutoff does not rescore an earlier run.
 
 The images, coordinates and edits are real. The judgments are scripted
 offline, including the answers after each edit. The cutoffs illustrate one

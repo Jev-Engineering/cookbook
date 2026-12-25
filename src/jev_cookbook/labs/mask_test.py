@@ -90,8 +90,18 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         ),
     }
 
-    def measure(tile):
-        result = trial.decide({"image": "<tile>"}, questions, assets={"<tile>": picture(tile)})
+    def measure(tile, letter, state_of_hole):
+        description = (
+            f"cell {letter} of the 960 x 640 sheet, bounds {bounds('ABCDEF'.index(letter))} "
+            f"(left, top, right, bottom in sheet pixels), {state_of_hole}; "
+            "column u of this tile is column left + u of the sheet"
+        )
+        result = trial.decide(
+            {"image": "<tile>"},
+            questions,
+            assets={"<tile>": picture(tile)},
+            describe={"<tile>": description},
+        )
         return result["match"].noul, result["outline"].noul
 
     sheet = scene()
@@ -100,8 +110,10 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
     for index, letter in enumerate("ABCDEF"):
         tile = sheet.crop(bounds(index))
         solid = filled(tile)
-        before, outer_before = measure(tile)
-        after, outer_after = measure(solid)
+        before, outer_before = measure(tile, letter, "as drawn")
+        after, outer_after = measure(
+            solid, letter, "centre hole filled if it is closed, else unchanged"
+        )
         changed = ImageChops.difference(tile, solid).getbbox()
         left, top, right, bottom = changed or (0, 0, 0, 0)
         openings[letter] = [right - left, bottom - top]

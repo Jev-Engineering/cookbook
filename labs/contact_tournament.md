@@ -28,7 +28,7 @@ from jev_cookbook.labs.contact_tournament import gallery
 gallery()
 ```
 
-| Stage | Default | Challenge |
+| Stage | Default | Scripted control |
 | --- | --- | --- |
 | First sheet | C advances key 3 with a square handle | Same |
 | Second sheet | D advances key 8 | C advances key 7 with reversed tooth lengths |
@@ -37,6 +37,12 @@ gallery()
 | Isolated crop | `Noul` gives 0.96 | `Noul` gives 0.09 |
 | Outcome | `Located key 8` | `Review key 7` |
 
+The control changes one scripted vote, the second heat's weights (C 0.7, not
+0.3). A live run sends the same sheets for both cases, so the control changes
+no input, and every live answer is the model's own for that run. The table
+shows what the selection rule does with a changed vote. It does not show how a
+model would vote.
+
 Both runs take five calls. Check `state.slots` in the trace to see why B
 means a different key in each final. Python crops that key from the original
 board and requires a match probability of at least 0.85 to release its bounds.
@@ -44,11 +50,19 @@ The default returns `[338, 135, 387, 164]` in pixels, with right and bottom
 edges excluded. The challenge returns `null`. Verification can reject key 7,
 but key 8 was already eliminated.
 
+## Live runs
+
+Live runs need `images=True`: each sheet and the isolated key are images. `preview()` lists each cell with its board box before anything is sent. Both cases send the same sheets.
+
 ## Try it
 
-Raise `MIN_LEAD` to 0.25. The first sheet splits 0.61 versus 0.39, so both
-runs stop after a single call. This avoids advancing the square handle at
-the cost of sending the whole puzzle to review.
+Raise `MIN_LEAD` to 0.25. In the scripted default, the first sheet splits
+0.61 versus 0.39, so the run stops after a single call. This avoids advancing
+the square handle at the cost of sending the whole puzzle to review.
+
+A new cutoff is a new run. Live, it sends the requests again, and the model's
+answers may differ from the last run's. This exercise does not rescore answers
+you already have under another cutoff.
 
 The answers are scripted offline, including the verifier's response for
 each ID. The cutoffs illustrate a policy and have no measured accuracy.

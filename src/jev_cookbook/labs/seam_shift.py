@@ -11,6 +11,8 @@ from jev_cookbook.labs.trial import Trial, picture
 
 TILE = 320
 TARGET_SPAN = (256, 384)  # Held-out horizontal bounds, excluding the right edge.
+# Lowest expected score that counts as a winner: an average of "a matching fragment" (1).
+MIN_WINNER = 1.0
 
 
 def scene() -> Image.Image:
@@ -47,16 +49,20 @@ def grid(width: int, stride: int) -> list[int]:
 
 def score_tiles(trial: Trial, image: Image.Image, starts: list[int]) -> dict[int, float]:
     """Ask one Score question per crop in a single request."""
-    questions, assets = {}, {}
+    questions, assets, describe = {}, {}, {}
     for x in starts:
         ref = f"<tile_{x}>"
         assets[ref] = picture(image.crop((x, 0, x + TILE, image.height)))
+        describe[ref] = (
+            f"columns {x} to {x + TILE} of the {image.width} x {image.height} scene, "
+            f"full height; column u of this crop is column {x} + u of the scene"
+        )
         questions[f"tile_{x}"] = Score(
             instructions=f"How much of the requested boat is visible in {ref}?",
             criteria=["No match", "A matching fragment", "The whole matching boat"],
         )
     state = {"target": "A boat with a yellow sail on the left and a coral sail on the right"}
-    result = trial.decide(state, questions, assets=assets)
+    result = trial.decide(state, questions, assets=assets, describe=describe)
     return {x: result[f"tile_{x}"].score for x in starts}
 
 
@@ -98,6 +104,12 @@ def run(
     extra = [x for x in grid(image.width, TILE // 2) if x not in fixed] if offset_grid else []
     shifted = score_tiles(trial, image, extra) if extra else {}
     augmented = evaluate(fixed | shifted)
+    if max((fixed | shifted).values()) < MIN_WINNER:
+        return trial.finish(
+            "No winning crop: no crop reaches a matching fragment",
+            fixed=evaluate(fixed),
+            augmented=augmented,
+        )
     outcome = f"Winning crop covers {augmented['coverage']:.0%} of the target width"
     return trial.finish(outcome, fixed=evaluate(fixed), augmented=augmented)
 

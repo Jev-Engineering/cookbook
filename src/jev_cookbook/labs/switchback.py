@@ -54,7 +54,17 @@ def cover_center(image: Image.Image, bounds: Bounds) -> Image.Image:
     return altered
 
 
-def choose(trial: Trial, names: list[str], crops: dict) -> str | None:
+def describe_tile(name: str, rect: Bounds) -> str:
+    """Where a crop sits on the full proof sheet, in the sheet's pixel coordinates."""
+    left, top, right, bottom = rect
+    return (
+        f"tile {name}: (left, top, right, bottom) = {rect} of the 840 x 560 proof sheet, "
+        f"unscaled; column u of this crop is column {left} + u of the sheet, row v is row "
+        f"{top} + v"
+    )
+
+
+def choose(trial: Trial, names: list[str], crops: dict, bounds: dict) -> str | None:
     """Bind fresh letters to the displayed order, then recover the source tile."""
     mapping = dict(zip("ABC"[: len(names)], names, strict=True))
     views = {label: f"<{label}>" for label in mapping}
@@ -63,7 +73,10 @@ def choose(trial: Trial, names: list[str], crops: dict) -> str | None:
         criteria={**views, "NONE": "No exact match"},
     )
     assets = {views[label]: crops[name] for label, name in mapping.items()}
-    answer = trial.decide({"views": views}, {"pick": pick}, assets=assets)["pick"]
+    describe = {views[label]: describe_tile(name, bounds[name]) for label, name in mapping.items()}
+    answer = trial.decide({"views": views}, {"pick": pick}, assets=assets, describe=describe)[
+        "pick"
+    ]
     return mapping.get(answer.choice) if answer.probabilities[answer.choice] >= 0.7 else None
 
 
@@ -111,18 +124,26 @@ def run(
             for name in tiles
         }
         assets = {f"<{name}>": picture(image.crop(rect)) for name, rect in tiles.items()}
-        result = trial.decide({"target": TARGET}, questions, assets=assets)
+        describe = {f"<{name}>": describe_tile(name, rect) for name, rect in tiles.items()}
+        result = trial.decide({"target": TARGET}, questions, assets=assets, describe=describe)
         for name, value in result.scores.items():
             scores[name] = value.score
             crops[name] = assets[f"<{name}>"]
 
     ranked = sorted(scores, key=lambda key: -scores[key])
     shortlist = [name for name in ranked[:3] if scores[name] >= 1]
-    details = {"shortlist": shortlist, "box": None}
+    # Every stop returns these keys, so a reader never has to guess whether a proposal exists.
+    details = {
+        "shortlist": shortlist,
+        "box": None,
+        "tile": None,
+        "proposal": None,
+        "readings": None,
+    }
     if not shortlist or (len(shortlist) == 3 and scores[ranked[2]] == scores[ranked[3]]):
         return trial.finish("Review the shortlist", **details)
-    winner = choose(trial, shortlist, crops)
-    if winner is None or choose(trial, shortlist[::-1], crops) != winner:
+    winner = choose(trial, shortlist, crops, bounds)
+    if winner is None or choose(trial, shortlist[::-1], crops, bounds) != winner:
         return trial.finish("Review the tile votes", **details)
 
     tile = bounds[winner]
@@ -133,11 +154,21 @@ def run(
         criteria={"three": "Triangle of three dots", "pair": "Two dots", "NONE": "Other or absent"},
     )
     state = {"photo": "<view>"}
-    answer = trial.decide(state, {"design": design}, assets=view)["design"]
+    answer = trial.decide(
+        state,
+        {"design": design},
+        assets=view,
+        describe={"<view>": describe_tile(winner, tile)},
+    )["design"]
     if answer.probabilities["three"] < 0.8:
         return trial.finish("Review the design", **details)
     locate = Box(instructions=f"Enclose only {TARGET} in <view>, including its outer rim.")
-    seal = trial.decide(state, {"seal": locate}, assets=view)["seal"]
+    seal = trial.decide(
+        state,
+        {"seal": locate},
+        assets=view,
+        describe={"<view>": describe_tile(winner, tile)},
+    )["seal"]
     if seal.confidence is None or seal.confidence < 0.8:
         return trial.finish("Review the box", **details)
     proposal = normalized_to_pixels(tile_to_image(seal, tile, *image.size), *image.size)
@@ -150,10 +181,14 @@ def run(
     readings = []
     altered = cover_center(image, proposal)
     if ImageChops.difference(image, altered).getbbox() is None:
-        return trial.finish("No pixels changed", **details, proposal=list(proposal))
-    for proof in (image, altered):
+        details["proposal"] = list(proposal)
+        return trial.finish("No pixels changed", **details)
+    for label, proof in (("as drawn", image), ("with the centre covered", altered)):
         assets = {"<view>": picture(proof.crop(tile))}
-        result = trial.decide({**state, "proposed": dict(seal.box)}, checks, assets=assets)
+        describe = {"<view>": f"{describe_tile(winner, tile)}; {label}"}
+        result = trial.decide(
+            {**state, "proposed": dict(seal.box)}, checks, assets=assets, describe=describe
+        )
         readings.append([result["pattern"].noul, result["rim"].noul])
     details.update(proposal=list(proposal), readings=readings)
     (before, rim_before), (after, rim_after) = readings

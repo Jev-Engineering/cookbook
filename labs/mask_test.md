@@ -41,7 +41,11 @@ small opening sends it to review. Inspect `details.opening_pixels` with
 
 ## Compare the evidence
 
-The challenge changes one scripted answer, the first match reading for E.
+The challenge is a **scripted control**. It changes one scripted reading, the
+first match reading for E. A live run sends the same twelve requests for both
+cases, with the same images and questions, so the control changes no input.
+Every live reading comes from the model for that run. The table shows what the
+rule does with a changed reading. It does not show how a model would read E.
 
 | Cell and run | Match before → after | Drop | Lower outline reading | Guarded score |
 | --- | --- | ---: | ---: | ---: |
@@ -59,12 +63,20 @@ or higher and end at 0.20 or lower, and both outline readings must reach
 [the missing-target test](../tests/test_lab_mask_test.py), E wins against
 five weak alternatives and still fails the outline check.
 
+## Live runs
+
+Live runs need `images=True`: each tile is an image, sent as drawn and then with its hole filled. `preview()` lists each tile's sheet bounds before anything is sent.
+
 ## Try it
 
 Change A's second outline reading from `0.95` to `0.82` in `readings`.
 A still leads, but the outline now shifts by 0.14, and the lead falls from 0.26 to 0.25.
 `leader_checks.stable` turns false, so both runs send the puzzle to review. The
 [notebook](mask_test/notebook.ipynb) makes this edit from a copy of the trace's readings.
+
+That edit rescores readings you already have. It sends nothing. A live run that
+changes a cutoff or a reading sends the requests again, and the model's readings
+for that run are new ones.
 
 These offline readings and cutoffs illustrate a policy for aligned, flat-color
 drawings. Both questions can share a mistake. A real photo would need its own

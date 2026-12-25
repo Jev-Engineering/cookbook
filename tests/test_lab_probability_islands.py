@@ -219,6 +219,8 @@ def test_close_up_figure_has_one_label_per_run_and_the_second_fits_its_column():
     assert len(runs) == 2, runs
     assert runs[1][1] <= page.width - 5, runs
     assert runs[1][0] - runs[0][1] > 25
+    # A label cut off on the left starts at column 0; each label keeps a margin of at least 8.
+    assert all(start >= 8 for start, _ in runs), runs
 
 
 def test_a_missing_label_is_detected_by_the_label_runs_helper():
