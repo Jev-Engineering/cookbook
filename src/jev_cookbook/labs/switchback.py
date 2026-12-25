@@ -213,7 +213,7 @@ def sheet_figure() -> Figure:
     rows = sorted({edge for _, top, _, bottom in tiles[0] for edge in (top, bottom)})
     ax.hlines(rows, 0, 839, colors="white", linewidth=2)
     ax.set_axis_off()
-    ax.set_title("Two tile grids: solid = grid 1, dashed = grid 2", fontsize=10)
+    ax.set_title("Two tile grids: solid = grid 1, dashed = grid 2", fontsize=10, loc="center")
     fig.tight_layout()
     return fig
 
@@ -236,6 +236,8 @@ def votes_figure(result: dict) -> Figure:
             ax.set_axis_off()
             short = digest.split(":")[2][:8]
             mark = " (picked)" if letter == picks[row] else ""
-            ax.set_title(f"Vote {row + 1}, {letter}{mark}\n{tile}\ndigest {short}", fontsize=9)
+            ax.set_title(
+                f"Vote {row + 1}, {letter}{mark}\n{tile}\ndigest {short}", fontsize=9, loc="center"
+            )
     fig.tight_layout()
     return fig

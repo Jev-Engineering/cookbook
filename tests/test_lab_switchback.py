@@ -137,7 +137,7 @@ def test_a_digest_that_does_not_match_its_tile_is_refused(monkeypatch):
 
 
 def test_the_vote_figure_marks_exactly_the_picked_letters():
-    titles = [ax.get_title() for ax in switchback.votes_figure(switchback.run()).axes]
+    titles = [ax.get_title(loc="center") for ax in switchback.votes_figure(switchback.run()).axes]
     assert sum("(picked)" in title for title in titles) == 2
     assert any("Vote 1, A (picked)" in title for title in titles)
     assert any("Vote 2, C (picked)" in title for title in titles)
@@ -146,7 +146,7 @@ def test_the_vote_figure_marks_exactly_the_picked_letters():
 def test_the_sheet_figure_has_one_panel_and_names_both_grids():
     figure = switchback.sheet_figure()
     assert len(figure.axes) == 1
-    assert "solid = grid 1, dashed = grid 2" in figure.axes[0].get_title()
+    assert "solid = grid 1, dashed = grid 2" in figure.axes[0].get_title(loc="center")
 
 
 @pytest.mark.parametrize(
