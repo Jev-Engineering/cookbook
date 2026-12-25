@@ -104,12 +104,38 @@ The rules for a notebook's author:
 - Pass the lab slugs, for example `"cafe_cart"`. The helper finds each lab's challenge. `run_name`
   defaults to the slugs joined with `-live`, so two notebooks cannot share a run by accident; pass
   one only when a notebook needs a name of its own, as the workbook does.
-- `describe(label, evidence)` gives the text each result shows, and should show the answer the
-  learner predicted. If it raises, the cell shows the outcome and says the description failed.
+- `describe(label, evidence)` gives the text each row shows: the answer Jev can change, in the terms
+  the reflection asks about. It does not show the learner's prediction unless the live case is the
+  predicted case. The live cell always runs the challenge, so a prediction about another case (the
+  confirmed note, a replayed turn, an edited description) would read as wrong beside the row. Where
+  the prediction is shown, read it with `try: ... except NameError`, so a cell run before the
+  prediction cell prints no traceback. Read every detail with `(details.get("x") or {})` (or
+  `or []`): an early stop returns `None` for a key, and the description must not raise. If it raises
+  anyway, the cell shows the outcome and says the description failed.
 - An edit made with `temporary()` goes in the same cell, around the call.
-- The text cell states what this lab sends, checked against the requests the preview prints, and
-  says that a different live answer does not make the learner's prediction wrong.
 - Image labs pass the same call. Their preview counts the image copies per request.
+
+### The three cells, in brief
+
+- **Text cell.** The heading, then one sentence that names the case: "This runs the challenge: ...",
+  saying what it is and, if it is not the predicted case, that the prediction is about another one.
+  Then what this lab sends (checked against the preview's requests), "No images are sent." when it
+  is true, billing and the cap, restarts, saving with `SEND` back to `False`, returning to offline
+  with `LIVE` back to `False`, and which edits reach the call. A change to a module setting reaches
+  the call when it is in place for the live cell (a plain assignment earlier, or `temporary()` around
+  the call). A control such as `RECEIVED` is passed to `run()` as `received`, and the live section
+  passes no arguments to `run()`, so it cannot reach the call. Then
+  "A different live answer does not make your prediction wrong." Do not write "the same question"
+  unless the challenge sends the same first request (`SAME_INPUT_CHALLENGES`); then say so.
+- **Code cell.** `LIVE = False`, `SEND = False`, `MODEL = "jev-1.14.0"`, `MAX_REQUESTS` set to twice
+  the challenge's scripted requests, the `show_row` description and one `live_section` call.
+- **Reflection.** One bold `**Reflection.**` sentence, with no heading, asking one question that the
+  printed row answers and that Jev's answer can change. Do not ask about a count that every answer
+  gives the same way.
+- **Test.** Add one line to `LIVE_ROWS` in `tests/test_live_notebooks.py`: the expected challenge
+  row, whether it shows the prediction, and the word the reflection uses. The shared test then runs
+  the section in one kernel, with the scripted answers, with flipped answers, and with the switches,
+  interrupts, caps and a missing key.
 
 ### A copy-ready example
 

@@ -1,20 +1,23 @@
-"""The live section of the individual lab notebooks (#918, part 1), run in real kernels.
+"""The live section of the individual lab notebooks (#918), run in real kernels.
 
 One kernel per lab. Each kernel runs the notebook's own code cells, in order, plus a few cells the
 checks need: the same cells in reverse order, the live cell in preview and sending modes, the
-reveal again, a probe of the description function, an interrupt, a spent cap, and a missing key.
+reveal again, a probe of the description function, an alternate-answer run, an interrupt, a spent
+cap, and a missing key.
 
-The kernel starts with a fake client. It counts every send in a file, and answers each request
-with the answers the lab's own scripted lesson gives for that request. A live run therefore sends
-the requests that the preview lists, and nothing else. No network and no real key: the key is a
-dummy assembled here, and the fake replaces every SDK client.
+The kernel starts with a fake client. It counts every send in a file and answers each request from
+the lab's own scripted trace: the n-th request with a given state gets the n-th scripted answer for
+that state, so labs that repeat a state (seam_shift, workflow_graph, repeatability, mask_test,
+plan_compiler, switchback) answer correctly. A separate run answers with flipped answers, which
+the scripted lesson never gives. No network and no real key: the key is a dummy assembled here.
 
 Where a check needs a fresh cap, one cell empties the run registry (``jev_cookbook.labs.run._RUNS``).
 That is all a kernel restart does to a cap. No notebook cell does this.
 
-Lab lists are one line of data each: ``LIVE_LABS`` (notebooks with the section that this file
-runs), ``PILOT_LABS`` (the café, which tests/test_live_pilot.py runs in full) and ``WAITING`` (the
-labs without a section yet, which #933 and #934 add). A published lab must be in exactly one list.
+Lab data, one line per lab: ``LIVE_ROWS`` (what the challenge's row must print, whether the row
+shows the learner's prediction, and the word the reflection must use). ``LIVE_LABS`` is the same set
+of labs. ``PILOT_LABS`` (the café, which tests/test_live_pilot.py runs in full) and ``WAITING`` (the
+labs without a section yet) are the other two lists. A published lab must be in exactly one list.
 """
 
 from __future__ import annotations
@@ -45,17 +48,25 @@ DESCRIBE = "show_row"
 WRONG_GUESS = '"zz-not-an-option"'
 LAB = {lab.slug: lab for lab in LABS}
 
+# The challenge's printed row (scripted, and the same from the fake), the prediction rule, and the
+# word the reflection asks about. A row shows the prediction only where the live case is the
+# predicted case.
+LIVE_ROWS = {
+    "date_anchor": ("pickup none; Confirm which day is pickup", False, "pickup date"),
+    "meeting_delta": ("4 decisions; commitments [2]; Captured 1 commitment", False, "commitments"),
+    "smart_lights": ("; Reject unsupported combination", True, "outcome"),
+    "question_lint": ("status revise; findings bundled, unsupported", False, "findings"),
+    "facet_index": (
+        "judged again 1; refillable writing tools 1",
+        False,
+        "refillable writing tools",
+    ),
+    "quiet_cues": ("chant cue silence", False, "cue"),
+    "outline_reflow": ("12 calls; review lines [4]", False, "review"),
+    "teach_back": ("4 calls; checked off order on line 2", False, "check off"),
+}
+LIVE_LABS = tuple(LIVE_ROWS)
 PILOT_LABS = ("cafe_cart",)
-LIVE_LABS = (
-    "date_anchor",
-    "meeting_delta",
-    "smart_lights",
-    "question_lint",
-    "facet_index",
-    "quiet_cues",
-    "outline_reflow",
-    "teach_back",
-)
 WAITING = (
     "circuit_breaker",
     "complaint_map",
@@ -84,10 +95,16 @@ REQUIRED_TEXT = (
     "set `SEND` back to `False` before you save",
     "set `LIVE` back to `False`",
     "reach this call",
+    "This runs the challenge",
+    "does not make your prediction wrong",
 )
+# Sentences that only one lab needs, checked in its own text cell.
+EXTRA_TEXT = {"smart_lights": ("A changed table is never sent",)}
+# A sentence that would claim an edit reaches the call, or that the reader asked the same question.
+FORBIDDEN_TEXT = ("can reach this call", "same question")
 
 # Runs in the kernel before any cell. The fake answers from the lab's own scripted trace.
-PRELUDE = r"""
+PRELUDE = r'''
 import importlib.util, json, os, sys, types
 
 if importlib.util.find_spec("typesafe_sdk") is None:
@@ -110,21 +127,46 @@ if importlib.util.find_spec("typesafe_sdk") is None:
     _stub.RetryPolicy, _stub.TypeSafeClient, _stub.Image = RetryPolicy, TypeSafeClient, Image
     sys.modules["typesafe_sdk"] = _stub
 
+from jev_cookbook import ChoiceAnswer, NoulAnswer, Provenance, ScoreAnswer
 from jev_cookbook.labs import run as _run
 from jev_cookbook.labs.catalog import LABS as _LABS
 
 os.environ["LIVE_PHASE"] = "pre"
 _slug = os.environ["LIVE_SLUG"]
-_trace = next(lab for lab in _LABS if lab.slug == _slug).run(challenge=True)["trace"]
-_SCRIPT = {}
-for _step in _trace:
+_scripted = next(lab for lab in _LABS if lab.slug == _slug).run(challenge=True)
+_SCRIPT_DETAILS = _scripted["details"]
+_BY_KEY = {}
+for _step in _scripted["trace"]:
     _key = json.dumps(_step["state"], sort_keys=True, default=str)
-    if _key in _SCRIPT:
-        raise AssertionError("two scripted requests share one state")
-    _SCRIPT[_key] = {
-        name: {k: v for k, v in body.items() if k != "provenance"}
-        for name, body in _step["result"]["answers"].items()
-    }
+    _BY_KEY.setdefault(_key, []).append(
+        {
+            name: {k: v for k, v in body.items() if k != "provenance"}
+            for name, body in _step["result"]["answers"].items()
+        }
+    )
+_CURSOR = {}
+
+
+def _flipped(answers, questions):
+    """The same questions with other answers: choice probabilities reversed, noul complemented,
+    score probabilities reversed. Box answers are kept."""
+    out = {}
+    for name, body in answers.items():
+        question, prov = questions[name], Provenance.synthetic()
+        if body["type"] == "choice":
+            names = list(question["criteria"])
+            probs = [float(body["probabilities"][n]) for n in names]
+            out[name] = ChoiceAnswer.from_probabilities(dict(zip(names, probs[::-1])), prov).to_dict()
+        elif body["type"] == "noul":
+            out[name] = NoulAnswer(1.0 - float(body["noul"]), prov).to_dict()
+        elif body["type"] == "score":
+            levels = list(question["criteria"])
+            probs = [float(body["probabilities"][str(index)]) for index in range(len(levels))]
+            out[name] = ScoreAnswer.from_probabilities(probs[::-1], levels, prov).to_dict()
+        else:
+            out[name] = dict(body)
+        out[name].pop("provenance", None)
+    return out
 
 
 class _Resp:
@@ -148,9 +190,19 @@ class _Fake:
             number = sum(1 for line in handle if json.loads(line)["phase"] == phase)
         if os.environ.get("LIVE_INTERRUPT_AT") == str(number):
             raise KeyboardInterrupt
-        if key not in _SCRIPT:
+        queue = _BY_KEY.get(key)
+        if not queue:
             raise AssertionError("a request the scripted lesson does not send")
-        answers = _SCRIPT[key]
+        index = _CURSOR.get(key, 0)
+        _CURSOR[key] = index + 1
+        answers = queue[min(index, len(queue) - 1)]
+        if os.environ.get("LIVE_ANSWERS") == "flipped":
+            # Other answers can change which points a lab still asks about, so answer exactly
+            # the questions this request asks, and fail if one of them has no answer.
+            answers = _flipped(answers, kwargs["questions"])
+            if not set(kwargs["questions"]) <= set(answers):
+                raise AssertionError("no answer for a question this request asks")
+            answers = {name: answers[name] for name in kwargs["questions"]}
         if sorted(answers) != sorted(kwargs["questions"]):
             raise AssertionError("the scripted answers do not match the questions asked")
         body = {"model": kwargs["model"], "usage": {"input_tokens": 1, "output_tokens": 1}}
@@ -164,10 +216,15 @@ _real_backend = _run.LiveBackend
 _run.LiveBackend = lambda model, *, client=None, **options: _real_backend(
     model, client=_Fake(), **options
 )
-"""
+'''
 
 PROBE = f"""
-for _evidence in ({{}}, {{"outcome": "stopped early"}}, {{"outcome": "no pickup", "trace": [], "details": {{}}}}):
+for _evidence in (
+    {{}},
+    {{"outcome": "stopped early"}},
+    {{"outcome": "no pickup", "trace": [], "details": {{}}}},
+    {{"outcome": "stopped early", "trace": [], "details": {{key: None for key in _SCRIPT_DETAILS}}}},
+):
     print("PROBE", {DESCRIBE}("probe", _evidence))
 """
 
@@ -225,14 +282,24 @@ def cell_plan(slug: str) -> list[tuple[str, str]]:
         *[(f"rev-{c['id']}", guessed(source(c))) for c in reversed(code)],
         *[(f"fwd-{c['id']}", guessed(source(c))) for c in code],
         ("preview", switch(live_text, LIVE=True, SEND=False)),
-        ("send-prep", 'os.environ["LIVE_PHASE"] = "full"'),
+        (
+            "send-prep",
+            'os.environ["LIVE_PHASE"] = "full"; os.environ.pop("LIVE_ANSWERS", None); _CURSOR.clear()',
+        ),
         ("send", switch(live_text, LIVE=True, SEND=True)),
         ("reveal-again", guessed(source(reveal))),
         ("offline", switch(live_text, LIVE=False, SEND=True)),
         ("probe", PROBE),
         (
+            "alt-prep",
+            'os.environ["LIVE_PHASE"] = "alt"; os.environ["LIVE_ANSWERS"] = "flipped"; _CURSOR.clear()\n'
+            "_run._RUNS.clear()",
+        ),
+        ("alt", switch(live_text, LIVE=True, SEND=True)),
+        (
             "interrupt-prep",
             'os.environ["LIVE_PHASE"] = "interrupt"; os.environ["LIVE_INTERRUPT_AT"] = "1"\n'
+            'os.environ.pop("LIVE_ANSWERS", None); _CURSOR.clear()\n'
             "_run._RUNS.clear()",
         ),
         ("interrupt", switch(live_text, LIVE=True, SEND=True)),
@@ -292,6 +359,7 @@ def run_lab_kernel(slug: str, tmp_path: Path, *, key: bool = True):
     env["LIVE_COUNT"] = str(count)
     env["LIVE_SLUG"] = slug
     env.pop("LIVE_INTERRUPT_AT", None)
+    env.pop("LIVE_ANSWERS", None)
     nb = new_notebook(
         cells=[new_code_cell(PRELUDE, id="prelude")]
         + [new_code_cell(text, id=cell_id) for cell_id, text in cell_plan(slug)]
@@ -316,6 +384,102 @@ def listed_questions(text: str) -> list[list[str]]:
         elif requests and re.match(r"^      question \S+ \(", line):
             requests[-1].append(line.split()[1])
     return requests
+
+
+def check_section(slug: str, texts, errors, records, planned: int, cap: int) -> None:
+    """The checks every live section must pass in a kernel. Labs with other data run the same."""
+    phase = {
+        name: [r for r in records if r["phase"] == name] for name in {r["phase"] for r in records}
+    }
+    live_id = live_cell(slug)["id"]
+    reveal = next(
+        c["id"]
+        for c in cells_of(slug)
+        if c["cell_type"] == "code" and "check_prediction(" in source(c)
+    )
+
+    # Cells run out of order, and the offline run, send nothing.
+    failed = [
+        cell_id for cell_id, found in errors.items() if found and not cell_id.startswith("rev-")
+    ]
+    assert failed == [], failed
+    assert phase.get("pre", []) == []
+    assert "NameError" not in texts[f"rev-{live_id}"]  # the live cell run before its prediction
+    assert (
+        "Mode: OFFLINE. The scripted answers only; nothing is sent, whatever SEND says."
+        in texts[f"fwd-{live_id}"]
+    )
+    assert "Sending now." not in texts[f"fwd-{live_id}"]
+
+    # The feedback on the prediction is the same before and after a live run.
+    assert "Not yet." in texts[f"fwd-{reveal}"]
+    assert texts["reveal-again"] == texts[f"fwd-{reveal}"]
+
+    # LIVE alone previews and sends nothing.
+    assert "Mode: LIVE." in texts["preview"]
+    assert (
+        "Nothing was sent. Set SEND = True and run this cell to send these values."
+        in texts["preview"]
+    )
+    assert len(listed_questions(texts["preview"])) == planned
+
+    # Both switches send exactly the requests the preview lists, once each.
+    sent = phase.get("full", [])
+    assert len(sent) == planned
+    assert [r["questions"] for r in sent] == [sorted(q) for q in listed_questions(texts["send"])]
+    assert [r["state"] for r in sent] == [
+        json.dumps(step["state"], sort_keys=True, default=str)
+        for step in LAB[slug].run(challenge=True)["trace"]
+    ]
+    assert f"Attempts: {planned} of {cap} spent, {cap - planned} left." in texts["send"]
+    assert f"requested {MODEL}, returned {MODEL}" in texts["send"]
+    rows = _table_rows(texts["send"])
+    assert len(rows) == 2 and "not run" not in texts["send"] and "stopped in" not in texts["send"]
+
+    # Other answers run too: a row or a plain stop, never a failed description.
+    alt = phase.get("alt", [])
+    assert len(alt) <= cap
+    assert all(not found for cell_id, found in errors.items() if cell_id == "alt")
+    assert "Mode: LIVE." in texts["alt"] and "Jev live" in texts["alt"]
+    assert "describe failed" not in texts["alt"]
+
+    # The description survives a partial result, a missing key and details that are all None.
+    probes = [line for line in texts["probe"].splitlines() if line.startswith("PROBE ")]
+    assert len(probes) == 4 and all("describe failed" not in p for p in probes)
+    assert "no outcome recorded" in probes[0]
+    assert "stopped early" in probes[1]
+    assert "no pickup" in probes[2]
+    assert "stopped early" in probes[3]
+
+    # Returning to offline sends nothing more.
+    assert "Mode: OFFLINE" in texts["offline"]
+    assert len([r for r in records if r["phase"] == "full"]) == planned
+
+    # An interrupt keeps the count and says the request may still be billed.
+    assert len(phase.get("interrupt", [])) == 1
+    assert "Interrupted." in texts["interrupt"]
+    assert "an interrupted request may still be billed" in texts["interrupt"]
+    assert "no result recorded (interrupted)" in texts["interrupt"]
+    assert f"Attempts: 1 of {cap} spent, {cap - 1} left." in texts["interrupt"]
+
+    # A spent cap stops the run and refuses the next send.
+    assert len(phase.get("cap1", [])) == 1
+    assert "Attempts: 1 of 1 spent, 0 left." in texts["cap1"]
+    if planned > 1:
+        assert "This run's cap is spent. Restart the kernel to start a new cap." in texts["cap1"]
+    assert phase.get("cap2", []) == []
+    assert (
+        texts["cap2"].count("This run's cap is spent. Restart the kernel to start a new cap.") == 1
+    )
+
+    # A missing key refuses before anything is sent.
+    assert phase.get("nokey", []) == []
+    assert "Refused:" in texts["nokey"] and "TYPESAFE_API_KEY" in texts["nokey"]
+
+    # No key in any output, error or record.
+    assert all(DUMMY not in text for text in texts.values())
+    assert all(DUMMY not in json.dumps(e) for found in errors.values() for e in found)
+    assert DUMMY not in json.dumps(records)
 
 
 def coverage_problems(
@@ -367,6 +531,10 @@ def test_every_published_lab_is_covered_or_waiting():
     assert coverage_problems(published, has) == []
 
 
+def test_the_row_table_and_the_live_list_name_the_same_labs():
+    assert set(LIVE_ROWS) == set(LIVE_LABS) and len(LIVE_LABS) == len(set(LIVE_LABS))
+
+
 def test_a_name_in_the_waiting_list_that_is_not_a_lab_fails():
     published, has = _published(), _has_section()
     problems = coverage_problems(published, has, waiting=(*WAITING, "no_such_lab"))
@@ -375,22 +543,36 @@ def test_a_name_in_the_waiting_list_that_is_not_a_lab_fails():
 
 def test_a_lab_without_a_section_that_is_not_waiting_fails():
     published, has = _published(), _has_section()
-    problems = coverage_problems(published, has, waiting=WAITING[1:])
-    assert problems == [f"{WAITING[0]} is neither covered nor listed as waiting"]
+    problems = coverage_problems(published | {"no_section_lab"}, {**has, "no_section_lab": False})
+    assert problems == ["no_section_lab is neither covered nor listed as waiting"]
 
 
 def test_a_waiting_lab_that_has_a_section_fails():
-    published = _published()
-    has = dict(_has_section(), **{WAITING[0]: True})
-    problems = coverage_problems(published, has)
-    assert problems == [f"{WAITING[0]} has a live section but is still listed as waiting"]
+    published, has = _published(), _has_section()
+    problems = coverage_problems(
+        published | {"sectioned_lab"},
+        {**has, "sectioned_lab": True},
+        waiting=(*WAITING, "sectioned_lab"),
+    )
+    assert problems == ["sectioned_lab has a live section but is still listed as waiting"]
 
 
 def test_a_lab_listed_as_live_without_a_section_fails():
-    published = _published()
-    has = dict(_has_section(), **{LIVE_LABS[0]: False})
-    problems = coverage_problems(published, has)
-    assert problems == [f"{LIVE_LABS[0]} is listed as having a live section but has none"]
+    published, has = _published(), _has_section()
+    problems = coverage_problems(
+        published | {"ghost_lab"}, {**has, "ghost_lab": False}, live=(*LIVE_LABS, "ghost_lab")
+    )
+    assert problems == ["ghost_lab is listed as having a live section but has none"]
+
+
+def test_the_lists_work_when_nothing_is_waiting():
+    published, has = _published(), _has_section()
+    problems = coverage_problems(published, has, waiting=())
+    assert problems and all("neither covered nor listed as waiting" in p for p in problems)
+    assert {p.split(" is neither")[0] for p in problems} == {
+        slug for slug in published if slug not in LIVE_LABS and slug not in PILOT_LABS
+    }
+    assert coverage_problems(published, has, waiting=()) == problems
 
 
 # -- the notebook text and switches, read without a kernel --------------------------------
@@ -405,6 +587,7 @@ def test_the_section_is_three_cells_with_switches_off_and_a_cap_of_twice_the_req
         "code",
         "markdown",
     ]
+    assert code["id"] == live_cell(slug)["id"]
     body = source(code)
     assert re.search(r"^LIVE = False\b", body, re.M)
     assert re.search(r"^SEND = False\b", body, re.M)
@@ -413,14 +596,18 @@ def test_the_section_is_three_cells_with_switches_off_and_a_cap_of_twice_the_req
     assert f'live_section(\n    "{slug}",' in body and f"describe={DESCRIBE}," in body
     assert f"def {DESCRIBE}(" in body
     prose = " ".join(source(text).split())  # a wrap between two words is not a change of text
-    for phrase in REQUIRED_TEXT:
+    for phrase in REQUIRED_TEXT + EXTRA_TEXT.get(slug, ()):
         assert phrase in prose, phrase
+    for phrase in FORBIDDEN_TEXT:
+        assert phrase not in prose, phrase
     if not any(p.images for p in preview([Scenario(LAB[slug], challenge=True)]).scenarios):
-        assert "No images are sent." in source(text)
+        assert "No images are sent." in prose
     if slug in SAME_INPUT_CHALLENGES:
-        assert "same first request" in source(text)
-    bullets = [line for line in source(reflection).splitlines() if line.startswith("- ")]
-    assert len(bullets) == 1 and bullets[0].endswith("?")
+        assert "same first request" in prose
+    line = " ".join(source(reflection).split())
+    assert line.startswith("**Reflection.** ") and "## " not in source(reflection)
+    assert line.count("?") == 1 and line.endswith("?")
+    assert LIVE_ROWS[slug][2] in line
 
 
 @pytest.mark.parametrize("slug", LIVE_LABS)
@@ -431,94 +618,25 @@ def test_the_committed_notebook_holds_no_key(slug):
 # -- one kernel per lab ---------------------------------------------------------------------
 
 
+def _table_rows(text: str) -> list[str]:
+    """The table's scripted and Jev rows. The preview's "request scripted," lines do not match."""
+    return [
+        line
+        for line in text.splitlines()
+        if re.search(r" scripted {2}\S", line) or "Jev live  " in line
+    ]
+
+
 @pytest.mark.parametrize("slug", LIVE_LABS)
 def test_the_section_in_a_kernel_sends_what_the_preview_lists_and_stops_as_it_says(slug, tmp_path):
     texts, errors, records = run_lab_kernel(slug, tmp_path)
-    planned, cap = planned_requests(slug), notebook_cap(slug)
-    phase = {
-        name: [r for r in records if r["phase"] == name] for name in {r["phase"] for r in records}
-    }
+    check_section(slug, texts, errors, records, planned_requests(slug), notebook_cap(slug))
 
-    # Cells run out of order, and the offline run, send nothing.
-    failed = [
-        cell_id for cell_id, found in errors.items() if found and not cell_id.startswith("rev-")
-    ]
-    assert failed == []
-    assert phase.get("pre", []) == []
-    assert (
-        "Mode: OFFLINE. The scripted answers only; nothing is sent, whatever SEND says."
-        in texts[f"fwd-{live_cell(slug)['id']}"]
-    )
-    assert "Sending now." not in texts[f"fwd-{live_cell(slug)['id']}"]
-
-    # The feedback on the prediction is the same before and after a live run.
-    reveal = next(
-        c["id"]
-        for c in cells_of(slug)
-        if c["cell_type"] == "code" and "check_prediction(" in source(c)
-    )
-    assert "Not yet." in texts[f"fwd-{reveal}"]
-    assert texts["reveal-again"] == texts[f"fwd-{reveal}"]
-
-    # LIVE alone previews and sends nothing.
-    assert "Mode: LIVE." in texts["preview"]
-    assert (
-        "Nothing was sent. Set SEND = True and run this cell to send these values."
-        in texts["preview"]
-    )
-    assert len(listed_questions(texts["preview"])) == planned
-
-    # Both switches send exactly the requests the preview lists, once each.
-    sent = phase.get("full", [])
-    assert len(sent) == planned
-    assert [r["questions"] for r in sent] == [sorted(q) for q in listed_questions(texts["send"])]
-    assert [r["state"] for r in sent] == [
-        json.dumps(step["state"], sort_keys=True, default=str)
-        for step in LAB[slug].run(challenge=True)["trace"]
-    ]
-    assert f"Attempts: {planned} of {cap} spent, {cap - planned} left." in texts["send"]
-    assert f"requested {MODEL}, returned {MODEL}" in texts["send"]
-    rows = [line for line in texts["send"].splitlines() if line.startswith(f"{slug}/challenge")]
-    assert len([line for line in rows if " scripted " in line and "predicted " in line]) == 1
-    assert texts["send"].count("Jev live") == 1 and "not run" not in texts["send"]
-    assert texts["send"].count("predicted ") == 2
-    assert "stopped in" not in texts["send"]
-
-    # The description survives a partial result, a missing key and an empty result.
-    probes = [line for line in texts["probe"].splitlines() if line.startswith("PROBE ")]
-    assert len(probes) == 3 and all("describe failed" not in p for p in probes)
-    assert all(p.startswith("PROBE predicted ") for p in probes)
-    assert "no outcome recorded" in probes[0]
-    assert "stopped early" in probes[1]
-    assert "no pickup" in probes[2]
-
-    # Returning to offline sends nothing more.
-    assert "Mode: OFFLINE" in texts["offline"]
-    assert len([r for r in records if r["phase"] == "full"]) == planned
-
-    # An interrupt keeps the count and says the request may still be billed.
-    interrupted = phase.get("interrupt", [])
-    assert len(interrupted) == 1
-    assert "Interrupted." in texts["interrupt"]
-    assert "an interrupted request may still be billed" in texts["interrupt"]
-    assert "no result recorded (interrupted)" in texts["interrupt"]
-    assert f"Attempts: 1 of {cap} spent, {cap - 1} left." in texts["interrupt"]
-
-    # A spent cap stops the run and refuses the next send.
-    assert len(phase.get("cap1", [])) == 1
-    assert "Attempts: 1 of 1 spent, 0 left." in texts["cap1"]
-    if planned > 1:
-        assert "This run's cap is spent. Restart the kernel to start a new cap." in texts["cap1"]
-    assert phase.get("cap2", []) == []
-    assert (
-        texts["cap2"].count("This run's cap is spent. Restart the kernel to start a new cap.") == 1
-    )
-
-    # A missing key refuses before anything is sent.
-    assert phase.get("nokey", []) == []
-    assert "Refused:" in texts["nokey"] and "TYPESAFE_API_KEY" in texts["nokey"]
-
-    # No key in any output, error or record.
-    assert all(DUMMY not in text for text in texts.values())
-    assert all(DUMMY not in json.dumps(e) for found in errors.values() for e in found)
-    assert DUMMY not in json.dumps(records)
+    # The challenge row prints what its row says, and only the labs whose live case is the
+    # predicted case print the learner's prediction.
+    expected, shows_prediction, _ = LIVE_ROWS[slug]
+    for line in _table_rows(texts["send"]):
+        assert expected in line, line
+        assert ("predicted " in line) is shows_prediction, line
+    jev = [line for line in _table_rows(texts["send"]) if "Jev live" in line]
+    assert len(jev) == 1 and "not run" not in jev[0]

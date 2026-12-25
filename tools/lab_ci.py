@@ -98,6 +98,7 @@ REFUSED_NAMES = frozenset(
         "vars",
         "setattr",
         "system",
+        "popen",
         "runpy",
     }
 )

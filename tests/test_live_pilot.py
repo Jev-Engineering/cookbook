@@ -828,6 +828,18 @@ LOOPHOLES = [
         "LIVE = False\nSEND = False\nimport os\nos.system('true')\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
     ),
     (
+        "os.popen",
+        "LIVE = False\nSEND = False\nimport os\nos.popen('true')\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "platform.system",
+        "LIVE = False\nSEND = False\nimport platform\nplatform.system()\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "a variable named system",
+        "LIVE = False\nSEND = False\nsystem = 1\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
         "runpy",
         "LIVE = False\nSEND = False\nimport runpy\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
     ),
