@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 from itertools import product
 from pathlib import Path
 
@@ -9,7 +10,9 @@ import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs import reading_load
-from jev_cookbook.labs.reading_load import replay, run
+from jev_cookbook.labs.reading_load import read_clauses, replay, run
+from jev_cookbook.labs.trial import Trial
+from tests.lab_answers import enable_live, live_lab, route_capped, route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -156,3 +159,188 @@ def test_notebook_each_budget_feedback_follows_the_computed_result(tmp_path, bud
     for line in lines:
         assert line in outputs["rl-feedback"]
     assert "The reset matches the first reveal." in outputs["rl-reset"]
+
+
+# Live route (#915 part 2): typed judgments for each idea at each clause. A judgment is a
+# probability for active, background and unknown. The scripted challenge is a scripted control.
+
+DEFAULT_ACTIVE = [{"ferry"}, {"ferry", "island"}, {"ferry", "island", "pawn"}, {"timer"}]
+CHALLENGE_ACTIVE = [{"ferry"}, {"ferry", "island"}, {"island", "pawn"}, {"timer"}]
+
+
+def judge(active_by_clause, **overrides):
+    """Typed judgments. ``active_by_clause`` gives the ideas judged active at each clause.
+
+    ``overrides`` maps ``"<clause>:<idea>"`` to a full probability dict over the three labels.
+    """
+
+    def respond(state, questions):
+        clause = len(state["clauses"])
+        out = {}
+        for name in questions:
+            key = f"{clause}:{name}"
+            if key in overrides:
+                out[name] = overrides[key]
+            elif name in active_by_clause[clause - 1]:
+                out[name] = {"active": 0.9, "background": 0.05, "unknown": 0.05}
+            else:
+                out[name] = {"active": 0.05, "background": 0.9, "unknown": 0.05}
+        return out
+
+    return respond
+
+
+def test_live_route_matches_both_scripted_controls(monkeypatch):
+    enable_live(monkeypatch)
+    default, _, service = route_run("reading_load", judge(DEFAULT_ACTIVE))
+    assert default["outcome"] == "Split the game rule"
+    assert default["calls"] == len(service.calls) == 4
+    challenge, _, service = route_run("reading_load", judge(CHALLENGE_ACTIVE), challenge=True)
+    assert challenge["outcome"] == "Review the dropped condition"
+    assert challenge["calls"] == len(service.calls) == 4
+    assert challenge["details"]["history"][2]["restored"] == ["ferry"]
+
+
+def test_unexpected_background_for_the_ferry_at_clause_two_is_a_dropped_condition(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run(
+        "reading_load",
+        judge(DEFAULT_ACTIVE, **{"2:ferry": {"active": 0.05, "background": 0.9, "unknown": 0.05}}),
+    )
+    assert evidence["outcome"] == "Review the dropped condition"
+    assert evidence["details"]["history"][1]["restored"] == ["ferry"]
+    assert len(service.calls) == 4
+
+
+def test_an_uncertain_ferry_is_a_review_item_not_a_dropped_condition(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run(
+        "reading_load",
+        judge(DEFAULT_ACTIVE, **{"1:ferry": {"active": 0.5, "background": 0.25, "unknown": 0.25}}),
+    )
+    assert evidence["outcome"] == "Review uncertain ideas. Over budget once required ideas are kept"
+    assert evidence["details"]["history"][0]["unknown"] == ["ferry"]
+    assert len(service.calls) == 4
+
+
+def test_a_dropped_condition_and_an_uncertain_idea_are_both_named(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run(
+        "reading_load",
+        judge(
+            CHALLENGE_ACTIVE,
+            **{"4:timer": {"active": 0.3, "background": 0.3, "unknown": 0.4}},
+        ),
+        challenge=True,
+    )
+    assert evidence["outcome"] == (
+        "Review the dropped condition. Uncertain ideas wait for review too"
+    )
+    assert evidence["details"]["history"][3]["unknown"] == ["timer"]
+
+
+@pytest.mark.parametrize(
+    ("probability", "label"),
+    [(0.50, "unknown"), (0.51, "active")],
+)
+def test_majority_cutoff_is_strict_on_the_live_route(monkeypatch, probability, label):
+    enable_live(monkeypatch)
+    rest = (1 - probability) / 2
+    spec = {"active": probability, "background": rest, "unknown": rest}
+    evidence, _, service = route_run("reading_load", judge(DEFAULT_ACTIVE, **{"1:ferry": spec}))
+    assert evidence["details"]["history"][0]["unknown"] == (["ferry"] if label == "unknown" else [])
+    assert len(service.calls) == 4
+
+
+def test_request_cap_stops_at_the_third_clause(monkeypatch):
+    enable_live(monkeypatch)
+    report, service = route_capped(
+        "reading_load", judge(DEFAULT_ACTIVE), challenge=False, max_requests=2
+    )
+    assert report.stop is not None and report.stop.reason == "budget exhausted"
+    assert report.stop.decisions == len(service.calls) == 2
+
+
+def test_an_empty_passage_makes_no_request(monkeypatch):
+    enable_live(monkeypatch)
+    judgments, service = live_lab(
+        "reading_load-empty",
+        judge(DEFAULT_ACTIVE),
+        lambda backend: read_clauses(Trial(backend, None), []),
+    )
+    assert judgments == [] and service.calls == []
+
+
+# Every label mix for the four clauses (ferry, island, pawn, timer: 10 judgments, 3**10 mixes).
+# Each outcome sentence is checked against what the replay itself shows.
+ALL_IDEAS = [
+    ("ferry", 1),
+    ("island", 2),
+    ("pawn", 3),
+    ("timer", 4),
+]
+LABELS = ("active", "background", "unknown")
+
+
+def _mixes():
+    slots = [(clause, name) for name, first in ALL_IDEAS for clause in range(first, 5)]
+    for combo in itertools.product(LABELS, repeat=len(slots)):
+        judgments = [{} for _ in range(4)]
+        for (clause, name), label in zip(slots, combo, strict=True):
+            judgments[clause - 1][name] = label
+        yield judgments
+
+
+def test_every_label_mix_gets_an_outcome_that_matches_its_replay():
+    from jev_cookbook.labs.reading_load import outcome_for, replay
+
+    seen = set()
+    for judgments in _mixes():
+        details = replay(judgments, required={"ferry": (1, 3)}, budget=2)
+        outcome = outcome_for(judgments, details)
+        seen.add(outcome)
+        dropped = any(judgments[c]["ferry"] == "background" for c in range(3))
+        uncertain = any(label == "unknown" for row in judgments for label in row.values())
+        # Independent of the lab's own replay: what the rule keeps at each clause.
+        over = any(
+            len(
+                {n for n, label in row.items() if label == "active"}
+                | ({"ferry"} if c < 3 else set())
+            )
+            > 2
+            for c, row in enumerate(judgments)
+        )
+        assert bool(details["over_budget"]) == over
+        assert ("Review the dropped condition" in outcome) == dropped
+        assert ("Over budget once required ideas are kept" in outcome) == (
+            uncertain and over and not dropped
+        )
+        assert ("Split the game rule" == outcome) == (not dropped and not uncertain and over)
+        assert ("Rule fits the budget" == outcome) == (not dropped and not uncertain and not over)
+        assert "judged active" not in outcome
+    assert seen == {
+        "Review the dropped condition",
+        "Review the dropped condition. Uncertain ideas wait for review too",
+        "Review uncertain ideas",
+        "Review uncertain ideas. Over budget once required ideas are kept",
+        "Split the game rule",
+        "Rule fits the budget",
+    }
+
+
+def test_required_ferry_counts_toward_budget_even_when_judged_unknown():
+    from jev_cookbook.labs.reading_load import outcome_for, replay
+
+    # Clause 3: ferry unknown (kept by Python), island and pawn active. Two ideas are judged
+    # active and the budget is two, but the rule keeps three.
+    judgments = [
+        {"ferry": "active"},
+        {"ferry": "active", "island": "active"},
+        {"ferry": "unknown", "island": "active", "pawn": "active"},
+        {"timer": "active"},
+    ]
+    details = replay(judgments, required={"ferry": (1, 3)}, budget=2)
+    assert details["over_budget"] == [3]
+    assert outcome_for(judgments, details) == (
+        "Review uncertain ideas. Over budget once required ideas are kept"
+    )

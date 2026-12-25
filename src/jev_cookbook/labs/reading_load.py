@@ -93,12 +93,33 @@ def run(*, challenge: bool = False, backend: Backend | None = None, budget: int 
     trial = Trial(backend, script)
     judgments = read_clauses(trial, clauses)
     details = replay(judgments, required={"ferry": (1, 3)}, budget=budget)
-    if any(step["unknown"] for step in details["history"]):
-        outcome = "Review uncertain ideas"
-    elif any(step["restored"] for step in details["history"]):
+    return trial.finish(outcome_for(judgments, details), **details)
+
+
+def outcome_for(judgments: list[dict[str, str]], details: dict) -> str:
+    """The outcome for one replay. Decided findings come first; uncertain ideas are named beside them.
+
+    A restore counts as a dropped condition only when Jev labelled the idea "background" at that
+    clause. "Over budget" counts every idea the rule keeps at a clause, including the required
+    ideas Python restores, so the sentence does not credit Jev's judgments alone.
+    """
+    dropped = any(
+        judgments[step["clause"] - 1].get(name) == "background"
+        for step in details["history"]
+        for name in step["restored"]
+    )
+    uncertain = any(step["unknown"] for step in details["history"])
+    over_budget = bool(details["over_budget"])
+    if dropped:
         outcome = "Review the dropped condition"
-    elif details["over_budget"]:
+        if uncertain:
+            outcome += ". Uncertain ideas wait for review too"
+    elif uncertain:
+        outcome = "Review uncertain ideas"
+        if over_budget:
+            outcome += ". Over budget once required ideas are kept"
+    elif over_budget:
         outcome = "Split the game rule"
     else:
         outcome = "Rule fits the budget"
-    return trial.finish(outcome, **details)
+    return outcome

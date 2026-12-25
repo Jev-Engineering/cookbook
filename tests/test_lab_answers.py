@@ -110,3 +110,16 @@ def test_a_mistyped_answer_is_not_mistaken_for_a_stop_at_the_cap(typed_live):
 
     with pytest.raises(AssertionError, match="budget exhausted"):
         route_capped("date_anchor", mistyped, max_requests=1)
+
+
+def test_route_capped_refuses_a_run_that_finishes_under_its_cap(monkeypatch):
+    from tests.lab_answers import enable_live, route_capped
+
+    enable_live(monkeypatch)
+
+    def every_message_steers(state, questions):
+        return {"route": {"steer": 0.95, "queue": 0.05}, "stop": 0.01}
+
+    # Three steered messages finish well under 25 requests, so the cap was never reached.
+    with pytest.raises(AssertionError, match="expected a stop at the request cap"):
+        route_capped("message_router", every_message_steers, max_requests=25)

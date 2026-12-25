@@ -38,6 +38,14 @@ In the challenge, `silence_only_cut_off` is true
 because the fixed timer expires before Sarah’s name arrives. The lab keeps
 the complete text. These times illustrate the policy with invented delays.
 
+## Compare live judgments
+
+The challenge changes an input: Sarah's name arrives at 1,400 ms instead of 400 ms. The transcripts are the same in both cases. A live run sends one request for each transcript it reaches, so two or three, and a turn can end before the last transcript is sent. Jev's completion scores are drawn again in each run, so a live run can end on a different reply than the scripted one shown above.
+
+Python ends on a reply only when its score is at least 0.85, inclusive. It extends the wait only when the score is under 0.30. Anything between leaves the 800 ms silence timer in place. The outcome says what ended the turn: a complete request, a wait extended for an unfinished request, or silence alone with no judgment that confirmed completeness.
+
+When Jev answers differently, read `details.reason` and `details.end_ms`. `silence` means no reply about the latest words reached 0.85 before the timer ended the turn, so the request may be incomplete. `extended silence` means the latest score was under 0.30. Check `cut_off` for a turn that ended before the last transcript, and `ignored_at_ms` for a reply that arrived after newer words.
+
 ## Try it
 
 Change the reply for “Send a message to” from `0.06` to `0.50`. An uncertain
