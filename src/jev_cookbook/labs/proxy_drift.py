@@ -105,8 +105,12 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
             errors.append(event)
     switch = report["demoted_after"]
     status = "Proxy still active" if switch is None else f"Proxy retired after event {switch}"
+    held_back = ""
+    if withheld:
+        noun = "event" if len(withheld) == 1 else "events"
+        held_back = f" {len(withheld)} {noun} withheld, because the teacher was unsure."
     return trial.finish(
-        f"{status}. Readers saw {len(errors)} errors.",
+        f"{status}. Readers saw {len(errors)} errors.{held_back}",
         error_events=errors,
         withheld=withheld,
         **report,

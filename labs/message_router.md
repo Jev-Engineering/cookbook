@@ -49,6 +49,14 @@ and leaves the index alone. If dispatch wins, the reply returns
 the index for review and records no cancellation. Once a worker has taken a
 task, a queue cannot promise to stop it.
 
+## Compare live routes
+
+The challenge adds one message that addresses the changelog request. The first request is the same in both cases. Later requests depend on earlier routes: a steered message becomes guidance in later requests, and a correction that addresses a message that is not pending gets no request. So the default sends at most three requests and the challenge at most four. A run sends fewer when a message before the last is held for review or pauses the work, or when the correction's target is not pending. Jev's route for each message is drawn afresh.
+
+Python accepts steer or queue only at a route probability of at least 0.90 and a stop score of at most 0.10. An interrupt needs a stop score of at least 0.90 and a valid target. Anything else holds the queue for review. Steered messages are guidance for later routes. They never become queued work.
+
+When Jev answers differently, read the outcome, then `steered`, `naive_replay`, `replay`, `held`, `cancelled` and `unread`. `Steered N messages, cancelled X. No follow-ups.` means nothing is left in the queue. `Review the message` means the queue is held: the work in `held` has not started, and `unread` lists the messages that were never read.
+
 ## Try it
 
 Pass `correction_stop=0.89` to `run`, or change `CORRECTION_STOP` in the

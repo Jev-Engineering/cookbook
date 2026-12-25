@@ -150,13 +150,28 @@ def fixed(**specs: Any) -> Respond:
     return lambda state, questions: specs
 
 
+def capped(name: str, respond: Respond, max_requests: int = 25) -> tuple[LiveRun, TypedService]:
+    """An open live run with its own cap, not yet entered. Use it as a context manager for several calls.
+
+    The name gets a counter suffix, so one test can open more than one run.
+    """
+    service = TypedService(respond)
+    live = LiveRun(
+        _run_name(name, "open"),
+        settings(max_requests=max_requests),
+        client=service,
+        sleep=lambda s: None,
+    )
+    return live, service
+
+
 def route_capped(
     slug: str, respond: Respond, *, max_requests: int, challenge: bool = False, **kwargs: Any
 ):
-    """Run one original scenario on the live route with a request cap, and do not assert a finish.
+    """Run one original scenario on the live route under a request cap. It must stop at the cap.
 
-    Returns ``(report, service)``. ``report.stop`` says why the run stopped, if it did, and
-    ``service.calls`` holds every request that was really sent.
+    Returns ``(report, service)``: ``service.calls`` holds every request that was really sent. A run
+    that finishes under its cap, or stops for any other reason, fails the assertion here.
     """
     service = TypedService(respond)
     cap = settings(max_requests=max_requests, **kwargs)

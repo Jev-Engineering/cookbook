@@ -10,6 +10,7 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.complaint_map import cell, heatmap, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_answers import enable_live, live_lab, route_capped, route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -193,3 +194,98 @@ def test_the_map_labels_every_quarter_exactly_for_the_shipped_closure_text():
         "One vote per text",
         "One vote per report",
     ]
+
+
+# Live route (#915 part 2): typed ratings per distinct report text, with request counts.
+PAINT_T = "The bench paint has chipped but we can still sit here."
+CLOSURE_T = "The climbing frame is fenced off. Nobody can use it."
+COURTS_T = "One of the two tennis courts is closed."
+VAGUE_T = "Please check the park."
+RATINGS = {
+    PAINT_T: (0.98, [0.9, 0.1, 0.0]),
+    CLOSURE_T: (0.96, [0.0, 0.1, 0.9]),
+    COURTS_T: (0.93, [0.2, 0.8, 0.0]),
+    VAGUE_T: (0.12, [0.1, 0.1, 0.8]),
+}
+TEXT_KEYS = {"paint": PAINT_T, "closure": CLOSURE_T, "courts": COURTS_T, "vague": VAGUE_T}
+
+
+def rated(**overrides):
+    """Typed answers by report key: ``specific`` probability and ``impact`` level probabilities."""
+    table = dict(RATINGS)
+    for key, spec in overrides.items():
+        table[TEXT_KEYS[key]] = spec
+
+    def respond(state, questions):
+        specific, impact = table[state["report"]]
+        return {"specific": specific, "impact": impact}
+
+    return respond
+
+
+def test_live_route_matches_the_scripted_outcomes(monkeypatch):
+    enable_live(monkeypatch)
+    default, _, service = route_run("complaint_map", rated())
+    assert default["outcome"] == "Highest mean impact in NW"
+    assert default["calls"] == len(service.calls) == 4
+    challenge, _, service = route_run("complaint_map", rated(), challenge=True)
+    assert challenge["outcome"] == "Highest mean impact in NE"
+    assert challenge["calls"] == len(service.calls) == 4
+
+
+@pytest.mark.parametrize(("specific", "is_rated"), [(0.51, True), (0.50, False)])
+def test_yes_must_outweigh_no_strictly_on_the_live_route(monkeypatch, specific, is_rated):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run("complaint_map", rated(courts=(specific, [0.2, 0.8, 0.0])))
+    assert (evidence["details"]["cells"]["NE"]["rated"] == 1) is is_rated
+    assert len(service.calls) == 4
+
+
+def test_a_single_rated_cell_is_not_called_the_highest(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run(
+        "complaint_map", rated(paint=(0.10, [0.9, 0.1, 0.0]), courts=(0.10, [0.2, 0.8, 0.0]))
+    )
+    assert evidence["details"]["highest"] == []
+    assert evidence["outcome"] == "Only NW has a rated report, so no cell can be compared"
+    assert len(service.calls) == 4
+
+
+def test_no_rated_report_reads_as_no_rated_reports(monkeypatch):
+    enable_live(monkeypatch)
+    unrated = (0.10, [0.2, 0.8, 0.0])
+    evidence, _, service = route_run(
+        "complaint_map",
+        rated(paint=unrated, closure=unrated, courts=unrated, vague=unrated),
+    )
+    assert evidence["outcome"] == "No rated reports"
+    assert len(service.calls) == 4
+
+
+def test_a_tie_for_highest_keeps_every_tied_cell(monkeypatch):
+    enable_live(monkeypatch)
+    # Paint in NW and in SW both score 1.0 per report, so both are the highest.
+    evidence, _, service = route_run(
+        "complaint_map", rated(paint=(0.98, [0.0, 1.0, 0.0]), closure=(0.1, [0.0, 0.1, 0.9]))
+    )
+    assert evidence["details"]["highest"] == ["NW", "SW"]
+    assert evidence["outcome"] == "Highest mean impact in NW, SW"
+
+
+def test_request_cap_stops_after_two_distinct_texts(monkeypatch):
+    enable_live(monkeypatch)
+    report, service = route_capped("complaint_map", rated(), challenge=False, max_requests=2)
+    assert report.stop is not None and report.stop.decisions == len(service.calls) == 2
+    assert report.results == ()
+
+
+def test_no_reports_send_no_request(monkeypatch):
+    from jev_cookbook.labs.complaint_map import heatmap
+    from jev_cookbook.labs.trial import Trial
+
+    enable_live(monkeypatch)
+    cells, service = live_lab(
+        "complaint_map-empty", rated(), lambda backend: heatmap([], Trial(backend, None))
+    )
+    assert all(row["per_report"] is None for row in cells.values())
+    assert service.calls == []

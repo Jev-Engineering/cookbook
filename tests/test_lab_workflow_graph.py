@@ -11,6 +11,7 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.trial import Trial
 from jev_cookbook.labs.workflow_graph import ReviewNeeded, reconstruct, run, validate
+from tests.lab_answers import capped, enable_live, route_capped, route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -255,3 +256,117 @@ def test_the_workflow_labels_are_exact_for_the_shipped_edit():
         ["intake", "check", "label", "shelve", "repair", "next", "next", "yes", "no"]
     )
     assert figure.axes[0].get_title("left") == "no-label"
+
+
+# Live route (#915 part 2): typed roles and destinations, with the confidence floor and cap.
+ROLES = {
+    "intake": {"action": 1.0},
+    "check": {"test": 1.0},
+    "label": {"action": 1.0},
+    "repair": {"stop": 1.0},
+    "shelve": {"stop": 1.0},
+}
+DESTINATIONS = {
+    "intake.next": {"check": 1.0},
+    "check.yes": {"label": 1.0},
+    "check.no": {"repair": 1.0},
+    "label.next": {"shelve": 1.0},
+}
+
+
+def roles_and_links(roles=None, links=None):
+    """Typed answers: ``roles`` overrides a step's role probabilities, ``links`` a destination's."""
+    role_table = {**ROLES, **(roles or {})}
+    link_table = {**DESTINATIONS, **(links or {})}
+
+    def respond(state, questions):
+        if "intake" in questions:
+            return {step: role_table[step] for step in questions}
+        return {name: link_table[name] for name in questions}
+
+    return respond
+
+
+def test_live_route_matches_the_scripted_outcomes(monkeypatch):
+    enable_live(monkeypatch)
+    default, _, service = route_run("workflow_graph", roles_and_links())
+    assert default["outcome"] == "Flowchart ready for inspection"
+    assert default["calls"] == len(service.calls) == 2
+    challenge, _, service = route_run(
+        "workflow_graph", roles_and_links(links={"check.yes": {"shelve": 1.0}}), challenge=True
+    )
+    assert challenge["outcome"] == "Review required. Unreachable steps include label"
+    assert challenge["calls"] == len(service.calls) == 2
+
+
+def test_a_low_confidence_role_sends_the_notes_for_review_without_a_second_call(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run(
+        "workflow_graph", roles_and_links(roles={"intake": {"action": 0.6, "stop": 0.4}})
+    )
+    assert evidence["outcome"] == "Review required. Low confidence for intake"
+    assert evidence["details"]["graph"] is None
+    assert len(service.calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("probability", "outcome"),
+    [
+        (0.80, "Flowchart ready for inspection"),  # inclusive floor
+        (0.79, "Review required. Low confidence for check.yes"),
+    ],
+)
+def test_confidence_floor_is_inclusive_on_a_destination(monkeypatch, probability, outcome):
+    enable_live(monkeypatch)
+    links = {"check.yes": {"label": probability, "repair": 1 - probability}}
+    evidence, _, service = route_run("workflow_graph", roles_and_links(links=links))
+    assert evidence["outcome"] == outcome
+    assert len(service.calls) == 2
+
+
+def test_an_unexpected_repair_destination_for_the_yes_path_is_an_identical_branch(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run(
+        "workflow_graph", roles_and_links(links={"check.yes": {"repair": 1.0}})
+    )
+    assert evidence["outcome"] == "Review required. Identical branch destinations at check"
+    assert len(service.calls) == 2
+
+
+def test_an_unexpected_no_destination_leaves_repair_unreachable(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run(
+        "workflow_graph", roles_and_links(links={"check.no": {"shelve": 1.0}})
+    )
+    assert evidence["outcome"] == "Review required. Unreachable steps include repair"
+    assert len(service.calls) == 2
+
+
+def test_a_destination_answered_unknown_is_unresolved(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run(
+        "workflow_graph", roles_and_links(links={"check.no": {"unknown": 0.9, "repair": 0.1}})
+    )
+    assert evidence["outcome"] == "Review required. Unresolved choice for check.no"
+    assert len(service.calls) == 2
+
+
+def test_request_cap_of_one_stops_before_the_destination_call(monkeypatch):
+    enable_live(monkeypatch)
+    report, service = route_capped(
+        "workflow_graph", roles_and_links(), challenge=False, max_requests=1
+    )
+    assert report.stop is not None and report.stop.decisions == len(service.calls) == 1
+    assert report.results == ()
+
+
+def test_an_empty_step_list_is_refused_before_any_request(monkeypatch):
+    from jev_cookbook.labs.trial import Trial
+    from jev_cookbook.labs.workflow_graph import ReviewNeeded, reconstruct
+
+    enable_live(monkeypatch)
+    live, service = capped("workflow_graph-empty", roles_and_links())
+    with live:
+        with pytest.raises(ReviewNeeded, match="Missing entry"):
+            reconstruct({}, "intake", Trial(live.backend, None))
+    assert service.calls == []
