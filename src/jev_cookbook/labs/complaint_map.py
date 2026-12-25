@@ -134,7 +134,14 @@ def run(
     trial = Trial(backend, script)
     cells = heatmap(reports_list, trial)
     leaders = highest(cells, "per_report")
-    outcome = f"Highest mean impact in {', '.join(leaders)}" if leaders else "No rated reports"
+    rated = [name for name, row in cells.items() if row["per_report"] is not None]
+    if not rated:
+        outcome = "No rated reports"
+    elif len(rated) == 1:
+        # One rated cell has nothing to compare against, so it is not a highest.
+        outcome = f"Only {rated[0]} has a rated report, so no cell can be compared"
+    else:
+        outcome = f"Highest mean impact in {', '.join(leaders)}"
     return trial.finish(
         outcome, cells=cells, highest=leaders, naive_highest=highest(cells, "per_text")
     )

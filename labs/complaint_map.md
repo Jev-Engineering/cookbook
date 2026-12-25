@@ -51,6 +51,24 @@ for name, cell in cells.items():
 plot(cells)
 ```
 
+## Compare live ratings
+
+The challenge changes an input: three more bench reports are added in the
+northwest. A live run of either case rates each distinct text afresh, so both
+cases ask the same four distinct texts. Jev's ratings are drawn again in each
+run and may differ from the scripted ones.
+
+Python rates a text only when its yes probability for `specific` is above 0.5.
+A value of exactly 0.5 counts as no. Each rated report then adds its text's
+impact to its cell. The outcome names the highest per-report mean. Ties keep
+every tied cell. When only one cell has a rated report, the outcome says that
+no cell can be compared, so one cell is not called the highest.
+
+When Jev answers differently, read `details.cells`. `rated` against `reports`
+shows how many reports in each cell were rated. Comparing `per_report` with
+`per_text` shows whether repeated texts move the average. A grey cell has no
+rated report and is not part of the comparison.
+
 ## Try it
 
 Replace `paint` with `closure` in all three added reports. The northwest

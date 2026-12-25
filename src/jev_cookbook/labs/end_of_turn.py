@@ -84,6 +84,17 @@ def listen(trial: Trial, updates: list[Partial]) -> dict:
     baseline_cut_off = baseline < updates[-1].at_ms
     if cut_off:
         outcome = f"Cut off the speaker at {deadline} ms"
+    elif reason == "extended silence":
+        # Jev scored the request under 0.30, so the wait was extended. It is not "complete".
+        outcome = (
+            f"Waited to {deadline} ms for an unfinished request, since the score was under 0.30"
+        )
+    elif reason != "complete request":
+        # No judgment reached 0.85, so the silence timer alone ended the turn.
+        outcome = (
+            f"Ended the turn at {deadline} ms on silence alone; "
+            "no judgment confirmed the request was complete"
+        )
     elif baseline_cut_off:
         outcome = (
             f"Kept the full request at {deadline} ms (silence alone cuts off at {baseline} ms)"
