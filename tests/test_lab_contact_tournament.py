@@ -99,14 +99,23 @@ def test_exact_lead_advances_but_an_inconclusive_final_skips_verification(final)
 
 # The answers this lab reveals, and the options its prediction question lists. tests/lab_checks.py
 # reads both from this file and checks the notebook before its prediction cell against them.
-ANSWER_TERMS = ("Located key 8", "Review key 7", "Review a close call", "No qualifier", "0.22")
-PREDICTION_OPTIONS = ("locate", "review")
+ANSWER_TERMS = (
+    "Located key 8",
+    "located",
+    "Review key 7",
+    "Review a close call",
+    "No qualifier",
+    "0.22",
+    "0.96",
+    "0.09",
+)
+PREDICTION_OPTIONS = ("advance", "review")
 
 NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "contact_tournament" / "notebook.ipynb"
 LEARNER_CASES = [
     ("blank", "None", "No prediction yet"),
-    ("wrong", '"review"', "Not yet. Compare the top two votes in heat 1"),
-    ("right", '"locate"', "Right. The code gives this answer."),
+    ("wrong", '"review"', "Not yet. Compare the lead of the top two votes in heat 1"),
+    ("right", '"advance"', "Right. The code gives this answer."),
 ]
 
 
@@ -115,9 +124,9 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
     outputs = result["outputs"]
     assert message in outputs["contact-reveal"]
-    assert "Heat 1 top two votes: 61% and 39%, a lead of 0.22." in outputs["contact-reveal"]
-    assert "default    D            5      Located key 8" in outputs["contact-reveal"]
-    assert "challenge  C            5      Review key 7" in outputs["contact-reveal"]
+    assert "Heat 1 top two votes: 0.61 and 0.39, a lead of 0.22." in outputs["contact-reveal"]
+    assert "key 8 scores 0.96" in outputs["contact-reveal"]
+    assert "key 7 scores 0.09" in outputs["contact-reveal"]
     assert result["figures"]["contact-input"] == 1
     assert result["figures"]["contact-second-sheet"] == 1
     assert result["figures"]["contact-crops"] == 1
@@ -153,3 +162,28 @@ def test_key_pair_labels_each_crop_and_stays_inside_its_page():
     keys = lab.components(board)
     page = lab.key_pair(board, [("key 8", keys[7]), ("key 7", keys[6])])
     assert page.mode == "RGB" and page.width == 530 and page.height == 300
+
+
+def _label_runs(image, top: int, bottom: int) -> list[tuple[int, int]]:
+    """The x extents of white text in rows top..bottom, merging gaps of up to 25 pixels."""
+    pixels = image.convert("RGB").load()
+    columns = [
+        x for x in range(image.width) if any(min(pixels[x, y]) > 200 for y in range(top, bottom))
+    ]
+    runs: list[list[int]] = []
+    for x in columns:
+        if runs and x - runs[-1][1] <= 25:
+            runs[-1][1] = x
+        else:
+            runs.append([x, x])
+    return [(start, end) for start, end in runs]
+
+
+def test_key_pair_has_one_label_per_crop_and_no_label_crosses_into_the_gap():
+    board = lab.scene()
+    keys = lab.components(board)
+    page = lab.key_pair(board, [("key 8 (default)", keys[7]), ("key 7 (challenge)", keys[6])])
+    runs = _label_runs(page, 0, 50)
+    assert len(runs) == 2, runs
+    assert runs[0][0] >= 0 and runs[0][1] < 260
+    assert runs[1][0] >= 260 and runs[1][1] < page.width

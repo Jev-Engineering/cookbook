@@ -90,6 +90,8 @@ def test_injected_indecisive_recommendations_cannot_pause_traffic():
 # The answers this lab reveals, and the options its prediction question lists. tests/lab_checks.py
 # reads both from this file and checks the notebook before its prediction cell against them.
 ANSWER_TERMS = (
+    "closed",
+    "open",
     "Breaker closed",
     "Breaker open",
     "probe started",
@@ -106,8 +108,12 @@ PREDICTION_OPTIONS = ("closed", "open")
 NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "circuit_breaker" / "notebook.ipynb"
 LEARNER_CASES = [
     ("blank", "None", "No prediction yet"),
-    ("wrong", '"open"', "Not yet. Check whether the probe's result"),
-    ("right", '"closed"', "Right. The code gives this answer."),
+    (
+        "wrong",
+        '"closed"',
+        "Not yet. Check whether a result for a probe that is no longer in flight",
+    ),
+    ("right", '"open"', "Right. The code gives this answer."),
 ]
 
 
@@ -143,3 +149,10 @@ def test_the_learner_path_with_the_five_tick_claim_ends_open_without_a_probe(tmp
     assert "Default: Breaker open | probe ticket: None" in feedback
     assert "Challenge: Breaker open | probe ticket: None" in feedback
     assert "cooldown: 3 ticks" in outputs["circuit-reset"]
+
+
+def test_the_challenge_reveal_lists_the_failed_probe_and_the_ignored_duplicate(tmp_path):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "events", guess="None")["outputs"]
+    reveal = outputs["circuit-reveal"]
+    assert "6. cooldown restarted" in reveal
+    assert "7. ignored result" in reveal
