@@ -4,7 +4,9 @@
 
 Each decision lab can have its own notebook at `labs/<slug>/notebook.ipynb`. The
 notebook lets a reader predict, run the same code the CLI runs, change one value,
-and reset. It runs offline with the scripted backend. It never edits the installed
+and reset. It runs offline with the scripted backend. Its optional last section can ask Jev the same
+question, but only when the reader sets two visible switches (see
+[the optional live section](#the-optional-live-section)). It never edits the installed
 package, and it never changes a lab's `run()` except as described under
 [Three routes](#three-routes-for-the-editable-control).
 
@@ -84,6 +86,68 @@ human reader must read the notebook for those before it is merged.
 - Compute every number in the notebook. Do not type one into prose unless a test pins it.
 - No stderr output, no absolute paths, no secrets, no widgets, no `input()` prompt.
 - Commit the notebook with fresh outputs from `python tools/execute_notebook.py labs/<slug>`.
+
+## The optional live section
+
+A lesson can end with a live section: one text cell, one code cell and a reflection, as the café and
+the workbook show. The pattern is the same for all five levels. A notebook needs no backend code of
+its own; it calls `live_section` from `jev_cookbook.labs.exercise` with the lab slugs that carry the
+prediction. Setup, the two switches, the cap, interrupts, saving and edits are described once in
+[live sections in notebooks](live.md#live-sections-in-notebooks).
+
+The rules for a notebook's author:
+
+- Put `LIVE = False` and `SEND = False` on the first lines of the code cell, and call
+  `live_section` in that cell with `live=LIVE` and `send=SEND`. `tools/lab_ci.py` requires exactly
+  these, in the same cell, and refuses a `%` or `!` line, a `**` argument, a different expression for
+  the switches, and direct use of `open_run`, `LiveRun`, `LiveBackend`, `run_selection` or `get_run`.
+- Pass the lab slugs, for example `"cafe_cart"`. The helper finds each lab's challenge. `run_name`
+  defaults to the slugs joined with `-live`, so two notebooks cannot share a run by accident; pass
+  one only when a notebook needs a name of its own, as the workbook does.
+- `describe(label, evidence)` gives the text each result shows, and should show the answer the
+  learner predicted. If it raises, the cell shows the outcome and says the description failed.
+- An edit made with `temporary()` goes in the same cell, around the call.
+- The text cell states what this lab sends, checked against the requests the preview prints, and
+  says that a different live answer does not make the learner's prediction wrong.
+- Image labs pass the same call. Their preview counts the image copies per request.
+
+### A copy-ready example
+
+The code cell below is the café's own live cell, copied from its notebook, and a test checks that
+it stays identical to that cell. Around it, a notebook needs two short cells:
+
+- **Text cell (markdown).** A link to [live sections in notebooks](live.md#live-sections-in-notebooks),
+  what this lab sends, and the restart and saving warning from that page.
+- **Code cell.** The one below.
+- **Reflection (markdown).** One question that the printed rows can answer.
+
+```python
+LIVE = False  # True: use Jev instead of the scripted answers
+SEND = False  # with LIVE = True: False only previews; True sends
+MODEL = "jev-1.14.0"  # a pinned model name
+MAX_REQUESTS = 6  # the cap for the run, retries included
+
+from jev_cookbook.labs.exercise import live_section  # noqa: E402
+
+
+def cup_and_outcome(label, result):
+    cups = [
+        s["result"]["answers"]["cup"]["choice"]
+        for s in result["trace"]
+        if "cup" in s["result"]["answers"]
+    ]
+    return f"cup {cups[-1] if cups else 'not asked'}; {result['outcome']}"
+
+
+live_result = live_section(
+    "cafe_cart",
+    live=LIVE,
+    send=SEND,
+    model=MODEL,
+    max_requests=MAX_REQUESTS,
+    describe=cup_and_outcome,
+)
+```
 
 ## Three routes for the editable control
 
