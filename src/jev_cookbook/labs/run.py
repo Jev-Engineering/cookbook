@@ -326,6 +326,8 @@ class Preview:
                         f"      image {image['reference']}: {image['width']}x{image['height']} "
                         f"{image['format']} (bytes not shown)"
                     )
+                    if image["description"]:
+                        lines.append(f"        shows: {image['description']}")
         lines.append(
             f"Estimate: about {self.decisions_scripted} requests if every answer arrives first time."
         )
@@ -359,8 +361,15 @@ def _plan(scenario: Scenario) -> PlannedScenario:
     """Run the lab offline once, reading each request as it goes. Nothing is sent."""
     requests: list[PlannedRequest] = []
 
-    def observe(state: Any, questions: Mapping[str, Any], assets: Any) -> None:
-        requests.append(_planned_request(len(requests) + 1, state, questions, assets))
+    def observe(
+        state: Any, questions: Mapping[str, Any], assets: Any, describe: Mapping[str, str]
+    ) -> None:
+        request = _planned_request(len(requests) + 1, state, questions, assets)
+        images = tuple(
+            {**image, "description": describe.get(image["reference"], "")}
+            for image in request.images
+        )
+        requests.append(replace(request, images=images))
 
     with observe_requests(observe):
         evidence = scenario.lab.run(challenge=scenario.challenge)

@@ -32,10 +32,33 @@ area divided by the union area is about 0.97, above this exercise's 0.75
 cutoff. A box extending into padding or insufficient overlap sends the
 location to review. Both digit checks must then reach 0.80.
 
+Three more rules gate the location. Each plate box needs a reported confidence of
+at least 0.80. A missing confidence is not read as certainty, so a box with no
+confidence, or a confidence of 0 or 0.79, goes to review as a location. A
+plate box may also cover at most half the photo, because a box covering the whole
+photo is a box around everything, not the plate. The mapped box must be at least
+156 pixels wide and 60 pixels tall, the span of the three digits and their five
+rows in this photo, so a box that cannot hold the whole number goes to review.
+All three go to `Review plate location`. The confidences and both boxes are in the
+trace (`--trace`), not in `details`, so the scripted details stay as they are:
+`details.drawer_box` is the full-photo box. `details.mapped_pixels` is null when no
+box was mapped, which happens for a confidence or share rule. A box that is too
+small, or that overlaps too little, is still listed there: a 155 by 96 pixel plate
+lists `[180, 144, 335, 240]` with overlap 1.0, and an overlap of 0.47 lists
+`[180, 120, 460, 200]`. Check `overlap` and the size of the listed box together.
+
 | Run | Proposed number | Whole image match | Crop match | Outcome |
 | --- | --- | ---: | ---: | --- |
 | Default | `318` | 0.97 | 0.99 | Accept OCR candidate |
 | Challenge | `316` | 0.84 | 0.12 | Review OCR candidate |
+
+## Live runs
+
+Live runs need `images=True` and the Box model `jev-1.14.0`. The photo and the
+close-up are images, and `preview()` lists each with its size before anything is
+sent. The challenge changes the proposed number, so its live request differs from
+the default's. The close-up is cut from the model's plate box, so a live run may send a
+close-up other than the preview's scripted one.
 
 ## Try it
 

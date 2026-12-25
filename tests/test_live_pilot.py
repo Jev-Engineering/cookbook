@@ -208,8 +208,10 @@ if _patch == "workbook_early":
     _orig_switchback = _switchback.run
 
     def _switchback_early(*, challenge=False, backend=None):
+        # The real lab with ballots A, A: the two votes name different tiles, so it stops at the
+        # votes and returns tile, proposal and readings as None, as it does for every early stop.
         if challenge:
-            return {"mode": "scripted", "calls": 1, "trace": [], "outcome": "Review the box", "details": {"candidate": "seal"}}
+            return _orig_switchback(challenge=challenge, backend=backend, ballots=("A", "A"))
         return _orig_switchback(challenge=challenge, backend=backend)
     _switchback.run = _switchback_early
 """
