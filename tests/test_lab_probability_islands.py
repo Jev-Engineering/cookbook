@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from itertools import permutations
+from pathlib import Path
 
 import pytest
 
@@ -10,6 +11,7 @@ from jev_cookbook import BoxAnswer, Provenance, ScriptedBackend
 from jev_cookbook.labs.probability_islands import crop_bounds, rank_islands, run, scene
 from jev_cookbook.labs.trial import picture
 from jev_cookbook.vision import image_reference
+from tests.lab_checks import run_learner_path
 
 
 def test_one_close_up_beats_the_isolated_top_cell():
@@ -93,3 +95,134 @@ def test_backend_controls_both_crop_and_box_acceptance(confidence):
     result = run(backend=ScriptedBackend(script))
     assert result["calls"] == 2
     assert result["details"]["box"] == ([910, 430, 1050, 570] if confidence == 0.8 else None)
+
+
+# The answers this lab reveals, and the options its prediction question lists. tests/lab_checks.py
+# reads both from this file and checks the notebook before its prediction cell against them.
+ANSWER_TERMS = ("Mark the connector", "Withhold the location", "0.57", "yes")
+PREDICTION_OPTIONS = ("yes", "no")
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "probability_islands" / "notebook.ipynb"
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"no"', "Not yet. Check the neighboring cells"),
+    ("right", '"yes"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
+    outputs = result["outputs"]
+    assert message in outputs["islands-reveal"]
+    assert (
+        "B2, B3, B4" in outputs["islands-reveal"]
+        and "0.57  Mark the connector" in outputs["islands-reveal"]
+    )
+    assert (
+        "A7" in outputs["islands-reveal"]
+        and "0.40  Withhold the location" in outputs["islands-reveal"]
+    )
+    assert result["figures"]["islands-input"] == 1
+    assert result["figures"]["islands-figure"] == 1
+    assert "The reset matches the first reveal." in outputs["islands-reset"]
+
+
+def test_the_learner_path_takes_a_0_11_cutoff_as_its_control(tmp_path):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None")["outputs"]
+    feedback = outputs["islands-feedback"]
+    assert "Cutoff 0.11: Mark the connector." in feedback
+    assert "Strongest region: B2, B3, B4 with weight 0.57." in feedback
+    assert "Strongest single cell: A7 with weight 0.40." in feedback
+
+
+def test_the_learner_path_with_a_0_12_cutoff_drops_b3_and_withholds(tmp_path):
+    outputs = run_learner_path(
+        NOTEBOOK,
+        tmp_path / "withheld",
+        guess="None",
+        edits={"FLOOR = 0.11": "FLOOR = 0.12"},
+    )["outputs"]
+    feedback = outputs["islands-feedback"]
+    assert "Cutoff 0.12: Withhold the location." in feedback
+    assert "Strongest region: A7 with weight 0.40." in feedback
+
+
+def test_close_up_figure_keeps_every_label_inside_its_column():
+    from jev_cookbook.labs.probability_islands import close_up_figure
+
+    default = run()
+    challenge = run(challenge=True)
+    page = close_up_figure([("default: marked", default), ("challenge: withheld", challenge)])
+    assert page.mode == "RGB"
+    assert page.width > default["details"]["crop"][2] - default["details"]["crop"][0]
+
+
+def test_floor_keyword_default_changes_nothing_and_0_11_restores_b3():
+    assert run() == run(floor=0.10)
+    assert run(challenge=True) == run(challenge=True, floor=0.12)
+    restored = run(challenge=True, floor=0.11)
+    assert restored["details"]["floor"] == 0.11
+    assert restored["details"]["islands"][0]["cells"] == ["B2", "B3", "B4"]
+    assert restored["outcome"] == "Mark the connector"
+
+
+def test_floor_keyword_with_no_cell_above_it_withholds_without_an_error():
+    result = run(challenge=True, floor=0.5)
+    assert result["details"]["islands"] == []
+    assert result["outcome"] == "No clear region to inspect"
+
+
+def test_floor_keyword_rejects_zero_with_the_lab_error():
+    with pytest.raises(ValueError):
+        run(floor=0)
+
+
+def test_the_learner_path_with_a_0_5_cutoff_does_not_crash(tmp_path):
+    outputs = run_learner_path(
+        NOTEBOOK,
+        tmp_path / "empty",
+        guess="None",
+        edits={"FLOOR = 0.11": "FLOOR = 0.5"},
+    )["outputs"]
+    feedback = outputs["islands-feedback"]
+    assert "Cutoff 0.50: No clear region to inspect." in feedback
+    assert "No cell reaches this cutoff, so there is no region to inspect." in feedback
+
+
+# Label checks. A label is a white text run in a band at the top of its figure. The tests fail when a
+# column has no label, when a label runs into the gap after it, or when two labels touch.
+
+
+def _label_runs(image, top: int, bottom: int) -> list[tuple[int, int]]:
+    """The x extents of white text in rows top..bottom, merging gaps of up to 25 pixels."""
+    pixels = image.convert("RGB").load()
+    columns = [
+        x for x in range(image.width) if any(min(pixels[x, y]) > 200 for y in range(top, bottom))
+    ]
+    runs: list[list[int]] = []
+    for x in columns:
+        if runs and x - runs[-1][1] <= 25:
+            runs[-1][1] = x
+        else:
+            runs.append([x, x])
+    return [(start, end) for start, end in runs]
+
+
+def test_close_up_figure_has_one_label_per_run_and_the_second_fits_its_column():
+    from jev_cookbook.labs.probability_islands import close_up_figure
+
+    page = close_up_figure(
+        [("default: marked", run()), ("challenge: withheld", run(challenge=True))]
+    )
+    runs = _label_runs(page, 0, 55)
+    assert len(runs) == 2, runs
+    assert runs[1][1] <= page.width - 5, runs
+    assert runs[1][0] - runs[0][1] > 25
+
+
+def test_a_missing_label_is_detected_by_the_label_runs_helper():
+    from PIL import Image
+
+    blank = Image.new("RGB", (200, 60), (15, 27, 45))
+    assert _label_runs(blank, 0, 50) == []

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from itertools import chain
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 from jev_cookbook import Backend, Noul
 from jev_cookbook.labs.trial import Trial, picture
@@ -138,3 +138,21 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         leader_checks=checks[first],
         lead=lead,
     )
+
+
+def evidence_figure(letters: str, sheet: Image.Image | None = None) -> Image.Image:
+    """Two columns per cell, as drawn and with its hole filled, with large labels for each column."""
+    font = ImageFont.load_default(size=30)
+    sheet = scene() if sheet is None else sheet
+    rows = [(letter, sheet.crop(bounds("ABCDEF".index(letter)))) for letter in letters]
+    page = Image.new("RGB", (2 * (SIDE + 10) + 10, len(rows) * (SIDE + 50) + 10), PAPER)
+    pen = ImageDraw.Draw(page)
+    for row, (letter, tile) in enumerate(rows):
+        y = 10 + row * (SIDE + 50)
+        for column, (label, image) in enumerate(
+            ((f"{letter}: as drawn", tile), (f"{letter}: hole filled", filled(tile)))
+        ):
+            x = 10 + column * (SIDE + 10)
+            pen.text((x, y), label, fill="#ffffff", font=font)
+            page.paste(image, (x, y + 40))
+    return page

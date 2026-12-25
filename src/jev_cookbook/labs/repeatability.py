@@ -36,8 +36,13 @@ def _script(panel):
     return respond
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Re-evaluate two notices at a stricter cutoff in the challenge."""
+def run(
+    *, challenge: bool = False, backend: Backend | None = None, cutoff: float | None = None
+) -> dict:
+    """Re-evaluate two notices at a stricter cutoff in the challenge.
+
+    ``cutoff`` overrides the default of 0.50, or 0.75 in the challenge, for a notebook's own rescoring.
+    """
     friday = "Telescope night moved to Friday. Please bring your own binoculars."
     thursday = "Telescope night is still on for Thursday. We will supply the binoculars."
     questions = {
@@ -59,7 +64,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         readings["Fri"].append(trial.decide({"notice": friday}, questions))
         readings["Thu"].append(trial.decide({"notice": thursday}, questions))
 
-    cutoff = 0.75 if challenge else 0.50
+    cutoff = (0.75 if challenge else 0.50) if cutoff is None else cutoff
     groups = {}
     for day, moved, gear in [("Fri", True, True), ("Thu", False, False)]:
         results = readings[day]
