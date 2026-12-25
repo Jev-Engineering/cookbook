@@ -118,7 +118,7 @@ LIVE_ROWS = {
         "retire",
     ),
     "plan_compiler": (
-        "Budget exhausted before window. Hold for review.; asked offers, named; pending window",
+        "Budget exhausted before window. Hold for review; asked offers, named; pending window",
         False,
         "pending",
     ),
