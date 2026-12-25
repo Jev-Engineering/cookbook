@@ -33,6 +33,14 @@ of the tick 4 recommendation even though it is recent. Its revision predates
 the result. The `probe_ticket` field identifies the ticket used in this run,
 even after the request finishes.
 
+## Compare live advice
+
+The challenge changes only the simulated probe result, which is a local service outcome. It is not a judgment. A live run of either case sends four requests, and the first is always the same. Each later request carries the breaker phase that earlier advice produced, so later requests can differ. Each recommendation is drawn afresh, so it can differ from the scripted one in either case.
+
+Python accepts advice only for the current revision, sampled within one tick, with a winning probability of at least 0.70. A probe starts only after the cooldown and only when no ticket is in flight. A result counts only for the ticket it names.
+
+When Jev answers differently, read `details.events` in order. `invalid sample age` and `outdated revision` mean the advice was too old, not necessarily wrong. `uncertain` means the winning weight was under 0.70, so no change was made. `probe in flight` means a second probe was held. In the trace, check each `state.phase` and the probability the request returned. If a live run stops with `budget exhausted`, the lab returns no outcome. The stop report's `partial_trace` lists the requests that were sent before it.
+
 ## Try it
 
 Change `COOLDOWN` from 3 to 5 and compare again. The last new advice arrives

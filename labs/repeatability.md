@@ -34,6 +34,27 @@ The default has **2/12 pairs disagree** and **8/12 decisions correct**.
 The challenge raises the cutoff to 0.75. Disagreements fall to **0/12**
 while accuracy falls to **3/12**.
 
+## Rescore the same readings
+
+Two things can change a result, and they are separate here. Rescoring applies a
+different cutoff to readings that were already drawn. Drawing sends the same
+requests again, which gives new readings even at the same cutoff. The challenge
+in this lab is a cutoff change on scripted readings. A live run of the challenge
+draws new readings, so comparing two live runs does not isolate the cutoff.
+
+Use `readings, trial = draw()` once, then `rescore(readings, cutoff=...)` for each cutoff. Rescoring
+sends no request, so the request count stays the same. This guide calls each new set
+of requests a fresh draw. A fresh draw can disagree with an earlier draw at the
+same cutoff. Offline, the scripted readings are the same on every draw; only a live backend
+gives new readings. A reading counts as yes only when it is above the
+cutoff, so a reading exactly at the cutoff counts as no. A single reading cannot
+be scored.
+
+When Jev answers differently, read `details.groups`. Each group lists the yes
+or no decision for every reading at that cutoff. If a change in the rate comes
+from one reading near the cutoff, rescore that same draw at a cutoff just above
+and below it before drawing again.
+
 ## Try it
 
 Lower the challenge cutoff to 0.60. Friday's date crosses the cutoff once

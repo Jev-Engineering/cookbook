@@ -7,7 +7,9 @@ from pathlib import Path
 import pytest
 
 from jev_cookbook import ScriptedBackend
-from jev_cookbook.labs.repeatability import run, summarize
+from jev_cookbook.labs.repeatability import draw, rescore, run, score, summarize
+from jev_cookbook.labs.run import Scenario, run_selection
+from tests.lab_answers import LAB, capped, enable_live
 from tests.lab_checks import run_learner_path
 
 
@@ -133,3 +135,89 @@ def test_the_learner_path_with_a_0_65_cutoff_matches_the_scripted_arithmetic(tmp
 def test_the_learner_path_at_the_shipped_0_60_cutoff_reports_2_of_12_and_7_of_12(tmp_path):
     outputs = run_learner_path(NOTEBOOK, tmp_path / "shipped", guess="None")["outputs"]
     assert "Cutoff 0.60: 2 of 12 pairs disagree, 7 of 12 correct." in outputs["repeat-feedback"]
+
+
+# Live route (#915 part 2): one draw of readings, rescored at other cutoffs without a request.
+# A fresh draw is a new set of requests, so it is labelled as one in the tests below.
+
+PANELS = {
+    "Fri": [(0.45, 0.65), (0.52, 0.71), (0.63, 0.69)],
+    "Thu": [(0.10, 0.82), (0.15, 0.83), (0.17, 0.87)],
+}
+
+
+def readings_respond(sequences):
+    """Each notice's answers come from its own list, one entry per request, in order."""
+    cursor = {notice: 0 for notice in sequences}
+    notices = {
+        "Fri": "Telescope night moved to Friday. Please bring your own binoculars.",
+        "Thu": "Telescope night is still on for Thursday. We will supply the binoculars.",
+    }
+
+    def respond(state, questions):
+        key = next(k for k, text in notices.items() if text == state["notice"])
+        moved, gear = sequences[key][cursor[key]]
+        cursor[key] += 1
+        return {"schedule": {"moved": moved, "unchanged": 1 - moved}, "bring_gear": gear}
+
+    return respond
+
+
+def test_one_draw_rescored_at_two_cutoffs_sends_six_requests(monkeypatch):
+    enable_live(monkeypatch)
+    live, service = capped("repeatability-draw", readings_respond(PANELS))
+    with live:
+        readings, trial = draw(live.backend)
+        assert len(service.calls) == 6
+        at_half = rescore(readings, cutoff=0.50)
+        at_three_quarters = rescore(readings, cutoff=0.75)
+        assert len(service.calls) == 6, "rescoring must not send a request"
+    assert len(trial.trace) == 6
+    assert at_half["outcome"] == "2/12 pairs disagree, 8/12 decisions correct"
+    assert at_three_quarters["outcome"] == "0/12 pairs disagree, 3/12 decisions correct"
+
+
+def test_a_fresh_draw_is_a_new_set_of_requests_and_readings(monkeypatch):
+    enable_live(monkeypatch)
+    fresh = {"Fri": PANELS["Fri"] + [(0.95, 0.99)] * 3, "Thu": PANELS["Thu"] + [(0.05, 0.01)] * 3}
+    live, service = capped("repeatability-fresh", readings_respond(fresh))
+    with live:
+        first, first_trial = draw(live.backend)
+        second, second_trial = draw(live.backend)
+    assert len(service.calls) == 12
+    assert first_trial.trace[0]["result"] != second_trial.trace[0]["result"]
+    assert score(first, cutoff=0.50)[0] != score(second, cutoff=0.50)[0]
+
+
+def test_a_reading_at_exactly_the_cutoff_counts_as_no(monkeypatch):
+    enable_live(monkeypatch)
+    gear = {"Fri": [(0.45, 0.75), (0.52, 0.71), (0.63, 0.69)], "Thu": PANELS["Thu"]}
+    live, service = capped("repeatability-tie", readings_respond(gear))
+    with live:
+        readings, _ = draw(live.backend)
+    at_tie = score(readings, cutoff=0.75)[1]["groups"]["Fri gear"]["decisions"]
+    just_below = score(readings, cutoff=0.74)[1]["groups"]["Fri gear"]["decisions"]
+    assert at_tie == [False, False, False]
+    assert just_below == [True, False, False]
+    assert len(service.calls) == 6
+
+
+def test_a_request_cap_of_four_stops_the_second_notice_draw(monkeypatch):
+    enable_live(monkeypatch)
+    scenario = Scenario(LAB["repeatability"], False)
+    live, service = capped("repeatability-cap", readings_respond(PANELS), max_requests=4)
+    with live:
+        report = run_selection([scenario], live=live)
+    assert report.stop is not None and report.stop.reason == "budget exhausted"
+    assert report.stop.decisions == len(service.calls) == 4
+
+
+def test_a_single_reading_cannot_be_scored_and_sends_nothing(monkeypatch):
+    enable_live(monkeypatch)
+    live, service = capped("repeatability-one", readings_respond(PANELS))
+    with live:
+        readings, _ = draw(live.backend)
+        one = {day: values[:1] for day, values in readings.items()}
+        with pytest.raises(ValueError, match="at least two"):
+            score(one, cutoff=0.5)
+    assert len(service.calls) == 6
