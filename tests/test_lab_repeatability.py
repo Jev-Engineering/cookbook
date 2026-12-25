@@ -128,3 +128,8 @@ def test_the_learner_path_with_a_0_65_cutoff_matches_the_scripted_arithmetic(tmp
         edits={"CHALLENGE_CUTOFF = 0.60": "CHALLENGE_CUTOFF = 0.65"},
     )["outputs"]
     assert "Cutoff 0.65: 2 of 12 pairs disagree, 5 of 12 correct." in outputs["repeat-feedback"]
+
+
+def test_the_learner_path_at_the_shipped_0_60_cutoff_reports_2_of_12_and_7_of_12(tmp_path):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "shipped", guess="None")["outputs"]
+    assert "Cutoff 0.60: 2 of 12 pairs disagree, 7 of 12 correct." in outputs["repeat-feedback"]

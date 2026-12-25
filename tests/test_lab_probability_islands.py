@@ -217,7 +217,7 @@ def test_close_up_figure_has_one_label_per_run_and_the_second_fits_its_column():
     )
     runs = _label_runs(page, 0, 55)
     assert len(runs) == 2, runs
-    assert runs[1][1] < page.width
+    assert runs[1][1] <= page.width - 5, runs
     assert runs[1][0] - runs[0][1] > 25
 
 

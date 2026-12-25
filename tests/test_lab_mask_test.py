@@ -226,6 +226,7 @@ def test_evidence_figure_has_one_label_per_column_and_none_touch(tmp_path):
             else:
                 runs.append([x, x])
         assert len(runs) == 2, runs
+        assert runs[0][0] >= 5 and runs[1][1] <= page.width - 5, runs
         assert runs[1][0] - runs[0][1] > 25
 
 
@@ -241,3 +242,20 @@ def test_the_learner_path_with_a_0_5_reading_names_the_leader_f(tmp_path):
     assert "Stable (the code's shift limit is 0.10): True." in feedback
     assert "Lead of the leader over the next cell: 0.07" in feedback
     assert "Default: Largest drop selects A. Send to review." in feedback
+
+
+def test_the_learner_path_names_the_failed_check_at_0_82_0_95_and_0_50(tmp_path):
+    notebook = Path(__file__).resolve().parents[1] / "labs" / "mask_test" / "notebook.ipynb"
+    expected = {
+        "0.82": "Leader: A. Its outline before filling: 0.96. After: 0.82. Shift: 0.14.\nStable (the code's shift limit is 0.10): False.\nChecks the leader fails: stable.\n",
+        "0.95": "Leader: A. Its outline before filling: 0.96. After: 0.95. Shift: 0.01.\nStable (the code's shift limit is 0.10): True.\nChecks the leader fails: none.\n",
+        "0.50": "Leader: F. Its outline before filling: 0.95. After: 0.94. Shift: 0.01.\nStable (the code's shift limit is 0.10): True.\nChecks the leader fails: size, present.\nThe lead is below 0.10, so the leader is not accepted.\n",
+    }
+    for value, text in expected.items():
+        outputs = run_learner_path(
+            notebook,
+            tmp_path / value,
+            guess="None",
+            edits={"OUTLINE_A_AFTER = 0.82": f"OUTLINE_A_AFTER = {value}"},
+        )["outputs"]
+        assert text in outputs["mask-feedback"], value

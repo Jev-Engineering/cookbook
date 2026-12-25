@@ -185,5 +185,5 @@ def test_key_pair_has_one_label_per_crop_and_no_label_crosses_into_the_gap():
     page = lab.key_pair(board, [("key 8 (default)", keys[7]), ("key 7 (challenge)", keys[6])])
     runs = _label_runs(page, 0, 50)
     assert len(runs) == 2, runs
-    assert runs[0][0] >= 0 and runs[0][1] < 260
-    assert runs[1][0] >= 260 and runs[1][1] < page.width
+    assert runs[0][0] >= 5 and runs[0][1] < 260, runs
+    assert runs[1][0] >= 260 and runs[1][1] <= page.width - 5, runs
