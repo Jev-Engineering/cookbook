@@ -54,8 +54,9 @@ def score_tiles(trial: Trial, image: Image.Image, starts: list[int]) -> dict[int
         ref = f"<tile_{x}>"
         assets[ref] = picture(image.crop((x, 0, x + TILE, image.height)))
         describe[ref] = (
-            f"columns {x} to {x + TILE} of the {image.width} x {image.height} scene, "
-            f"full height; column u of this crop is column {x} + u of the scene"
+            f"bounds ({x}, 0, {x + TILE}, {image.height}) of the {image.width} x "
+            f"{image.height} scene: columns {x} to {x + TILE}, full height; column u of this "
+            f"crop is column {x} + u of the scene"
         )
         questions[f"tile_{x}"] = Score(
             instructions=f"How much of the requested boat is visible in {ref}?",

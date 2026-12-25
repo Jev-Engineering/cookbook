@@ -55,9 +55,9 @@ clipped to the tray. The second call sees the clean crop without labels.
 `Noul` asks whether the whole connector is present. `Box` locates it.
 Python requires both presence and a reported box confidence of at least
 0.80. A missing confidence is withheld, not read as certain. The box must also
-be at least 60 pixels on each side, the width of one connector ring. A smaller
-box, even a one-pixel one, is withheld with `Withhold the location: the box is
-smaller than one connector ring`. The challenge shows why the presence check
+be at least 50 pixels on each side. A connector ring is 60 pixels across, so 50 leaves room
+for a few pixels of edge error. A smaller box, even a one-pixel one, is withheld with
+`Withhold the location: the box is under 50 pixels on a side`. The challenge shows why the presence check
 matters.
 
 The default crop starts at (40, 40) and measures 720 × 400 pixels.
@@ -68,7 +68,7 @@ and bottom edges are exclusive.
 
 ## Live runs
 
-Live runs need `images=True` and the Box model `jev-1.14.0`. The tray and the close-up are images, and `preview()` gives the close-up's tray pixels before anything is sent. A different model stops the whole selection with zero requests.
+Live runs need `images=True` and the Box model `jev-1.14.0`. The tray and the close-up are images, and `preview()` gives the close-up's tray pixels before anything is sent. The close-up follows the model's cell answer, so a live run may send a different close-up; the preview shows the scripted one. A different model stops the whole selection with zero requests.
 
 ## Try it
 

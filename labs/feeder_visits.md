@@ -54,9 +54,9 @@ that run are new ones.
 
 Live runs need `images=True`. Each of the five frames is an image, and
 `preview()` gives each one's time and perch positions before anything is sent.
-If a perch is uncertain, the outcome reads `Review uncertain sightings` and does
-not give the visit count; `details.visits` holds the decided visits, and
-`details.review` names the sightings still waiting.
+If a perch is uncertain, the outcome reads `Review uncertain sightings` and does not give the visit count. `details.visits` holds the decided visits, and
+`details.review` names the sightings still waiting. An uncertain reading also ends a
+visit, so one stay can show up as two decided visits.
 
 This offline lab uses original drawings and scripted probabilities. Visits
 group observations by species and perch. A returning bird and a different

@@ -38,8 +38,9 @@ gallery()
 | Outcome | `Located key 8` | `Review key 7` |
 
 The control changes one scripted vote, the second heat's weights (C 0.7, not
-0.3). A live run sends the same sheets for both cases, so the control changes
-no input, and every live answer is the model's own for that run. The table
+0.3). A live run sends the same first sheet in both cases. Later sheets depend on the model's
+answers, which are drawn afresh each run, so the control changes no input at the first
+sheet, and every later answer is the model's own for that run. The table
 shows what the selection rule does with a changed vote. It does not show how a
 model would vote.
 
@@ -52,7 +53,7 @@ but key 8 was already eliminated.
 
 ## Live runs
 
-Live runs need `images=True`: each sheet and the isolated key are images. `preview()` lists each cell with its board box before anything is sent. Both cases send the same sheets.
+Live runs need `images=True`: each sheet and the isolated key are images. `preview()` lists each cell with its board box before anything is sent. Both cases send the same first sheet. Later sheets follow the model's answers, so a live run may send sheets other than the preview's, which shows the scripted path.
 
 ## Try it
 

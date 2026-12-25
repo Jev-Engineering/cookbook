@@ -91,10 +91,11 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
     }
 
     def measure(tile, letter, state_of_hole):
+        box = bounds("ABCDEF".index(letter))
         description = (
-            f"cell {letter} of the 960 x 640 sheet, bounds {bounds('ABCDEF'.index(letter))} "
-            f"(left, top, right, bottom in sheet pixels), {state_of_hole}; "
-            "column u of this tile is column left + u of the sheet"
+            f"cell {letter} of the 960 x 640 sheet, bounds {box} (left, top, right, bottom in "
+            f"sheet pixels), {state_of_hole}; column u of this tile is column {box[0]} + u of "
+            "the sheet"
         )
         result = trial.decide(
             {"image": "<tile>"},
@@ -112,7 +113,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         solid = filled(tile)
         before, outer_before = measure(tile, letter, "as drawn")
         after, outer_after = measure(
-            solid, letter, "centre hole filled if it is closed, else unchanged"
+            solid, letter, "centre hole filled only where filled() closes it, otherwise as drawn"
         )
         changed = ImageChops.difference(tile, solid).getbbox()
         left, top, right, bottom = changed or (0, 0, 0, 0)

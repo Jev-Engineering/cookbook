@@ -41,10 +41,9 @@ python -m jev_cookbook.labs switchback --compare
 | Challenge | 140, 380, 220, 460 | 0.95 | 0.96 → 0.91 | 0.97 → 0.97 | Review |
 
 The challenge is a **scripted control**. It moves the scripted seal's left
-edge from 100 to 0, so the proposal lands on the neighbor's dot, and it lowers
-one scripted "after" reading. A live run sends the same requests as the default,
-including the same box question and the same crops, so the control changes no
-input. Live answers come from the model for that run. The table shows what the
+edge from 100 to 0, so the proposal lands on the neighbor's dot, and it raises one scripted "after" reading from 0.04 to 0.91. The first request is the same
+in both cases. Later requests depend on the model's answers, which a live run draws afresh,
+so the control changes no input at the start. Live answers come from the model for that run. The table shows what the
 checks do with a changed proposal. It does not show how a model would box the
 seal.
 
@@ -60,7 +59,8 @@ the outcome first, then check the keys before you use a value.
 
 ## Live runs
 
-Live runs need `images=True` and the Box model `jev-1.14.0`. Every tile, vote and check is an image, and `preview()` gives each one's sheet bounds before anything is sent. A different model stops the whole selection with zero requests.
+Live runs need `images=True` and the Box model `jev-1.14.0`. Every tile, vote and check is an image, and `preview()` gives each one's sheet bounds before anything is sent. A different model stops the whole selection with zero requests. The later crops follow
+the model's answers, so a live run may send crops other than the preview's scripted path.
 
 ## Try it
 

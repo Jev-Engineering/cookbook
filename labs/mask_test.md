@@ -74,9 +74,8 @@ A still leads, but the outline now shifts by 0.14, and the lead falls from 0.26 
 `leader_checks.stable` turns false, so both runs send the puzzle to review. The
 [notebook](mask_test/notebook.ipynb) makes this edit from a copy of the trace's readings.
 
-That edit rescores readings you already have. It sends nothing. A live run that
-changes a cutoff or a reading sends the requests again, and the model's readings
-for that run are new ones.
+That edit rescores readings you already have. It sends nothing. A new run that changes a cutoff sends the requests again, and the model's readings for
+that run are new ones. A reader cannot change a live reading.
 
 These offline readings and cutoffs illustrate a policy for aligned, flat-color
 drawings. Both questions can share a mistake. A real photo would need its own

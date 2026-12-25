@@ -119,7 +119,8 @@ def run(*, challenge: bool = False, backend: Backend | None = None, max_gap: flo
             questions,
             assets={"<frame>": picture(frame)},
             describe={
-                "<frame>": f"frame at t = {t} s: one {frame.width} x {frame.height} photo, "
+                "<frame>": f"frame at t = {t} s: bounds (0, 0, {frame.width}, {frame.height}) of the "
+                f"{frame.width} x {frame.height} photo, "
                 "not cropped, so frame pixels are photo pixels. The left perch is centred near "
                 "x = 136 and the right perch near x = 424."
             },

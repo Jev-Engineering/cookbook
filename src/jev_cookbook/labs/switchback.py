@@ -58,7 +58,7 @@ def describe_tile(name: str, rect: Bounds) -> str:
     """Where a crop sits on the full proof sheet, in the sheet's pixel coordinates."""
     left, top, right, bottom = rect
     return (
-        f"tile {name}: (left, top, right, bottom) = {rect} of the 840 x 560 proof sheet, "
+        f"tile {name}: bounds {rect} (left, top, right, bottom) of the 840 x 560 proof sheet, "
         f"unscaled; column u of this crop is column {left} + u of the sheet, row v is row "
         f"{top} + v"
     )

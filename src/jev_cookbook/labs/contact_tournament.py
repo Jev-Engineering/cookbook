@@ -160,8 +160,9 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         {"matches": matches},
         assets={"<crop>": picture(crop)},
         describe={
-            "<crop>": f"key {winner} cut from board box {boxes[winner]} (left, top, right, "
-            "bottom, in board pixels), enlarged to fit 480 x 320 and centred on the ink colour"
+            "<crop>": f"bounds {boxes[winner]} of the 420 x 300 board (left, top, right, "
+            f"bottom, in board pixels): key {winner} cut from those pixels, enlarged to fit "
+            "480 x 320 and centred on the ink colour"
         },
     )
     accepted = verdict["matches"].noul >= MIN_MATCH

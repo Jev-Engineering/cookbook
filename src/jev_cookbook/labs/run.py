@@ -207,12 +207,7 @@ def _planned_request(
         with Image.open(io.BytesIO(validate_image_asset(asset))) as image:
             width, height = image.size
         shown_images.append(
-            {
-                "reference": reference,
-                "width": width,
-                "height": height,
-                "format": asset["format"],
-            }
+            {"reference": reference, "width": width, "height": height, "format": asset["format"]}
         )
     return PlannedRequest(
         number=number,

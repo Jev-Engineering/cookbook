@@ -228,3 +228,18 @@ def test_a_missing_label_is_detected_by_the_label_runs_helper():
 
     blank = Image.new("RGB", (200, 60), (15, 27, 45))
     assert _label_runs(blank, 0, 50) == []
+
+
+@pytest.mark.parametrize(
+    "pixels, too_small",
+    [
+        ([200, 210, 249, 260], True),  # 49 wide
+        ([200, 210, 250, 260], False),  # 50 wide, at the cutoff
+        ([200, 210, 250, 259], True),  # 49 tall
+        ([200, 210, 250, 260], False),  # 50 tall, at the cutoff
+    ],
+)
+def test_the_close_up_box_size_cutoff_holds_on_both_sides(pixels, too_small):
+    from jev_cookbook.labs.probability_islands import box_too_small
+
+    assert box_too_small(pixels) is too_small

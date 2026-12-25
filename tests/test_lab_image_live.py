@@ -14,23 +14,15 @@ import importlib.util
 import itertools
 import json
 import sys
-import types
 
 import pytest
 from PIL import Image, ImageOps
 
-from jev_cookbook import (
-    BoxAnswer,
-    ChoiceAnswer,
-    LiveCallError,
-    NoulAnswer,
-    Provenance,
-    ScoreAnswer,
-)
+from jev_cookbook import BoxAnswer, LiveCallError
 from jev_cookbook.labs import probability_islands as islands
 from jev_cookbook.labs import run as run_module
 from jev_cookbook.labs import seam_shift, switchback
-from jev_cookbook.labs.catalog import LABS, MAX_DECISIONS, SAME_INPUT_CHALLENGES
+from jev_cookbook.labs.catalog import MAX_DECISIONS, SAME_INPUT_CHALLENGES
 from jev_cookbook.labs.contact_tournament import INK, components
 from jev_cookbook.labs.contact_tournament import scene as board_scene
 from jev_cookbook.labs.mask_test import bounds as mask_bounds
@@ -44,92 +36,55 @@ from jev_cookbook.labs.run import (
     run_selection,
 )
 from jev_cookbook.labs.trial import picture
+from tests.lab_answers import (
+    BOX_MODEL,
+    DUMMY,
+    LAB,
+    MODEL,
+    SYN,
+    Resp,
+    TypedService,
+    enable_live,
+)
 
-DUMMY = "-".join(["dummy", "not", "a", "key", "0123456789"])
-MODEL = "jev-1.13.0"
-BOX_MODEL = "jev-1.14.0"
-SYN = Provenance.synthetic()
-LAB = {lab.slug: lab for lab in LABS}
+BOX_LABS = {"probability_islands", "switchback", "ocr_check"}
 _NAMES = itertools.count()
 
 
 # -- a counting fake service -------------------------------------------------------------
 
 
-def _body(question: dict, spec) -> dict:
-    """One API-shaped answer built with the package's own answer classes."""
-    kind = question["type"]
-    if kind == "noul":
-        out = NoulAnswer(float(spec), SYN).to_dict()
-    elif kind == "choice":
-        probabilities = {name: float(spec.get(name, 0.0)) for name in question["criteria"]}
-        out = ChoiceAnswer.from_probabilities(probabilities, SYN).to_dict()
-    elif kind == "score":
-        levels = list(question["criteria"])
-        out = ScoreAnswer.from_probabilities([float(p) for p in spec], levels, SYN).to_dict()
-    elif kind == "box":
-        edges, confidence = spec
-        out = BoxAnswer(edges, confidence, SYN).to_dict()
-    else:  # pragma: no cover - a question type these tests never send
-        raise TypeError(kind)
-    del out["provenance"]
-    return out
+class Service(TypedService):
+    """The helper's counting service, with two additions this file needs.
 
-
-class Resp:
-    def __init__(self, body: dict) -> None:
-        self._body = body
-        self.request_id = "req-image-live"
-
-    def model_dump_json(self) -> str:
-        return json.dumps(self._body)
-
-
-class Service:
-    """Counts every request. ``respond(request)`` gives one spec per question name."""
+    ``respond`` here takes the whole request (``state``, ``questions``), and ``error`` makes every
+    send raise it, which the helper cannot do. Everything else is the helper's (``answer_body``,
+    the request count, and the answer checks).
+    """
 
     def __init__(self, respond, *, error: BaseException | None = None) -> None:
-        self.respond = respond
+        super().__init__(lambda state, questions: respond({"state": state, "questions": questions}))
         self.error = error
-        self.calls: list[dict] = []
 
     def system_one(self, **kwargs):
-        self.calls.append(kwargs)
         if self.error is not None:
+            self.calls.append(kwargs)
             raise self.error
-        specs = self.respond(kwargs)
-        answers = {name: _body(q, specs[name]) for name, q in kwargs["questions"].items()}
-        usage = {"input_tokens": 100, "output_tokens": 5}
-        return Resp({"model": kwargs["model"], "usage": usage, "answers": answers})
-
-    def close(self) -> None:
-        pass
+        return super().system_one(**kwargs)
 
 
 @pytest.fixture
 def live(monkeypatch):
-    monkeypatch.setenv("JEV_COOKBOOK_LIVE", "1")
-    monkeypatch.setenv("TYPESAFE_API_KEY", DUMMY)
-    monkeypatch.delenv("TYPESAFE_BASE_URL", raising=False)
-    monkeypatch.setattr(run_module, "_RUNS", {})
+    enable_live(monkeypatch)
     if importlib.util.find_spec("typesafe_sdk") is None:
-        # The py3.10 shards do not install the optional SDK; the run never reaches the network.
-        stub = types.ModuleType("typesafe_sdk")
-
-        class RetryPolicy:
-            def __init__(self, **options):
-                self.options = options
-
-        class Image:
-            def __init__(self, data):
-                self.data = data
-
-        stub.RetryPolicy, stub.Image = RetryPolicy, Image
-        monkeypatch.setitem(sys.modules, "typesafe_sdk", stub)
+        # The helper's stub has no Image, and the image labs send images on the py3.10 shards.
+        monkeypatch.setattr(sys.modules["typesafe_sdk"], "Image", _StubImage, raising=False)
     return monkeypatch
 
 
-BOX_LABS = {"probability_islands", "switchback", "ocr_check"}
+class _StubImage:
+    def __init__(self, data):
+        self.data = data
 
 
 def route(slug, respond, *, challenge=False, error=None, max_requests=25, **settings):
@@ -552,11 +507,9 @@ def test_islands_box_confidence_is_read_and_a_missing_one_is_withheld(live, conf
 @pytest.mark.parametrize(
     "box, marked",
     [
-        ((200, 210, 600, 269), False),  # 59 pixels tall: shorter than one connector ring
-        ((200, 210, 600, 270), True),  # 60 pixels tall: exactly one ring
+        ((200, 210, 600, 259), False),  # 49 pixels tall: under the 50-pixel cutoff
+        ((200, 210, 600, 260), True),  # 50 pixels tall: at the cutoff
         ((300, 300, 301, 301), False),  # a single pixel
-        ((200, 210, 259, 270), False),  # 59 pixels wide
-        ((200, 210, 260, 270), True),  # 60 pixels wide
     ],
 )
 def test_islands_box_size_cutoff_holds_on_both_sides(live, box, marked):
@@ -565,7 +518,7 @@ def test_islands_box_size_cutoff_holds_on_both_sides(live, box, marked):
     assert (evidence["outcome"] == "Mark the connector") is marked
     if not marked:
         assert evidence["outcome"] == (
-            "Withhold the location: the box is smaller than one connector ring"
+            "Withhold the location: the box is under 50 pixels on a side"
         )
         assert evidence["details"]["box"] is None
 
@@ -637,7 +590,6 @@ def switch_respond(
     *, scores=None, vote=("t140_280", "t140_280"), design=None, seal=None, after=0.04
 ):
     """A respond function for the eight requests, keyed by the question each one asks."""
-    crops = {name: expected_bytes(crop) for name, crop in switch_crops().items()}
     scores = {**{name: [0.9, 0.1, 0.0] for name in SWITCH_TILE_NAMES}, **(scores or SWITCH_SCORES)}
     checks = iter([0.96, after])  # the first check reads the drawn tile, the second the covered one
     design_answer = design or {"three": 0.95, "pair": 0.03, "NONE": 0.02}
@@ -646,18 +598,18 @@ def switch_respond(
         if seal is not None
         else (dict(left=100 / 280, top=100 / 280, right=180 / 280, bottom=180 / 280), 0.95)
     )
-    picks = iter(vote)
+    # Ballot 1 lists the shortlist as A, B, C; ballot 2 lists it reversed. Each pick names a tile.
+    ballot_letters = [
+        {"t140_280": "A", "t280_280": "B", "t0_280": "C"},
+        {"t0_280": "A", "t280_280": "B", "t140_280": "C"},
+    ]
+    picks = iter(zip(vote, ballot_letters, strict=True))
 
     def respond(request):
         questions = request["questions"]
         if "pick" in questions:
-            wanted = next(picks)
-            letter = None
-            for label, asset in request["assets"].items():
-                for name, data in crops.items():
-                    if sent_bytes(asset) == data and name == wanted:
-                        letter = label.strip("<>")
-            return {"pick": {letter: 0.9, "NONE": 0.1}}
+            wanted, letters = next(picks)
+            return {"pick": {letters[wanted]: 0.9, "NONE": 0.1}}
         if "design" in questions:
             return {"design": design_answer}
         if "seal" in questions:
@@ -789,7 +741,7 @@ def test_preview_names_each_crop_with_where_it_sits_in_the_full_image():
     )
     text = plan.text()
     assert "image <tile_320>: 320x320 png (bytes not shown)" in text
-    assert "shows: columns 320 to 640 of the 960 x 320 scene, full height" in text
+    assert "shows: bounds (320, 0, 640, 320) of the 960 x 320 scene: columns 320 to 640" in text
     assert "column u of this crop is column 320 + u of the scene" in text
 
 
@@ -799,7 +751,8 @@ def test_preview_maps_switchback_crops_back_to_sheet_pixels():
     )
     text = plan.text()
     assert (
-        "tile t140_280: (left, top, right, bottom) = (140, 280, 420, 560) of the 840 x 560" in text
+        "tile t140_280: bounds (140, 280, 420, 560) (left, top, right, bottom) of the 840 x 560"
+        in text
     )
 
 
@@ -1015,7 +968,7 @@ def test_feeder_live_the_winning_probability_cutoff_holds_on_both_sides(
     assert bool(evidence["details"]["review"]) is reviewed
 
 
-def test_feeder_live_a_blocked_frame_does_not_end_a_visit_within_two_seconds(live):
+def test_feeder_live_a_three_second_gap_after_blocked_frames_starts_a_new_visit(live):
     left = [
         {"cardinal": 0.95, "jay": 0.05},
         {"blocked": 0.94, "empty": 0.06},
@@ -1037,3 +990,147 @@ def test_feeder_live_budget_stops_after_three_frames(live):
 
 def test_feeder_live_is_scripted_as_a_changed_photo_not_a_control():
     assert "feeder_visits" not in SAME_INPUT_CHALLENGES
+
+
+# -- every previewed image: its description names the crop that was really sent (#916) -----
+
+import io  # noqa: E402
+import re  # noqa: E402
+
+from PIL import ImageChops  # noqa: E402
+
+from jev_cookbook import Provenance as _Provenance  # noqa: E402
+from jev_cookbook.labs import contact_tournament as contact  # noqa: E402
+from jev_cookbook.labs import mask_test as mask  # noqa: E402
+from jev_cookbook.labs.trial import observe_requests  # noqa: E402
+from jev_cookbook.vision import normalized_to_pixels, prepare_image, tile_to_image  # noqa: E402
+
+_LABS_WITH_IMAGES = (
+    "seam_shift",
+    "contact_tournament",
+    "mask_test",
+    "probability_islands",
+    "switchback",
+    "feeder_visits",
+    "ocr_check",
+)
+
+
+def _decode(asset) -> Image.Image:
+    return Image.open(io.BytesIO(base64.b64decode(asset["data_base64"]))).convert("RGB")
+
+
+def _bounds_in(text: str) -> tuple[int, int, int, int]:
+    found = re.search(r"bounds \((\d+), (\d+), (\d+), (\d+)\)", text)
+    assert found, f"no bounds in the description: {text!r}"
+    return tuple(int(value) for value in found.groups())
+
+
+def _same(image: Image.Image, expected: Image.Image) -> bool:
+    return image.size == expected.size and ImageChops.difference(image, expected).getbbox() is None
+
+
+def _sent_images(slug: str, challenge: bool):
+    """Every image the lab sends in its scripted run, with the state and description it had."""
+    seen = []
+
+    def observer(state, questions, assets, describe):
+        for ref, asset in (assets or {}).items():
+            seen.append((state, ref, asset, describe.get(ref, "")))
+
+    with observe_requests(observer):
+        evidence = LAB[slug].run(challenge=challenge)
+    return evidence, seen
+
+
+def _named_crop(slug: str, challenge: bool, ref: str, state, text: str) -> Image.Image:
+    """The image a description names, cut from the lab's own source image."""
+    if slug == "seam_shift":
+        return seam_shift.scene().crop(_bounds_in(text))
+    if slug == "contact_tournament":
+        board = contact.scene()
+        if ref == "<sheet>":
+            cells = re.findall(
+                r"cell (\w) is key \d+, board box \((\d+), (\d+), (\d+), (\d+)\)", text
+            )
+            boxes = {letter: tuple(int(v) for v in rest) for letter, *rest in cells}
+            return contact.sheet(board, boxes)
+        return ImageOps.pad(
+            board.crop(_bounds_in(text)), (480, 320), Image.Resampling.NEAREST, color=INK
+        )
+    if slug == "mask_test":
+        tile = mask.scene().crop(_bounds_in(text))
+        return mask.filled(tile) if "centre hole filled" in text else tile
+    if slug == "probability_islands":
+        if ref == "<tray>":
+            return islands.scene()
+        return islands.scene(marked=False).crop(_bounds_in(text))
+    if slug == "switchback":
+        scene = switchback.scene()
+        bounds = _bounds_in(text)
+        if text.endswith("with the centre covered"):
+            proposal = normalized_to_pixels(
+                tile_to_image(
+                    BoxAnswer(dict(state["proposed"]), None, _Provenance.synthetic()),
+                    bounds,
+                    *scene.size,
+                ),
+                *scene.size,
+            )
+            return switchback.cover_center(scene, proposal).crop(bounds)
+        return scene.crop(bounds)
+    if slug == "feeder_visits":
+        index = int(re.search(r"t = (\d+) s", text).group(1))
+        return feeder_visits.frames(challenge=challenge)[index]
+    if slug == "ocr_check":
+        drawer = ocr_check.draw_drawer()
+        if ref == "<drawer>":
+            return drawer
+        return prepare_image(drawer.crop(_bounds_in(text)))[0]
+    raise AssertionError(f"no expectation for {slug}")
+
+
+@pytest.mark.parametrize("challenge", [False, True])
+@pytest.mark.parametrize("slug", _LABS_WITH_IMAGES)
+def test_every_sent_image_is_described_and_its_description_names_the_crop_sent(slug, challenge):
+    evidence, seen = _sent_images(slug, challenge)
+    assert seen, f"{slug} sent no image"
+    for state, ref, asset, text in seen:
+        assert text, f"{slug} {ref} has no description in the preview"
+        expected = _named_crop(slug, challenge, ref, state, text)
+        assert _same(_decode(asset), expected), (
+            f"{slug} {ref}: the image sent is not the one its description names"
+        )
+    # The descriptions are for the preview only: no description text reaches the trace.
+    trace = json.dumps(evidence["trace"])
+    assert all(text not in trace for _, _, _, text in seen)
+
+
+def test_switchback_scoring_tiles_are_the_crops_they_name_byte_for_byte():
+    _, seen = _sent_images("switchback", False)
+    crops = switchback.tile_crops()
+    scored = [(ref.strip("<>"), asset) for _, ref, asset, _ in seen if ref.strip("<>") in crops]
+    assert len(scored) == len(crops) == 15
+    for name, asset in scored:
+        assert _same(_decode(asset), crops[name]), f"scoring tile {name} is not its own crop"
+
+
+def test_seam_live_no_winner_keeps_both_grids_as_evidence(live):
+    report, _ = route(
+        "seam_shift", seam_respond({s: [1.0, 0.0, 0.0] for s in SEAM_STARTS}), images=True
+    )
+    evidence = report.results[0].evidence
+    assert evidence["outcome"] == "No winning crop: no crop reaches a matching fragment"
+    assert {"fixed", "augmented"} <= set(evidence["details"])
+    assert evidence["details"]["augmented"]["left"] == 0
+
+
+def test_feeder_live_review_names_the_decided_visits_and_the_waiting_sightings(live):
+    left = [dict(row) for row in FEEDER_LEFT]
+    left[2] = {"cardinal": 0.79, "jay": 0.21}  # uncertain: waits for review and ends the visit
+    report, _ = route("feeder_visits", feeder_respond(left=left), images=True)
+    evidence = report.results[0].evidence
+    assert evidence["outcome"] == "Review uncertain sightings"
+    decided = evidence["details"]["visits"]["left"]
+    assert [v["first"] for v in decided] == [0, 3]
+    assert evidence["details"]["review"] == [{"perch": "left", "timestamp_seconds": 2}]

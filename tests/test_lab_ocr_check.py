@@ -256,3 +256,29 @@ def test_the_plate_share_cutoff_holds_on_both_sides(left, accepted):
     pixels, overlap = verify_location(transform, plate, plate)
     assert (pixels is not None) is accepted
     assert (overlap is not None) is accepted
+
+
+@pytest.mark.parametrize("width, too_small", [(155, True), (156, False)])
+def test_the_plate_width_cutoff_holds_on_both_sides(width, too_small):
+    from jev_cookbook.labs.ocr_check import plate_too_small
+
+    assert plate_too_small([100, 100, 100 + width, 200]) is too_small
+
+
+@pytest.mark.parametrize("height, too_small", [(59, True), (60, False)])
+def test_the_plate_height_cutoff_holds_on_both_sides(height, too_small):
+    from jev_cookbook.labs.ocr_check import plate_too_small
+
+    assert plate_too_small([100, 100, 300, 100 + height]) is too_small
+
+
+def test_a_plate_too_small_for_the_number_goes_to_review_even_when_the_views_agree():
+    from jev_cookbook import BoxAnswer, Provenance
+    from jev_cookbook.labs.ocr_check import close_up, draw_drawer
+
+    small = dict(left=0.40, top=0.45, right=0.60, bottom=0.55)  # about 128 x 38 pixels
+    _, transform = close_up(BoxAnswer(small, 0.91, Provenance.synthetic()), draw_drawer())
+    agreeing = transform.to_derived(small)
+    result = run(backend=_ocr_backend(small, 0.91, 0.91, agreeing))
+    assert result["outcome"] == "Review plate location"
+    assert result["details"]["overlap"] is not None and result["details"]["overlap"] >= 0.75

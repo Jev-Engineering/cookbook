@@ -14,9 +14,9 @@ from jev_cookbook.vision import IMAGE_LIMITS, normalized_to_pixels, tile_to_imag
 
 CELL = 160
 CELLS = {f"{row}{x + 1}": (x, y) for y, row in enumerate("ABCD") for x in range(7)}
-# One connector ring is 60 pixels across. A box shorter or narrower than that cannot hold the
-# connector with both of its ends, so it is withheld whatever the model's confidence.
-MIN_BOX_SIDE = 60
+# A connector is 60 pixels across at its rings. A box under 50 pixels on a side cannot hold one, and
+# 50 leaves room for a few pixels of edge error, which a 60 cutoff would withhold.
+MIN_BOX_SIDE = 50
 TARGET = "the amber connector with a ring on the left and a solid diamond on the right"
 
 
@@ -108,6 +108,11 @@ def _script(state, questions, rng):
     raise ValueError("No scripted close-up for this region")
 
 
+def box_too_small(pixels) -> bool:
+    """True when a close-up box is under ``MIN_BOX_SIDE`` pixels on either side."""
+    return min(pixels[2] - pixels[0], pixels[3] - pixels[1]) < MIN_BOX_SIDE
+
+
 def run(
     *, challenge: bool = False, backend: Backend | None = None, floor: float | None = None
 ) -> dict:
@@ -127,7 +132,8 @@ def run(
         {"cell": question},
         assets={"<tray>": picture(grid)},
         describe={
-            "<tray>": f"the whole {grid.width} x {grid.height} tray, unscaled, with each "
+            "<tray>": f"bounds (0, 0, {grid.width}, {grid.height}) of the {grid.width} x "
+            f"{grid.height} tray, unscaled, with each "
             f"{CELL} x {CELL} cell named in its top left corner; cell A1 is at (0, 0)"
         },
     )
@@ -156,7 +162,7 @@ def run(
         },
         assets={"<crop>": picture(crop)},
         describe={
-            "<crop>": f"tray pixels {tuple(bounds)} (left, top, right, bottom) of the "
+            "<crop>": f"bounds {tuple(bounds)} (left, top, right, bottom) of the "
             f"{grid.width} x {grid.height} tray, unscaled; column u of this crop is column "
             f"{bounds[0]} + u of the tray, row v is row {bounds[1]} + v"
         },
@@ -167,9 +173,9 @@ def run(
         return trial.finish("Withhold the location", **details, box=None)
     box = tile_to_image(location.box, bounds, *grid.size)
     pixels = normalized_to_pixels(box, *grid.size)
-    if min(pixels[2] - pixels[0], pixels[3] - pixels[1]) < MIN_BOX_SIDE:
+    if box_too_small(pixels):
         return trial.finish(
-            "Withhold the location: the box is smaller than one connector ring",
+            "Withhold the location: the box is under 50 pixels on a side",
             **details,
             box=None,
         )
