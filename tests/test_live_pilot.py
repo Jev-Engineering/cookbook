@@ -832,12 +832,8 @@ LOOPHOLES = [
         "LIVE = False\nSEND = False\nimport os\nos.popen('true')\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
     ),
     (
-        "platform.system",
-        "LIVE = False\nSEND = False\nimport platform\nplatform.system()\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
-    ),
-    (
-        "a variable named system",
-        "LIVE = False\nSEND = False\nsystem = 1\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+        "os.system through a from-import",
+        "LIVE = False\nSEND = False\nfrom os import system\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
     ),
     (
         "runpy",
@@ -1003,6 +999,19 @@ ACCIDENTAL = [
         "LIVE = False\nSEND = False\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
     ),
 ]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "LIVE = False\nSEND = False\nimport platform\nplatform.system()\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+        "LIVE = False\nSEND = False\nsystem = 1\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ],
+    ids=["platform.system()", "a variable named system"],
+)
+def test_lab_ci_accepts_platform_system_and_a_variable_named_system(tmp_path, source):
+    """Fails if either is refused again: only os.system and from os import system are refused."""
+    assert lab_ci.live_switch_problems(notebook_with(tmp_path, [source]), "nb") == []
 
 
 @pytest.mark.parametrize("name,source", ACCIDENTAL, ids=[name for name, _ in ACCIDENTAL])
