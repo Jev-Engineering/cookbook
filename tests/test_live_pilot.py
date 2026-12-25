@@ -813,6 +813,26 @@ LOOPHOLES = [
         "LiveBackend directly",
         "LIVE = False\nSEND = False\nfrom jev_cookbook.live import LiveBackend\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
     ),
+    (
+        "live_section taken as a value through the module",
+        "LIVE = False\nSEND = False\nfrom jev_cookbook.labs import exercise\ngo = exercise.live_section\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "live_section wrapped in partial",
+        "LIVE = False\nSEND = False\nfrom functools import partial\nfrom jev_cookbook.labs.exercise import live_section\ngo = partial(live_section, 'cafe_cart', live=True, send=True, model='jev-1.14.0', max_requests=3)\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "os.system",
+        "LIVE = False\nSEND = False\nimport os\nos.system('true')\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "runpy",
+        "LIVE = False\nSEND = False\nimport runpy\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "a star import",
+        "LIVE = False\nSEND = False\nfrom jev_cookbook.labs.exercise import *\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
 ]
 
 
@@ -999,7 +1019,7 @@ def test_a_dead_kernel_is_not_retried(tmp_path, monkeypatch):
 
     def dies(nb, env, count, path):
         attempts["n"] += 1
-        raise DeadKernelError("the kernel died while a cell was running")
+        raise DeadKernelError("Kernel died before replying to kernel_info: Address already in use")
 
     monkeypatch.setattr(sys.modules[__name__], "_start_and_run", dies)
     with pytest.raises(DeadKernelError):

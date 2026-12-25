@@ -97,8 +97,17 @@ REFUSED_NAMES = frozenset(
         "locals",
         "vars",
         "setattr",
+        "system",
+        "runpy",
     }
 )
+
+
+def _names_live_section(node: ast.AST) -> bool:
+    """A bare ``live_section`` name or a ``something.live_section`` attribute."""
+    if isinstance(node, ast.Name):
+        return node.id == "live_section"
+    return isinstance(node, ast.Attribute) and node.attr == "live_section"
 
 
 def _is_name(node: ast.AST | None, name: str) -> bool:
@@ -152,9 +161,7 @@ def live_switch_problems(path: Path, rel: str) -> list[str]:
         live_section_funcs = {
             id(node.func)
             for node in ast.walk(tree)
-            if isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id == "live_section"
+            if isinstance(node, ast.Call) and _names_live_section(node.func)
         }
         for node in ast.walk(tree):
             if (
@@ -181,15 +188,18 @@ def live_switch_problems(path: Path, rel: str) -> list[str]:
                     problems.append(f"{rel}: live_section is imported under another name")
                 if node.name in REFUSED_NAMES or node.name in ("subprocess", "__main__"):
                     problems.append(f"{rel}: {node.name} is not used in a published notebook")
+                if node.name == "*":
+                    problems.append(f"{rel}: a star import is not used in a published notebook")
             if isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name in switch_cells:
                 problems.append(f"{rel}: a match pattern may not bind {node.name}")
             if isinstance(node, ast.Name) and node.id in REFUSED_NAMES:
                 problems.append(f"{rel}: {node.id} is not used in a published notebook")
             if isinstance(node, ast.Attribute) and node.attr in REFUSED_NAMES:
                 problems.append(f"{rel}: {node.attr} is not used in a published notebook")
-            if isinstance(node, ast.Name) and node.id == "live_section":
-                if id(node) not in live_section_funcs:
-                    problems.append(f"{rel}: live_section may only be called by its name")
+            if _names_live_section(node) and id(node) not in live_section_funcs:
+                problems.append(
+                    f"{rel}: live_section may only be called directly, not used as a value"
+                )
             if isinstance(node, ast.Dict) and any(
                 isinstance(key, ast.Constant) and key.value in ("live", "send") for key in node.keys
             ):
