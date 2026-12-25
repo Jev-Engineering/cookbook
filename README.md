@@ -12,7 +12,7 @@
 
 # Jev Cookbook
 
-**[100 recipes](#the-recipes) · [25 labs](labs/README.md) · [50 lab scenarios](labs/README.md#run-a-comparison)**
+**[100 recipes](#the-recipes) · [25 lab notebooks](labs/README.md) · [50 lab scenarios](labs/README.md#run-a-comparison)**
 
 Ask Jev about text and images. Use its answers to guide your Python code.
 
@@ -64,7 +64,7 @@ Add `--trace` to see why the second order stops. Python knows the size, but the 
 
 The mast of the second boat sits exactly where a square crop would cut it in half. In the [sailboat lab](labs/seam_shift.md), shifting the grid reveals the whole boat. Change one scripted score and the lookalike wins instead.
 
-Each [decision lab](labs/README.md) pairs a default case with a challenge. Try five labs per level, or use the [illustrated workbook](labs/notebook.ipynb) to compare two cases and predict a third.
+Each [decision lab](labs/README.md) pairs a default case with a challenge. Try five labs per level. Every lab has its own notebook, linked from the [lab index](labs/README.md): open it on GitHub, or run it offline in Jupyter without reading the source. The [illustrated workbook](labs/notebook.ipynb) compares two cases and predicts a third at each level.
 
 | Level | Try a different problem |
 | --- | --- |

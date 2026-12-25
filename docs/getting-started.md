@@ -37,7 +37,7 @@ new size but needs to know which drink to change.
 
 ## 2. Pick a notebook
 
-- **Predict a decision.** The [guided workbook](../labs/notebook.ipynb) draws on the [25 labs](../labs/README.md).
+- **Predict a decision.** The [guided workbook](../labs/notebook.ipynb) draws on the [25 labs](../labs/README.md). Each lab's notebook is listed beside its guide in the [lab index](../labs/README.md), so you can start with any one of them.
 - **Start the [100 recipes](../README.md#the-recipes).** [Recipe 01](../recipes/01-sentiment-classification/notebook.ipynb) classifies customer reviews.
 - **Adapt an example.** [The template](../recipes/_template/notebook.ipynb) routes support tickets.
 

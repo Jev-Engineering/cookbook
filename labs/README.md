@@ -1,6 +1,8 @@
 # Decision labs
 
-[Cookbook](../README.md) · [Guided workbook](notebook.ipynb) · [Run a comparison](#run-a-comparison)
+[Cookbook](../README.md) · [Guided workbook](notebook.ipynb) · [Run a comparison](#run-a-comparison) · [Setup](../docs/getting-started.md)
+
+Each lab below has a guide and its own notebook, linked in its row. Open a notebook on GitHub to read it, or run it in Jupyter after the [setup steps](../docs/getting-started.md#1-install). Each notebook starts with its question, makes one prediction, and resets after a change.
 
 **25 labs · 50 scripted scenarios · 5 levels**
 

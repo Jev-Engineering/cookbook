@@ -5,7 +5,7 @@
 ## Start here
 
 1. [Install the cookbook](getting-started.md) and compare two corrections to a café order. No API key is needed.
-2. [Open the guided workbook](../labs/notebook.ipynb) to see five worked comparisons, from ambiguous dates to a misplaced box.
+2. [Open the guided workbook](../labs/notebook.ipynb) to see five worked comparisons, from ambiguous dates to a misplaced box. Each of the 25 labs also has its own notebook, listed in the [lab index](../labs/README.md).
 3. Try a full notebook. [Classify a review](../recipes/01-sentiment-classification/README.md) or [spot a screenshot error](../recipes/61-screenshot-error-state-recognition/README.md). Both use `Choice`.
 
 ## Build and evaluate a decision
