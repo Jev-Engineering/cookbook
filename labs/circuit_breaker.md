@@ -1,6 +1,6 @@
 # Guard a circuit breaker against late advice
 
-Advanced · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/circuit_breaker.py)
+Advanced · [All labs](README.md) · [Notebook](circuit_breaker/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/circuit_breaker.py)
 
 Nine of ten health checks on a thumbnail service timed out. A circuit breaker
 can pause ordinary traffic by opening the circuit. When the service looks

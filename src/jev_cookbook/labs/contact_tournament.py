@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from math import isclose
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from jev_cookbook import Backend, Choice, Noul
 from jev_cookbook.labs.trial import Trial, picture
@@ -158,3 +158,17 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         candidate=winner,
         bounds=list(boxes[winner]) if accepted else None,
     )
+
+
+def key_pair(board: Image.Image, labelled: list[tuple[str, Bounds]]) -> Image.Image:
+    """Crop each key from the original board, side by side, with a large text label above it."""
+    font = ImageFont.load_default(size=30)
+    width = 260 * len(labelled) + 10
+    page = Image.new("RGB", (width, 300), INK)
+    pen = ImageDraw.Draw(page)
+    for slot, (label, bounds) in enumerate(labelled):
+        x = 10 + slot * 260
+        pen.text((x, 10), label, fill="#ffffff", font=font)
+        crop = ImageOps.pad(board.crop(bounds), (240, 240), Image.Resampling.NEAREST, color=INK)
+        page.paste(crop, (x, 55))
+    return page
