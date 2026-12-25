@@ -1,6 +1,6 @@
 # Rebuild an outline from wrapped text
 
-Easy · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/outline_reflow.py)
+Easy · [All labs](README.md) · [Notebook](outline_reflow/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/outline_reflow.py)
 
 A field note lost its headings and bullets during export. The line after
 “Look for herons” reads “near the jetty.” Where should the line break go?
@@ -50,10 +50,10 @@ find the doubtful break in the original note, before Markdown adds spacing.
 
 ## Try it
 
-Change the scripted join probability for “Morning watch” and “Cove at dawn”
-from `0.5` to `0.8`. The challenge now joins those fragments and makes 11
-calls instead of 12. The review list clears. Read the result aloud and
-decide whether you would keep that edit.
+Call `run(challenge=True, pair_join=0.8)`, which sets the scripted join
+probability for “Morning watch” and “Cove at dawn” from `0.5` to `0.8`. The
+[notebook](outline_reflow/notebook.ipynb) makes the same change in a control
+cell.
 
 This offline exercise uses scripted answers and plain text without existing
 Markdown. The cutoffs are examples for exploring the code.

@@ -70,8 +70,11 @@ def recover(trial: Trial, text: str) -> dict:
     )
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Compare a clear wrap with two fragments that may stand alone."""
+def run(*, challenge: bool = False, backend: Backend | None = None, pair_join: float = 0.5) -> dict:
+    """Compare a clear wrap with two fragments that may stand alone.
+
+    ``pair_join`` is the scripted join probability for “Morning watch” and “Cove at dawn”.
+    """
     sighting = "Morning watch\nCove at dawn" if challenge else "Look for herons\nnear the jetty."
     text = f"Harbor survey\nBird count\n{sighting}\n\nWhat to pack\nPocket guide\nWarm socks"
 
@@ -79,7 +82,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         if "join" in questions:
             joins = {
                 ("Look for herons", "near the jetty."): 0.98,
-                ("Morning watch", "Cove at dawn"): 0.5,
+                ("Morning watch", "Cove at dawn"): pair_join,
             }
             return {"join": joins.get((state["first"], state["second"]), 0.03)}
         roles = {

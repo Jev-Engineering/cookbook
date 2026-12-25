@@ -1,6 +1,6 @@
 # Preview a smart light command
 
-Easy · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/smart_lights.py)
+Easy · [All labs](README.md) · [Notebook](smart_lights/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/smart_lights.py)
 
 “Set the hall pendant to half brightness.” What happens if the speaker
 changes just one word and asks for the **studio** pendant?
@@ -35,9 +35,9 @@ inventory. The program only returns a preview and never contacts a device.
 
 ## Try it
 
-Add `"half"` to the settings for `("studio", "pendant")` in `SUPPORTED`.
-The challenge now previews the studio pendant at 50%. The answers stay
-the same because the inventory check happens after the decision.
+Use `temporary(smart_lights, SUPPORTED=...)` to add `"half"` to the settings
+for `("studio", "pendant")` for one run. The
+[notebook](smart_lights/notebook.ipynb) does this in a control cell.
 
 ## Sources
 
