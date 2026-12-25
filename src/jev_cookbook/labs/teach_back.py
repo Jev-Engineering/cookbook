@@ -8,8 +8,8 @@ from jev_cookbook.labs.trial import Trial
 PASS_SCORE = 1.75
 
 
-def check_explanation(trial: Trial, chunks: list[str]) -> dict:
-    """Track the first pass and the first pair of consecutive passes for each point."""
+def check_explanation(trial: Trial, chunks: list[str], *, required_passes: int = 2) -> dict:
+    """Track the first pass and the first run of required_passes consecutive passes for each point."""
     points = {
         "order": "Sort the numbers by value before finding the middle.",
         "even": "For an even count, take the mean of the two middle values.",
@@ -42,7 +42,7 @@ def check_explanation(trial: Trial, chunks: list[str]) -> dict:
             # A checklist that accepts a single pass would keep this tick forever.
             first_pass.setdefault(name, update)
             streak[name] += 1
-            if streak[name] == 2:
+            if streak[name] == required_passes:
                 confirmed[name] = update
                 del questions[name]
 
@@ -56,7 +56,9 @@ def check_explanation(trial: Trial, chunks: list[str]) -> dict:
     return trial.finish(outcome, first_pass_on=first_pass, confirmed_on=confirmed, pending=pending)
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
+def run(
+    *, challenge: bool = False, backend: Backend | None = None, required_passes: int = 2
+) -> dict:
     """Contrast a worked example with a tentative guess followed by a mistake."""
     chunks = [
         "I sort the numbers from smallest to largest.",
@@ -79,4 +81,4 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         weights = {"order": [0, 2, 8], "even": even}
         return {name: weights[name] for name in questions}
 
-    return check_explanation(Trial(backend, script), chunks)
+    return check_explanation(Trial(backend, script), chunks, required_passes=required_passes)

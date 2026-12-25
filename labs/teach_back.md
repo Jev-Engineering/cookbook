@@ -1,6 +1,6 @@
 # Check a learner’s explanation twice
 
-Beginner · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/teach_back.py)
+Beginner · [All labs](README.md) · [Notebook](teach_back/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/teach_back.py)
 
 A learner explains how to find the median of 2, 4, 8 and 10. At one point they
 ask, “Do I average those two?” A tutor who checks off the step now might miss

@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 
 import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.date_anchor import next_weekday, pickup, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_checks import run_learner_path
 
 
 def test_pickup_crosses_year_and_skips_an_earlier_reminder():
@@ -69,3 +71,49 @@ def test_missing_or_excess_candidates_request_a_day_without_a_call(message):
     assert result["calls"] == 0
     assert result["outcome"] == "Ask for a pickup day"
     assert result["details"]["pickup_date"] is None
+
+
+# The answers this lab reveals, and the options its prediction question lists. tests/lab_checks.py
+# reads both from this file, and checks the notebook before its prediction cell against them.
+ANSWER_TERMS = ("2026-12-31", "2027-01-07", "Pickup on", "Confirm which day")
+PREDICTION_OPTIONS = ("2026-12-31", "2027-01-07", "ask")
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "date_anchor" / "notebook.ipynb"
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"2027-01-07"', "Not yet. Count forward"),
+    ("right", '"2026-12-31"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)["outputs"]
+    assert message in outputs["date-reveal"]
+    assert "The reset matches the first reveal." in outputs["date-reset"]
+
+
+def test_a_receipt_on_wednesday_moves_the_date_and_keeps_the_mention():
+    confirmed = run(received=date(2026, 12, 30))
+    assert confirmed["outcome"] == "Pickup on 2026-12-31"
+    assert confirmed["details"]["phrase"] == run()["details"]["phrase"] == "next Thursday"
+    assert (
+        run(challenge=True, received=date(2026, 12, 30))["outcome"] == "Confirm which day is pickup"
+    )
+    assert run(received=date(2026, 12, 31)) == run()
+
+
+def test_the_edited_receipt_in_the_notebook_gives_the_issue_numbers(tmp_path):
+    outputs = run_learner_path(
+        NOTEBOOK,
+        tmp_path / "edited",
+        guess="None",
+        edits={"RECEIVED = date(2026, 12, 30)": "RECEIVED = date(2027, 1, 1)"},
+    )["outputs"]
+    assert "Edited confirmed note: Pickup on 2027-01-07" in outputs["date-feedback"]
+    assert "Same mention as the default: True" in outputs["date-feedback"]
+    assert "Edited ambiguous note: Confirm which day is pickup" in outputs["date-feedback"]
+
+
+def test_the_default_and_the_december_30_run_send_identical_requests():
+    assert run(received=date(2026, 12, 30))["trace"] == run()["trace"]
