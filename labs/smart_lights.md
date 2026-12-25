@@ -36,17 +36,18 @@ inventory. The program only returns a preview and never contacts a device.
 ## When Jev reads a different room
 
 The two requests differ in one input: the room, hall or studio. The rest of
-the request and the four questions are the same, so only the room answer
-changes what happens next.
+the request is the same. A live run asks all four questions again, so any
+field can come back differently in either run.
 
 Python needs 0.80 for each field. An unclear answer or a tie asks for
-clarification and names the field. An explicit `other` or `unsupported`
-answer stops at that field. Only a complete command reaches the support
-table.
+clarification and names the field. An explicit `other` or `unsupported` stops
+at that field. Only a complete command reaches the support table, which
+rejects a combination it does not list.
 
-If Jev answers a field differently, read the request words first. If the
-pair is rejected, check the table before trusting a preview. A preview of an
-unsupported pair would mean the table changed, not that Jev chose well.
+If a preview does not match the request, compare each field's answer in
+`--trace` with the words of the request. A preview on the studio request means
+at least one field was read differently from the words, because the studio
+pendant cannot dim.
 
 ## Try it
 

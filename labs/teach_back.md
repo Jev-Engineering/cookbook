@@ -37,17 +37,19 @@ so the tutor knows what to ask about next.
 
 ## When Jev judges a line differently
 
-The two explanations differ in the learner's words. In the challenge the
-learner asks whether to average and then says “pick 4.” Everything before
-that is the same. What varies is the learner's reasoning, which is the input.
+The two explanations differ in one input: the learner's words. In the
+challenge the learner asks whether to average and then says “pick 4.” The
+rest is the same. A live run scores every line again, so the earlier scores
+can differ too.
 
-Python passes a point at 1.75 or above on a 0 to 2 scale, and confirms it
-only after passing twice in a row. Python does not check the arithmetic. The
-score describes how clearly the reasoning is explained.
+Each level covers both clarity and correctness, from missing or wrong to
+clearly explained. Python has no separate check of the arithmetic. It passes
+a point at 1.75 or above and confirms it after two passes in a row. A failed
+line restarts that point's run.
 
-If Jev scores a wrong answer as clearly explained, the rule accepts that
-score. Read what the learner actually claimed. A pass for a wrong answer is
-a finding about the judgment, and it is worth noting in your own review.
+If a wrong answer is scored as clearly explained, the rule accepts that score.
+Read the line against the rubric in `--trace`, and treat a pass on a wrong
+answer as a finding about the judgment.
 
 ## Try it
 

@@ -50,18 +50,19 @@ find the doubtful break in the original note, before Markdown adds spacing.
 
 ## When Jev joins a different pair
 
-The two cases differ in the text. The default joins “Look for herons” and
-“near the jetty.” The challenge has “Morning watch” and “Cove at dawn,” which
-may stand alone. Only the input varies.
+The two cases differ in one input: the text. The default wraps “Look for
+herons” and “near the jetty.”; the challenge has “Morning watch” and “Cove at
+dawn,” which may stand alone. A live run asks every join and every role again,
+so any of them can come back differently.
 
-Python joins a pair at 0.80 or higher, keeps it apart at 0.20 or lower, and
-sends the rest to review. A block whose role is below 0.80 becomes
-ordinary text, and its line number appears in `review_lines`.
+Python joins a pair at 0.80 or higher and keeps it apart at 0.20 or lower. A
+pair in between goes to review, and the second line of that pair is listed in
+`review_lines`. A block whose role is below 0.80 becomes ordinary text and is
+listed there too. A confident join is not listed at all.
 
-If Jev joins two lines that look like separate items, read them in context.
-A list item can sit beside a heading in the original. Check `review_lines`
-before the Markdown, because the Markdown shows the decision after it has
-been made.
+If two lines you read as separate are joined, open the original lines and the
+pair's probability in `--trace`. An empty `review_lines` means no join was
+doubtful. It does not mean every join is right.
 
 ## Try it
 

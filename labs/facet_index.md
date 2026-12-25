@@ -34,19 +34,19 @@ tags in one transaction.
 
 ## When Jev sorts a changed listing differently
 
-The two imports differ in one input: the supplier replaces listing A with a
-single-use erasable pen. The other two listings are the same. Only the
-listing text varies.
+The default and challenge runs differ in one input: the supplier replaces
+listing A with a single-use erasable pen. The other two listings are the same.
+A live run draws every answer again, so any listing can come back differently
+in either run.
 
-Python keeps a shelf only when its probability is at least 0.80, and a tag
-only at 0.80 or above. An uncertain shelf, or a tag between 0.20 and 0.80,
-sends the whole item to review and clears its tags. The outcome names the
-items still waiting, so a count of zero is never read as a clean result.
+Python keeps a shelf only at 0.80 or higher, and a tag only at 0.80 or higher.
+A shelf below 0.80, or a tag between 0.20 and 0.80, sends the whole item to
+review and clears its tags. The outcome says how many items are waiting, and
+`details.review` names them.
 
-If Jev puts an item on another shelf, check the listing. The shelf should
-follow what the product is, and the tags should follow its ink and refills.
-If every item waits, the match count tells you nothing, so read the review
-list instead.
+If an item lands on a different shelf, check it against the listing in
+`--trace`. Items that are waiting are not in the match count, so read
+`details.review` before you trust the number.
 
 ## Try it
 

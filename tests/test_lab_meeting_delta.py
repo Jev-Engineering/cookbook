@@ -217,3 +217,9 @@ def test_live_replayed_window_costs_no_extra_request(typed_live):
     assert evidence["details"]["commitments"] == [2, 4]
     assert evidence["details"]["duplicates"] == 5
     assert evidence["calls"] == len(service.calls) == 4
+
+
+def test_live_a_commitment_at_exactly_015_is_ignored_not_reviewed(typed_live):
+    evidence, _, _ = route_run("meeting_delta", meeting_typed({"I will.": 0.15}))
+    assert evidence["details"]["commitments"] == []
+    assert evidence["details"]["review"] == []

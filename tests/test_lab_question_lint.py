@@ -216,13 +216,28 @@ def test_live_other_rejected_drafts_make_zero_requests(typed_live, draft, error)
     def must_not_send(state, questions):
         raise AssertionError("a rejected draft must not reach the model")
 
-    service_seen = []
     evidence, service = live_lab(
         "question_lint",
         must_not_send,
         lambda backend: lint(Trial(backend, None), PITCH, draft),
     )
-    service_seen.extend(service.calls)
-    assert service_seen == []
+    assert service.calls == []
     assert evidence["status"] == "revise" and evidence["errors"] == [error]
     assert evidence["review"] == []
+
+
+def test_live_decided_defect_and_open_review_are_named_apart(typed_live):
+    evidence, _, service = route_run(
+        "question_lint", fixed(bundled=0.96, unsupported=0.04, overlap=0.50)
+    )
+    assert evidence["outcome"] == "Revise draft -> bundled; overlap waits for review"
+    assert evidence["details"]["errors"] == ["bundled"]
+    assert evidence["details"]["review"] == ["overlap"]
+    assert evidence["calls"] == len(service.calls) == 1
+
+
+def test_live_two_open_reviews_under_a_decided_error_are_both_named_as_waiting(typed_live):
+    evidence, _, _ = route_run("question_lint", fixed(bundled=0.50, unsupported=0.50, overlap=0.90))
+    assert evidence["outcome"] == "Revise draft -> overlap; bundled, unsupported wait for review"
+    assert evidence["details"]["errors"] == ["overlap"]
+    assert evidence["details"]["review"] == ["bundled", "unsupported"]

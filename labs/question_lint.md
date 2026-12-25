@@ -35,18 +35,21 @@ a second answer, and the pitch gives no price. The result changes to
 
 ## When Jev flags a different defect
 
-The two drafts differ in one input: the challenge's question also asks for
-the photographer's charge. The duplicate-description cases differ only in
-the second description. Only the draft varies, and the pitch stays the same.
+The challenge differs from the default in one input: the question also asks
+for the photographer's charge. Only the draft changes. A live run draws each
+answer again, so any of the three defects can come back differently in either
+run.
 
 Python checks the wording first. Blank instructions, a blank description, or
-two descriptions that match after normalizing stop the draft at zero
-requests. Otherwise a `Noul` at 0.80 or higher is an error, and one above
-0.20 is kept for review.
+two descriptions that match after normalizing stop the draft with no request.
+Then a `Noul` at 0.80 or higher is a decided defect, and one above 0.20 is
+still in review. The outcome names the decided defects first and the open
+items after them.
 
-If Jev flags a defect the draft does not have, read the question as Jev
-saw it: the state is the pitch and the draft, nothing else. If Jev flags
-nothing, remember that these three questions test only the named defects.
+If a defect comes back that the draft does not seem to have, compare the
+question text with the wording of that defect. The model sees only the draft
+and the pitch. The three questions test three named defects, and a draft with
+another problem can pass them.
 
 ## Try it
 

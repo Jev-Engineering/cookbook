@@ -30,17 +30,18 @@ challenge makes one call and the commentator stays quiet through both breaks.
 
 ## When Jev picks a different line
 
-The two timeouts differ in one input: the word limit, 8 in the default and
-3 in the challenge. The event and the lines are the same. The limit is a
-production rule, not a judgment by Jev.
+The two timeouts differ in one input: the word limit, 8 in the default and 3
+in the challenge. The event and the lines are the same. A live run draws each
+answer again, so the line or the crowd can be chosen differently in either
+break.
 
-Python first drops every line longer than the limit. If none fit, no
-question is asked. If some fit, Python plays a line only when Jev gives it
-more than half the probability. Otherwise the crowd plays.
+Python first drops every line longer than the limit. If none fit, no question
+is asked. If some fit, Python plays a line only when Jev gives it more than
+half the probability. When no line has more than half, the crowd plays.
 
-If Jev picks a line that fits, check that the line answers the event it
-follows. If Jev splits its weight near half, the silent result is the
-rule working as written, not a fault in the line.
+If the line played does not fit the event it follows, check the line against
+the event in `--trace`. When the outcome says `no majority`, the probabilities
+in the trace show how close the split was.
 
 ## Try it
 

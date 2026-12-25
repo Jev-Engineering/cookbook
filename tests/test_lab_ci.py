@@ -444,7 +444,8 @@ def prediction_hints(nb: dict) -> list[str]:
             for arg in args:
                 if isinstance(arg, ast.JoinedStr):  # an f-string: only its leading literal counts
                     arg = arg.values[0] if arg.values else ast.Constant("")
-                hints.append(arg.value if isinstance(arg, ast.Constant) else "")
+                # None marks a hint that is not a literal, which the test below refuses.
+                hints.append(arg.value if isinstance(arg, ast.Constant) else None)
     return hints
 
 
@@ -456,8 +457,10 @@ def test_no_published_hint_repeats_the_not_yet_prefix():
         for path in sorted(ROOT.glob("labs/**/notebook.ipynb"))
     }
     assert sum(map(len, hints_by_notebook.values())) > 0, "no check_prediction hint was found"
+    not_literal = {name: hints.count(None) for name, hints in hints_by_notebook.items()}
+    assert {name: n for name, n in not_literal.items() if n} == {}, "a hint must be a literal"
     repeated = {
-        name: [h for h in hints if h.startswith(REPEATED_PREFIX)]
+        name: [h for h in hints if h is not None and h.startswith(REPEATED_PREFIX)]
         for name, hints in hints_by_notebook.items()
     }
     assert {name: hints for name, hints in repeated.items() if hints} == {}

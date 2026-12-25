@@ -35,19 +35,20 @@ the offset is zero, so the desk adds seven days. Python handles the year change.
 
 ## When Jev chooses differently
 
-The two cases differ in the note. The confirmed note names one pickup day,
-and the ambiguous note names two days that both look like pickup. Only the
-input changes. The script never changes what the code asks.
+The two cases differ in one input: the note. The confirmed note names one
+pickup day, and the ambiguous note names two days that both look like pickup.
+A live run draws every answer again, so Jev can choose a different mention
+from the scripted one.
 
 Python reads Jev's probability for each mention and for `ask`. It books a
-date only when one mention reaches 0.75. A higher chance for `ask`, or a
-near tie, sends the note back for confirmation with no date. The date comes
-from counting forward, not from Jev.
+date only when one mention reaches 0.75. Otherwise the outcome asks for
+confirmation and gives no date. The date itself comes from counting forward,
+not from Jev.
 
-If Jev picks the other mention, read the note and check whether it really
-commits the customer to that day. If Jev asks about a clear note, compare
-its wording with the rule. A tie on the ambiguous note is the answer the
-rule should give.
+If Jev chooses the other mention on the confirmed note, read the note and
+check which day the customer commits to. On the ambiguous note, a confident
+`ask` and a tie end the same way: the outcome asks for confirmation and no
+date is booked.
 
 ## Try it
 

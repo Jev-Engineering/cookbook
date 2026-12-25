@@ -187,7 +187,8 @@ def test_live_challenge_leaves_the_even_point_open_and_asks(typed_live):
 
 
 def test_live_unexpected_pass_on_a_wrong_answer_is_accepted_as_reasoning(typed_live):
-    # The rule judges how well the learner explains, not the arithmetic: "pick 4" passes here.
+    # The levels cover correctness as well as clarity, and Python has no separate check, so a wrong
+    # answer that is scored as clearly explained passes.
     table = [*CHALLENGE_EVEN[:3], ("For 2, 4, 8, 10 I'd pick 4.", [0, 0, 1])]
     evidence, _, _ = route_run("teach_back", teach_typed(even_from(table)), challenge=True)
     assert evidence["outcome"] == "Both steps covered"
@@ -230,3 +231,17 @@ def test_live_blank_explanation_makes_no_request(typed_live):
     assert evidence["calls"] == 0 and service.calls == []
     assert evidence["outcome"] == "Ask how to arrange the numbers"
     assert evidence["details"]["pending"] == ["order", "even"]
+
+
+def test_live_a_failed_line_resets_the_run_so_one_later_pass_does_not_confirm(typed_live):
+    # even: pass, fail, pass, fail. The second pass must not count as a run of two.
+    table = [
+        ("I sort the numbers from smallest to largest.", [0, 0, 1]),
+        ("An even count leaves two in the middle.", [0, 1, 0]),
+        ("I average those two.", [0, 0, 1]),
+        ("For 2, 4, 8, 10 I get 6.", [0, 1, 0]),
+    ]
+    evidence, _, _ = route_run("teach_back", teach_typed(even_from(table)))
+    assert evidence["details"]["first_pass_on"]["even"] == 1
+    assert "even" not in evidence["details"]["confirmed_on"]
+    assert evidence["details"]["pending"] == ["even"]

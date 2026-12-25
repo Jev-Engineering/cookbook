@@ -157,8 +157,8 @@ def pytest_terminal_summary(terminalreporter: Any, exitstatus: int, config: Any)
 def typed_live(monkeypatch):
     """The live route with typed answers (tests/lab_answers.py), for the decision-lab tests.
 
-    Imported inside the fixture on purpose: importing the lab run module at collection time loads
-    the optional SDK before tests/test_live_reporting.py has counted the live extra.
+    Imported inside the fixture on purpose: tests/test_live_reporting.py runs a copy of this file
+    in a folder with no ``tests`` package, so a top-level import of tests.lab_answers fails there.
     """
     from tests.lab_answers import enable_live
 
