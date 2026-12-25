@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs import facet_index
 from jev_cookbook.labs.facet_index import create_index, refillable_writing, refresh, run
 from jev_cookbook.labs.trial import Trial
 from tests.lab_answers import route_run
 from tests.lab_checks import run_learner_path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_replay_costs_no_decisions_and_filter_combines_shelf_with_tag():
