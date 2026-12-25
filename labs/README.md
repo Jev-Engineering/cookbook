@@ -117,11 +117,11 @@ Use a control or a baseline to challenge a convincing result.
 
 | Lab and questions | What changes in the challenge? |
 | --- | --- |
-| [Guard a circuit breaker against late advice](circuit_breaker.md)<br>Choice | A duplicate success cannot override a failed recovery probe. |
-| [Compare repeatability with accuracy](repeatability.md)<br>Choice, Noul | A higher cutoff improves consistency and hurts accuracy. |
-| [Find the right key in a contact-sheet tournament](contact_tournament.md)<br>Choice, Noul | An early vote eliminates the target. Verify the finalist. |
-| [Find a connector by pooling neighboring cells](probability_islands.md)<br>Choice, Box, Noul | A weak bridge disappears. The crop moves to a decoy. |
-| [When the wrong symbol wins the mask test](mask_test.md)<br>Noul | A square loses the most evidence. Check its outline too. |
+| [Guard a circuit breaker against late advice](circuit_breaker.md) · [notebook](circuit_breaker/notebook.ipynb)<br>Choice | A duplicate success cannot override a failed recovery probe. |
+| [Compare repeatability with accuracy](repeatability.md) · [notebook](repeatability/notebook.ipynb)<br>Choice, Noul | A higher cutoff improves consistency and hurts accuracy. |
+| [Find the right key in a contact-sheet tournament](contact_tournament.md) · [notebook](contact_tournament/notebook.ipynb)<br>Choice, Noul | An early vote eliminates the target. Verify the finalist. |
+| [Find a connector by pooling neighboring cells](probability_islands.md) · [notebook](probability_islands/notebook.ipynb)<br>Choice, Box, Noul | A weak bridge disappears. The crop moves to a decoy. |
+| [When the wrong symbol wins the mask test](mask_test.md) · [notebook](mask_test/notebook.ipynb)<br>Noul | A square loses the most evidence. Check its outline too. |
 
 ## Expert
 

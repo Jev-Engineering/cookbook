@@ -1,6 +1,6 @@
 # Compare repeatability with accuracy
 
-Advanced · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/repeatability.py)
+Advanced · [All labs](README.md) · [Notebook](repeatability/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/repeatability.py)
 
 A telescope club sends two notices. The Friday event has moved and guests
 should bring binoculars. Thursday stays on schedule and the club supplies the
