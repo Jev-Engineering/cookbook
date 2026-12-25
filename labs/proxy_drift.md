@@ -35,6 +35,25 @@ Gallery in event 4 is a physical room in the East Wing. Both classifiers
 say remote. Even auditing that event misses the shared error. Python
 consults the register only after serving the stream.
 
+## Compare the teacher's answers
+
+The challenge moves the audit schedule. It audits even events after event 4
+instead of odd ones. The stream and the scripted teacher weights stay the same.
+A live run of the challenge asks the teacher about different titles, because the
+audit schedule decides which titles the teacher sees. Jev's answers are drawn
+afresh in either case.
+
+Python releases a title through the proxy until two audited mismatches fall in
+the last three audited events. After that the teacher answers every later title.
+A teacher answer below 0.80 is not scored. After the switch it is withheld
+rather than guessed.
+
+When Jev answers differently, read the withheld count in the outcome first. Then
+read `details.history`. `released: None` marks a withheld event, `teacher` shows
+the answer for each checked or teacher-served event, and `audit` says which
+events were checked. Errors compare the released label with the attendance
+register, not with the teacher, so a teacher answer and an error can disagree.
+
 ## Try it
 
 Add `"virtual"` to `REMOTE_WORDS`, the module setting that `proxy` reads. The

@@ -9,7 +9,10 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.message_router import Message, Start, plan, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_answers import enable_live
 from tests.lab_checks import run_learner_path
+from tests.lab_route import direct, scenario_stop
+from tests.lab_route import run_once as route_run
 
 
 def test_only_the_challenge_retracts_the_older_entry():
@@ -176,3 +179,136 @@ def test_notebook_each_stop_score_feedback_follows_the_computed_result(tmp_path,
     )["outputs"]
     assert line in outputs["mr-feedback"]
     assert "The reset matches the first reveal." in outputs["mr-reset"]
+
+
+# Live route (#915 part 2): typed answers through the live backend, with request counts.
+
+OPENING = "Open the introduction with a failure case."
+CHANGELOG = "After that, update the changelog."
+INDEX = "Then refresh the index."
+CORRECTION = "Skip the changelog."
+
+
+def routed(overrides=None, correction_stop=0.98):
+    """Typed answers keyed by message text. Each value is (route, stop) or a full spec."""
+    specs = {
+        OPENING: ({"steer": 0.95, "queue": 0.05}, 0.01),
+        CHANGELOG: ({"queue": 0.94, "steer": 0.06}, 0.02),
+        INDEX: ({"queue": 0.94, "steer": 0.06}, 0.02),
+        CORRECTION: ({"interrupt": 0.96, "steer": 0.04}, correction_stop),
+    }
+    specs.update(overrides or {})
+
+    def respond(state, questions):
+        route, stop = specs[state["message"]]
+        return {"route": route, "stop": stop}
+
+    return respond
+
+
+def test_live_route_matches_the_scripted_outcomes_and_counts_each_request(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, live, service = route_run("message_router", routed())
+    assert evidence["outcome"] == "Replay changelog then index"
+    assert evidence["calls"] == len(service.calls) == live["decisions"] == 3
+    assert evidence["details"]["replay"] == ["changelog", "index"]
+    evidence, live, service = route_run("message_router", routed(), challenge=True)
+    assert evidence["outcome"] == "Replay index"
+    assert evidence["details"]["cancelled"] == ["changelog"]
+    assert len(service.calls) == 4
+
+
+def test_unexpected_steer_for_the_changelog_keeps_it_as_guidance_not_work(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, live, service = route_run(
+        "message_router", routed({CHANGELOG: ({"steer": 0.95, "queue": 0.05}, 0.02)})
+    )
+    details = evidence["details"]
+    assert evidence["outcome"] == "Replay index"
+    assert details["steered"] == ["lead", "changelog"]
+    assert details["naive_replay"] == details["replay"] == ["index"]
+    assert len(service.calls) == 3
+
+
+def test_low_confidence_route_holds_the_queue_for_review(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, live, service = route_run(
+        "message_router", routed({INDEX: ({"queue": 0.85, "steer": 0.15}, 0.02)})
+    )
+    details = evidence["details"]
+    assert evidence["outcome"] == "Review the message"
+    assert details["blocked_by"] == "index"
+    assert details["held"] == ["changelog"] and details["replay"] == []
+    assert details["unread"] == []
+    assert len(service.calls) == 3
+
+
+@pytest.mark.parametrize(
+    ("route", "stop", "outcome"),
+    [
+        # The route cutoff is 0.90, inclusive. The stop cutoff is 0.10, inclusive.
+        ({"queue": 0.90, "steer": 0.10}, 0.10, "Replay changelog then index"),
+        ({"queue": 0.89, "steer": 0.11}, 0.10, "Review the message"),
+        ({"queue": 0.94, "steer": 0.06}, 0.11, "Review the message"),
+    ],
+)
+def test_near_tie_at_each_cutoff_on_the_live_route(monkeypatch, route, stop, outcome):
+    enable_live(monkeypatch)
+    evidence, live, service = route_run("message_router", routed({INDEX: (route, stop)}))
+    assert evidence["outcome"] == outcome
+    assert len(service.calls) == 3
+
+
+@pytest.mark.parametrize(
+    ("stop", "outcome"), [(0.90, "Pause current work"), (0.89, "Review the message")]
+)
+def test_interrupt_needs_a_stop_score_of_at_least_0_90_on_the_live_route(
+    monkeypatch, stop, outcome
+):
+    enable_live(monkeypatch)
+    evidence, live, service = route_run(
+        "message_router", routed(correction_stop=stop), challenge=True
+    )
+    if stop == 0.90:
+        assert evidence["outcome"] == "Replay index"
+        assert evidence["details"]["cancelled"] == ["changelog"]
+    else:
+        assert evidence["outcome"] == outcome
+        assert evidence["details"]["held"] == ["changelog", "index"]
+        assert evidence["details"]["cancelled"] == []
+    assert len(service.calls) == 4
+
+
+def test_early_stop_under_a_small_cap_holds_the_queue_and_sends_no_extra_request(monkeypatch):
+    enable_live(monkeypatch)
+    report, service = scenario_stop("message_router", routed(), challenge=False, max_requests=2)
+    assert report.stop is not None and report.stop.decisions == 2
+    assert report.stop.reason == "budget exhausted"
+    assert len(service.calls) == 2 and report.results == ()
+
+
+def test_steered_messages_with_no_queue_say_so_instead_of_no_follow_ups(monkeypatch):
+    enable_live(monkeypatch)
+    everything_steers = routed(
+        {
+            CHANGELOG: ({"steer": 0.95, "queue": 0.05}, 0.01),
+            INDEX: ({"steer": 0.95, "queue": 0.05}, 0.01),
+        }
+    )
+    evidence, live, service = route_run("message_router", everything_steers)
+    assert evidence["outcome"] == "Steered 3 messages. No follow-ups."
+    assert evidence["details"]["steered"] == ["lead", "changelog", "index"]
+    assert evidence["details"]["replay"] == []
+    assert len(service.calls) == 3
+
+
+def test_an_empty_session_makes_no_request(monkeypatch):
+    from jev_cookbook.labs.message_router import plan
+    from jev_cookbook.labs.trial import Trial
+
+    enable_live(monkeypatch)
+    evidence, service, live = direct(
+        "message_router-empty", routed(), lambda backend: plan(Trial(backend, None), "Draft.", [])
+    )
+    assert evidence["outcome"] == "No follow-ups"
+    assert evidence["calls"] == 0 and service.calls == []

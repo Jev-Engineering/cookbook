@@ -8,7 +8,9 @@ from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs import proxy_drift
 from jev_cookbook.labs.proxy_drift import TITLES, run, serve
 from jev_cookbook.labs.trial import Trial
+from tests.lab_answers import enable_live
 from tests.lab_checks import run_learner_path
+from tests.lab_route import direct, run_once, scenario_stop
 
 
 def test_demotion_applies_only_to_future_releases():
@@ -164,3 +166,88 @@ def test_notebook_live_changes_no_label_and_says_so(tmp_path):
     )["outputs"]
     assert "Adding 'live' changes no proxy label." in outputs["pd-feedback"]
     assert "Outcome, default: Proxy retired after event 7." in outputs["pd-experiment"]
+
+
+# Live route (#915 part 2): typed teacher answers, withheld events and request counts.
+
+REMOTE_WEIGHTS = (96, 3, 89, 92, 95, 5, 91, 8, 98, 9, 86, 2)
+
+
+def teacher(**overrides):
+    """Typed teacher answers. Keys are titles; values are the remote probability (0 to 1)."""
+    by_title = {t: w / 100 for t, w in zip(TITLES, REMOTE_WEIGHTS, strict=True)}
+    by_title.update(overrides)
+
+    def respond(state, questions):
+        remote = by_title[state["title"]]
+        return {"venue": {"remote": remote, "onsite": 1 - remote}}
+
+    return respond
+
+
+def test_live_route_matches_the_scripted_outcomes(monkeypatch):
+    enable_live(monkeypatch)
+    default, _, service = run_once("proxy_drift", teacher())
+    assert default["outcome"] == "Proxy retired after event 7. Readers saw 3 errors."
+    assert default["calls"] == len(service.calls) == 11
+    challenge, _, service = run_once("proxy_drift", teacher(), challenge=True)
+    assert challenge["outcome"] == "Proxy still active. Readers saw 5 errors."
+    assert challenge["calls"] == len(service.calls) == 8
+
+
+def test_unexpected_remote_judgment_for_the_virtual_qa_changes_the_error_count(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = run_once("proxy_drift", teacher(**{"Virtual Q&A from home": 0.2}))
+    assert evidence["outcome"] == "Proxy retired after event 7. Readers saw 4 errors."
+    assert 9 in evidence["details"]["error_events"]
+    assert evidence["details"]["withheld"] == []
+    assert len(service.calls) == 11
+
+
+def test_a_withheld_event_is_counted_in_the_outcome(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = run_once("proxy_drift", teacher(**{"Bookbinding in Studio A": 0.5}))
+    assert evidence["details"]["withheld"] == [10]
+    assert evidence["outcome"] == (
+        "Proxy retired after event 7. Readers saw 3 errors. "
+        "1 event withheld, because the teacher was unsure."
+    )
+    assert evidence["details"]["history"][9]["released"] is None
+    assert len(service.calls) == 11
+
+
+@pytest.mark.parametrize(("remote", "judgment"), [(0.20, "onsite"), (0.21, None)])
+def test_teacher_cutoff_is_inclusive_on_the_live_route(monkeypatch, remote, judgment):
+    enable_live(monkeypatch)
+    # Event 7 is a local audit of an onsite title. Its remote probability 0.20 gives onsite 0.80
+    # (accepted, and it matches the proxy); 0.21 gives onsite 0.79 (unsure, so not scored).
+    evidence, _, service = run_once(
+        "proxy_drift", teacher(**{"Join a video-only sketch club": remote})
+    )
+    assert evidence["details"]["history"][6]["teacher"] == judgment
+    assert evidence["details"]["demoted_after"] == 9
+    assert len(service.calls) == 10
+
+
+def test_request_cap_stops_the_stream_at_the_sixth_event(monkeypatch):
+    enable_live(monkeypatch)
+    report, service = scenario_stop("proxy_drift", teacher(), challenge=False, max_requests=5)
+    assert report.stop is not None and report.stop.reason == "budget exhausted"
+    assert report.stop.decisions == len(service.calls) == 5
+    assert report.results == ()
+
+
+def test_an_empty_stream_serves_nothing_and_makes_no_request(monkeypatch):
+    from jev_cookbook.labs.trial import Trial
+
+    enable_live(monkeypatch)
+    report, service, _ = direct(
+        "proxy_drift-empty", teacher(), lambda backend: serve(Trial(backend, None), [], False)
+    )
+    assert report == {
+        "history": [],
+        "demoted_after": None,
+        "audit_matches": 0,
+        "scorable_audits": 0,
+    }
+    assert service.calls == []

@@ -113,7 +113,14 @@ def plan(trial: Trial, current: str, events: Sequence[Message | Start]) -> dict:
             unread = [m.id for m in events[index + 1 :]]
             break
     else:
-        outcome = "Replay " + " then ".join(pending) if pending else "No follow-ups"
+        if pending:
+            outcome = "Replay " + " then ".join(pending)
+        elif steered:
+            count = len(steered)
+            noun = "message" if count == 1 else "messages"
+            outcome = f"Steered {count} {noun}. No follow-ups."
+        else:
+            outcome = "No follow-ups"
 
     return trial.finish(
         outcome,
