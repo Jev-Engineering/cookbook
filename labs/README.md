@@ -58,11 +58,11 @@ Decide what to reuse when a document, input stream or camera view changes.
 
 | Lab and questions | What changes in the challenge? |
 | --- | --- |
-| [Refresh a product facet index](facet_index.md)<br>Choice, Noul | One description changes. Remove its stale tag. |
-| [Catch new meeting commitments](meeting_delta.md)<br>Noul | A tentative reply needs review. Repeated turns need no extra call. |
-| [Rebuild an outline from wrapped text](outline_reflow.md)<br>Noul, Choice | A tie over a line break leaves the original lines intact. |
-| [Preview a smart light command](smart_lights.md)<br>Choice | Valid fields combine into a setting the fixture cannot support. |
-| [Keep a sailboat in one crop](seam_shift.md)<br>Score | A lookalike wins even though a full view exists. |
+| [Refresh a product facet index](facet_index.md) · [notebook](facet_index/notebook.ipynb)<br>Choice, Noul | One description changes. Remove its stale tag. |
+| [Catch new meeting commitments](meeting_delta.md) · [notebook](meeting_delta/notebook.ipynb)<br>Noul | A tentative reply needs review. Repeated turns need no extra call. |
+| [Rebuild an outline from wrapped text](outline_reflow.md) · [notebook](outline_reflow/notebook.ipynb)<br>Noul, Choice | A tie over a line break leaves the original lines intact. |
+| [Preview a smart light command](smart_lights.md) · [notebook](smart_lights/notebook.ipynb)<br>Choice | Valid fields combine into a setting the fixture cannot support. |
+| [Keep a sailboat in one crop](seam_shift.md) · [notebook](seam_shift/notebook.ipynb)<br>Score | A lookalike wins even though a full view exists. |
 
 ## Intermediate
 
