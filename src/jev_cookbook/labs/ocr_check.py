@@ -42,6 +42,20 @@ def draw_drawer() -> Image.Image:
     return image
 
 
+# A plate box is trusted only with a reported confidence of at least 0.80 (a missing one is not
+# certainty), and only if it covers at most half the photo: a plate is a small part of a drawer.
+MIN_PLATE_CONFIDENCE = 0.8
+MAX_PLATE_SHARE = 0.5
+
+
+def _confident(plate: BoxAnswer) -> bool:
+    return plate.confidence is not None and plate.confidence >= MIN_PLATE_CONFIDENCE
+
+
+def _share(box: Mapping[str, float]) -> float:
+    return (box["right"] - box["left"]) * (box["bottom"] - box["top"])
+
+
 def dspy_round_trip(edges: Mapping[str, float]) -> dict[str, float]:
     """Validate normalized edges through DSPy 3.5. Only this optional exercise imports DSPy."""
     import dspy
@@ -64,7 +78,7 @@ def verify_location(
 ) -> tuple[list[int] | None, float | None]:
     """Map the second rectangle to the drawer. Refuse any padding in the prediction."""
     mapped = transform.to_original(detail)
-    if mapped is None:
+    if mapped is None or _share(mapped) > MAX_PLATE_SHARE:
         return None, None
     # Mapping to the drawer clips padding. Reproject to detect even a partly clipped box.
     restored = transform.to_derived(mapped)
@@ -125,7 +139,8 @@ def run(
         {"candidate": candidate, "photo": "<crop>"}, questions, assets={"<crop>": picture(crop)}
     )
     pixels, overlap = None, None
-    if detail["visible"].noul >= 0.8:
+    located = _confident(full["plate"]) and _confident(detail["plate"])
+    if detail["visible"].noul >= 0.8 and located and _share(full["plate"].box) <= MAX_PLATE_SHARE:
         pixels, overlap = verify_location(transform, full["plate"], detail["plate"])
     matches = [full["matches"].noul, detail["matches"].noul]
     if overlap is None or overlap < 0.75:

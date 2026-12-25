@@ -32,10 +32,25 @@ area divided by the union area is about 0.97, above this exercise's 0.75
 cutoff. A box extending into padding or insufficient overlap sends the
 location to review. Both digit checks must then reach 0.80.
 
+Two more rules gate the location. Each plate box needs a reported confidence of
+at least 0.80. A missing confidence is not read as certainty, so a box with no
+confidence, or a confidence of 0 or 0.79, goes to review as a location. A
+plate box may also cover at most half the photo. A box covering the whole
+photo is a box around everything, not the plate, so it goes to review too. The
+results of both rules go to `Review plate location`, and `details` keeps the
+boxes and the confidences so you can see which rule fired.
+
 | Run | Proposed number | Whole image match | Crop match | Outcome |
 | --- | --- | ---: | ---: | --- |
 | Default | `318` | 0.97 | 0.99 | Accept OCR candidate |
 | Challenge | `316` | 0.84 | 0.12 | Review OCR candidate |
+
+## Live runs
+
+Live runs need `images=True` and the Box model `jev-1.14.0`. The photo and the
+close-up are images, and `preview()` lists each with its size before anything is
+sent. The challenge changes the proposed number, so its live request differs from
+the default's.
 
 ## Try it
 

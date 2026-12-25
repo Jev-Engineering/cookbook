@@ -32,16 +32,31 @@ so sightings at 2.001 and 4.001 seconds stay together.
 | Default | cardinal, blocked, cardinal, cardinal, empty | empty, jay, jay, empty, empty | 2 |
 | Challenge | cardinal, blocked, blocked, cardinal, empty | empty, jay, jay, empty, empty | 3 |
 
-Both runs make five calls. The challenge changes only the middle drawing.
+Both runs make five calls. The challenge changes only the middle drawing. That
+is a changed input, not a scripted control: a live challenge sends a different
+photo at 2 seconds, so the model answers that photo, and its answers may
+differ from the default's in any frame.
 The cardinal sightings are now three seconds apart, so Python opens a second
 left visit. The jay still has one visit with two sightings.
 
 ## Try it
 
-In `run`, change `visit_log(rows)` to `visit_log(rows, max_gap=3)`.
-The challenge now joins the cardinal sightings and returns two visits.
+Pass `max_gap=3` to `run`, or to `visit_log` on the observations you already
+have. The challenge now joins the cardinal sightings and returns two visits.
 Check `sightings` in the left log. It stays at two because neither blocked
 frame supplies a bird observation.
+
+`visit_log` on saved observations is a rescore: it sends nothing. `run(max_gap=3)`
+is a new run. Live, it sends the five photos again, and the model's answers for
+that run are new ones.
+
+## Live runs
+
+Live runs need `images=True`. Each of the five frames is an image, and
+`preview()` gives each one's time and perch positions before anything is sent.
+If a perch is uncertain, the outcome reads `Review uncertain sightings` and does
+not give the visit count; `details.visits` holds the decided visits, and
+`details.review` names the sightings still waiting.
 
 This offline lab uses original drawings and scripted probabilities. Visits
 group observations by species and perch. A returning bird and a different

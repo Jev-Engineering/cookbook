@@ -187,3 +187,72 @@ def test_the_plate_figure_labels_its_padding_and_is_legible_at_every_value():
     assert titles[1] == (
         "Padded close-up, 420 by 280 pixels.\nThe grey bands are padding, not part of the photo."
     )
+
+
+# -- plate confidence and plate share (#916) --------------------------------------------
+
+_NORMAL_PLATE = dict(left=0.28125, top=0.375, right=0.71875, bottom=0.625)
+
+
+def _ocr_backend(full_plate, full_confidence, detail_confidence=0.91, detail_plate=None):
+    from jev_cookbook import BoxAnswer, Provenance, ScriptedBackend
+
+    def script(state, questions, rng):
+        full = state["photo"] == "<drawer>"
+        if full:
+            edges, confidence = full_plate, full_confidence
+            match = {"318": 0.97, "316": 0.84}[state["candidate"]]
+        else:
+            edges = detail_plate or dict(left=0.17, top=0.325, right=0.83, bottom=0.675)
+            confidence = detail_confidence
+            match = {"318": 0.99, "316": 0.12}[state["candidate"]]
+        plate = BoxAnswer(edges, confidence=confidence, provenance=Provenance.synthetic())
+        return {"visible": 0.98, "matches": match, "plate": plate}
+
+    return ScriptedBackend(script)
+
+
+def test_a_box_covering_the_whole_photo_is_not_accepted_as_a_plate():
+    whole = dict(left=0.0, top=0.0, right=1.0, bottom=1.0)
+    result = run(backend=_ocr_backend(whole, 0.95, 0.95, whole))
+    assert result["outcome"] == "Review plate location"
+    assert result["details"]["mapped_pixels"] is None
+
+
+def test_a_missing_plate_confidence_is_not_read_as_certainty():
+    result = run(backend=_ocr_backend(_NORMAL_PLATE, None))
+    assert result["outcome"] == "Review plate location"
+    assert result["details"]["drawer_box"] == _NORMAL_PLATE
+
+
+def test_a_zero_plate_confidence_is_not_accepted():
+    assert run(backend=_ocr_backend(_NORMAL_PLATE, 0.0))["outcome"] == "Review plate location"
+
+
+def test_a_missing_close_up_confidence_is_not_accepted_either():
+    assert (
+        run(backend=_ocr_backend(_NORMAL_PLATE, 0.95, None))["outcome"] == "Review plate location"
+    )
+
+
+@pytest.mark.parametrize("confidence, accepted", [(0.79, False), (0.80, True)])
+def test_the_plate_confidence_cutoff_holds_on_both_sides(confidence, accepted):
+    result = run(backend=_ocr_backend(_NORMAL_PLATE, confidence, confidence))
+    assert (result["outcome"] == "Accept OCR candidate") is accepted
+
+
+@pytest.mark.parametrize(
+    "left, accepted",
+    [(0.25, True), (0.24, False)],  # a full-height box: share 0.50 is allowed, 0.51 is not
+)
+def test_the_plate_share_cutoff_holds_on_both_sides(left, accepted):
+    from jev_cookbook import BoxAnswer
+    from jev_cookbook.labs.ocr_check import verify_location
+    from jev_cookbook.vision import ImageTransform
+
+    transform = ImageTransform.crop((0, 0, 640, 384), 640, 384)
+    box = dict(left=left, top=0.0, right=0.75, bottom=1.0)
+    plate = BoxAnswer(box, 0.95, Provenance.synthetic())
+    pixels, overlap = verify_location(transform, plate, plate)
+    assert (pixels is not None) is accepted
+    assert (overlap is not None) is accepted

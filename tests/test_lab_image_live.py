@@ -30,7 +30,7 @@ from jev_cookbook import (
 from jev_cookbook.labs import probability_islands as islands
 from jev_cookbook.labs import run as run_module
 from jev_cookbook.labs import seam_shift, switchback
-from jev_cookbook.labs.catalog import LABS, MAX_DECISIONS
+from jev_cookbook.labs.catalog import LABS, MAX_DECISIONS, SAME_INPUT_CHALLENGES
 from jev_cookbook.labs.contact_tournament import INK, components
 from jev_cookbook.labs.contact_tournament import scene as board_scene
 from jev_cookbook.labs.mask_test import bounds as mask_bounds
@@ -863,3 +863,177 @@ def test_a_different_model_in_the_answer_is_a_model_mismatch_not_a_review(live):
         report = run_selection([Scenario(LAB["seam_shift"])], live=run)
     assert report.results == () and report.stop.reason == "model mismatch"
     assert len(service.calls) == 1
+
+
+# -- ocr_check (Box) and feeder_visits on the live route (#916) --------------------------
+
+from jev_cookbook.labs import feeder_visits, ocr_check  # noqa: E402
+
+OCR_NORMAL = dict(left=0.28125, top=0.375, right=0.71875, bottom=0.625)
+OCR_CLOSE_UP = dict(left=0.17, top=0.325, right=0.83, bottom=0.675)
+
+
+def ocr_respond(*, full_plate=OCR_NORMAL, full_confidence=0.91, detail_confidence=0.91):
+    """Both views answer; the number is judged for the candidate the request names."""
+
+    def respond(request):
+        full = request["state"]["photo"] == "<drawer>"
+        match = {"318": 0.97 if full else 0.99, "316": 0.84 if full else 0.12}
+        edges = full_plate if full else OCR_CLOSE_UP
+        confidence = full_confidence if full else detail_confidence
+        return {
+            "visible": 0.98,
+            "matches": match[request["state"]["candidate"]],
+            "plate": (edges, confidence),
+        }
+
+    return respond
+
+
+def test_ocr_live_accepts_the_default_and_sends_both_views_it_names(live):
+    report, service = route("ocr_check", ocr_respond(), images=True)
+    result = report.results[0]
+    assert result.evidence["outcome"] == "Accept OCR candidate"
+    assert result.live["decisions"] == 2 and result.live["model_returned"] == [BOX_MODEL]
+    drawer = ocr_check.draw_drawer()
+    assert sent_bytes(service.calls[0]["assets"]["<drawer>"]) == expected_bytes(drawer)
+    plate = BoxAnswer(OCR_NORMAL, 0.91, SYN)
+    crop, _ = ocr_check.close_up(plate, drawer)
+    assert sent_bytes(service.calls[1]["assets"]["<crop>"]) == expected_bytes(crop)
+
+
+def test_ocr_live_the_challenge_candidate_is_a_different_input(live):
+    report, _ = route("ocr_check", ocr_respond(), challenge=True, images=True)
+    assert report.results[0].evidence["outcome"] == "Review OCR candidate"
+    assert report.results[0].evidence["details"]["candidate"] == "316"
+
+
+def test_ocr_live_a_box_over_the_whole_photo_is_a_review_of_location(live):
+    whole = dict(left=0.0, top=0.0, right=1.0, bottom=1.0)
+    report, service = route("ocr_check", ocr_respond(full_plate=whole), images=True)
+    evidence = report.results[0].evidence
+    assert evidence["outcome"] == "Review plate location"
+    assert evidence["details"]["mapped_pixels"] is None
+    assert len(service.calls) == 2  # both views were still sent and paid for
+
+
+@pytest.mark.parametrize(
+    "confidence, outcome",
+    [
+        (None, "Review plate location"),
+        (0.0, "Review plate location"),
+        (0.79, "Review plate location"),
+        (0.80, "Accept OCR candidate"),
+    ],
+)
+def test_ocr_live_the_plate_confidence_is_read_and_a_missing_one_is_not_certainty(
+    live, confidence, outcome
+):
+    report, _ = route("ocr_check", ocr_respond(full_confidence=confidence), images=True)
+    assert report.results[0].evidence["outcome"] == outcome
+
+
+def test_ocr_live_budget_stops_before_the_close_up(live):
+    report, service = route("ocr_check", ocr_respond(), images=True, max_requests=1)
+    assert len(service.calls) == 1 and report.results == ()
+    assert report.stop.reason == "budget exhausted"
+
+
+def test_ocr_live_a_technical_failure_is_not_a_location_review(live):
+    report, _ = route("ocr_check", ocr_respond(), images=True, error=TimeoutError("slow"))
+    assert report.results == () and report.stop.reason == "service error"
+
+
+def test_ocr_live_refuses_the_wrong_model_before_any_request(live):
+    service = Service(ocr_respond())
+    with LiveRun(
+        "ocr-model", LiveSettings(model=MODEL, max_requests=5, images=True), client=service
+    ) as run:
+        with pytest.raises(SelectionError, match="jev-1.14.0"):
+            run_selection([Scenario(LAB["ocr_check"])], live=run)
+    assert service.calls == []
+
+
+# feeder_visits: five photos, one request each, two Choice questions per request.
+
+FEEDER_LEFT = [
+    {"cardinal": 0.95, "jay": 0.05},
+    {"blocked": 0.94, "empty": 0.06},
+    {"cardinal": 0.87, "jay": 0.13},
+    {"cardinal": 0.93, "jay": 0.07},
+    {"empty": 0.96, "blocked": 0.04},
+]
+FEEDER_RIGHT = [
+    {"empty": 0.95, "jay": 0.05},
+    {"jay": 0.92, "cardinal": 0.08},
+    {"jay": 0.92, "cardinal": 0.08},
+    {"empty": 0.95, "jay": 0.05},
+    {"empty": 0.95, "jay": 0.05},
+]
+
+
+def feeder_respond(left=FEEDER_LEFT, right=FEEDER_RIGHT):
+    def respond(request):
+        t = request["state"]["timestamp_seconds"]
+        return {"left": left[t], "right": right[t]}
+
+    return respond
+
+
+def test_feeder_live_sends_each_frame_as_the_photo_it_names(live):
+    report, service = route("feeder_visits", feeder_respond(), images=True)
+    result = report.results[0]
+    assert result.evidence["outcome"] == "Logged 2 feeder visits"
+    assert result.live["decisions"] == 5 and len(service.calls) == 5
+    frames = feeder_visits.frames()
+    for t, call in enumerate(service.calls):
+        assert sent_bytes(call["assets"]["<frame>"]) == expected_bytes(frames[t])
+
+
+def test_feeder_live_the_challenge_sends_a_different_middle_photo(live):
+    default_calls = route("feeder_visits", feeder_respond(), images=True)[1].calls
+    challenge_report, challenge_calls = route(
+        "feeder_visits", feeder_respond(), challenge=True, images=True
+    )
+    assert sent_bytes(default_calls[2]["assets"]["<frame>"]) != sent_bytes(
+        challenge_calls.calls[2]["assets"]["<frame>"]
+    )
+    assert sent_bytes(default_calls[0]["assets"]["<frame>"]) == sent_bytes(
+        challenge_calls.calls[0]["assets"]["<frame>"]
+    )
+
+
+@pytest.mark.parametrize("probability, reviewed", [(0.79, True), (0.80, False)])
+def test_feeder_live_the_winning_probability_cutoff_holds_on_both_sides(
+    live, probability, reviewed
+):
+    left = [dict(row) for row in FEEDER_LEFT]
+    left[0] = {"cardinal": probability, "jay": round(1 - probability, 2)}
+    report, _ = route("feeder_visits", feeder_respond(left=left), images=True)
+    evidence = report.results[0].evidence
+    assert (evidence["outcome"] == "Review uncertain sightings") is reviewed
+    assert bool(evidence["details"]["review"]) is reviewed
+
+
+def test_feeder_live_a_blocked_frame_does_not_end_a_visit_within_two_seconds(live):
+    left = [
+        {"cardinal": 0.95, "jay": 0.05},
+        {"blocked": 0.94, "empty": 0.06},
+        {"blocked": 0.94, "empty": 0.06},
+        {"cardinal": 0.93, "jay": 0.07},
+        {"empty": 0.96, "blocked": 0.04},
+    ]
+    report, _ = route("feeder_visits", feeder_respond(left=left), images=True)
+    visits = report.results[0].evidence["details"]["visits"]["left"]
+    # Sightings at t = 0 and t = 3 are three seconds apart, so the visit ends: two visits.
+    assert len(visits) == 2
+
+
+def test_feeder_live_budget_stops_after_three_frames(live):
+    report, service = route("feeder_visits", feeder_respond(), images=True, max_requests=3)
+    assert len(service.calls) == 3
+    assert report.stop is not None and report.stop.reason == "budget exhausted"
+
+
+def test_feeder_live_is_scripted_as_a_changed_photo_not_a_control():
+    assert "feeder_visits" not in SAME_INPUT_CHALLENGES
