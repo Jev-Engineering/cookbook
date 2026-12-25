@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import sqlite3
 from contextlib import closing
+from pathlib import Path
 
 import pytest
 
 from jev_cookbook import ScriptedBackend
+from jev_cookbook.labs import facet_index
 from jev_cookbook.labs.facet_index import create_index, refillable_writing, refresh, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_checks import run_learner_path
 
 
 def test_replay_costs_no_decisions_and_filter_combines_shelf_with_tag():
@@ -82,3 +85,80 @@ def test_tag_write_failure_rolls_back_the_whole_product():
         assert refillable_writing(db) == ["P"]
         assert refresh(db, trial, {"P": "Fine pen"}) == []
         assert trial.calls == 2
+
+
+ANSWER_TERMS = ("Found 2", "A, B, C", "6", "4", "all")
+PREDICTION_OPTIONS = ("none", "one", "all")
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "facet_index" / "notebook.ipynb"
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"none"', "Not yet."),
+    ("right", '"all"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_facet_index_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)["outputs"]
+    assert message in outputs["facet-reveal"]
+
+
+def test_facet_index_default_feedback_and_reset(tmp_path):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "default", guess="None")["outputs"]
+    assert "default: calls 3 -> 6, judged again A, B, C" in outputs["facet-feedback"]
+    assert "challenge: calls 4 -> 6, judged again A, B, C" in outputs["facet-feedback"]
+    assert (
+        "Why: the policy differs from the stored rows, so every row is judged again."
+        in outputs["facet-feedback"]
+    )
+    assert "The reset matches the first reveal." in outputs["facet-reset"]
+
+
+@pytest.mark.parametrize(
+    "old,new,expected",
+    [
+        (
+            'POLICY = "v2"',
+            'POLICY = "v1"',
+            [
+                "default: calls 3 -> 3, judged again none",
+                "challenge: calls 4 -> 4, judged again A",
+                "Why: the policy matches the stored rows, so only a changed listing is judged again.",
+            ],
+        )
+    ],
+)
+def test_facet_index_edited_case_0(tmp_path, old, new, expected):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None", edits={old: new})[
+        "outputs"
+    ]
+    for line in expected:
+        assert line in outputs["facet-feedback"]
+
+
+@pytest.mark.parametrize(
+    "old,new,expected",
+    [
+        (
+            'POLICY = "v2"',
+            'POLICY = "v3"',
+            [
+                "default: calls 3 -> 6, judged again A, B, C",
+                "Why: the policy differs from the stored rows, so every row is judged again.",
+            ],
+        )
+    ],
+)
+def test_facet_index_edited_case_1(tmp_path, old, new, expected):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "edited", guess="None", edits={old: new})[
+        "outputs"
+    ]
+    for line in expected:
+        assert line in outputs["facet-feedback"]
+
+
+def test_policy_keyword_is_only_for_the_second_import():
+    assert facet_index.run(policy="v1") == facet_index.run()
+    assert facet_index.run(policy="v2")["calls"] == 6
+    assert facet_index.run(challenge=True, policy="v2")["calls"] == 6
+    assert facet_index.run(policy="v2")["details"]["initial"] == ["A", "B", "C"]
