@@ -205,3 +205,30 @@ def test_each_cell_names_its_key_number_and_that_keys_board_box():
     assert len(cells) == 3 * 4 + 2  # three heats of four keys, then the two finalists
     for letter, key, *box in cells:
         assert tuple(int(v) for v in box) == boxes[int(key) - 1], (letter, key)
+
+
+def _live_show_row(slug, cell_id, guesses=None):
+    """The live cell's show_row, read from the notebook and run on evidence the shared answers
+    never reach: None, 0, 0.0, False and a stop with no details."""
+    import ast
+    import json
+
+    notebook = Path(__file__).resolve().parents[1] / "labs" / slug / "notebook.ipynb"
+    cells = json.loads(notebook.read_text("utf-8"))["cells"]
+    code = next("".join(c["source"]) for c in cells if c.get("id") == cell_id)
+    func = next(
+        n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "show_row"
+    )
+    namespace = {"guesses": guesses or {}}
+    exec(compile(ast.Module([func], []), "show_row", "exec"), namespace)
+    return namespace["show_row"]
+
+
+def test_show_row_prints_zero_false_and_undecided_candidates_as_true_text():
+    show = _live_show_row("contact_tournament", "contact-live")
+    assert show("c", {"outcome": "O", "details": {"candidate": 0}}) == "candidate 0; O"
+    assert show("c", {"outcome": "O", "details": {"candidate": False}}) == "candidate False; O"
+    assert show(
+        "c", {"outcome": "Review a close call in heat 1", "details": {"candidate": None}}
+    ) == ("candidate not decided; Review a close call in heat 1")
+    assert show("c", {}) == "candidate not decided; no outcome recorded"

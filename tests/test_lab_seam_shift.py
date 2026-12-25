@@ -180,3 +180,37 @@ def test_each_crop_panel_title_names_its_columns_and_fits_the_panel():
         assert isinstance(panel, _Image.Image)
         assert font.getlength(title) <= panel.width - 16, title
         assert f"columns {start} to {start + 320}" in title
+
+
+def _live_show_row(slug, cell_id, guesses=None):
+    """The live cell's show_row, read from the notebook and run on evidence the shared answers
+    never reach: None, 0, 0.0, False and a stop with no details."""
+    import ast
+    import json
+
+    notebook = Path(__file__).resolve().parents[1] / "labs" / slug / "notebook.ipynb"
+    cells = json.loads(notebook.read_text("utf-8"))["cells"]
+    code = next("".join(c["source"]) for c in cells if c.get("id") == cell_id)
+    func = next(
+        n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "show_row"
+    )
+    namespace = {"guesses": guesses or {}}
+    exec(compile(ast.Module([func], []), "show_row", "exec"), namespace)
+    return namespace["show_row"]
+
+
+def test_show_row_prints_zero_and_none_as_true_values():
+    show = _live_show_row("seam_shift", "seam-live")
+    assert (
+        show("c", {"outcome": "O", "details": {"augmented": {"left": 0, "coverage": 0.0}}})
+        == "crop at 0 covers 0%; O"
+    )
+    assert (
+        show("c", {"outcome": "O", "details": {"augmented": {"left": None, "coverage": None}}})
+        == "crop not chosen; O"
+    )
+    assert show("c", {}) == "crop not chosen; no outcome recorded"
+    assert (
+        show("c", {"outcome": "stopped early", "details": {"augmented": None}})
+        == "crop not chosen; stopped early"
+    )

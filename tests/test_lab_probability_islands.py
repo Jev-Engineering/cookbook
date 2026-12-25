@@ -263,3 +263,32 @@ def test_the_row_half_of_the_mapping_sentence_names_the_close_up_top():
     column = re.search(r"column (\d+) \+ u", lines[0])
     assert int(row.group(1)) == int(box.group(2)), lines[0]
     assert int(column.group(1)) == int(box.group(1)), lines[0]
+
+
+def _live_show_row(slug, cell_id, guesses=None):
+    """The live cell's show_row, read from the notebook and run on evidence the shared answers
+    never reach: None, 0, 0.0, False and a stop with no details."""
+    import ast
+    import json
+
+    notebook = Path(__file__).resolve().parents[1] / "labs" / slug / "notebook.ipynb"
+    cells = json.loads(notebook.read_text("utf-8"))["cells"]
+    code = next("".join(c["source"]) for c in cells if c.get("id") == cell_id)
+    func = next(
+        n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "show_row"
+    )
+    namespace = {"guesses": guesses or {}}
+    exec(compile(ast.Module([func], []), "show_row", "exec"), namespace)
+    return namespace["show_row"]
+
+
+def test_show_row_names_a_cell_only_when_jev_chose_one():
+    show = _live_show_row("probability_islands", "islands-live")
+    assert show("c", {"outcome": "O", "details": {"top_choice": "A7"}}) == "top cell A7; O"
+    assert show("c", {"outcome": "O", "details": {"top_choice": 0}}) == "top cell 0; O"
+    assert show("c", {"outcome": "O", "details": {"top_choice": "NONE"}}) == "no cell named; O"
+    assert (
+        show("c", {"outcome": "stopped", "details": {"top_choice": None}})
+        == "cell not decided; stopped"
+    )
+    assert show("c", {}) == "cell not decided; no outcome recorded"

@@ -357,3 +357,32 @@ def test_workbook_cell_26_draws_when_every_detail_exists():
     printed, namespace = _run_cell_26(module.run)
     assert namespace["observed"]["removed"] in (True, False)
     assert "displayed" in printed
+
+
+def _live_show_row(slug, cell_id, guesses=None):
+    """The live cell's show_row, read from the notebook and run on evidence the shared answers
+    never reach: None, 0, 0.0, False and a stop with no details."""
+    import ast
+    import json
+
+    notebook = Path(__file__).resolve().parents[1] / "labs" / slug / "notebook.ipynb"
+    cells = json.loads(notebook.read_text("utf-8"))["cells"]
+    code = next("".join(c["source"]) for c in cells if c.get("id") == cell_id)
+    func = next(
+        n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "show_row"
+    )
+    namespace = {"guesses": guesses or {}}
+    exec(compile(ast.Module([func], []), "show_row", "exec"), namespace)
+    return namespace["show_row"]
+
+
+def test_show_row_prints_a_zero_proposal_and_says_when_none_was_decided():
+    show = _live_show_row("switchback", "sb-live")
+    assert (
+        show("c", {"outcome": "O", "details": {"proposal": [0, 0, 0, 0]}})
+        == "proposal 0, 0, 0, 0; O"
+    )
+    assert show("c", {"outcome": "Review the design", "details": {"proposal": None}}) == (
+        "proposal not decided; Review the design"
+    )
+    assert show("c", {}) == "proposal not decided; no outcome recorded"

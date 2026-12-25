@@ -229,3 +229,29 @@ def _frame_text():
 
     lab_ = next(item for item in LABS if item.slug == "feeder_visits")
     return preview([Scenario(lab_, challenge=True)]).text()
+
+
+def _live_show_row(slug, cell_id, guesses=None):
+    """The live cell's show_row, read from the notebook and run on evidence the shared answers
+    never reach: None, 0, 0.0, False and a stop with no details."""
+    import ast
+    import json
+
+    notebook = Path(__file__).resolve().parents[1] / "labs" / slug / "notebook.ipynb"
+    cells = json.loads(notebook.read_text("utf-8"))["cells"]
+    code = next("".join(c["source"]) for c in cells if c.get("id") == cell_id)
+    func = next(
+        n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "show_row"
+    )
+    namespace = {"guesses": guesses or {}}
+    exec(compile(ast.Module([func], []), "show_row", "exec"), namespace)
+    return namespace["show_row"]
+
+
+def test_show_row_counts_zero_visits_and_prints_the_prediction_values():
+    show = _live_show_row("feeder_visits", "feeder-live", {"visits": 0})
+    empty = {"outcome": "Logged 0 feeder visits", "details": {"visits": {"left": [], "right": []}}}
+    assert show("c", empty) == "predicted 0; left 0 and right 0 visits; Logged 0 feeder visits"
+    assert show("c", {"outcome": "stopped", "details": {"visits": None}}) == (
+        "predicted 0; visits not reached; stopped"
+    )

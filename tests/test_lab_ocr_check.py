@@ -371,3 +371,30 @@ def test_the_executed_notebook_prints_the_candidate_318():
     row = next(line for line in printed.splitlines() if line.startswith("default "))
     assert row.split()[1] == "318", row
     assert "318" in printed
+
+
+def _live_show_row(slug, cell_id, guesses=None):
+    """The live cell's show_row, read from the notebook and run on evidence the shared answers
+    never reach: None, 0, 0.0, False and a stop with no details."""
+    import ast
+    import json
+
+    notebook = Path(__file__).resolve().parents[1] / "labs" / slug / "notebook.ipynb"
+    cells = json.loads(notebook.read_text("utf-8"))["cells"]
+    code = next("".join(c["source"]) for c in cells if c.get("id") == cell_id)
+    func = next(
+        n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "show_row"
+    )
+    namespace = {"guesses": guesses or {}}
+    exec(compile(ast.Module([func], []), "show_row", "exec"), namespace)
+    return namespace["show_row"]
+
+
+def test_show_row_prints_zero_matches_and_a_missing_match_as_not_reached():
+    show = _live_show_row("ocr_check", "ocr-live", {"ocr": False})
+    assert show("c", {"outcome": "O", "details": {"matches": [0.0, 0.0]}}) == (
+        "predicted False; matches 0.00 and 0.00; O"
+    )
+    assert show("c", {"outcome": "Review plate visibility", "details": {"matches": None}}) == (
+        "predicted False; matches not reached; Review plate visibility"
+    )
