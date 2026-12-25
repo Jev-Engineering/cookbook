@@ -53,7 +53,8 @@ Pick the command for your notebook. Each one runs the cells in a fresh kernel
 and **writes the outputs back to that folder’s `notebook.ipynb`**.
 
 To run one lab once, offline, use its folder: `python tools/execute_notebook.py labs/cafe_cart` writes
-that lab's outputs into its notebook. `git checkout -- labs/cafe_cart/notebook.ipynb` restores the committed copy.
+that lab's outputs into its notebook. `git checkout -- labs/cafe_cart/notebook.ipynb` restores the committed copy. It also discards
+your own predictions and edits in that file.
 
 ```bash
 python tools/execute_notebook.py labs

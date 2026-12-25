@@ -737,3 +737,40 @@ def test_no_published_hint_repeats_the_not_yet_prefix():
         for name, hints in hints_by_notebook.items()
     }
     assert {name: hints for name, hints in repeated.items() if hints} == {}
+
+
+def test_check_applies_the_live_rules_to_every_lab_notebook(tmp_path):
+    # Planted: a lab notebook committed with its live switch on. check() must refuse it, through
+    # the same call that discovery makes for every lab (not only for the workbook).
+    root = make_repo(tmp_path, notebooks=("alpha",))
+    planted = {"cells": [{"cell_type": "code", "id": "switch", "source": "LIVE = True\n"}]}
+    (root / "labs" / "alpha" / "notebook.ipynb").write_text(json.dumps(planted), "utf-8")
+    problems, _ = lab_ci.check(root)
+    assert any("labs/alpha/notebook.ipynb: LIVE must be False" in p for p in problems), problems
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        "|[Again](easy_b.md)|[notebook](easy_b/notebook.ipynb)|",
+        "| **[Again](easy_b.md)** · [notebook](easy_b/notebook.ipynb) | Choice |",
+        "| [Again](./easy_b.md) · [notebook](easy_b/notebook.ipynb) | Choice |",
+        "| [Title easy_a](easy_a.md) · [notebook](easy_a/notebook.ipynb) and [again](easy_b.md) | Choice |",
+    ],
+    ids=["no-space", "bold-title", "dot-slash", "second-guide-in-another-row"],
+)
+def test_a_second_index_row_for_a_lab_is_rejected_however_it_is_written(tmp_path, row):
+    root = make_collection(tmp_path)
+    index = root / "labs" / "README.md"
+    index.write_text(index.read_text("utf-8") + row + "\n", "utf-8")
+    problems, _ = lab_ci.check(root, complete=True)
+    assert any("lists 'easy_b' in 2 rows; one row per lab" in p for p in problems), row
+
+
+def test_a_row_titled_with_another_labs_title_is_rejected(tmp_path):
+    root = make_collection(tmp_path)
+    _swap_text(
+        root / "labs" / "README.md", "[Title easy_b](easy_b.md)", "[Title easy_a](easy_b.md)"
+    )
+    problems, _ = lab_ci.check(root, complete=True)
+    assert any("the row for 'easy_b' is titled 'Title easy_a'" in p for p in problems)

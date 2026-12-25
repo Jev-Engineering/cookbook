@@ -170,3 +170,35 @@ def test_the_strip_has_no_overlapping_or_cut_off_text_at_every_gap(gap):
 def test_the_strip_labels_each_frame_and_visit_exactly(gap, visits):
     texts = sorted(t.get_text() for t in _strip(gap).axes[0].texts if t.get_text())
     assert texts == sorted(_STRIP_CELLS + visits)
+
+
+def test_the_frames_the_notebook_describes_come_from_the_lab_trace():
+    # The notebook prints each frame from the challenge's own trace; these are the typed facts the
+    # reader is told, pinned here so a change to the frames or the script must update both.
+    trace = run(challenge=True)["trace"]
+    facts = {
+        step["state"]["timestamp_seconds"]: (
+            step["result"]["answers"]["left"]["choice"],
+            step["result"]["answers"]["right"]["choice"],
+        )
+        for step in trace
+    }
+    assert facts == {
+        0: ("cardinal", "empty"),
+        1: ("blocked", "jay"),
+        2: ("blocked", "jay"),
+        3: ("cardinal", "empty"),
+        4: ("empty", "empty"),
+    }
+
+
+def test_the_feeder_notebook_prints_the_jay_on_the_right_at_one_and_two_seconds(tmp_path):
+    output = run_learner_path(NOTEBOOK, tmp_path / "frames", guess="None")["outputs"][
+        "feeder-input"
+    ]
+    for second in (1, 2):
+        assert (
+            f"  {second} s: foliage hides it on the left perch; blue jay on the right perch"
+            in output
+        )
+    assert "  0 s: cardinal on the left perch; empty on the right perch" in output

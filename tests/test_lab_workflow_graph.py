@@ -242,6 +242,37 @@ def test_the_workflow_figure_has_no_overlapping_or_cut_off_text_and_no_crossing_
             assert not _crossing(lines[i], lines[j]), f"arrows {i} and {j} cross in {case}"
 
 
+@pytest.mark.parametrize("case", list(_WORKFLOW_CASES))
+def test_no_arrow_or_arrowhead_enters_the_label_of_another_arrow(case):
+    """A label may sit on its own arrow, but no other arrow's line or head may reach it.
+
+    The head is about 10 pixels long, so an arrow counts as entering a label when its line or its
+    end point, grown by 10 pixels, reaches the label's box. A label sits on its own arrow, so exactly
+    one arrow may reach it; a second arrow reaching it is a collision.
+    """
+    from jev_cookbook.labs.workflow_graph import POSITIONS
+
+    figure = _workflow_figure(case)
+    lines = _arrow_polylines(figure)
+    axis = figure.axes[0]
+    labels = [t for t in axis.texts if t.get_text() and t.get_text() not in POSITIONS]
+    assert labels, "no arrow labels drawn"
+    for label in labels:
+        box = label.get_window_extent()
+        reached = []
+        for index, pts in enumerate(lines):
+            line_hit = any(
+                box.x0 - 2 <= x <= box.x1 + 2 and box.y0 - 2 <= y <= box.y1 + 2 for x, y in pts
+            )
+            ex, ey = pts[-1]
+            head_hit = box.x0 - 10 <= ex <= box.x1 + 10 and box.y0 - 10 <= ey <= box.y1 + 10
+            if line_hit or head_hit:
+                reached.append(index)
+        assert len(reached) <= 1, (
+            f"label {label.get_text()!r} in {case} is reached by arrows {reached}"
+        )
+
+
 def test_the_workflow_labels_are_exact_for_the_shipped_edit():
     figure = _workflow_figure("no-label")
     texts = sorted(t.get_text() for t in figure.axes[0].texts if t.get_text())

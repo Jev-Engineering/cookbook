@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from jev_cookbook import BoxAnswer, Provenance, ScriptedBackend
-from jev_cookbook.labs.ocr_check import dspy_round_trip, run
+from jev_cookbook.labs.ocr_check import draw_drawer, dspy_round_trip, run
 from tests import _style_assertions as _style
 from tests.lab_checks import run_learner_path
 
@@ -180,3 +180,36 @@ def test_the_plate_figure_labels_its_padding_and_is_legible_at_every_value():
     assert titles[1] == (
         "Padded close-up, 420 by 280 pixels.\nThe grey bands are padding, not part of the photo."
     )
+
+
+# The plate's three digits, as 3 x 5 pictures (1 = dark stroke). The test reads the rendered plate
+# pixel by pixel and matches each digit to these glyphs, so "318" is pinned to the picture itself.
+GLYPHS = {
+    "3": (0b111, 0b001, 0b111, 0b001, 0b111),
+    "1": (0b010, 0b110, 0b010, 0b010, 0b111),
+    "8": (0b111, 0b101, 0b111, 0b101, 0b111),
+}
+PLATE_DIGIT_X = (236, 296, 356)
+DARK = (24, 51, 73)  # #183349, the stroke colour
+
+
+def read_plate(image) -> str:
+    text = ""
+    for x in PLATE_DIGIT_X:
+        mask = []
+        for y in range(5):
+            bits = 0
+            for col in range(3):
+                pixel = image.getpixel((x + 12 * col + 6, 162 + 12 * y + 6))[:3]
+                if pixel == DARK:
+                    bits |= 4 >> col
+            mask.append(bits)
+        matches = [digit for digit, glyph in GLYPHS.items() if tuple(mask) == glyph]
+        assert len(matches) == 1, f"unreadable digit at x={x}: {mask}"
+        text += matches[0]
+    return text
+
+
+def test_the_rendered_plate_reads_318_from_its_pixels():
+    # The notebook says "Both views show the plate reading 318." This pins that to the picture.
+    assert read_plate(draw_drawer()) == "318"

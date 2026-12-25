@@ -26,14 +26,16 @@ from tests.lab_checks import cell_source
 
 ROOT = Path(__file__).resolve().parents[1]
 SHARED_TOOLS = re.compile(
-    r"environ|getenv|putenv|(?<![\w.])open\(|io\.open|read_text|write_text|read_bytes|write_bytes|"
+    r"environ|getenv|putenv|(?<![\w.])open\(|io\.open|builtins|read_text|write_text|read_bytes|write_bytes|"
     r"savefig\((?!buffer\b)|\.save\(|savez|np\.load|json\.dump|to_csv|to_json|\.write\(|mkdir|unlink|"
     r"listdir|scandir|iterdir|glob\(|os\.walk|touch\(|"
     r"pickle|sqlite|tempfile|__import__|import_module|os\.system|subprocess|shutil|pathlib|"
     r"get_ipython|\bpopen\b"
 )
 # A line that starts with ! or % is a shell command or a magic in a notebook, not Python.
-SHELL_OR_MAGIC = re.compile(r"^\s*[!%]", re.MULTILINE)
+SHELL_OR_MAGIC = re.compile(r"^\s*[!%]|=\s*!", re.MULTILINE)
+# savefig into a name called buffer is allowed only when that cell makes it an in-memory BytesIO.
+SAVEFIG_BUFFER = re.compile(r"savefig\(\s*buffer\b")
 
 
 def notebooks() -> dict[str, dict]:
@@ -51,6 +53,8 @@ def independence_problems(nb: dict, own: str, others: set[str]) -> list[str]:
         if cell["cell_type"] == "code":
             for match in SHARED_TOOLS.finditer(text):
                 problems.append(f"{cell['id']}: uses {match.group(0)!r} (state outside the cell)")
+            if SAVEFIG_BUFFER.search(text) and "BytesIO(" not in text:
+                problems.append(f"{cell['id']}: savefig to 'buffer' without an in-memory BytesIO")
             for match in SHELL_OR_MAGIC.finditer(text):
                 problems.append(f"{cell['id']}: a shell or magic line ({match.group(0).strip()!r})")
         if cell["cell_type"] != "code":
@@ -89,6 +93,9 @@ def test_the_scan_catches_each_kind_of_dependence_when_planted():
         "bang shell": "!ls",
         "magic": "%store x",
         "savefig": "import matplotlib.pyplot as plt\nplt.savefig('x.png')",
+        "savefig to a string named buffer": "import matplotlib.pyplot as plt\nbuffer = 'x.png'\nplt.savefig(buffer)",
+        "shell assignment": "x = !ls",
+        "builtins.open": "import builtins\nbuiltins.open('x', 'w')",
         "io.open": "import io\nio.open('x', 'w')",
         "np.save": "import numpy as np\nnp.save('x', [1])",
         "listdir": "import os\nos.listdir('.')",

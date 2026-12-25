@@ -332,6 +332,30 @@ def check(root: Path = ROOT, *, complete: bool = False) -> tuple[list[str], list
     return problems, sorted(published)
 
 
+TABLE_GUIDE = re.compile(r"\[([^\]]*)\]\((?:\.{1,2}/)?([a-z_]+)\.md\)")
+
+
+def registry_titles(root: Path) -> dict[str, str]:
+    """The title of each lab in ``LABS``, as the registry gives it."""
+    tree = ast.parse((root / "src/jev_cookbook/labs/catalog.py").read_text("utf-8"))
+    titles: dict[str, str] = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "LABS" for t in node.targets
+        ):
+            for entry in node.value.elts:
+                if (
+                    isinstance(entry, ast.Call)
+                    and isinstance(entry.func, ast.Name)
+                    and entry.func.id == "Lab"
+                    and len(entry.args) > 1
+                    and isinstance(entry.args[0], ast.Constant)
+                    and isinstance(entry.args[1], ast.Constant)
+                ):
+                    titles[entry.args[0].value] = entry.args[1].value
+    return titles
+
+
 def index_rows(root: Path) -> dict[str, list[tuple[str, str]]]:
     """Each table row of labs/README.md that links a lab guide, as slug -> [(level heading, row)]."""
     rows: dict[str, list[tuple[str, str]]] = {}
@@ -343,11 +367,12 @@ def index_rows(root: Path) -> dict[str, list[tuple[str, str]]]:
         if line.startswith("## "):
             heading = line[3:].strip()
             continue
-        if not line.startswith("| ["):
-            continue  # only the lab rows of the level tables place a lab; prose links do not
-        guides = re.findall(r"\]\(([a-z_]+)\.md\)", line)
-        if guides:
-            rows.setdefault(guides[0], []).append((heading, line))
+        if not line.lstrip().startswith("|"):
+            continue  # only table rows place a lab; a prose link does not
+        # A row counts for every guide it links, so a second lab's row that names another lab's
+        # guide is a second row for that lab. A bold title or a "./" link is still a link.
+        for _title, guide in TABLE_GUIDE.findall(line):
+            rows.setdefault(guide, []).append((heading, line))
     return rows
 
 
@@ -398,6 +423,12 @@ def collection_problems(
         if len(found) > 1:
             problems.append(f"labs/README.md: lists '{slug}' in {len(found)} rows; one row per lab")
         heading, line = found[0]
+        title = registry_titles(root).get(slug)
+        for text, guide in TABLE_GUIDE.findall(line):
+            if guide == slug and text != title:
+                problems.append(
+                    f"labs/README.md: the row for '{slug}' is titled {text!r}; the registry says {title!r}"
+                )
         if heading != level:
             problems.append(
                 f"labs/README.md: lists '{slug}' under {heading}, registry says {level} (misclassified)"
