@@ -38,6 +38,14 @@ The default returns **Split the game rule**. In the challenge, inspect
 back to three. Both runs flag clause 3 in `over_budget`. The challenge returns
 **Review the dropped condition** so the editor can check the judgment first.
 
+## Compare a scripted control
+
+The challenge changes one scripted judgment: at clause 3 the ferry is no longer marked active. That is a scripted control, not an input change. A live run of either case sends the same four requests whatever Jev answers, because each request depends only on the clauses read so far. Jev's judgments are drawn afresh, so a live run does not test this scripted drop unless Jev's own answers make it.
+
+Python counts a judgment only when its probability is above 0.5. An answer at exactly 0.5 is unknown. The ferry stays required through clause 3. A required idea that is not active is restored. The outcome calls it a dropped condition only when Jev labelled it `background` at that clause. An uncertain idea is a review item, and it is named separately.
+
+When Jev answers differently, read `details.history`. `restored` lists required ideas that Python kept active. `unknown` lists ideas Jev could not decide, and `over_budget` lists clauses where the rule keeps more ideas than the budget, counting the required ones. Check the judgment for that clause in the trace before trusting a restore.
+
 ## Try it
 
 Pass `budget=3` to `run`, or change `BUDGET` in the [notebook](reading_load/notebook.ipynb).

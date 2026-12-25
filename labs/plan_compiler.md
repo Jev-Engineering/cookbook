@@ -33,6 +33,14 @@ Both runs skip `wanted`, the question for seed requests. A second call to
 The runner charges each attempt before making the call. A timeout leaves
 the same question pending and a retry spends another attempt.
 
+## Compare the cap
+
+The challenge lowers the cap from three attempts to two. The form and the scripted answers are the same. A live run of either case sends the same first question. With a cap of two, only the path through `window` can run out, so `window` is the only question the cap can block.
+
+Python charges every question one attempt, including a request that fails. A yes at 0.80 or more follows the yes branch. A no at 0.20 or less follows the no branch. Anything between goes to review. Resuming continues only the pending question, so a finished question is never asked again.
+
+When Jev answers differently, read `checkpoint` after the first pause, then `attempts`, `visited` and `pending`. `Budget exhausted before ...` names the question that was not asked. `Review an uncertain answer` means the last entry in `visited` is a question whose probability fell between the two cutoffs, and `pending` is empty.
+
 ## Try it
 
 Pass `offers_probability=0.10` to `run`, or change `OFFERS_PROBABILITY` in the

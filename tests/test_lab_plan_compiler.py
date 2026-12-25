@@ -8,6 +8,7 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.plan_compiler import FORM, Runner, Step, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_answers import capped, enable_live, route_capped, route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -174,3 +175,116 @@ def test_notebook_each_offers_value_feedback_follows_the_computed_result(tmp_pat
     for line in lines:
         assert line in outputs["pc-feedback"]
     assert "The reset matches the first reveal." in outputs["pc-reset"]
+
+
+# Live route (#915 part 2): typed answers per question, a checkpoint and a resume under one cap.
+
+FORM_ANSWERS = {"offers": 0.96, "named": 0.94, "window": 0.82, "wanted": 0.11}
+
+
+def form_respond(**overrides):
+    """Typed yes-probabilities by question name. Each request asks one question."""
+    answers = {**FORM_ANSWERS, **overrides}
+
+    def respond(state, questions):
+        return {name: answers[name] for name in questions}
+
+    return respond
+
+
+def test_live_route_matches_both_scripted_controls(monkeypatch):
+    enable_live(monkeypatch)
+    default, _, service = route_run("plan_compiler", form_respond())
+    assert default["outcome"] == "List the seed offer"
+    assert default["calls"] == len(service.calls) == 3
+    challenge, _, service = route_run("plan_compiler", form_respond(), challenge=True)
+    assert challenge["outcome"] == "Budget exhausted before window. Hold for review."
+    assert challenge["details"]["cap"] == 2
+    assert challenge["calls"] == len(service.calls) == 2
+
+
+def test_an_unexpected_no_on_the_offer_takes_the_wanted_branch(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run("plan_compiler", form_respond(offers=0.03, wanted=0.95))
+    assert evidence["details"]["visited"] == ["offers", "wanted"]
+    assert evidence["outcome"] == "List the seed request"
+    assert len(service.calls) == 2
+
+
+@pytest.mark.parametrize(
+    ("window", "terminal", "outcome"),
+    [
+        (0.80, "list_offer", "List the seed offer"),  # inclusive yes cutoff
+        (0.79, "review", "Review an uncertain answer"),
+        (0.20, "clarify", "Ask the writer for details"),  # inclusive no cutoff
+        (0.21, "review", "Review an uncertain answer"),
+    ],
+)
+def test_near_tie_at_each_cutoff_on_the_live_route(monkeypatch, window, terminal, outcome):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run("plan_compiler", form_respond(window=window), challenge=False)
+    assert evidence["details"]["terminal"] == terminal
+    assert evidence["outcome"] == outcome
+    assert len(service.calls) == 3
+
+
+def test_a_low_confidence_named_answer_holds_the_plan_for_review(monkeypatch):
+    enable_live(monkeypatch)
+    evidence, _, service = route_run("plan_compiler", form_respond(named=0.5))
+    assert evidence["outcome"] == "Review an uncertain answer"
+    assert evidence["details"]["visited"] == ["offers", "named"]
+    assert evidence["details"]["terminal"] == "review"
+    assert len(service.calls) == 2
+
+
+def test_zero_cap_sends_nothing_and_holds_at_the_entry(monkeypatch):
+    enable_live(monkeypatch)
+    live, service = capped("plan_compiler-zero", form_respond(), max_requests=3)
+    with live:
+        runner = Runner(
+            Trial(live.backend, lambda *_: pytest.fail("unexpected request")),
+            FORM,
+            "offers",
+            "Spare basil",
+            0,
+        )
+        checkpoint = runner.advance(3)
+    assert checkpoint["attempts"] == 0 and checkpoint["pending"] == "offers"
+    assert service.calls == []
+
+
+def test_checkpoint_and_resume_charge_one_cap_across_both_pauses(monkeypatch):
+    enable_live(monkeypatch)
+    live, service = capped("plan_compiler-resume", form_respond(), max_requests=3)
+    with live:
+        runner = Runner(
+            Trial(live.backend, lambda *_: pytest.fail("unexpected request")),
+            FORM,
+            "offers",
+            "Spare basil seeds",
+            3,
+        )
+        checkpoint = runner.advance(1)
+        resumed = runner.advance(1)
+        final = runner.advance(10)
+        assert runner.advance(10) == final  # a finished plan sends nothing more
+    assert checkpoint["attempts"] == 1 and resumed["attempts"] == 2
+    assert final["attempts"] == 3 and final["terminal"] == "list_offer"
+    assert [list(row["questions"]) for row in live.backend.trace] == [
+        ["offers"],
+        ["named"],
+        ["window"],
+    ]
+    assert len(service.calls) == 3
+
+
+def test_a_live_budget_below_the_lab_cap_stops_the_resumed_plan(monkeypatch):
+    enable_live(monkeypatch)
+    report, service = route_capped("plan_compiler", form_respond(), challenge=False, max_requests=2)
+    assert report.stop is not None and report.stop.reason == "budget exhausted"
+    assert report.stop.decisions == len(service.calls) == 2
+    questions = [list(call["questions"]) for call in service.calls]
+    assert questions == [["offers"], ["named"]], (
+        "the resumed plan must not repeat the first question"
+    )
+    assert report.results == ()

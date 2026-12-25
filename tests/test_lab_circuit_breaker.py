@@ -8,6 +8,7 @@ import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.circuit_breaker import Advice, Breaker, run
+from tests.lab_answers import enable_live, route_capped, route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -156,3 +157,116 @@ def test_the_challenge_reveal_lists_the_failed_probe_and_the_ignored_duplicate(t
     reveal = outputs["circuit-reveal"]
     assert "6. cooldown restarted" in reveal
     assert "7. ignored result" in reveal
+
+
+# Live route (#915 part 2): typed advice in call order, with the probe and cap checks.
+
+OPEN = {"open": 0.91, "hold": 0.09}
+PROBE = {"probe": 0.82, "hold": 0.18}
+
+
+def advice_in_order(*specs):
+    """One typed advice per request, in the order the lab asks. Each spec is a probability dict."""
+    queue = list(specs)
+
+    def respond(state, questions):
+        return {"advice": queue.pop(0)}
+
+    return respond
+
+
+def test_live_route_matches_both_scripted_controls(monkeypatch):
+    enable_live(monkeypatch)
+    default, _, service = route_run("circuit_breaker", advice_in_order(OPEN, PROBE, PROBE, PROBE))
+    assert default["outcome"] == "Breaker closed"
+    assert default["calls"] == len(service.calls) == 4
+    challenge, _, service = route_run(
+        "circuit_breaker", advice_in_order(OPEN, PROBE, PROBE, PROBE), challenge=True
+    )
+    assert challenge["outcome"] == "Breaker open"
+    assert challenge["details"]["retry_at"] == 8
+    assert len(service.calls) == 4
+
+
+def test_unexpected_hold_keeps_the_first_pause_and_starts_no_probe(monkeypatch):
+    enable_live(monkeypatch)
+    hold = {"hold": 0.9, "probe": 0.1}
+    evidence, _, service = route_run("circuit_breaker", advice_in_order(OPEN, hold, hold, hold))
+    assert evidence["details"]["probe_ticket"] is None
+    assert evidence["outcome"] == "Breaker open"
+    assert evidence["details"]["events"][0] == "traffic paused"
+    assert len(service.calls) == 4
+
+
+@pytest.mark.parametrize(
+    ("probe", "event", "outcome"),
+    [
+        # Weight 0.70 is the inclusive floor, so the probe starts and the default restores traffic.
+        # 0.69 is uncertain: no probe starts, and the breaker stays open.
+        ({"probe": 0.70, "hold": 0.30}, "probe started", "Breaker closed"),
+        ({"probe": 0.69, "hold": 0.31}, "uncertain", "Breaker open"),
+    ],
+)
+def test_probe_weight_floor_is_inclusive_on_the_live_route(monkeypatch, probe, event, outcome):
+    enable_live(monkeypatch)
+    hold = {"hold": 0.9, "probe": 0.1}
+    evidence, _, service = route_run("circuit_breaker", advice_in_order(OPEN, PROBE, probe, hold))
+    assert event in evidence["details"]["events"]
+    assert evidence["outcome"] == outcome
+    assert len(service.calls) == 4
+
+
+def test_request_cap_stops_before_the_fourth_request_with_no_probe(monkeypatch):
+    enable_live(monkeypatch)
+    report, service = route_capped(
+        "circuit_breaker",
+        advice_in_order(OPEN, PROBE, PROBE, PROBE),
+        challenge=False,
+        max_requests=3,
+    )
+    assert report.stop is not None and report.stop.reason == "budget exhausted"
+    assert report.stop.decisions == len(service.calls) == 3
+    assert [row["state"]["phase"] for row in report.stop.partial_trace] == [
+        "closed",
+        "open",
+        "open",
+    ]
+    assert report.results == ()
+
+
+def test_resumed_probe_cannot_spend_past_a_cap_of_two(monkeypatch):
+    enable_live(monkeypatch)
+    report, service = route_capped(
+        "circuit_breaker",
+        advice_in_order(OPEN, PROBE, PROBE, PROBE),
+        challenge=True,
+        max_requests=2,
+    )
+    assert report.stop is not None and report.stop.decisions == len(service.calls) == 2
+    assert report.results == ()
+
+
+def test_all_hold_advice_leaves_the_breaker_closed_with_no_probe(monkeypatch):
+    enable_live(monkeypatch)
+    hold = {"hold": 0.95, "open": 0.05}
+    evidence, _, service = route_run("circuit_breaker", advice_in_order(hold, hold, hold, hold))
+    assert evidence["outcome"] == "Breaker closed"
+    # The first pause's sample is re-read at tick 3, after the cooldown, so it is too old.
+    assert evidence["details"]["events"] == [
+        "no change",
+        "no change",
+        "invalid sample age",
+        "no change",
+        "no change",
+    ]
+    assert evidence["details"]["probe_ticket"] is None
+    assert len(service.calls) == 4
+
+
+def test_a_cap_of_one_sends_only_the_first_recommendation(monkeypatch):
+    enable_live(monkeypatch)
+    report, service = route_capped(
+        "circuit_breaker", advice_in_order(OPEN), challenge=False, max_requests=1
+    )
+    assert report.stop is not None and report.stop.decisions == len(service.calls) == 1
+    assert report.results == ()

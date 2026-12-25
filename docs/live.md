@@ -613,6 +613,77 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
 The per-call budget of `get_backend()` is unchanged, and recipes still rely on it. Only lab runs
 get the shared budget described here.
 
+## Live sections in notebooks
+
+A decision-lab notebook can ask Jev the same question as its scripted lesson, in one code cell
+(`live_section` in `jev_cookbook.labs.exercise`). It composes `labs/run.py` and keeps no results
+of its own. Nothing is sent unless the reader sets two switches to `True` in that cell.
+
+**Setup, once.**
+
+1. Install the optional SDK: `python -m pip install -e ".[live]"` in the repository.
+2. Put the key and the environment switch in your terminal, before you start Jupyter:
+   `export TYPESAFE_API_KEY=...` and `export JEV_COOKBOOK_LIVE=1`. Never paste a key into a cell,
+   a widget, a command argument or an output. A cell never asks for one.
+3. Choose `MODEL`, a pinned name such as `jev-1.14.0`. A notebook accepts only pinned names, so each
+   labelled result is for a fixed model and the answer can be checked against it. An alias such as
+   `jev-latest` is refused there. The command line also accepts `jev-latest` and `jev-preview`,
+   because a terminal user may want the moving model and its output records the model that answered.
+   Box questions need a model that accepts a Box.
+4. Choose `MAX_REQUESTS`, the cap: the most requests the run may send, retries included. A run
+   sends its requests to TypeSafe's service with your key, and they may be billed.
+
+**The cell.** `LIVE = False` and `SEND = False` are on the first two lines, so running the cell
+always uses what is visible. Then:
+
+- `LIVE = False` runs the scripted lesson offline, whatever `SEND` says. It never reads the key,
+  the environment switch or a client.
+- `LIVE = True` and `SEND = False` prints the preview: each request the run would make, and the
+  attempts spent and left in this run. It sends nothing.
+- `LIVE = True` and `SEND = True` prints the same preview, then sends, then prints one table: the
+  scripted lesson beside Jev's answer for each lab, with the model requested and the model returned.
+  A lab that did not run is shown as "not reached".
+- Anything other than `True` or `False` for either switch is refused, and nothing is sent.
+
+**Each run.** Running the cell again asks again. It counts against the same cap, and the cell says so
+before it sends. Labs that already ran are run again, not kept. A changed model or cap for a run that
+has started is refused, with the values to put back. When the cap is spent, the cell says so and
+does not offer to send. Restarting the kernel starts a new cap for that notebook only.
+
+**Interrupts.** An interrupt during the preview, during a request, or while the table is printed ends
+in the same cell: it shows the outcomes received, or "no result recorded", and the attempts spent,
+read from the run itself. An interrupt during the scripted lesson, before anything is sent, is an
+ordinary interrupt of that cell, and nothing was sent. An interrupted request may still have been
+billed.
+
+**Saving.** A notebook saved with `SEND = True` sends again on Restart and Run All, under a full cap
+after a restart. Set `SEND` back to `False` before you save.
+
+**Edits.** A setting changed with `temporary()` reaches the call when the `with` block wraps the call,
+in the same cell. An edit reaches the call whether it was made in that cell or in an earlier one. The
+preview shows it only when it changes what is asked, for example a new drink option. A price or a
+threshold, such as the café's surcharge, is in no request, so the preview is the same; it changes only
+what Python does with the answers. Here the surcharge is 125 cents, and the default quote becomes
+`$7.40` where the code had `$6.90`:
+
+```python
+with temporary(SIZE_CENTS, large=LARGE_CENTS):
+    live_result = live_section(
+        "cafe_cart", live=LIVE, send=SEND, model=MODEL, max_requests=MAX_REQUESTS
+    )
+```
+
+Only a `temporary()` block that has already ended is gone. An edit made through a scripted backend, or through a keyword
+argument of a lab's `run()`, cannot reach the call, because a scenario holds only the default or the
+challenge case.
+
+**Bounds.** A lab's decision bound (`MAX_DECISIONS`) is for its unedited code. When the requests the
+preview plans are more than that bound, the preview shows "no fixed bound" for that lab and prints
+"Upper bound: none. The attempt cap is the only limit." The cap still limits what is sent.
+
+**What leaves the machine** is stated in each notebook's own text, and it is checked against the
+requests that the preview prints.
+
 ## Alternative backends: the System One Adapter (S08)
 
 Decision: **deferred; the interface seam exists now, and the adapter is not an optional extra in

@@ -81,6 +81,149 @@ def linked_notebooks(markdown: Path, root: Path) -> tuple[set[str], list[str]]:
     return targets, outside
 
 
+# Names that start a live run or reach the backend. A published notebook uses live_section only.
+LOWER_LEVEL_LIVE = frozenset({"open_run", "LiveRun", "LiveBackend", "run_selection", "get_run"})
+# Names that reach a backend, the SDK or the command line, or run code from a string. A published
+# notebook has no use for them, so a copy that brings one in by accident is refused.
+REFUSED_NAMES = frozenset(
+    {
+        "get_backend",
+        "TypeSafeClient",
+        "main",
+        "subprocess",
+        "exec",
+        "eval",
+        "globals",
+        "locals",
+        "vars",
+        "setattr",
+    }
+)
+
+
+def _is_name(node: ast.AST | None, name: str) -> bool:
+    return isinstance(node, ast.Name) and node.id == name
+
+
+def live_switch_problems(path: Path, rel: str) -> list[str]:
+    """Keep a published notebook from going live except through its own visible switches.
+
+    Exactly one top-level ``LIVE = False`` and one ``SEND = False``, in the same code cell as the one
+    ``live_section(..., live=LIVE, send=SEND, ...)`` call. No other assignment to either name, no
+    ``**`` unpacking or ``live``/``send`` keyword other than those two names, no literal ``True`` for
+    them, no dictionary key ``"live"`` or ``"send"``, no direct use of the lower-level live names, and
+    no code cell that does not parse (a magic or shell line would hide code from this check), no
+    alias of ``live_section`` (an ``as`` name, a variable, ``partial``), no alias of a switch name,
+    no match pattern that binds a switch name, and none of the names in ``REFUSED_NAMES``.
+
+    Left to human review, deliberately: ``getattr``, ``__import__``, ``importlib`` and the SDK
+    imported under its own name. They need a deliberate author, and the reader's key and switch
+    still decide whether anything is sent.
+    """
+    notebook = json.loads(path.read_text("utf-8"))
+    problems: list[str] = []
+    trees: list[tuple[int, ast.Module]] = []
+    for number, cell in enumerate(notebook.get("cells", [])):
+        if cell.get("cell_type") != "code":
+            continue
+        source = "".join(cell.get("source", []))
+        try:
+            trees.append((number, ast.parse(source)))
+        except SyntaxError:
+            problems.append(
+                f"{rel}: code cell {number} does not parse; magics and shell lines are refused"
+            )
+    switch_cells: dict[str, list[int]] = {"LIVE": [], "SEND": []}
+    call_cells: list[int] = []
+    for number, tree in trees:
+        allowed: set[int] = set()
+        for node in tree.body:
+            if (
+                isinstance(node, ast.Assign)
+                and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id in switch_cells
+            ):
+                name = node.targets[0].id
+                switch_cells[name].append(number)
+                allowed.add(id(node.targets[0]))
+                if ast.unparse(node.value) != "False":
+                    problems.append(f"{rel}: {name} must be False in the committed notebook")
+        live_section_funcs = {
+            id(node.func)
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "live_section"
+        }
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Name)
+                and node.id in switch_cells
+                and isinstance(node.ctx, ast.Store)
+            ):
+                if id(node) not in allowed:
+                    problems.append(
+                        f"{rel}: {node.id} is assigned other than as a top-level switch"
+                    )
+            if isinstance(node, ast.Name) and node.id in LOWER_LEVEL_LIVE:
+                problems.append(f"{rel}: {node.id} is a lower-level live name; use live_section")
+            if isinstance(node, ast.Attribute) and node.attr in LOWER_LEVEL_LIVE:
+                problems.append(f"{rel}: {node.attr} is a lower-level live name; use live_section")
+            if isinstance(node, ast.alias) and node.name in LOWER_LEVEL_LIVE:
+                problems.append(f"{rel}: {node.name} is a lower-level live name; use live_section")
+            if isinstance(node, ast.alias):
+                if node.asname in switch_cells or (
+                    node.asname is None and node.name in switch_cells
+                ):
+                    problems.append(f"{rel}: a switch name may not be an import alias")
+                if node.name == "live_section" and node.asname is not None:
+                    problems.append(f"{rel}: live_section is imported under another name")
+                if node.name in REFUSED_NAMES or node.name in ("subprocess", "__main__"):
+                    problems.append(f"{rel}: {node.name} is not used in a published notebook")
+            if isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name in switch_cells:
+                problems.append(f"{rel}: a match pattern may not bind {node.name}")
+            if isinstance(node, ast.Name) and node.id in REFUSED_NAMES:
+                problems.append(f"{rel}: {node.id} is not used in a published notebook")
+            if isinstance(node, ast.Attribute) and node.attr in REFUSED_NAMES:
+                problems.append(f"{rel}: {node.attr} is not used in a published notebook")
+            if isinstance(node, ast.Name) and node.id == "live_section":
+                if id(node) not in live_section_funcs:
+                    problems.append(f"{rel}: live_section may only be called by its name")
+            if isinstance(node, ast.Dict) and any(
+                isinstance(key, ast.Constant) and key.value in ("live", "send") for key in node.keys
+            ):
+                problems.append(f"{rel}: a dictionary with a 'live' or 'send' key is refused")
+            if isinstance(node, ast.keyword) and node.arg in ("live", "send"):
+                if isinstance(node.value, ast.Constant):
+                    problems.append(f"{rel}: a literal {node.arg}= turns a live run on or off")
+            if isinstance(node, ast.Call):
+                func = node.func
+                called = func.id if isinstance(func, ast.Name) else getattr(func, "attr", None)
+                if called == "live_section":
+                    call_cells.append(number)
+                    keywords = {kw.arg: kw.value for kw in node.keywords}
+                    if None in keywords:
+                        problems.append(f"{rel}: live_section may not take **arguments")
+                    if not (
+                        _is_name(keywords.get("live"), "LIVE")
+                        and _is_name(keywords.get("send"), "SEND")
+                    ):
+                        problems.append(
+                            f"{rel}: live_section must be called with live=LIVE, send=SEND"
+                        )
+    if not any(switch_cells.values()) and not call_cells:
+        return problems
+    if len(call_cells) != 1:
+        problems.append(f"{rel}: needs exactly one live_section call (found {len(call_cells)})")
+    for name, cells in switch_cells.items():
+        if len(cells) != 1 or (call_cells and cells[0] != call_cells[0]):
+            problems.append(
+                f"{rel}: needs exactly one top-level '{name} = False', in the cell of the live_section call"
+            )
+    return problems
+
+
 def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     """Return (problems, published slugs). Problems is empty when the labs are consistent."""
     slugs, problems = registry_slugs(root)
@@ -101,12 +244,14 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
             )
             continue
         if path == labs / "notebook.ipynb":
+            problems.extend(live_switch_problems(path, rel))
             continue
         folder = path.parent.name
         if folder not in registered:
             problems.append(f"{rel}: unknown slug '{folder}' (not in the lab registry)")
             continue
         published[folder] = rel
+        problems.extend(live_switch_problems(path, rel))
     if not (root / WORKBOOK).is_file():
         problems.append(f"{WORKBOOK}: the guided workbook is missing")
 

@@ -297,10 +297,14 @@ class Preview:
         else:
             lines.append("Scripted run: offline, no request is sent, no key or SDK needed.")
         for s in self.scenarios:
-            at_most = "no fixed bound" if s.decisions_at_most is None else s.decisions_at_most
+            bound = (
+                "no fixed bound"
+                if s.decisions_at_most is None
+                else f"at most {s.decisions_at_most} decisions"
+            )
             lines.append(
-                f"  {s.label:<28} {s.decisions_scripted:>2} requests scripted, "
-                f"at most {at_most} decisions"
+                f"  {s.label:<28} {s.decisions_scripted:>2} "
+                f"request{'' if s.decisions_scripted == 1 else 's'} scripted, {bound}"
             )
             if s.images:
                 lines.append(
@@ -398,6 +402,17 @@ def _same_input_note(planned: Sequence[PlannedScenario]) -> tuple[str, ...]:
     )
 
 
+def _bounded(planned: PlannedScenario) -> PlannedScenario:
+    """A lab's bound counts its unedited code. Once the requests planned here exceed it (for
+    example after a setting was changed), the bound is no longer true, so none is shown."""
+    if (
+        planned.decisions_at_most is not None
+        and planned.decisions_scripted > planned.decisions_at_most
+    ):
+        return replace(planned, decisions_at_most=None)
+    return planned
+
+
 def preview(scenarios: Sequence[Scenario], settings: LiveSettings | None = None) -> Preview:
     """Describe a run without sending anything. Raises ``SelectionError`` for a bad selection.
 
@@ -407,7 +422,7 @@ def preview(scenarios: Sequence[Scenario], settings: LiveSettings | None = None)
     not import the SDK or read the key.
     """
     chosen = _checked(scenarios)
-    planned = tuple(_plan(scenario) for scenario in chosen)
+    planned = tuple(_bounded(_plan(scenario)) for scenario in chosen)
     scripted = sum(p.decisions_scripted for p in planned)
     at_most_each = [p.decisions_at_most for p in planned]
     at_most = None if None in at_most_each else sum(at_most_each)

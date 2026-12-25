@@ -12,10 +12,15 @@ class ReviewNeeded(ValueError):
     """A step or connection needs clarification before showing the flowchart."""
 
 
+MIN_CONFIDENCE = 0.80  # inclusive, like the other labs' cutoffs
+
+
 def _resolve(name: str, answer: ChoiceAnswer) -> str:
     weights = list(answer.probabilities.values())
     if weights.count(max(weights)) > 1 or answer.choice == "unknown":
         raise ReviewNeeded(f"Unresolved choice for {name}")
+    if answer.probabilities[answer.choice] < MIN_CONFIDENCE:
+        raise ReviewNeeded(f"Low confidence for {name}")
     return answer.choice
 
 
