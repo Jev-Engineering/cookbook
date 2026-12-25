@@ -50,8 +50,10 @@ def pickup(trial: Trial, message: str, received: date) -> dict:
     return trial.finish(f"Pickup on {day}", pickup_date=day, phrase=phrase[0], **context)
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Compare a confirmed pickup and a choice the customer hasn't made."""
+def run(
+    *, challenge: bool = False, backend: Backend | None = None, received: date = date(2026, 12, 31)
+) -> dict:
+    """Compare a confirmed pickup and a choice the customer hasn't made. The receipt date is an input."""
     confirmed = "I'll pick up the camera next Thursday. Send a reminder next Tuesday."
     undecided = "I could pick up the camera next Thursday or next Tuesday. Let me check."
 
@@ -61,4 +63,4 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         return {"pickup": {"day_1": 45, "day_2": 45, "ask": 10}}
 
     trial = Trial(backend, script)
-    return pickup(trial, undecided if challenge else confirmed, date(2026, 12, 31))
+    return pickup(trial, undecided if challenge else confirmed, received)
