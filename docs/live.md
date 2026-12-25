@@ -6,6 +6,66 @@ writes the responses into a recipe's fixtures. Nothing here runs in CI: **CI nev
 call and needs no key.** Every test mocks the HTTP layer (a fake client, and
 `httpx2.MockTransport` under the real SDK types when the SDK is installed).
 
+## Two ways to run a lab
+
+Every lab, recipe and workbook runs without a key. A live run is a separate choice you make on
+purpose. Both are shown here once; the other pages link to this section.
+
+**Without a key (the default).** Nothing is sent, and the SDK is not needed:
+
+```sh
+python -m jev_cookbook.labs cafe_cart --compare
+```
+
+**A deliberate live run.** Install the optional SDK, set the switch and your key privately, and
+preview first. The preview sends nothing:
+
+```sh
+python -m pip install 'jev_cookbook[live]'
+export JEV_COOKBOOK_LIVE=1
+export TYPESAFE_API_KEY=...   # your own key, from your environment; never commit it
+python -m jev_cookbook.labs cafe_cart --compare --preview --live --model jev-1.13.0 --max-requests 6
+python -m jev_cookbook.labs cafe_cart --live --model jev-1.13.0 --max-requests 8 --trace
+```
+
+- **What leaves the machine.** Each request sends the lab's typed questions and the state each
+  question needs (for example the order text or a transcript). Image labs also send
+  their images. Requests go only to the official host, `https://api.typesafe.ai`; a different
+  `TYPESAFE_BASE_URL` is refused. See [What a call does](#what-a-call-does).
+- **It may be billed.** Each attempt counts, retries included, and the service may charge for it.
+  Token counts appear only when the service returns them.
+- **Cap the attempts.** `--max-requests` is required, has no default, and is one cap for the whole
+  run: every lab, both scenarios and every retry draw on it. A run that reaches the cap stops, keeps
+  its partial results and exits with 1. A new command starts a new cap.
+- **Switch back.** Leave out `--live`, or unset `JEV_COOKBOOK_LIVE`. The same command then runs
+  scripted again. A key alone or the switch alone sends nothing.
+
+**Verified and not verified.** Every live path on this page is exercised with a fake service in
+the test suite, and the tests send no request: see [Verified coverage](#verified-coverage). No real
+call has been made while building this cookbook. The model name the service returns for a pinned ID
+is not known yet, so the model check has not run against the real service. A bounded smoke test
+against the real service is planned outside CI.
+
+## Verified coverage
+
+Each row names the test that proves it. `tests/test_both_modes.py::test_the_coverage_table_names_tests_that_exist`
+checks that every test named here exists. Each proving test was also seen to fail when its guard
+was broken, once.
+
+| Item | Proved by |
+| --- | --- |
+| Explicit selection: a live run needs `--live`, a model and a cap | `tests/test_labs.py::test_live_needs_an_explicit_model_and_cap`; `tests/test_labs.py::test_key_alone_and_flag_alone_stay_scripted` |
+| Preview: sends nothing, needs no key or SDK | `tests/test_labs.py::test_preview_sends_nothing_and_needs_no_key_or_sdk` |
+| Evidence: the run reports its mode, model and attempts | `tests/test_both_modes.py::test_a_live_selection_reports_live_mode_with_its_ledger`; `tests/test_labs.py::test_explicit_live_run_one_lab_reports_live_not_scripted` |
+| Other answers: an unclear answer keeps the original cart | `tests/test_lab_cafe_cart.py::test_ambiguous_cup_keeps_the_original_cart_even_with_a_clear_size` |
+| Early review: an ask stops before any date is chosen | `tests/test_lab_date_anchor.py::test_live_early_stop_on_ask_keeps_the_note_and_no_date` |
+| Invalid configuration: refused before any request | `tests/test_both_modes.py::test_invalid_live_options_are_refused_before_any_client_exists`; `tests/test_labs.py::test_every_validation_failure_sends_zero_requests` |
+| Incompatible model: a pinned model that answers differently stops the run | `tests/test_labs.py::test_model_mismatch_stops_without_using_the_answer` |
+| Interrupted comparison: reports what completed, exits 130 | `tests/test_labs.py::test_ctrl_c_reports_completed_results_and_exits_130` |
+| Exhausted requests: keeps partial results, exits 1 | `tests/test_labs.py::test_depleted_budget_keeps_partial_results_and_exits_nonzero` |
+| Replay-only controls: scripted commands ignore the key and the switch | `tests/test_labs.py::test_offline_commands_ignore_the_key_and_the_live_switch`; `tests/test_labs.py::test_live_only_flags_without_live_say_what_to_do` |
+| No key in any artifact: output, errors and traces | `tests/test_labs.py::test_a_typed_key_is_never_printed_through_any_flag`; `tests/test_both_modes.py::test_the_full_scripted_comparison_needs_no_sdk_network_or_key_and_matches_the_baseline` |
+
 ## Opt in
 
 Three things are needed, and each missing one gives an error that says what to do:
