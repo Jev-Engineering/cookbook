@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
 import pytest
@@ -97,7 +98,6 @@ SHIPPED_LINES = [
     "Partial score 0.50: between the bands, so the silence timer stands",
     "Outcome: Cut off the speaker at 900 ms",
     "Judgments made: 2 · final deadline: 900 ms",
-    "Figure labels: Edited: partial score 0.50",
 ]
 FIGURE_COUNTS = {"turn-reveal": 1, "turn-feedback": 1}
 EDIT_CASES = [
@@ -139,34 +139,92 @@ def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
         in outputs["turn-feedback"]
     )
     assert f"revision 0: reply {reply_status(result, updates[0])}" in outputs["turn-feedback"]
-    assert f"Figure labels: Edited: partial score {score:.2f}" in outputs["turn-feedback"]
 
 
-def test_a_partial_score_between_the_bands_keeps_the_silence_deadline():
-    from jev_cookbook.labs.end_of_turn import run
-
-    edited = run(challenge=True, partial_score=0.50)
-    assert edited["outcome"] == "Cut off the speaker at 900 ms"
-    assert edited["calls"] == 2
-    assert run(challenge=True, partial_score=0.06)["outcome"].startswith("Kept the full request")
+_spec = importlib.util.spec_from_file_location(
+    "_style_assertions", Path(__file__).with_name("_style_assertions.py")
+)
+_style = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_style)
 
 
-def test_a_reply_after_the_end_is_not_reached_and_an_earlier_one_is_ignored():
-    from jev_cookbook.labs.end_of_turn import reply_status, run, schedule
+def _assert_inside_axes(axis):
+    """Every label of a plot sits inside its own axes, not just inside the figure."""
+    inside = axis.get_window_extent()
+    for artist in axis.texts:
+        if artist.get_text():
+            box = artist.get_window_extent()
+            assert (
+                inside.x0 <= box.x0
+                and box.x1 <= inside.x1
+                and inside.y0 <= box.y0
+                and box.y1 <= inside.y1
+            ), f"{artist.get_text()!r} lies outside its axes"
 
-    updates = schedule(challenge=True)
-    high = run(challenge=True, partial_score=0.90)
-    assert [reply_status(high, u) for u in updates[:2]] == ["not reached", "used"]
-    assert reply_status(run(challenge=True), updates[0]) == "ignored"
 
-
-def test_the_extended_wait_is_drawn_from_the_extended_silence_setting():
+@pytest.fixture(autouse=True)
+def _close_figures():
+    yield
     import matplotlib.pyplot as plt
 
-    from jev_cookbook.labs.end_of_turn import INCOMPLETE_MS, run, schedule, timeline
+    plt.close("all")
 
-    challenge = run(challenge=True)
-    figure = timeline(challenge, schedule(challenge=True), title="test")
-    text = " ".join(t.get_text() for t in figure.axes[0].texts)
-    assert f"extended silence: {100 + INCOMPLETE_MS} ms" in text
-    plt.close(figure)
+
+def _timeline(score):
+    from jev_cookbook.labs.end_of_turn import run, schedule, timeline
+
+    return timeline(run(challenge=True, partial_score=score), schedule(challenge=True), title="t")
+
+
+@pytest.mark.parametrize("score", [0.06, 0.5, 0.9])
+def test_the_timeline_has_no_overlapping_or_cut_off_text_at_every_score(score):
+    figure = _timeline(score)
+    _style.assert_no_overlapping_text(figure)
+    _assert_inside_axes(figure.axes[0])
+
+
+@pytest.mark.parametrize(
+    "score,expected",
+    [
+        (
+            0.06,
+            [
+                "speech 0",
+                "speech 1",
+                "speech 2",
+                "reply 0: ignored",
+                "reply 1: 0.06",
+                "reply 2: 0.96",
+                "extended silence: 1900 ms",
+                "complete request: 1640 ms",
+                "final deadline 1640 ms",
+            ],
+        ),
+        (
+            0.5,
+            [
+                "speech 0",
+                "speech 1",
+                "speech 2: not reached",
+                "reply 0: ignored",
+                "reply 1: 0.50",
+                "final deadline 900 ms",
+            ],
+        ),
+        (
+            0.9,
+            [
+                "speech 0",
+                "speech 1",
+                "speech 2: not reached",
+                "reply 0: not reached",
+                "reply 1: 0.90",
+                "complete request: 340 ms",
+                "final deadline 340 ms",
+            ],
+        ),
+    ],
+)
+def test_the_timeline_labels_each_reply_and_deadline_exactly(score, expected):
+    texts = sorted(t.get_text() for t in _timeline(score).axes[0].texts if t.get_text())
+    assert texts == sorted(expected)

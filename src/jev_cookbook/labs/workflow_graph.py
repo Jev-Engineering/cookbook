@@ -185,24 +185,29 @@ def draw_links(result: dict, *, title: str):
             bbox={"boxstyle": "round,pad=0.4", "fc": "white", "ec": ring, "lw": 2},
         )
     links = named_links(result)
-    incoming: dict[str, int] = {}
-    for targets in links.values():
-        for dest in targets.values():
-            incoming[dest] = incoming.get(dest, 0) + 1
-    seen: dict[str, int] = {}
+    # Links into one step arrive at separate points on its left edge. The link from the higher
+    # source arrives higher, so two links into one step never cross.
+    sources: dict[str, list[tuple[str, str]]] = {}
+    for step, targets in links.items():
+        for port, dest in targets.items():
+            sources.setdefault(dest, []).append((step, port))
+    arrive_at: dict[tuple[str, str], float] = {}
+    for pairs in sources.values():
+        ordered = sorted(pairs, key=lambda pair: -POSITIONS[pair[0]][1])
+        for rank, pair in enumerate(ordered):
+            arrive_at[(pair[0], pair[1])] = (
+                0.0 if len(ordered) == 1 else (0.1 if rank == 0 else -0.1)
+            )
     for step, targets in links.items():
         fan = len(targets) > 1
         for i, (port, dest) in enumerate(targets.items()):
-            # Two links from one step leave from separate points on its right edge, and bow apart.
-            rad = 0.0 if not fan else (0.3 if i == 0 else -0.3)
-            offset = 0.0 if not fan else (0.1 if i == 0 else -0.1)
+            # Two links from one step leave its right edge at two points, bowing the same way, so
+            # they run side by side and do not cross.
+            rad = 0.25 if fan else 0.0
+            offset = (0.1 if i == 0 else -0.1) if fan else 0.0
             x0, y0 = POSITIONS[step]
             x1, y1 = POSITIONS[dest]
-            # Links into one step arrive at separate points on its left edge.
-            index = seen.get(dest, 0)
-            seen[dest] = index + 1
-            arrive = 0.0 if incoming[dest] == 1 else (0.1 if index == 0 else -0.1)
-            start, stop = (x0 + 0.3, y0 + offset), (x1 - 0.3, y1 + arrive)
+            start, stop = (x0 + 0.3, y0 + offset), (x1 - 0.3, y1 + arrive_at[(step, port)])
             axis.annotate(
                 "",
                 xy=stop,

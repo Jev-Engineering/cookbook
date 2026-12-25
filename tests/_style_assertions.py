@@ -52,11 +52,15 @@ def tick_texts(axis: Axis) -> list[str]:
     return [t.label1.get_text() for t in _in_view_ticks(axis) if t.label1.get_visible()]
 
 
-def rendered_blocks(fig: Figure) -> list[tuple[str, object]]:
+def rendered_blocks(
+    fig: Figure, *, skip_switched_off_axes: bool = False
+) -> list[tuple[str, object]]:
     """Every visible, non-empty text artist and every legend, as ``(description, bbox)``.
 
     A legend counts once, as its whole box (frame included); the texts inside it are not
-    listed separately. Tick labels beyond the view limits are not drawn and are left out.
+    listed separately. Tick labels beyond the view limits are not drawn and are left out. With
+    ``skip_switched_off_axes``, the tick labels of an axes turned off with ``axis("off")`` are
+    left out too, because that axes draws none of its ticks.
     """
     _draw(fig)
     legends = [lg for lg in fig.findobj(Legend) if lg.get_visible()]
@@ -66,7 +70,7 @@ def rendered_blocks(fig: Figure) -> list[tuple[str, object]]:
         for axis in (ax.xaxis, ax.yaxis):
             in_view = {id(t) for t in _in_view_ticks(axis)}
             for tick in axis.get_major_ticks():
-                if id(tick) not in in_view:
+                if id(tick) not in in_view or (skip_switched_off_axes and not ax.axison):
                     undrawn |= {id(tick.label1), id(tick.label2)}
     blocks: list[tuple[str, object]] = []
     for text in fig.findobj(Text):
@@ -86,9 +90,9 @@ def _intersect(a, b) -> bool:
     return a.x0 < b.x1 and b.x0 < a.x1 and a.y0 < b.y1 and b.y0 < a.y1
 
 
-def assert_no_overlapping_text(fig: Figure) -> None:
+def assert_no_overlapping_text(fig: Figure, *, skip_switched_off_axes: bool = False) -> None:
     """Property 1: no two text artists or legends intersect, and none is cut off the figure."""
-    blocks = rendered_blocks(fig)
+    blocks = rendered_blocks(fig, skip_switched_off_axes=skip_switched_off_axes)
     assert blocks, "nothing rendered; the assertion would pass vacuously"
     page = fig.bbox
     for name, box in blocks:

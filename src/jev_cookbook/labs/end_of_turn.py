@@ -138,7 +138,10 @@ def reply_status(result: dict, update: Partial) -> str:
     """How one judgment's reply was used: "used", "ignored" or "not reached".
 
     "ignored" means newer words had already arrived. "not reached" means the turn had already
-    ended before the reply arrived, so Python never read it.
+    ended before the reply arrived, so Python never read it. The reply times come from listen()'s
+    own record: ``ignored_at_ms`` and ``end_ms``. That record holds times only. Two replies that
+    arrive in the same millisecond cannot be told apart, so this function can call a used reply
+    "ignored" in that case. The lab's schedules have no such pair.
     """
     details = result["details"]
     arrival = update.at_ms + update.delay_ms
@@ -226,18 +229,31 @@ def timeline(result: dict, updates: list[Partial], *, title: str):
                     bbox=box,
                 )
     axis.axvline(details["end_ms"], color="#b00020", ls="--")
-    axis.text(
-        details["end_ms"] + 40,
-        2.6,
-        f"final deadline {details['end_ms']} ms",
-        color="#b00020",
-        fontsize=9,
-        ha="left",
-        bbox=box,
-    )
+    end = details["end_ms"]
+    # The label goes on the open side of the deadline line, so it stays inside the axes.
+    if end <= 1000:
+        axis.text(
+            end + 40,
+            2.6,
+            f"final deadline {end} ms",
+            color="#b00020",
+            fontsize=9,
+            ha="left",
+            bbox=box,
+        )
+    else:
+        axis.text(
+            end - 40,
+            2.6,
+            f"final deadline {end} ms",
+            color="#b00020",
+            fontsize=9,
+            ha="right",
+            bbox=box,
+        )
     axis.set_yticks([2, 1, 0.6, 0.35, 0.1], ["speech", "replies", "timer 0", "timer 1", "timer 2"])
     axis.set_ylim(-0.05, 2.9)
-    axis.set_xlim(-50, max(2000, details["end_ms"] + 300))
+    axis.set_xlim(-200, max(2000, details["end_ms"] + 300))
     axis.set_xlabel("milliseconds from the first word", fontsize=10)
     axis.set_title(title, loc="left", fontsize=10)
     return figure

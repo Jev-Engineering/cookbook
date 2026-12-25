@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
 import pytest
@@ -90,7 +91,6 @@ SHIPPED_LINES = [
     "Total visits: 2 · calls: 5",
     "Frame 2 blocked: 2 total visits",
     "Frame 2 empty:   3 total visits",
-    "Figure labels: Edited: gap 3 seconds",
 ]
 FIGURE_COUNTS = {"feeder-input": 1, "feeder-reveal": 1, "feeder-feedback": 1}
 EDIT_CASES = [
@@ -129,24 +129,62 @@ def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
     total = sum(len(rows) for rows in result["details"]["visits"].values())
     assert f"Gap {value} s · left perch: {len(left)} visit(s), " in outputs["feeder-feedback"]
     assert f"Total visits: {total} · calls: 5" in outputs["feeder-feedback"]
-    assert f"Figure labels: Edited: gap {value} seconds" in outputs["feeder-feedback"]
 
 
-def test_a_three_second_gap_joins_the_blocked_frames_and_an_empty_perch_does_not():
-    from jev_cookbook.labs.feeder_visits import run, visit_log
-
-    assert len(run(challenge=True, max_gap=3)["details"]["visits"]["left"]) == 1
-    assert len(run(challenge=True)["details"]["visits"]["left"]) == 2
-    empty_at_2 = [(0, "cardinal"), (1, "blocked"), (2, "empty"), (3, "cardinal"), (4, "empty")]
-    assert len(visit_log(empty_at_2, max_gap=3)) == 2
+_spec = importlib.util.spec_from_file_location(
+    "_style_assertions", Path(__file__).with_name("_style_assertions.py")
+)
+_style = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_style)
 
 
-def test_the_strip_labels_blocked_frames_apart_from_empty_perches():
+def _assert_inside_axes(axis):
+    """Every label of a plot sits inside its own axes, not just inside the figure."""
+    inside = axis.get_window_extent()
+    for artist in axis.texts:
+        if artist.get_text():
+            box = artist.get_window_extent()
+            assert (
+                inside.x0 <= box.x0
+                and box.x1 <= inside.x1
+                and inside.y0 <= box.y0
+                and box.y1 <= inside.y1
+            ), f"{artist.get_text()!r} lies outside its axes"
+
+
+@pytest.fixture(autouse=True)
+def _close_figures():
+    yield
     import matplotlib.pyplot as plt
 
+    plt.close("all")
+
+
+_STRIP_CELLS = ["blocked\nnot seen"] * 2 + ["cardinal"] * 2 + ["empty\nperch"] * 4 + ["jay"] * 2
+
+
+def _strip(gap):
     from jev_cookbook.labs.feeder_visits import run, strip
 
-    figure = strip(run(challenge=True), title="test")
-    text = " ".join(t.get_text() for axis in figure.axes for t in axis.texts)
-    assert "not seen" in text and "empty" in text and "seen" in text
-    plt.close(figure)
+    return strip(run(challenge=True, max_gap=gap), title="t")
+
+
+@pytest.mark.parametrize("gap", [0, 1, 2, 3])
+def test_the_strip_has_no_overlapping_or_cut_off_text_at_every_gap(gap):
+    figure = _strip(gap)
+    _style.assert_no_overlapping_text(figure)
+    _assert_inside_axes(figure.axes[0])
+
+
+@pytest.mark.parametrize(
+    "gap,visits",
+    [
+        (3, ["cardinal\n2 seen", "jay\n2 seen"]),
+        (2, ["cardinal\n1 seen", "cardinal\n1 seen", "jay\n2 seen"]),
+        (1, ["cardinal\n1 seen", "cardinal\n1 seen", "jay\n2 seen"]),
+        (0, ["cardinal\n1 seen", "cardinal\n1 seen", "jay\n1 seen", "jay\n1 seen"]),
+    ],
+)
+def test_the_strip_labels_each_frame_and_visit_exactly(gap, visits):
+    texts = sorted(t.get_text() for t in _strip(gap).axes[0].texts if t.get_text())
+    assert texts == sorted(_STRIP_CELLS + visits)

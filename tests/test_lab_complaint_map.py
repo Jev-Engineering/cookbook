@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
 import pytest
@@ -98,8 +99,6 @@ SHIPPED_LINES = [
     "Highest per report: NW · calls: 4",
     "NW: per report 0.46 -> 1.54",
     "Quarters whose per-text mean changed: none",
-    "Figure labels: One vote per text | NW\n1.00\n5 of 5 rated",
-    "NW\n1.54\n5 of 5 rated",
 ]
 FIGURE_COUNTS = {"map-reveal": 1, "map-feedback": 1}
 EDIT_CASES = [
@@ -148,26 +147,49 @@ def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
     )
 
 
-def test_the_shipped_text_moves_the_lead_and_keeps_the_per_text_means():
-    from jev_cookbook.labs.complaint_map import CLOSURE, PAINT, run
-
-    base = run(challenge=True)
-    edited = run(challenge=True, added_text=CLOSURE)
-    assert run(challenge=True, added_text=PAINT)["details"] == base["details"]
-    assert edited["details"]["highest"] == ["NW"]
-    assert edited["details"]["cells"]["NW"]["per_report"] == pytest.approx(1.54)
-    assert (
-        edited["details"]["cells"]["NW"]["per_text"] == base["details"]["cells"]["NW"]["per_text"]
-    )
-    assert edited["calls"] == base["calls"] == 4
+_spec = importlib.util.spec_from_file_location(
+    "_style_assertions", Path(__file__).with_name("_style_assertions.py")
+)
+_style = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_style)
 
 
-def test_the_map_figure_is_drawn_from_the_cells_and_labels_each_quarter():
+@pytest.fixture(autouse=True)
+def _close_figures():
+    yield
     import matplotlib.pyplot as plt
 
-    from jev_cookbook.labs.complaint_map import plot, run
+    plt.close("all")
 
-    figure = plot(run(challenge=True)["details"]["cells"])
-    text = " ".join(t.get_text() for axis in figure.axes for t in axis.texts)
-    assert "NW" in text and "No reports" in text
-    plt.close(figure)
+
+def _map_figure(added):
+    from jev_cookbook.labs.complaint_map import CLOSURE, COURTS, PAINT, VAGUE, plot, run
+
+    text = {None: None, "PAINT": PAINT, "CLOSURE": CLOSURE, "COURTS": COURTS, "VAGUE": VAGUE}[added]
+    return plot(run(challenge=True, added_text=text)["details"]["cells"])
+
+
+@pytest.mark.parametrize("added", [None, "PAINT", "CLOSURE", "COURTS", "VAGUE"])
+def test_the_map_figure_has_no_overlapping_or_cut_off_text_at_every_value(added):
+    _style.assert_no_overlapping_text(_map_figure(added))
+
+
+def test_the_map_labels_every_quarter_exactly_for_the_shipped_closure_text():
+    figure = _map_figure("CLOSURE")
+    texts = sorted(t.get_text() for axis in figure.axes for t in axis.texts)
+    assert texts == sorted(
+        [
+            "NW\n1.00\n5 of 5 rated",
+            "NE\n0.80\n1 of 1 rated",
+            "SW\n0.10\n1 of 2 rated",
+            "SE\nNo rating\nNo reports",
+            "NW\n1.54\n5 of 5 rated",
+            "NE\n0.80\n1 of 1 rated",
+            "SW\n0.10\n1 of 2 rated",
+            "SE\nNo rating\nNo reports",
+        ]
+    )
+    assert [axis.get_title() for axis in figure.axes] == [
+        "One vote per text",
+        "One vote per report",
+    ]

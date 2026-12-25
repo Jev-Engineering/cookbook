@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from jev_cookbook import ScriptedBackend
@@ -117,11 +119,9 @@ LEARNER_CASES = [
 SHIPPED_LINES = [
     "default: Flowchart ready for inspection",
     "challenge: Review required. Unreachable steps include label",
-    "Figure labels: Default: links named, graph returned",
     "Python's result: Review required. Identical branch destinations at check",
     "Graph returned: False",
     "validate() on the same links: Identical branch destinations at check",
-    "Figure labels: Edited: check no goes to label",
 ]
 FIGURE_COUNTS = {"flow-reveal": 2, "flow-feedback": 1}
 EDIT_CASES = [
@@ -156,27 +156,102 @@ def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
 
     result = run(check_no=value)
     assert f"Python's result: {result['outcome']}" in outputs["flow-feedback"]
-    assert f"Figure labels: Edited: check no goes to {value}" in outputs["flow-feedback"]
 
 
-def test_both_check_branches_to_label_stop_at_check_before_reachability():
-    from jev_cookbook.labs.workflow_graph import run
-
-    edited = run(check_no="label")
-    assert edited["outcome"] == "Review required. Identical branch destinations at check"
-    assert edited["details"]["graph"] is None
-    assert edited["calls"] == 2
-    assert run(check_no="repair")["details"]["graph"] is not None
+_spec = importlib.util.spec_from_file_location(
+    "_style_assertions", Path(__file__).with_name("_style_assertions.py")
+)
+_style = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_style)
 
 
-def test_the_drawing_marks_the_named_step_and_keeps_its_links():
+@pytest.fixture(autouse=True)
+def _close_figures():
+    yield
     import matplotlib.pyplot as plt
 
-    from jev_cookbook.labs.workflow_graph import draw_links, named_links, run
+    plt.close("all")
 
-    edited = run(check_no="label")
-    assert named_links(edited)["check"] == {"yes": "label", "no": "label"}
-    figure = draw_links(edited, title="test")
-    text = " ".join(t.get_text() for axis in figure.axes for t in axis.texts)
-    assert "yes" in text and "no" in text and "check" in text
-    plt.close(figure)
+
+_WORKFLOW_CASES = {
+    "default": lambda: run(),
+    "challenge": lambda: run(challenge=True),
+    "no-repair": lambda: run(check_no="repair"),
+    "no-label": lambda: run(check_no="label"),
+    "no-shelve": lambda: run(check_no="shelve"),
+}
+
+
+def _workflow_figure(case):
+    from jev_cookbook.labs.workflow_graph import draw_links
+
+    return draw_links(_WORKFLOW_CASES[case](), title=case)
+
+
+def _arrow_polylines(figure):
+    """The centreline of each arrow in display pixels, sampled along its connector curve.
+
+    The figure must be drawn first. The connector is a quadratic curve through three points, or
+    a straight line through two. The arrowhead is not part of the centreline.
+    """
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.text import Annotation
+
+    FigureCanvasAgg(figure)
+    figure.canvas.draw()
+    lines = []
+    for axis in figure.axes:
+        for artist in axis.texts:
+            if isinstance(artist, Annotation) and artist.arrow_patch is not None:
+                connector = artist.arrow_patch._get_path_in_displaycoord()[0][0]
+                pts = np.asarray(connector.vertices, dtype=float)
+                if len(pts) == 3:
+                    t = np.linspace(0.0, 1.0, 40)[:, None]
+                    pts = (1 - t) ** 2 * pts[0] + 2 * (1 - t) * t * pts[1] + t**2 * pts[2]
+                lines.append(pts)
+    return lines
+
+
+def _crossing(a, b):
+    def orient(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    for i in range(len(a) - 1):
+        for j in range(len(b) - 1):
+            p1, p2, p3, p4 = a[i], a[i + 1], b[j], b[j + 1]
+            d1, d2 = orient(p3, p4, p1), orient(p3, p4, p2)
+            d3, d4 = orient(p1, p2, p3), orient(p1, p2, p4)
+            if d1 * d2 < 0 and d3 * d4 < 0:
+                return True
+    return False
+
+
+@pytest.mark.parametrize("case", list(_WORKFLOW_CASES))
+def test_the_workflow_figure_has_no_overlapping_or_cut_off_text_and_no_crossing_arrows(case):
+    figure = _workflow_figure(case)
+    _style.assert_no_overlapping_text(figure, skip_switched_off_axes=True)
+    axis = figure.axes[0]
+    inside = axis.get_window_extent()
+    for artist in axis.texts:
+        if artist.get_text():
+            box = artist.get_window_extent()
+            assert (
+                inside.x0 <= box.x0
+                and box.x1 <= inside.x1
+                and inside.y0 <= box.y0
+                and box.y1 <= inside.y1
+            ), f"{artist.get_text()!r} lies outside the drawing area in {case}"
+    lines = _arrow_polylines(figure)
+    assert lines, "no arrows drawn"
+    for i in range(len(lines)):
+        for j in range(i + 1, len(lines)):
+            assert not _crossing(lines[i], lines[j]), f"arrows {i} and {j} cross in {case}"
+
+
+def test_the_workflow_labels_are_exact_for_the_shipped_edit():
+    figure = _workflow_figure("no-label")
+    texts = sorted(t.get_text() for t in figure.axes[0].texts if t.get_text())
+    assert texts == sorted(
+        ["intake", "check", "label", "shelve", "repair", "next", "next", "yes", "no"]
+    )
+    assert figure.axes[0].get_title("left") == "no-label"

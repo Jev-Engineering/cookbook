@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
 import pytest
@@ -95,7 +96,6 @@ SHIPPED_LINES = [
     "The close-up's top padding ends at 0.243. The edge 0.05 lies above it, in the top padding.",
     "close-up edited to 0.05: Review plate location · has no place in the drawer · overlap none",
     "drawer edited to 0.05: Review plate location · maps back to the drawer · overlap 0.46",
-    "Figure labels: Padded close-up: grey bands are padding | edited top 0.05 | plate's own top edge",
     "Outcome: Review OCR candidate",
 ]
 FIGURE_COUNTS = {"ocr-input": 1, "ocr-feedback": 1}
@@ -139,37 +139,51 @@ def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
     )
     assert f"close-up edited to {edge}: {close['outcome']} ·" in outputs["ocr-feedback"]
     assert f"The edge {edge} lies {where}." in outputs["ocr-feedback"]
-    assert (
-        f"Figure labels: Padded close-up: grey bands are padding | edited top {edge:g}"
-        in outputs["ocr-feedback"]
-    )
 
 
-def test_a_top_edge_in_padding_has_no_location_and_the_restored_box_fails_the_digit_check():
-    from jev_cookbook.labs.ocr_check import run
-
-    close = run(challenge=True, top_edges={"close-up": 0.05})
-    assert close["outcome"] == "Review plate location"
-    assert close["details"]["mapped_pixels"] is None
-    drawer = run(challenge=True, top_edges={"drawer": 0.05})
-    assert drawer["outcome"] == "Review plate location"
-    assert drawer["details"]["mapped_pixels"] is not None
-    restored = run(challenge=True)
-    assert restored["outcome"] == "Review OCR candidate"
-    assert restored["details"]["matches"][0] >= 0.8 > restored["details"]["matches"][1]
+_spec = importlib.util.spec_from_file_location(
+    "_style_assertions", Path(__file__).with_name("_style_assertions.py")
+)
+_style = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_style)
 
 
-def test_the_drawing_helpers_return_the_plate_and_its_padded_close_up():
+@pytest.fixture(autouse=True)
+def _close_figures():
+    yield
     import matplotlib.pyplot as plt
 
-    from jev_cookbook.labs.ocr_check import draw_drawer, edge_figure, plate_figure, run
+    plt.close("all")
+
+
+def _edge(top):
+    from jev_cookbook.labs.ocr_check import draw_drawer, edge_figure, run
+
+    return edge_figure(draw_drawer(), run(challenge=True)["details"]["drawer_box"], top)
+
+
+@pytest.mark.parametrize("top", [0.05, 0.325, 0.3])
+def test_the_edge_figure_has_no_overlapping_or_cut_off_text_at_every_value(top):
+    _style.assert_no_overlapping_text(_edge(top), skip_switched_off_axes=True)
+
+
+@pytest.mark.parametrize("top", [0.05, 0.325, 0.3])
+def test_the_edge_figure_names_both_lines_exactly_in_its_legend(top):
+    figure = _edge(top)
+    legend = [t.get_text() for t in figure.axes[0].get_legend().get_texts()]
+    assert legend == [f"edited top {top:g}", "plate's own top edge"]
+    assert figure.axes[0].get_title("left") == "Padded close-up: grey bands are padding"
+
+
+def test_the_plate_figure_labels_its_padding_and_is_legible_at_every_value():
+    from jev_cookbook.labs.ocr_check import draw_drawer, plate_figure, run
 
     drawer = draw_drawer()
     plate = run(challenge=True)["details"]["drawer_box"]
     figure = plate_figure(drawer, plate)
-    assert len(figure.axes) == 2
-    plt.close(figure)
-    edge = edge_figure(drawer, plate, 0.05)
-    legend = [t.get_text() for t in edge.axes[0].get_legend().get_texts()]
-    assert "edited top 0.05" in legend
-    plt.close(edge)
+    _style.assert_no_overlapping_text(figure, skip_switched_off_axes=True)
+    titles = [axis.get_title("left") for axis in figure.axes]
+    assert titles[0] == "Full drawer, plate outlined"
+    assert titles[1] == (
+        "Padded close-up, 420 by 280 pixels.\nThe grey bands are padding, not part of the photo."
+    )
