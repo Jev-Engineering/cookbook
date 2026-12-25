@@ -54,16 +54,24 @@ LAB = {lab.slug: lab for lab in LABS}
 LIVE_ROWS = {
     "date_anchor": ("pickup none; Confirm which day is pickup", False, "pickup date"),
     "meeting_delta": ("4 decisions; commitments [2]; Captured 1 commitment", False, "commitments"),
-    "smart_lights": ("; Reject unsupported combination", True, "outcome"),
-    "question_lint": ("status revise; findings bundled, unsupported", False, "findings"),
+    "smart_lights": ("predicted zz-not-an-option; Reject unsupported combination", True, "outcome"),
+    "question_lint": (
+        "status revise; findings bundled, unsupported; Revise draft -> bundled, unsupported",
+        False,
+        "findings",
+    ),
     "facet_index": (
-        "judged again 1; refillable writing tools 1",
+        "judged again 1; refillable writing tools 1; Found 1 refillable writing tool",
         False,
         "refillable writing tools",
     ),
-    "quiet_cues": ("chant cue silence", False, "cue"),
-    "outline_reflow": ("12 calls; review lines [4]", False, "review"),
-    "teach_back": ("4 calls; checked off order on line 2", False, "check off"),
+    "quiet_cues": ("chant cue silence; Timeout -> silence / Chant -> silence", False, "cue"),
+    "outline_reflow": ("12 calls; review lines [4]; Review the marked lines", False, "review"),
+    "teach_back": (
+        "4 calls; checked off order on line 2; Ask how to handle an even count",
+        False,
+        "check off",
+    ),
 }
 LIVE_LABS = tuple(LIVE_ROWS)
 PILOT_LABS = ("cafe_cart",)
@@ -102,6 +110,21 @@ REQUIRED_TEXT = (
 EXTRA_TEXT = {"smart_lights": ("A changed table is never sent",)}
 # A sentence that would claim an edit reaches the call, or that the reader asked the same question.
 FORBIDDEN_TEXT = ("can reach this call", "same question")
+# Per lab, the forbidden phrases its text may still say because they are true for that lab.
+TEXT_MAY_SAY: dict[str, tuple[str, ...]] = {}
+
+
+def forbidden_phrases(prose: str, allowed: tuple[str, ...] = ()) -> list[str]:
+    """The forbidden phrases the text says, other than the ones this lab is allowed to say."""
+    return [phrase for phrase in FORBIDDEN_TEXT if phrase in prose and phrase not in allowed]
+
+
+def table_row(line: str) -> str:
+    """The row text of a scripted or Jev live line, without its label and the requested model."""
+    if "scripted  " in line:
+        return line.split("scripted  ", 1)[1].strip()
+    return line.split("Jev live  ", 1)[1].split("   [")[0].strip()
+
 
 # Runs in the kernel before any cell. The fake answers from the lab's own scripted trace.
 PRELUDE = r'''
@@ -127,7 +150,7 @@ if importlib.util.find_spec("typesafe_sdk") is None:
     _stub.RetryPolicy, _stub.TypeSafeClient, _stub.Image = RetryPolicy, TypeSafeClient, Image
     sys.modules["typesafe_sdk"] = _stub
 
-from jev_cookbook import ChoiceAnswer, NoulAnswer, Provenance, ScoreAnswer
+from jev_cookbook import BoxAnswer, ChoiceAnswer, NoulAnswer, Provenance, ScoreAnswer
 from jev_cookbook.labs import run as _run
 from jev_cookbook.labs.catalog import LABS as _LABS
 
@@ -147,24 +170,55 @@ for _step in _scripted["trace"]:
 _CURSOR = {}
 
 
+def _confident(names, top):
+    """Probability 0.9 on ``top`` and the rest shared evenly: a confident, different answer."""
+    rest = 0.1 / (len(names) - 1) if len(names) > 1 else 0.0
+    return [0.9 if i == top else rest for i in range(len(names))]
+
+
 def _flipped(answers, questions):
-    """The same questions with other answers: choice probabilities reversed, noul complemented,
-    score probabilities reversed. Box answers are kept."""
+    """The same questions with other, confident answers: each choice or score moves to the option
+    after the scripted top one, and noul is complemented. Box answers are kept."""
     out = {}
     for name, body in answers.items():
         question, prov = questions[name], Provenance.synthetic()
         if body["type"] == "choice":
             names = list(question["criteria"])
             probs = [float(body["probabilities"][n]) for n in names]
-            out[name] = ChoiceAnswer.from_probabilities(dict(zip(names, probs[::-1])), prov).to_dict()
+            top = probs.index(max(probs))
+            values = _confident(names, (top + 1) % len(names))
+            out[name] = ChoiceAnswer.from_probabilities(dict(zip(names, values)), prov).to_dict()
         elif body["type"] == "noul":
             out[name] = NoulAnswer(1.0 - float(body["noul"]), prov).to_dict()
         elif body["type"] == "score":
             levels = list(question["criteria"])
-            probs = [float(body["probabilities"][str(index)]) for index in range(len(levels))]
-            out[name] = ScoreAnswer.from_probabilities(probs[::-1], levels, prov).to_dict()
+            probs = [float(body["probabilities"][str(i)]) for i in range(len(levels))]
+            top = probs.index(max(probs))
+            out[name] = ScoreAnswer.from_probabilities(
+                _confident(levels, (top + 1) % len(levels)), levels, prov
+            ).to_dict()
         else:
             out[name] = dict(body)
+        out[name].pop("provenance", None)
+    return out
+
+
+def _neutral(questions):
+    """A valid answer to questions the scripted lesson never asked in this state: uniform choices
+    and scores, a middling noul, and a plain box."""
+    out = {}
+    for name, question in questions.items():
+        prov = Provenance.synthetic()
+        if question["type"] == "choice":
+            names = list(question["criteria"])
+            out[name] = ChoiceAnswer.from_probabilities({n: 1.0 / len(names) for n in names}, prov).to_dict()
+        elif question["type"] == "noul":
+            out[name] = NoulAnswer(0.5, prov).to_dict()
+        elif question["type"] == "score":
+            levels = list(question["criteria"])
+            out[name] = ScoreAnswer.from_probabilities([1.0 / len(levels)] * len(levels), levels, prov).to_dict()
+        else:
+            out[name] = BoxAnswer(dict(left=0.25, top=0.25, right=0.75, bottom=0.75), 0.9, prov).to_dict()
         out[name].pop("provenance", None)
     return out
 
@@ -192,19 +246,23 @@ class _Fake:
             raise KeyboardInterrupt
         queue = _BY_KEY.get(key)
         if not queue:
-            raise AssertionError("a request the scripted lesson does not send")
-        index = _CURSOR.get(key, 0)
-        _CURSOR[key] = index + 1
-        answers = queue[min(index, len(queue) - 1)]
-        if os.environ.get("LIVE_ANSWERS") == "flipped":
-            # Other answers can change which points a lab still asks about, so answer exactly
-            # the questions this request asks, and fail if one of them has no answer.
-            answers = _flipped(answers, kwargs["questions"])
-            if not set(kwargs["questions"]) <= set(answers):
-                raise AssertionError("no answer for a question this request asks")
-            answers = {name: answers[name] for name in kwargs["questions"]}
+            # A request the scripted lesson never makes: answer it validly. The sends are still
+            # checked against the scripted states, so an extra request fails the test.
+            answers = _neutral(kwargs["questions"])
+        else:
+            index = _CURSOR.get(key, 0)
+            _CURSOR[key] = index + 1
+            answers = queue[min(index, len(queue) - 1)]
+            if os.environ.get("LIVE_ANSWERS") == "flipped":
+                # Other answers can change which points a lab still asks about, so answer exactly
+                # the questions this request asks, and fail if one of them has no answer.
+                # A question the scripted answers never gave for this state gets a valid answer.
+                flipped = _flipped(answers, kwargs["questions"])
+                missing = {n: q for n, q in kwargs["questions"].items() if n not in flipped}
+                answers = {**flipped, **_neutral(missing)}
+                answers = {name: answers[name] for name in kwargs["questions"]}
         if sorted(answers) != sorted(kwargs["questions"]):
-            raise AssertionError("the scripted answers do not match the questions asked")
+            raise AssertionError("the answers do not match the questions asked")
         body = {"model": kwargs["model"], "usage": {"input_tokens": 1, "output_tokens": 1}}
         return _Resp({**body, "answers": answers})
 
@@ -566,13 +624,17 @@ def test_a_lab_listed_as_live_without_a_section_fails():
 
 
 def test_the_lists_work_when_nothing_is_waiting():
-    published, has = _published(), _has_section()
-    problems = coverage_problems(published, has, waiting=())
-    assert problems and all("neither covered nor listed as waiting" in p for p in problems)
-    assert {p.split(" is neither")[0] for p in problems} == {
-        slug for slug in published if slug not in LIVE_LABS and slug not in PILOT_LABS
-    }
-    assert coverage_problems(published, has, waiting=()) == problems
+    """With nothing waiting, a lab with a section is covered and a lab without one is named."""
+    published, has = {"made_up_live", "made_up_bare"}, {"made_up_live": True, "made_up_bare": False}
+    assert coverage_problems(published, has, live=("made_up_live",), pilot=(), waiting=()) == [
+        "made_up_bare is neither covered nor listed as waiting"
+    ]
+    assert (
+        coverage_problems(
+            {"made_up_live"}, {"made_up_live": True}, live=("made_up_live",), pilot=(), waiting=()
+        )
+        == []
+    )
 
 
 # -- the notebook text and switches, read without a kernel --------------------------------
@@ -598,8 +660,7 @@ def test_the_section_is_three_cells_with_switches_off_and_a_cap_of_twice_the_req
     prose = " ".join(source(text).split())  # a wrap between two words is not a change of text
     for phrase in REQUIRED_TEXT + EXTRA_TEXT.get(slug, ()):
         assert phrase in prose, phrase
-    for phrase in FORBIDDEN_TEXT:
-        assert phrase not in prose, phrase
+    assert forbidden_phrases(prose, TEXT_MAY_SAY.get(slug, ())) == []
     if not any(p.images for p in preview([Scenario(LAB[slug], challenge=True)]).scenarios):
         assert "No images are sent." in prose
     if slug in SAME_INPUT_CHALLENGES:
@@ -608,6 +669,12 @@ def test_the_section_is_three_cells_with_switches_off_and_a_cap_of_twice_the_req
     assert line.startswith("**Reflection.** ") and "## " not in source(reflection)
     assert line.count("?") == 1 and line.endswith("?")
     assert LIVE_ROWS[slug][2] in line
+
+
+def test_a_forbidden_phrase_is_allowed_only_where_the_lab_data_allows_it():
+    assert forbidden_phrases("we say the same question", ()) == ["same question"]
+    assert forbidden_phrases("we say the same question", ("same question",)) == []
+    assert forbidden_phrases("it cannot reach this call", ()) == []
 
 
 @pytest.mark.parametrize("slug", LIVE_LABS)
@@ -635,8 +702,15 @@ def test_the_section_in_a_kernel_sends_what_the_preview_lists_and_stops_as_it_sa
     # The challenge row prints what its row says, and only the labs whose live case is the
     # predicted case print the learner's prediction.
     expected, shows_prediction, _ = LIVE_ROWS[slug]
-    for line in _table_rows(texts["send"]):
-        assert expected in line, line
-        assert ("predicted " in line) is shows_prediction, line
+    scripted = [line for line in _table_rows(texts["send"]) if "scripted  " in line]
     jev = [line for line in _table_rows(texts["send"]) if "Jev live" in line]
-    assert len(jev) == 1 and "not run" not in jev[0]
+    assert len(scripted) == 1 and len(jev) == 1
+    assert table_row(scripted[0]) == expected
+    assert table_row(jev[0]) == expected
+    assert ("predicted " in expected) is shows_prediction
+
+    # Other, confident answers reach a different live row, and it is printed.
+    other = [line for line in texts["alt"].splitlines() if "Jev live" in line]
+    assert len(other) == 1 and "not reached" not in other[0] and "not run" not in other[0]
+    assert "stopped in" not in texts["alt"]
+    assert table_row(other[0]) != expected
