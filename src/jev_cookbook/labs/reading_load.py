@@ -71,8 +71,8 @@ def replay(
     return {"budget": budget, "history": history, "over_budget": over_budget}
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Simulate dropping the condition just before the move it governs."""
+def run(*, challenge: bool = False, backend: Backend | None = None, budget: int = 2) -> dict:
+    """Simulate dropping the condition just before the move it governs. Budget is the idea limit."""
     clauses = [
         ("If the ferry is running,", {"ferry": "the ferry condition"}),
         ("find the island marked with a star", {"island": "the starred destination"}),
@@ -92,7 +92,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
 
     trial = Trial(backend, script)
     judgments = read_clauses(trial, clauses)
-    details = replay(judgments, required={"ferry": (1, 3)}, budget=2)
+    details = replay(judgments, required={"ferry": (1, 3)}, budget=budget)
     if any(step["unknown"] for step in details["history"]):
         outcome = "Review uncertain ideas"
     elif any(step["restored"] for step in details["history"]):

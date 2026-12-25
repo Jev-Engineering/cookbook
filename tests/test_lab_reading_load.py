@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from itertools import product
+from pathlib import Path
 
 import pytest
 
 from jev_cookbook import ScriptedBackend
+from jev_cookbook.labs import reading_load
 from jev_cookbook.labs.reading_load import replay, run
+from tests.lab_checks import run_learner_path
 
 
 def test_only_introduced_ideas_are_judged_and_the_budget_is_inclusive():
@@ -80,3 +83,76 @@ def test_invalid_scope_cannot_silently_shorten_a_lifetime(span):
 def test_missing_judgment_is_a_contract_failure():
     with pytest.raises(ValueError, match="Missing required judgment at clause 2"):
         replay([{"a": "active"}, {}], required={"a": (1, 2)}, budget=2)
+
+
+# Notebook checks (#909): the prediction, the budget control, the feedback and the reset.
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "reading_load" / "notebook.ipynb"
+ANSWER_TERMS = ("Split the game rule", "Review the dropped condition", "Rule fits the budget")
+PREDICTION_OPTIONS = ("kept", "dropped")
+
+
+def test_notebook_default_budget_matches_the_keyword_default():
+    assert reading_load.run(budget=2) == reading_load.run()
+
+
+def test_the_typed_requirement_in_the_notebook_matches_the_lab():
+    # The notebook prints "ferry, clauses 1 to 3" as typed text. The lab must agree with it.
+    for challenge in (False, True):
+        history = reading_load.run(challenge=challenge)["details"]["history"]
+        assert all("ferry" in history[number]["checked"] for number in range(3))
+        assert "ferry" not in history[3]["checked"]
+
+
+@pytest.mark.parametrize(
+    "guess,message",
+    [
+        ("None", "No prediction yet"),
+        ('"dropped"', "Not yet. Compare what the reader proposed at clause 3"),
+        ('"kept"', "Right. The code gives this answer."),
+    ],
+    ids=["blank", "wrong", "right"],
+)
+def test_notebook_learner_path_for_each_prediction(tmp_path, guess, message):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "run", guess=guess)["outputs"]
+    assert message in outputs["rl-reveal"]
+    assert "Split the game rule" in outputs["rl-reveal"]
+    assert "Editor's requirement: ferry, clauses 1 to 3" in outputs["rl-input"]
+
+
+@pytest.mark.parametrize(
+    "budget,lines",
+    [
+        (
+            "2",
+            [
+                "The default outcome is 'Split the game rule'.",
+                "The challenge outcome is 'Review the dropped condition'.",
+                "The challenge still exceeds the budget.",
+            ],
+        ),
+        (
+            "3",
+            [
+                "The default outcome is 'Rule fits the budget'.",
+                "The challenge outcome is 'Review the dropped condition'.",
+                "Neither run exceeds the budget now.",
+            ],
+        ),
+        (
+            "4",
+            [
+                "The default outcome is 'Rule fits the budget'.",
+                "The challenge outcome is 'Review the dropped condition'.",
+                "Neither run exceeds the budget now.",
+            ],
+        ),
+    ],
+    ids=["original-2", "shipped-3", "invited-4"],
+)
+def test_notebook_each_budget_feedback_follows_the_computed_result(tmp_path, budget, lines):
+    outputs = run_learner_path(
+        NOTEBOOK, tmp_path / budget, guess='"kept"', edits={"BUDGET = 3": f"BUDGET = {budget}"}
+    )["outputs"]
+    for line in lines:
+        assert line in outputs["rl-feedback"]
+    assert "The reset matches the first reveal." in outputs["rl-reset"]

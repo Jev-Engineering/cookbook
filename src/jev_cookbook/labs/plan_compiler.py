@@ -95,10 +95,20 @@ class Runner:
         }
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Pause after the first question, then resume within the original budget."""
+def run(
+    *, challenge: bool = False, backend: Backend | None = None, offers_probability: float = 0.96
+) -> dict:
+    """Pause after the first question, then resume within the original budget.
+
+    offers_probability is the scripted yes-probability for the first question (0.96 in the lab).
+    """
     message = "I have spare basil seeds. Pick them up Saturday between 9 and 11."
-    probabilities = {"offers": 0.96, "named": 0.94, "window": 0.82, "wanted": 0.11}
+    probabilities = {
+        "offers": offers_probability,
+        "named": 0.94,
+        "window": 0.82,
+        "wanted": 0.11,
+    }
 
     def script(state, questions, rng):
         return {name: probabilities[name] for name in questions}

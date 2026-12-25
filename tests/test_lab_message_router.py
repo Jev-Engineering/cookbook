@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.message_router import Message, Start, plan, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_checks import run_learner_path
 
 
 def test_only_the_challenge_retracts_the_older_entry():
@@ -124,3 +127,52 @@ def test_cancel_before_and_after_worker_dispatch():
 def test_dispatch_cannot_jump_the_queue():
     with pytest.raises(ValueError, match="first pending"):
         simulate(Message("a", "Sort the index."), Message("b", "Read the notes."), Start("b"))
+
+
+# Notebook checks (#909): the prediction, the stop-score control, the race and the reset.
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "message_router" / "notebook.ipynb"
+ANSWER_TERMS = (
+    "Replay changelog then index",
+    "Replay index",
+    "Review the message",
+    "cancelled",
+    "already started",
+)
+PREDICTION_OPTIONS = ("cancelled", "held")
+
+
+@pytest.mark.parametrize(
+    "guess,message",
+    [
+        ("None", "No prediction yet"),
+        ('"held"', "Not yet. Compare the correction's stop score with the 0.90"),
+        ('"cancelled"', "Right. The code gives this answer."),
+    ],
+    ids=["blank", "wrong", "right"],
+)
+def test_notebook_learner_path_for_each_prediction(tmp_path, guess, message):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "run", guess=guess)["outputs"]
+    assert message in outputs["mr-reveal"]
+    assert "Replay changelog then index" in outputs["mr-reveal"]
+    assert "before dispatch" in outputs["mr-race"]
+    assert "changelog already started" in outputs["mr-race"]
+
+
+@pytest.mark.parametrize(
+    "stop,line",
+    [
+        ("0.89", "Python does not trust the correction at this stop score, so it waits."),
+        ("0.90", "Python cancels changelog at this stop score."),
+        ("0.98", "Python cancels changelog at this stop score."),
+    ],
+    ids=["shipped-0.89", "invited-0.90", "original-0.98"],
+)
+def test_notebook_each_stop_score_feedback_follows_the_computed_result(tmp_path, stop, line):
+    outputs = run_learner_path(
+        NOTEBOOK,
+        tmp_path / stop,
+        guess='"held"',
+        edits={"CORRECTION_STOP = 0.89": f"CORRECTION_STOP = {stop}"},
+    )["outputs"]
+    assert line in outputs["mr-feedback"]
+    assert "The reset matches the first reveal." in outputs["mr-reset"]

@@ -1,6 +1,6 @@
 # Find a seal across a seam in eight requests
 
-Expert · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/switchback.py)
+Expert · [All labs](README.md) · [Notebook](switchback/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/switchback.py)
 
 Find the gold ring containing three navy dots on a printer’s proof. Similar
 rings have one or two dots. Some teal rings have the right dots. The target
@@ -41,13 +41,15 @@ python -m jev_cookbook.labs switchback --compare
 | Challenge | 140, 380, 220, 460 | 0.95 | 0.96 → 0.91 | 0.97 → 0.97 | Review |
 
 The challenge covers the neighbor’s dot. The three-dot seal stays visible.
-Use the [walkthrough](notebook.ipynb) to see both interventions. The returned
+Use the [walkthrough](notebook.ipynb) to see both interventions, and the
+[notebook](switchback/notebook.ipynb) for the final box check. The returned
 `proposal` lets you inspect a failed box without publishing it as `box`.
 
 ## Try it
 
-In the script, change `ballots` from `["A", "C"]` to `["A", "A"]`. A voter
-that always picks the first view will now cause a stop after four calls.
+Pass `ballots=("A", "A")` to `run`, or change `BALLOTS` in the
+[notebook](switchback/notebook.ipynb). A voter that always picks the first view
+will now cause a stop after four calls.
 Look at the asset digests for A in the two votes with `--trace`.
 
 The images, coordinates and edits are real. The judgments are scripted
