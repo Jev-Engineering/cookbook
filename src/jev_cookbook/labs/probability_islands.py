@@ -14,6 +14,9 @@ from jev_cookbook.vision import IMAGE_LIMITS, normalized_to_pixels, tile_to_imag
 
 CELL = 160
 CELLS = {f"{row}{x + 1}": (x, y) for y, row in enumerate("ABCD") for x in range(7)}
+# A connector is 60 pixels across at its rings. A box under 50 pixels on a side cannot hold one, and
+# 50 leaves room for a few pixels of edge error, which a 60 cutoff would withhold.
+MIN_BOX_SIDE = 50
 TARGET = "the amber connector with a ring on the left and a solid diamond on the right"
 
 
@@ -105,6 +108,11 @@ def _script(state, questions, rng):
     raise ValueError("No scripted close-up for this region")
 
 
+def box_too_small(pixels) -> bool:
+    """True when a close-up box is under ``MIN_BOX_SIDE`` pixels on either side."""
+    return min(pixels[2] - pixels[0], pixels[3] - pixels[1]) < MIN_BOX_SIDE
+
+
 def run(
     *, challenge: bool = False, backend: Backend | None = None, floor: float | None = None
 ) -> dict:
@@ -119,7 +127,16 @@ def run(
         instructions=f"Which tray cell best locates {TARGET}?",
         criteria={**dict.fromkeys(CELLS), "NONE": "The target is absent."},
     )
-    coarse = trial.decide({"tray": "<tray>"}, {"cell": question}, assets={"<tray>": picture(grid)})
+    coarse = trial.decide(
+        {"tray": "<tray>"},
+        {"cell": question},
+        assets={"<tray>": picture(grid)},
+        describe={
+            "<tray>": f"bounds (0, 0, {grid.width}, {grid.height}) of the {grid.width} x "
+            f"{grid.height} tray, unscaled, with each "
+            f"{CELL} x {CELL} cell named in its top left corner; cell A1 is at (0, 0)"
+        },
+    )
     answer = coarse["cell"]
     probs = answer.probabilities
     islands = rank_islands(probs, floor)
@@ -144,6 +161,11 @@ def run(
             "where": Box(instructions=f"Locate {TARGET} in this crop. Include both ends."),
         },
         assets={"<crop>": picture(crop)},
+        describe={
+            "<crop>": f"bounds {tuple(bounds)} (left, top, right, bottom) of the "
+            f"{grid.width} x {grid.height} tray, unscaled; column u of this crop is column "
+            f"{bounds[0]} + u of the tray, row v is row {bounds[1]} + v"
+        },
     )
     presence, location = close_up["present"].noul, close_up["where"]
     details.update(crop=list(bounds), presence=presence, confidence=location.confidence)
@@ -151,6 +173,12 @@ def run(
         return trial.finish("Withhold the location", **details, box=None)
     box = tile_to_image(location.box, bounds, *grid.size)
     pixels = normalized_to_pixels(box, *grid.size)
+    if box_too_small(pixels):
+        return trial.finish(
+            "Withhold the location: the box is under 50 pixels on a side",
+            **details,
+            box=None,
+        )
     return trial.finish("Mark the connector", **details, box=list(pixels))
 
 
@@ -170,13 +198,14 @@ def close_up_figure(runs: list[tuple[str, dict]]) -> Image.Image:
                 width=6,
             )
         tiles.append((label, crop))
-    columns = [max(tile.width, int(font.getlength(label)) + 10) for label, tile in tiles]
+    # Each label starts 10 pixels in from its column, so no glyph is clipped on the left.
+    columns = [max(tile.width, int(font.getlength(label)) + 20) for label, tile in tiles]
     width = sum(columns) + 30 * (len(tiles) - 1)
     height = max(tile.height for _, tile in tiles) + 60
     page = Image.new("RGB", (width, height), "#0f1b2d")
     x = 0
     for (label, tile), column in zip(tiles, columns, strict=True):
-        ImageDraw.Draw(page).text((x, 8), label, fill="#ffffff", font=font)
+        ImageDraw.Draw(page).text((x + 10, 8), label, fill="#ffffff", font=font)
         page.paste(tile, (x, 60))
         x += column + 30
     return page

@@ -540,7 +540,9 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
   lab needs `jev-1.14.0`, image labs need `images=True`, and a `TYPESAFE_BASE_URL` override to
   another host is refused. Every refusal raises `SelectionError` with zero requests sent. For each
   planned request the preview shows its state, the question definitions, and each image by
-  reference and size, and the image copies per request, counted as `LiveBackend` counts them (each
+  reference, size and, when the lab gives one, a text description of what it shows and where it
+    sits in the full image (the lab's own mapping of crop coordinates), and the image copies per
+    request, counted as `LiveBackend` counts them (each
   use of a reference is one copy); image bytes are never shown. Long values are cut and labelled; `text(full=True)`
   and `as_dict(full=True)` show them whole. The estimates are labelled as estimates. Later requests
   depend on earlier answers, so a live run may send different ones.

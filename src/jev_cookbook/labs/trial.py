@@ -28,7 +28,7 @@ def picture(image: Image.Image) -> dict[str, str]:
     return asset
 
 
-Observer = Callable[[Any, Mapping[str, Question], Assets | None], None]
+Observer = Callable[[Any, Mapping[str, Question], Assets | None, Mapping[str, str]], None]
 # Per context, so concurrent previews (threads or tasks) never see each other's observers.
 _OBSERVERS: ContextVar[tuple[Observer, ...]] = ContextVar("lab_observers", default=())
 
@@ -60,16 +60,25 @@ class Trial:
         return len(self.trace)
 
     def decide(
-        self, state: Any, questions: Mapping[str, Question], *, assets: Assets | None = None
+        self,
+        state: Any,
+        questions: Mapping[str, Question],
+        *,
+        assets: Assets | None = None,
+        describe: Mapping[str, str] | None = None,
     ) -> DecisionResult:
-        """Record a snapshot so later edits to a cart or queue cannot change its history."""
+        """Record a snapshot so later edits to a cart or queue cannot change its history.
+
+        ``describe`` maps an image reference to a plain-text description of what it shows and
+        where it sits in the full image. Only the preview reads it; it is never sent or traced.
+        """
         request = {
             "state": deepcopy(state),
             "questions": deepcopy({name: q.to_dict() for name, q in questions.items()}),
             "assets": {name: image_reference(asset) for name, asset in (assets or {}).items()},
         }
         for observer in _OBSERVERS.get():
-            observer(deepcopy(state), questions, assets)
+            observer(deepcopy(state), questions, assets, dict(describe or {}))
         result = self.backend.decide(state, questions, assets=assets)
         self.trace.append({**request, "result": result.to_dict()})
         return result

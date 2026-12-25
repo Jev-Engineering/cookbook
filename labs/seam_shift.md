@@ -31,10 +31,26 @@ so keeping all 128 columns means keeping the entire boat.
 | Both grids by default | 160 | 1.90 | 128 of 128 |
 | Both grids in the challenge | 480 | 1.97 | 0 of 128 |
 
-The challenge changes just one scripted answer. A boat with the sail colors
-reversed outranks the target. The correct crop is still available, which
-isolates the ranking error. These are offline examples of the selection logic.
-They tell us nothing about how often a model would confuse the boats.
+The challenge is a **scripted control**, not a changed input. It changes one
+scripted score: the crop at 480 is rated "The whole matching boat", so a boat
+with the sail colors reversed outranks the target. A live run sends the same
+crops, so its challenge asks the model the same questions as the default. Any
+live answer is the model's for that run, not the script's. The control shows
+what the ranking rule does with a wrong score. It says nothing about how a model
+would rank these boats. These are offline examples of the selection logic.
+
+A crop wins only when its expected score is at least 1.0, which is a matching
+fragment on average. Below that the run stops with `No winning crop`, and the
+details still hold both grids' evidence.
+
+A winner can still cover none of the target. The scripted challenge reports
+`Winning crop covers 0% of the target width` and does not send that result to
+review. Its scripted outcome is kept as it is, so the guide states the limit
+here instead of changing the result.
+
+## Live runs
+
+Live runs need `images=True`: each crop is an image. `preview()` lists each crop with the columns it covers before anything is sent. Both cases send the same crops.
 
 ## Try it
 

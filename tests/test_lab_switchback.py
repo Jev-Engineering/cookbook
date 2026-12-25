@@ -181,6 +181,9 @@ def test_the_sheet_figure_draws_grid_one_solid_white_and_grid_two_dashed_yellow(
     assert grid_two.get_linestyles()[0][1] is not None
     assert np.allclose(grid_two.get_colors()[0][:3], [1.0, 0.8196, 0.4], atol=1e-3)
     assert rows.get_linestyles()[0][1] is None
+    # Grid 1 edges sit at x = 0, 280, 560, 840; grid 2 at 140, 420, 700 (the 140 shift).
+    assert [segment[0][0] for segment in grid_one.get_segments()] == [0, 280, 560, 840]
+    assert [segment[0][0] for segment in grid_two.get_segments()] == [140, 420, 700]
 
 
 def test_every_figure_title_lies_inside_its_figure():

@@ -42,6 +42,24 @@ def draw_drawer() -> Image.Image:
     return image
 
 
+# A plate box is trusted only with a reported confidence of at least 0.80 (a missing one is not
+# certainty), and only if it covers at most half the photo: a plate is a small part of a drawer.
+MIN_PLATE_CONFIDENCE = 0.8
+MAX_PLATE_SHARE = 0.5
+# The three digits span 156 pixels across and five rows of digits span 60 pixels down this photo,
+# so a plate box smaller than that cannot hold the whole number.
+MIN_PLATE_WIDTH = 156
+MIN_PLATE_HEIGHT = 60
+
+
+def _confident(plate: BoxAnswer) -> bool:
+    return plate.confidence is not None and plate.confidence >= MIN_PLATE_CONFIDENCE
+
+
+def _share(box: Mapping[str, float]) -> float:
+    return (box["right"] - box["left"]) * (box["bottom"] - box["top"])
+
+
 def dspy_round_trip(edges: Mapping[str, float]) -> dict[str, float]:
     """Validate normalized edges through DSPy 3.5. Only this optional exercise imports DSPy."""
     import dspy
@@ -64,13 +82,18 @@ def verify_location(
 ) -> tuple[list[int] | None, float | None]:
     """Map the second rectangle to the drawer. Refuse any padding in the prediction."""
     mapped = transform.to_original(detail)
-    if mapped is None:
+    if mapped is None or _share(mapped) > MAX_PLATE_SHARE:
         return None, None
     # Mapping to the drawer clips padding. Reproject to detect even a partly clipped box.
     restored = transform.to_derived(mapped)
     if restored is None or not isclose(box_iou(restored, detail), 1.0):
         return None, None
     return list(normalized_to_pixels(mapped, *transform.original_size)), box_iou(plate, mapped)
+
+
+def plate_too_small(pixels: list[int]) -> bool:
+    """True when a mapped plate box cannot hold the whole number (see the constants above)."""
+    return pixels[2] - pixels[0] < MIN_PLATE_WIDTH or pixels[3] - pixels[1] < MIN_PLATE_HEIGHT
 
 
 def run(
@@ -116,19 +139,36 @@ def run(
         {"candidate": candidate, "photo": "<drawer>"},
         questions,
         assets={"<drawer>": picture(drawer)},
+        describe={
+            "<drawer>": f"bounds (0, 0, {drawer.width}, {drawer.height}) of the {drawer.width} x "
+            f"{drawer.height} photo, unscaled; column u of this image is column u of the photo"
+        },
     )
     if full["visible"].noul < 0.8:
         return trial.finish("Review plate visibility", candidate=candidate)
 
     crop, transform = close_up(full["plate"], drawer)
+    # The close-up is cut from these photo pixels, then centred on padding to the API's size.
+    window = crop_bounds(full["plate"], *drawer.size, expand=0.25)
+    pad_x = (crop.width - (window[2] - window[0])) // 2
+    pad_y = (crop.height - (window[3] - window[1])) // 2
     detail = trial.decide(
-        {"candidate": candidate, "photo": "<crop>"}, questions, assets={"<crop>": picture(crop)}
+        {"candidate": candidate, "photo": "<crop>"},
+        questions,
+        assets={"<crop>": picture(crop)},
+        describe={
+            "<crop>": f"bounds {window} (left, top, right, bottom) of the {drawer.width} x "
+            f"{drawer.height} photo, cut out and centred on padding to {crop.width} x "
+            f"{crop.height}; crop pixel (u, v) is photo pixel ({window[0]} + u - {pad_x}, "
+            f"{window[1]} + v - {pad_y}), where it is not padding"
+        },
     )
     pixels, overlap = None, None
-    if detail["visible"].noul >= 0.8:
+    located = _confident(full["plate"]) and _confident(detail["plate"])
+    if detail["visible"].noul >= 0.8 and located and _share(full["plate"].box) <= MAX_PLATE_SHARE:
         pixels, overlap = verify_location(transform, full["plate"], detail["plate"])
     matches = [full["matches"].noul, detail["matches"].noul]
-    if overlap is None or overlap < 0.75:
+    if overlap is None or overlap < 0.75 or (pixels is not None and plate_too_small(pixels)):
         outcome = "Review plate location"
     elif min(matches) < 0.8:
         outcome = "Review OCR candidate"
