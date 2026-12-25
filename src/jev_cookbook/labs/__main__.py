@@ -8,6 +8,7 @@ and attempt cap, plus ``JEV_COOKBOOK_LIVE=1`` and ``TYPESAFE_API_KEY`` in the en
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import re
 import sys
@@ -28,8 +29,6 @@ LIVE_ONLY = ("model", "max_requests", "max_retries", "allow_images", "long_conte
 OLD_FLAGS = ("--all", "--level", "--challenge", "--compare", "--trace", "--json", "--help")
 # The model names the terminal accepts: the two aliases and pinned IDs such as jev-1.13.0.
 MODEL_SHAPE = re.compile(r"jev-(?:latest|preview|[0-9]+\.[0-9]+\.[0-9]+)")
-# A flag name as a user types it: lowercase letters and hyphens only. Anything else is not named.
-FLAG_NAME = re.compile(r"--[a-z-]+")
 LEVELS = tuple(dict.fromkeys(lab.level for lab in LABS))
 HINTS = {
     "budget exhausted": (
@@ -121,22 +120,15 @@ def _expand_old_abbreviations(argv: list[str]) -> list[str]:
     return out
 
 
-def _unrecognized(extras: list[str]) -> str:
-    """Name an unknown flag only when it is a plain flag name; never print anything after ``=``."""
-    named = []
-    other = False
+def _unrecognized(extras: list[str], known: list[str]) -> str:
+    """Never print an unknown argument. Suggest the known flag it is close to, if there is one."""
     for token in extras:
-        name = token.partition("=")[0]
-        if FLAG_NAME.fullmatch(name):
-            named.append(name)
-        else:
-            other = True
-    parts = []
-    if named:
-        parts.append(f"unrecognized {', '.join(named)}")
-    if other or not named:
-        parts.append("an argument was not recognized")
-    return "; ".join(parts) + ". Run with --help for the options."
+        close = difflib.get_close_matches(token.partition("=")[0], known, n=1)
+        if close and token.startswith("--"):
+            return (
+                f"unrecognized argument. Did you mean {close[0]}? Run with --help for the options."
+            )
+    return "an argument was not recognized. Run with --help for the options."
 
 
 def _flagged(text: str) -> str:
@@ -248,7 +240,8 @@ def main(argv: list[str] | None = None, *, client: Any = None) -> None:
     argv = sys.argv[1:] if argv is None else list(argv)
     args, extras = parser.parse_known_args(_expand_old_abbreviations(argv))
     if extras:
-        parser.error(_unrecognized(extras))
+        known = [flag for flag in parser._option_string_actions if flag.startswith("--")]
+        parser.error(_unrecognized(extras, known))
 
     labs = [
         lab
@@ -257,7 +250,9 @@ def main(argv: list[str] | None = None, *, client: Any = None) -> None:
         and (args.name is None or args.name == lab.slug)
     ]
     if not labs:
-        parser.error("no matching lab. Run without arguments to list the names")
+        close = difflib.get_close_matches(args.name or "", [lab.slug for lab in LABS], n=1)
+        hint = f" Did you mean {close[0]}?" if close else ""
+        parser.error(f"no matching lab.{hint} Run without arguments to list the names")
     run = (
         args.name is not None
         or args.all
@@ -312,7 +307,8 @@ def _fail(message: object, code: int) -> NoReturn:
     sys.exit(code)
 
 
-def _settings(parser: argparse.ArgumentParser, args: argparse.Namespace) -> Any:
+def _settings(args: argparse.Namespace) -> Any:
+    """The argument types already checked every value, so LiveSettings cannot refuse one here."""
     from jev_cookbook.labs.run import LiveSettings
 
     options: dict[str, Any] = {
@@ -323,10 +319,7 @@ def _settings(parser: argparse.ArgumentParser, args: argparse.Namespace) -> Any:
     }
     if args.max_retries is not None:
         options["max_retries"] = args.max_retries
-    try:
-        return LiveSettings(**options)
-    except (TypeError, ValueError) as exc:
-        parser.error(_flagged(redact_message(str(exc))))
+    return LiveSettings(**options)
 
 
 def _live_or_preview(
@@ -336,7 +329,7 @@ def _live_or_preview(
 
     challenges = [False, True] if args.compare else [args.challenge]
     scenarios = [Scenario(lab, challenge) for lab in labs for challenge in challenges]
-    settings = _settings(parser, args) if args.live else None
+    settings = _settings(args) if args.live else None
     bulk = args.live and args.name is None
     if bulk and not args.preview and not args.confirm_bulk:
         parser.error(

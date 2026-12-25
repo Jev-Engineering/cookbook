@@ -605,9 +605,7 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
   whole level or `--all` also needs `--confirm-bulk`, and shares one cap. Exit codes: `0` complete,
   `1` stopped with labelled partial results, `2` nothing was sent (bad settings, a refused selection,
   or a missing key, switch or SDK), `130` Ctrl-C. Messages go to stderr, and `--json` writes only
-  JSON to stdout: a list of rows, or one object with `--preview`. No flag accepts a key. Errors name
-  the flag involved and what it accepts, and never print the part of an argument after `=`; a
-  rejected `--model` value is not repeated. See the examples in
+  JSON to stdout: a list of rows, or one object with `--preview`. No flag accepts a key. A value that fails its check is refused without being printed, and an unknown argument is never printed. A model ID or cap that passed its check can appear in later messages. See the examples in
   [the lab guide](../labs/README.md#preview-live-and-back-to-offline).
 
 The per-call budget of `get_backend()` is unchanged, and recipes still rely on it. Only lab runs

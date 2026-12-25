@@ -68,7 +68,7 @@ A challenge in `seam_shift`, `mask_test`, `reading_load`, `contact_tournament`
 or `switchback` changes only the scripted answers, so a live challenge
 sends the same first request as its default, and the output says so.
 A live run prints the model requested and returned, decisions, attempts,
-retries and what is left of the cap. It never says “scripted”.
+retries and what is left of the cap. It never labels a live result as scripted.
 Exit codes: `0` complete, `1` stopped early (partial results are printed and
 labelled), `2` nothing was sent, `130` Ctrl-C. `--json` writes only JSON to
 stdout; messages go to stderr. See [Lab runs in the live guide](../docs/live.md#lab-runs).

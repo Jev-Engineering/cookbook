@@ -569,7 +569,7 @@ def test_a_typed_key_as_model_or_cap_is_refused_without_repeating_it(capsys, liv
 @pytest.mark.parametrize(
     "argv, flag_text, value_text",
     [
-        (["cafe_cart", "--comprae"], "unrecognized --comprae", None),
+        (["cafe_cart", "--comprae"], "Did you mean --compare?", None),
         (
             ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "abc"],
             "--max-requests",
@@ -601,8 +601,21 @@ def test_ordinary_typos_name_the_flag_and_what_it_accepts(
 def test_an_unknown_flag_with_capitals_is_not_named_and_its_value_is_never_printed(capsys):
     code, out, err = _cli(capsys, ["cafe_cart", "--Comprae=" + DUMMY])
     assert code == 2 and "--Comprae" not in err
-    assert "an argument was not recognized" in err
+    assert "Did you mean --compare?" in err
     assert DUMMY.lower() not in (out + err).lower()
+
+
+def test_an_unknown_argument_with_no_close_flag_is_not_printed_at_all(capsys):
+    unknown = "--zzqxv" + DUMMY
+    code, out, err = _cli(capsys, ["cafe_cart", unknown])
+    assert code == 2 and "an argument was not recognized" in err
+    assert unknown.lower() not in (out + err).lower()
+    assert "zzqxv" not in (out + err)
+
+
+def test_a_mistyped_lab_name_is_suggested_not_echoed(capsys):
+    code, out, err = _cli(capsys, ["cafe_crat"])
+    assert code == 2 and "Did you mean cafe_cart?" in err and "cafe_crat" not in err
 
 
 def test_bulk_refusal_explains_confirm_bulk(capsys, live_env):
@@ -645,7 +658,7 @@ def test_abbreviations_behave_as_on_main_and_new_flags_are_never_abbreviated(cap
     code, _, err = _cli(
         capsys, ["cafe_cart", "--live", "--mod", PINNED, "--max", "5"], client=Counting()
     )
-    assert code == 2 and "unrecognized --mod" in err
+    assert code == 2 and "Did you mean --model?" in err
     code, _, _ = _cli(capsys, ["cafe_cart", "--allow"], client=Counting())
     assert code == 2
 
@@ -758,3 +771,53 @@ def test_help_names_the_bulk_example_that_works(capsys):
         main(["--help"])
     text = capsys.readouterr().out
     assert "--level Beginner --live" in text and "--level Easy --live" not in text
+
+
+@pytest.mark.parametrize(
+    "model",
+    [
+        "JEV-1.13.0",  # case
+        " jev-1.13.0",  # leading space
+        "jev-1.13.0\u200b",  # zero-width character
+        "jev-1.13.0 extra",  # trailing text: fails a fullmatch, passes a prefix match
+        "jev-1.13",  # not a pinned ID
+        "gpt-4",  # not a Jev model
+    ],
+)
+def test_a_model_outside_the_shape_is_refused_before_anything_is_sent(capsys, live_env, model):
+    """Fails if the model check is loosened: a prefix match, or case-insensitive matching."""
+    client = Counting()
+    code, out, err = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", model, "--max-requests", "5"],
+        client=client,
+    )
+    assert code == 2 and client.calls == []
+    assert "--model: must be jev-latest, jev-preview or a pinned ID" in err
+
+
+def test_a_budget_message_names_the_flag_not_the_python_argument(capsys, live_env):
+    """Fails if the message translation for --max-requests or --max-retries is removed."""
+    code, _, err = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "2"],
+        client=Counting(),
+    )
+    assert code == 1 and "--max-requests" in err and "max_requests" not in err
+
+
+def test_a_key_in_a_refusal_message_is_redacted(capsys, live_env, monkeypatch):
+    """Fails if redaction is removed from the refusal path."""
+    import jev_cookbook.labs.run as run_module
+    from jev_cookbook.labs.run import SelectionError
+
+    def leaky(*_args, **_kwargs):
+        raise SelectionError(f"refused with the key {DUMMY} in the text")
+
+    monkeypatch.setattr(run_module, "preview", leaky)
+    code, out, err = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "5"],
+        client=Counting(),
+    )
+    assert code == 2 and DUMMY not in out + err
