@@ -1,6 +1,6 @@
 # Verify a drawer number with two views
 
-Intermediate · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/ocr_check.py)
+Intermediate · [All labs](README.md) · [Notebook](ocr_check/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/ocr_check.py)
 
 A parts picker has a drawer photo and a number proposed by optical character
 recognition (OCR). The yellow plate reads `318`. Would a bad reading of the
