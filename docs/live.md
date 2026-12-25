@@ -9,7 +9,8 @@ call and needs no key.** Every test mocks the HTTP layer (a fake client, and
 ## Two ways to run a lab
 
 Every lab and the workbook run without a key. A live run is a separate choice you make on purpose.
-This section covers the labs command; recipes are at the end of it.
+This section covers the labs command; recipes are at the end of it. Each lab notebook and the guided workbook has one live section,
+switched off in the saved file; see [Live sections in notebooks](#live-sections-in-notebooks).
 
 **Without a key (the default).** Nothing is sent, and the SDK is not needed:
 

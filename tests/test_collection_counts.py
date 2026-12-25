@@ -74,3 +74,29 @@ def test_the_lab_index_and_the_readme_state_the_same_counts():
     assert "**25 labs · 50 scripted scenarios · 5 levels**" in index
     assert "[25 labs](labs/README.md)" in readme
     assert "[100 recipes](#the-recipes)" in readme
+
+
+def test_every_lab_notebook_and_the_workbook_has_exactly_one_live_section_switched_off():
+    # 25 lab notebooks and the workbook: one cell calls live_section, and that cell (only) sets the
+    # two switches to False in the committed file.
+    notebooks = sorted((ROOT / "labs").glob("*/notebook.ipynb")) + [
+        ROOT / "labs" / "notebook.ipynb"
+    ]
+    assert len(notebooks) == 26
+    for path in notebooks:
+        cells = json.loads(path.read_text("utf-8"))["cells"]
+        calls = [
+            c for c in cells if c["cell_type"] == "code" and "live_section(" in "".join(c["source"])
+        ]
+        assert len(calls) == 1, (path.relative_to(ROOT).as_posix(), len(calls))
+        source = "".join(calls[0]["source"])
+        assert re.search(r"^LIVE = False\b", source, re.M), path
+        assert re.search(r"^SEND = False\b", source, re.M), path
+        others = [
+            c["id"]
+            for c in cells
+            if c is not calls[0]
+            and c["cell_type"] == "code"
+            and re.search(r"^(LIVE|SEND) = ", "".join(c["source"]), re.M)
+        ]
+        assert others == [], (path.relative_to(ROOT).as_posix(), others)

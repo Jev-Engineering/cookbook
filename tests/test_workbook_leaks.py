@@ -72,3 +72,17 @@ def test_the_printed_gold_ring_list_matches_the_picture():
             else:
                 assert image.getpixel((x - 35, y)) == teal, (x, y)
     assert listed == rings, (listed, rings)
+
+
+def test_the_ring_centre_appears_once_and_only_inside_the_list():
+    # Stricter than the substring check: the centre may appear once, as one entry of the printed list,
+    # and no sentence may say where the three dots are or whether they stay visible.
+    printed = _printed("run-23")
+    assert printed.count("(280, 420)") == 1, printed
+    list_line = next(
+        text for text in printed.splitlines() if text.startswith("Gold rings, by centre")
+    )
+    assert "(280, 420) 3" in list_line
+    outside_the_list = printed.replace(list_line, "")
+    assert "(280, 420)" not in outside_the_list
+    assert "outside" not in printed.lower() and "visible" not in printed.lower(), printed

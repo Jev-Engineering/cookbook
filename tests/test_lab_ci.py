@@ -774,3 +774,45 @@ def test_a_row_titled_with_another_labs_title_is_rejected(tmp_path):
     )
     problems, _ = lab_ci.check(root, complete=True)
     assert any("the row for 'easy_b' is titled 'Title easy_a'" in p for p in problems)
+
+
+def test_check_applies_the_live_rules_to_the_workbook_too(tmp_path):
+    # The guided workbook has live sections too; a workbook committed with LIVE = True is refused.
+    root = make_repo(tmp_path)
+    planted = {"cells": [{"cell_type": "code", "id": "switch", "source": "LIVE = True\n"}]}
+    (root / "labs" / "notebook.ipynb").write_text(json.dumps(planted), "utf-8")
+    problems, _ = lab_ci.check(root)
+    assert any("labs/notebook.ipynb: LIVE must be False" in p for p in problems), problems
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "go = exercise.live_section\n",
+        "go = partial(exercise.live_section, 'x')\n",
+        "import os\nos.system('ls')\n",
+        "import runpy\nrunpy.run_path('x.py')\n",
+        "from os import *\n",
+        "main = 1\n",
+        "x = y.eval()\n",
+        "d = {'send': True}\n",
+    ],
+    ids=[
+        "alias",
+        "partial",
+        "os-system",
+        "runpy",
+        "star-import",
+        "main-name",
+        "eval-method",
+        "send-key",
+    ],
+)
+def test_the_known_bypasses_of_the_live_rules_are_refused(tmp_path, source):
+    # Each of these was a gap in the final #931 review; the rules now refuse them.
+    nb = {
+        "cells": [{"cell_type": "code", "id": "c", "source": source, "outputs": [], "metadata": {}}]
+    }
+    path = tmp_path / "nb.ipynb"
+    path.write_text(json.dumps(nb), "utf-8")
+    assert lab_ci.live_switch_problems(path, "nb"), source
