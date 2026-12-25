@@ -1,8 +1,12 @@
 # Decision labs
 
-[Cookbook](../README.md) · [Guided workbook](notebook.ipynb) · [Run a comparison](#run-a-comparison) · [Setup](../docs/getting-started.md)
+[Cookbook](../README.md) · [Guided workbook](notebook.ipynb) · [Run a
+comparison](#run-a-comparison) · [Setup](../docs/getting-started.md)
 
-Each row links a lab's guide and its notebook. To run one lab, follow [step 3 of the setup guide](../docs/getting-started.md#3-run-it-offline), then run `python tools/execute_notebook.py labs/cafe_cart`. To step through cells in Jupyter, install JupyterLab there first.
+Each row links a lab's guide and its notebook. To run one lab, follow [step 3 of
+the setup guide](../docs/getting-started.md#3-run-it-offline), then run `python
+tools/execute_notebook.py labs/cafe_cart`. To step through cells in Jupyter,
+install JupyterLab there first.
 
 **25 labs · 50 scripted scenarios · 5 levels**
 

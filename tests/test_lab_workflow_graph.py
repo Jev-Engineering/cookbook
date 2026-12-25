@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib.util
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +10,7 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.trial import Trial
 from jev_cookbook.labs.workflow_graph import ReviewNeeded, reconstruct, run, validate
+from tests import _style_assertions as _style
 from tests.lab_answers import capped, enable_live, route_capped, route_run
 from tests.lab_checks import run_learner_path
 
@@ -157,13 +157,6 @@ def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
 
     result = run(check_no=value)
     assert f"Python's result: {result['outcome']}" in outputs["flow-feedback"]
-
-
-_spec = importlib.util.spec_from_file_location(
-    "_style_assertions", Path(__file__).with_name("_style_assertions.py")
-)
-_style = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_style)
 
 
 @pytest.fixture(autouse=True)
@@ -370,3 +363,37 @@ def test_an_empty_step_list_is_refused_before_any_request(monkeypatch):
         with pytest.raises(ReviewNeeded, match="Missing entry"):
             reconstruct({}, "intake", Trial(live.backend, None))
     assert service.calls == []
+
+
+def test_the_red_outline_marks_exactly_the_steps_the_reason_names():
+    # The shipped edit sends both branches of "check" to "label", and Python's reason names "check".
+    from matplotlib.colors import to_hex
+
+    from jev_cookbook.labs.workflow_graph import POSITIONS, draw_links
+
+    result = run(check_no="label")
+    assert result["details"]["reason"] == "Identical branch destinations at check"
+    figure = draw_links(result, title="outline")
+    outlines = {
+        text.get_text(): to_hex(text.get_bbox_patch().get_edgecolor())
+        for text in figure.axes[0].texts
+        if text.get_text() in POSITIONS
+    }
+    assert set(outlines) == set(POSITIONS)
+    assert outlines["check"] == "#b00020"
+    assert {step for step, colour in outlines.items() if colour == "#b00020"} == {"check"}
+    assert {colour for step, colour in outlines.items() if step != "check"} == {"#1f4e79"}
+
+
+def test_the_red_outline_is_absent_when_no_step_is_named():
+    from matplotlib.colors import to_hex
+
+    from jev_cookbook.labs.workflow_graph import POSITIONS, draw_links
+
+    figure = draw_links(run(), title="outline")
+    colours = {
+        to_hex(text.get_bbox_patch().get_edgecolor())
+        for text in figure.axes[0].texts
+        if text.get_text() in POSITIONS
+    }
+    assert colours == {"#1f4e79"}

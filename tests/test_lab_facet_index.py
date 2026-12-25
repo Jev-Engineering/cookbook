@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+ROOT = Path(__file__).resolve().parents[1]
+
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs import facet_index
 from jev_cookbook.labs.facet_index import create_index, refillable_writing, refresh, run
@@ -251,3 +253,11 @@ def test_live_clean_empty_result_is_zero_without_review(typed_live):
     assert evidence["outcome"] == "Found 0 refillable writing tools"
     assert evidence["details"]["review"] == []
     assert evidence["calls"] == len(service.calls) == 3
+
+
+def test_the_guide_keeps_the_bump_advice_and_the_expected_result_of_try_it():
+    # Both lines were lost in the #932 rewrite of the guide and restored in the #910 follow-up.
+    guide = " ".join((ROOT / "labs" / "facet_index.md").read_text("utf-8").split())
+    try_it = guide.split("## Try it ", 1)[1].split(" ## ", 1)[0]
+    assert "Bump this version when you want to apply revised rules to unchanged listings." in guide
+    assert "Both runs now make six calls." in try_it

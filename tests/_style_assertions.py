@@ -104,3 +104,17 @@ def assert_no_overlapping_text(fig: Figure, *, skip_switched_off_axes: bool = Fa
                 f"{name_a} {np.round(box_a.extents, 1).tolist()} overlaps "
                 f"{name_b} {np.round(box_b.extents, 1).tolist()}"
             )
+
+
+def assert_inside_axes(axis) -> None:
+    """Every label of a plot sits inside its own axes, not just inside the figure."""
+    inside = axis.get_window_extent()
+    for artist in axis.texts:
+        if artist.get_text():
+            box = artist.get_window_extent()
+            assert (
+                inside.x0 <= box.x0
+                and box.x1 <= inside.x1
+                and inside.y0 <= box.y0
+                and box.y1 <= inside.y1
+            ), f"{artist.get_text()!r} lies outside its axes"

@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import importlib.util
 from pathlib import Path
 
 import pytest
 
 from jev_cookbook import BoxAnswer, Provenance, ScriptedBackend
 from jev_cookbook.labs.ocr_check import dspy_round_trip, run
+from tests import _style_assertions as _style
 from tests.lab_checks import run_learner_path
 
 
@@ -139,13 +139,6 @@ def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
     )
     assert f"close-up edited to {edge}: {close['outcome']} ·" in outputs["ocr-feedback"]
     assert f"The edge {edge} lies {where}." in outputs["ocr-feedback"]
-
-
-_spec = importlib.util.spec_from_file_location(
-    "_style_assertions", Path(__file__).with_name("_style_assertions.py")
-)
-_style = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_style)
 
 
 @pytest.fixture(autouse=True)
