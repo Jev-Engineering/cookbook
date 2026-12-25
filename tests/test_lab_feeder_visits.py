@@ -202,3 +202,68 @@ def test_the_feeder_notebook_prints_the_jay_on_the_right_at_one_and_two_seconds(
             in output
         )
     assert "  0 s: cardinal on the left perch; empty on the right perch" in output
+
+
+# -- the live section (#918, images): perch positions in the descriptions -------------------------
+
+
+def test_the_described_perch_positions_are_where_the_frames_draw_the_birds():
+    import numpy as np
+
+    from jev_cookbook.labs.feeder_visits import draw_frame
+
+    assert "left perch is centred near x = 136" in _frame_text()
+    assert "right perch near x = 424" in _frame_text()
+    left = np.asarray(draw_frame("cardinal", "empty"))
+    red = np.all(left == (202, 49, 43), axis=2)
+    cols = np.nonzero(red)[1]
+    assert cols.size > 0 and abs(cols.mean() - 136) <= 12
+    right = np.asarray(draw_frame("empty", "jay"))
+    blue = np.all(right == (42, 118, 171), axis=2)
+    assert abs(np.nonzero(blue)[1].mean() - 424) <= 12
+
+
+def _frame_text():
+    from jev_cookbook.labs.catalog import LABS
+    from jev_cookbook.labs.run import Scenario, preview
+
+    lab_ = next(item for item in LABS if item.slug == "feeder_visits")
+    return preview([Scenario(lab_, challenge=True)]).text()
+
+
+def _live_show_row(slug, cell_id, guesses=None):
+    """The live cell's show_row, read from the notebook and run on evidence the shared answers
+    never reach: None, 0, 0.0, False and a stop with no details."""
+    import ast
+    import json
+
+    notebook = Path(__file__).resolve().parents[1] / "labs" / slug / "notebook.ipynb"
+    cells = json.loads(notebook.read_text("utf-8"))["cells"]
+    code = next("".join(c["source"]) for c in cells if c.get("id") == cell_id)
+    func = next(
+        n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "show_row"
+    )
+    namespace = {"guesses": guesses or {}}
+    exec(compile(ast.Module([func], []), "show_row", "exec"), namespace)
+    return namespace["show_row"]
+
+
+def test_show_row_counts_zero_visits_and_prints_the_prediction_values():
+    show = _live_show_row("feeder_visits", "feeder-live", {"visits": 0})
+    empty = {"outcome": "Logged 0 feeder visits", "details": {"visits": {"left": [], "right": []}}}
+    assert show("c", empty) == "predicted 0; left 0 and right 0 visits; Logged 0 feeder visits"
+    assert show("c", {"outcome": "stopped", "details": {"visits": None}}) == (
+        "predicted 0; visits not reached; stopped"
+    )
+
+
+def test_show_row_says_so_far_while_an_uncertain_sighting_is_waiting_for_review():
+    show = _live_show_row("feeder_visits", "feeder-live", {"visits": "two"})
+    waiting = {
+        "outcome": "Review uncertain sightings",
+        "details": {"visits": {"left": [{}], "right": []}, "review": [{"perch": "left"}]},
+    }
+    assert (
+        show("c", waiting)
+        == "predicted two; left 1 and right 0 visits so far; Review uncertain sightings"
+    )

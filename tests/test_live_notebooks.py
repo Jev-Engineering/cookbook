@@ -73,6 +73,29 @@ LIVE_ROWS = {
         False,
         "check off",
     ),
+    "seam_shift": (
+        "best-scored crop at 480 covers 0%; Winning crop covers 0% of the target width",
+        False,
+        "cover",
+    ),
+    "contact_tournament": ("candidate 7; Review key 7", False, "candidate"),
+    "mask_test": (
+        "predicted zz-not-an-option; Largest drop selects E. Accept A after checks.",
+        True,
+        "accept",
+    ),
+    "probability_islands": ("top cell A7; Withhold the location", False, "top cell"),
+    "switchback": ("proposal 140, 380, 220, 460; Review the proposed seal", False, "proposal"),
+    "feeder_visits": (
+        "predicted zz-not-an-option; left 2 and right 1 visits; Logged 3 feeder visits",
+        True,
+        "visits",
+    ),
+    "ocr_check": (
+        "predicted zz-not-an-option; matches 0.840 and 0.120; Review OCR candidate",
+        True,
+        "matches",
+    ),
     "circuit_breaker": ("Breaker open; probe ticket 2; retry tick 8", False, "probe ticket"),
     "repeatability": (
         "0/12 pairs disagree, 3/12 decisions correct; cutoff 0.75; disagreement rate 0.00",
@@ -120,15 +143,7 @@ LIVE_LABS = tuple(LIVE_ROWS)
 # text says so; the labs in SAME_INPUT_CHALLENGES do too.
 SAME_FIRST_REQUEST = ("teach_back", "facet_index", "meeting_delta", "outline_reflow")
 PILOT_LABS = ("cafe_cart",)
-WAITING = (
-    "contact_tournament",
-    "feeder_visits",
-    "mask_test",
-    "ocr_check",
-    "probability_islands",
-    "seam_shift",
-    "switchback",
-)
+WAITING = ()
 
 REQUIRED_TEXT = (
     "requests to TypeSafe's service with your key",
@@ -144,6 +159,9 @@ REQUIRED_TEXT = (
 )
 # Sentences that only one lab needs, checked in its own text cell.
 EXTRA_TEXT = {"smart_lights": ("A changed table is never sent",)}
+# Questions the flipped run keeps as scripted, per lab. The ocr_check visibility check, flipped to
+# "not visible", stops the run before its row; the other questions still flip.
+FLIP_KEEP: dict[str, tuple[str, ...]] = {"ocr_check": ("visible",)}
 # A sentence that would claim an edit reaches the call, or that the reader asked the same question.
 FORBIDDEN_TEXT = ("can reach this call", "same question")
 # Per lab, the forbidden phrases its text may still say because they are true for that lab.
@@ -316,6 +334,11 @@ class _Fake:
                 # the questions this request asks, and fail if one of them has no answer.
                 # A question the scripted answers never gave for this state gets a valid answer.
                 flipped = _flipped(answers, kwargs["questions"])
+                # Questions a lab keeps as scripted (FLIP_KEEP): a visibility check that the
+                # flip would turn into a stop before the row this lab shows.
+                for _kept in os.environ.get("LIVE_KEEP", "").split(","):
+                    if _kept in answers:
+                        flipped[_kept] = dict(answers[_kept])
                 missing = {n: q for n, q in kwargs["questions"].items() if n not in flipped}
                 answers = {**flipped, **_neutral(missing)}
                 answers = {name: answers[name] for name in kwargs["questions"]}
@@ -479,6 +502,7 @@ def run_lab_kernel(slug: str, tmp_path: Path, *, key: bool = True, alt_answers: 
     env["JEV_COOKBOOK_LIVE"] = "1"
     env["LIVE_COUNT"] = str(count)
     env["LIVE_SLUG"] = slug
+    env["LIVE_KEEP"] = ",".join(FLIP_KEEP.get(slug, ()))
     env.pop("LIVE_INTERRUPT_AT", None)
     env.pop("LIVE_ANSWERS", None)
     nb = new_notebook(
@@ -811,14 +835,19 @@ def test_date_anchor_prints_a_pickup_date_when_jev_decides_the_day(tmp_path):
 
 # -- the shared requests, request by request, and the numbers the texts name ----------------
 
-# How many leading requests a challenge shares with its default, request by request (the full state
-# and the question names). Each text says so; a longer list is a false sentence.
+# How many leading requests a challenge shares with its default, request by request (the state, the
+# question names and their wording). Each text says so; a longer list is a false sentence.
 SHARED_LEADING = {
     "teach_back": 2,
     "facet_index": 3,
     "meeting_delta": 3,
     "outline_reflow": 1,
     "reading_load": 4,
+    "seam_shift": 2,
+    "contact_tournament": 3,
+    "mask_test": 12,
+    "switchback": 6,
+    "repeatability": 6,
 }
 NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 6: "six", 8: "eight", 12: "twelve"}
 TEXT_LABS = (
@@ -850,6 +879,23 @@ def test_the_requests_a_text_calls_shared_are_the_default_ones(slug):
     assert default[:n] == challenge[:n]
     if n < min(len(default), len(challenge)):
         assert default[n] != challenge[n], f"request {n + 1} is shared, but the text says it is not"
+    # The same requests in full: the state and the wording of every question, not only its name.
+    default_full = _wording(LAB[slug].run()["trace"])
+    challenge_full = _wording(LAB[slug].run(challenge=True)["trace"])
+    assert default_full[:n] == challenge_full[:n]
+    if n < min(len(default_full), len(challenge_full)):
+        assert default_full[n] != challenge_full[n], f"request {n + 1} is shared in wording"
+
+
+def _wording(trace):
+    """Each request's state and each question's full definition, as JSON text."""
+    return [
+        (
+            json.dumps(step["state"], sort_keys=True, default=str),
+            json.dumps(step["questions"], sort_keys=True, default=str),
+        )
+        for step in trace
+    ]
 
 
 @pytest.mark.parametrize("slug", TEXT_LABS)
@@ -919,3 +965,91 @@ def test_workflow_graph_counts_only_destinations_that_are_named():
         == "Review required. Unresolved choice for label.next; destinations named 2"
     )
     assert show("x", {}) == "no outcome recorded; destinations named 0"
+
+
+# -- the numbers the image texts state, against the preview and the requests really sent -----
+
+IMAGE_TEXT_LABS = (
+    "seam_shift",
+    "contact_tournament",
+    "mask_test",
+    "probability_islands",
+    "switchback",
+    "feeder_visits",
+    "ocr_check",
+)
+_WORD_NUMBERS = {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+}
+
+
+def _as_number(token: str):
+    return int(token) if token.isdigit() else _WORD_NUMBERS.get(token.lower())
+
+
+def _numbers_before(pattern: str, prose: str) -> list:
+    return [_as_number(token) for token in re.findall(pattern, prose, re.I)]
+
+
+def _image_facts(slug: str) -> dict:
+    """What the preview says and what the challenge's requests carry, counted from the code."""
+    scenario = preview([Scenario(LAB[slug], challenge=True)]).scenarios[0]
+    trace = LAB[slug].run(challenge=True)["trace"]
+    pictures = {digest for step in trace for digest in step["assets"].values()}
+    return {
+        "requests": len(scenario.requests),
+        "copies": scenario.image_copies_scripted,
+        "most_in_one": scenario.max_images_per_decision,
+        "distinct": len(pictures),
+    }
+
+
+@pytest.mark.parametrize("slug", IMAGE_TEXT_LABS)
+def test_the_counts_in_an_image_text_match_the_preview_and_the_requests_sent(slug):
+    facts = _image_facts(slug)
+    prose = " ".join(source(cells_of(slug)[-3]).split())
+    requests = _numbers_before(r"\b(\w+) requests\b", prose)
+    assert facts["requests"] in requests, (facts, requests)
+    assert all(n <= facts["requests"] for n in requests if n is not None), requests
+    assert facts["copies"] in _numbers_before(r"\b(\w+) image cop(?:y|ies)\b", prose), facts
+    distinct = _numbers_before(r"\b(\w+) distinct pictures\b", prose)
+    if slug == "mask_test":
+        assert distinct == [facts["distinct"]], (facts, distinct)
+    if distinct:
+        assert distinct == [facts["distinct"]], (facts, distinct)
+    most = _numbers_before(r"\bat most (\w+) in one request\b", prose)
+    if slug == "switchback":
+        assert most == [facts["most_in_one"]], (facts, most)
+    elif most:
+        assert most == [facts["most_in_one"]], (facts, most)
+
+
+def test_the_switchback_text_names_the_scripted_second_reading_by_its_kind():
+    prose = " ".join(source(cells_of("switchback")[-3]).split())
+    readings = re.findall(r"a second (\w+) reading of (0\.\d+)", prose)
+    assert readings == [("design", "0.91")], readings
+    script = LAB["switchback"].run(challenge=True)["trace"]
+    pattern = [s for s in script if "pattern" in s["questions"]][1]
+    assert pattern["result"]["answers"]["pattern"]["noul"] == 0.91
+
+
+@pytest.mark.parametrize("slug", ("seam_shift", "contact_tournament", "mask_test", "switchback"))
+def test_the_shared_requests_sentence_names_the_shared_count(slug):
+    prose = " ".join(source(cells_of(slug)[-3]).split())
+    sentences = [s for s in prose.split(". ") if "are the same as the default's" in s]
+    assert sentences, "no sentence says which requests are the same as the default's"
+    words = {NUMBER_WORDS[SHARED_LEADING[slug]]}
+    if SHARED_LEADING[slug] == 2:
+        words.add("both")
+    assert any(w in sentences[0].lower() for w in words), (slug, sentences[0])
