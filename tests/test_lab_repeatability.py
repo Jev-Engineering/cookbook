@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.repeatability import run, summarize
+from tests.lab_checks import run_learner_path
 
 
 def test_experiment_repeats_exactly_the_same_public_requests():
@@ -63,3 +66,70 @@ def test_injected_backend_supplies_every_repeat_for_both_questions():
 def test_reject_invalid_experiments(values, cutoff):
     with pytest.raises(ValueError):
         summarize(values, gold=False, cutoff=cutoff)
+
+
+# The answers this lab reveals, and the options its prediction question lists. tests/lab_checks.py
+# reads both from this file and checks the notebook before its prediction cell against them.
+ANSWER_TERMS = ("8 of 12", "3 of 12", "0 of 12", "2 of 12", "7 of 12", "fall")
+PREDICTION_OPTIONS = ("rise", "fall", "stay")
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "repeatability" / "notebook.ipynb"
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"rise"', "Not yet. Count the decisions that match the answer key"),
+    ("right", '"fall"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)["outputs"]
+    assert message in outputs["repeat-reveal"]
+    assert "default      0.50          2 of 12          8 of 12" in outputs["repeat-reveal"]
+    assert "challenge    0.75          0 of 12          3 of 12" in outputs["repeat-reveal"]
+    assert "0.60          2 of 12          7 of 12" in outputs["repeat-sweep"]
+    assert "The reset matches the first reveal." in outputs["repeat-reset"]
+
+
+def test_the_learner_path_takes_an_edited_cutoff_as_its_control(tmp_path):
+    outputs = run_learner_path(
+        NOTEBOOK,
+        tmp_path / "edited",
+        guess="None",
+        edits={"CHALLENGE_CUTOFF = 0.60": "CHALLENGE_CUTOFF = 0.65"},
+    )["outputs"]
+    feedback = outputs["repeat-feedback"]
+    assert "Cutoff 0.65: 2 of 12 pairs disagree, 5 of 12 correct." in feedback
+    assert "Default cutoff 0.50: 2 of 12 pairs disagree, 8 of 12 correct." in feedback
+    assert "Fri gear      decisions [False, True, True]  answer key yes" in feedback
+    assert "default cutoff: 0.5 | challenge cutoff: 0.75" in outputs["repeat-reset"]
+
+
+def test_cutoff_keyword_default_changes_nothing_and_an_explicit_value_only_rescores():
+    assert run() == run(cutoff=0.50)
+    assert run(challenge=True) == run(challenge=True, cutoff=0.75)
+    rescored = run(challenge=True, cutoff=0.60)
+    assert rescored["details"]["cutoff"] == 0.60
+    assert rescored["trace"] == run(challenge=True)["trace"]
+    assert rescored["outcome"] == "2/12 pairs disagree, 7/12 decisions correct"
+
+
+def test_cutoff_keyword_at_the_tie_counts_equality_as_no():
+    tied = run(cutoff=0.65)
+    assert tied["details"]["cutoff"] == 0.65
+    assert tied["details"]["groups"]["Fri gear"]["decisions"] == [False, True, True]
+
+
+def test_the_learner_path_with_a_0_65_cutoff_matches_the_scripted_arithmetic(tmp_path):
+    outputs = run_learner_path(
+        NOTEBOOK,
+        tmp_path / "sixty_five",
+        guess="None",
+        edits={"CHALLENGE_CUTOFF = 0.60": "CHALLENGE_CUTOFF = 0.65"},
+    )["outputs"]
+    assert "Cutoff 0.65: 2 of 12 pairs disagree, 5 of 12 correct." in outputs["repeat-feedback"]
+
+
+def test_the_learner_path_at_the_shipped_0_60_cutoff_reports_2_of_12_and_7_of_12(tmp_path):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "shipped", guess="None")["outputs"]
+    assert "Cutoff 0.60: 2 of 12 pairs disagree, 7 of 12 correct." in outputs["repeat-feedback"]

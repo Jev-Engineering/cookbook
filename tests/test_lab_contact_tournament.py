@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from PIL import Image, ImageOps
 
@@ -9,6 +11,7 @@ from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs import contact_tournament as lab
 from jev_cookbook.labs.trial import picture
 from jev_cookbook.vision import image_reference
+from tests.lab_checks import run_learner_path
 
 
 def test_components_follow_edges_but_ignore_diagonal_contact():
@@ -92,3 +95,95 @@ def test_exact_lead_advances_but_an_inconclusive_final_skips_verification(final)
     assert report["calls"] == 4
     assert report["outcome"] == "Review the final"
     assert report["details"]["finalists"] == [8]
+
+
+# The answers this lab reveals, and the options its prediction question lists. tests/lab_checks.py
+# reads both from this file and checks the notebook before its prediction cell against them.
+ANSWER_TERMS = (
+    "Located key 8",
+    "located",
+    "Review key 7",
+    "Review a close call",
+    "No qualifier",
+    "0.22",
+    "0.96",
+    "0.09",
+)
+PREDICTION_OPTIONS = ("advance", "review")
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "contact_tournament" / "notebook.ipynb"
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"review"', "Not yet. Compare the lead of the top two votes in heat 1"),
+    ("right", '"advance"', "Right. The code gives this answer."),
+]
+
+
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
+    outputs = result["outputs"]
+    assert message in outputs["contact-reveal"]
+    assert "Heat 1 top two votes: 0.61 and 0.39, a lead of 0.22." in outputs["contact-reveal"]
+    assert "key 8 scores 0.96" in outputs["contact-reveal"]
+    assert "key 7 scores 0.09" in outputs["contact-reveal"]
+    assert result["figures"]["contact-input"] == 1
+    assert result["figures"]["contact-second-sheet"] == 1
+    assert result["figures"]["contact-crops"] == 1
+    assert "No qualifier | calls: 3 | finalists: []" in outputs["contact-empty"]
+    assert "Verifier checks recorded: 0" in outputs["contact-empty"]
+    assert "The reset matches the first reveal." in outputs["contact-reset"]
+
+
+def test_the_shipped_margin_of_0_25_stops_both_runs_in_heat_one(tmp_path):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "shipped", guess="None")["outputs"]
+    feedback = outputs["contact-feedback"]
+    assert "Required lead: 0.25. Heat 1 lead: 0.22. Close call in heat 1: yes." in feedback
+    assert "Default: Review a close call in heat 1 | calls: 1" in feedback
+    assert "Challenge: Review a close call in heat 1 | calls: 1" in feedback
+
+
+def test_the_learner_path_takes_a_0_15_margin_as_its_control(tmp_path):
+    outputs = run_learner_path(
+        NOTEBOOK,
+        tmp_path / "edited",
+        guess="None",
+        edits={"MIN_LEAD_EDIT = 0.25": "MIN_LEAD_EDIT = 0.15"},
+    )["outputs"]
+    feedback = outputs["contact-feedback"]
+    assert "Required lead: 0.15. Heat 1 lead: 0.22. Close call in heat 1: no." in feedback
+    assert "Default: Located key 8 | calls: 5" in feedback
+    assert "Challenge: Review key 7 | calls: 5" in feedback
+    assert "required lead: 0.15" in outputs["contact-reset"]
+
+
+def test_key_pair_labels_each_crop_and_stays_inside_its_page():
+    board = lab.scene()
+    keys = lab.components(board)
+    page = lab.key_pair(board, [("key 8", keys[7]), ("key 7", keys[6])])
+    assert page.mode == "RGB" and page.width == 530 and page.height == 300
+
+
+def _label_runs(image, top: int, bottom: int) -> list[tuple[int, int]]:
+    """The x extents of white text in rows top..bottom, merging gaps of up to 25 pixels."""
+    pixels = image.convert("RGB").load()
+    columns = [
+        x for x in range(image.width) if any(min(pixels[x, y]) > 200 for y in range(top, bottom))
+    ]
+    runs: list[list[int]] = []
+    for x in columns:
+        if runs and x - runs[-1][1] <= 25:
+            runs[-1][1] = x
+        else:
+            runs.append([x, x])
+    return [(start, end) for start, end in runs]
+
+
+def test_key_pair_has_one_label_per_crop_and_no_label_crosses_into_the_gap():
+    board = lab.scene()
+    keys = lab.components(board)
+    page = lab.key_pair(board, [("key 8 (default)", keys[7]), ("key 7 (challenge)", keys[6])])
+    runs = _label_runs(page, 0, 50)
+    assert len(runs) == 2, runs
+    assert runs[0][0] >= 5 and runs[0][1] < 260, runs
+    assert runs[1][0] >= 260 and runs[1][1] <= page.width - 5, runs

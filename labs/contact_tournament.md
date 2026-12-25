@@ -1,6 +1,6 @@
 # Find the right key in a contact-sheet tournament
 
-Advanced · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/contact_tournament.py)
+Advanced · [All labs](README.md) · [Notebook](contact_tournament/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/contact_tournament.py)
 
 Find a key with a round handle and two downward teeth. The longer tooth must
 be at the tip. On a board full of similar icons, swapping two tooth lengths
