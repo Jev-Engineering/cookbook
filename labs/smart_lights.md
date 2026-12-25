@@ -33,6 +33,22 @@ For a supported command, Python converts the action to a percentage using
 `BRIGHTNESS`. Both runs use offline scripted answers and a fictional
 inventory. The program only returns a preview and never contacts a device.
 
+## When Jev reads a different room
+
+The two requests differ in one input: the room, hall or studio. The rest of
+the request is the same. A live run asks all four questions again, so any
+field can come back differently in either run.
+
+Python needs 0.80 for each field. An unclear answer or a tie asks for
+clarification and names the field. An explicit `other` or `unsupported` stops
+at that field. Only a complete command reaches the support table, which
+rejects a combination it does not list.
+
+If a preview does not match the request, compare each field's answer in
+`--trace` with the words of the request. A preview on the studio request means
+at least one field was read differently from the words, because the studio
+pendant cannot dim.
+
 ## Try it
 
 Use `temporary(smart_lights, SUPPORTED=...)` to add `"half"` to the settings

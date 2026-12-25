@@ -12,6 +12,7 @@ from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs import facet_index
 from jev_cookbook.labs.facet_index import create_index, refillable_writing, refresh, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_answers import route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -162,3 +163,91 @@ def test_policy_keyword_is_only_for_the_second_import():
     assert facet_index.run(policy="v2")["calls"] == 6
     assert facet_index.run(challenge=True, policy="v2")["calls"] == 6
     assert facet_index.run(policy="v2")["details"]["initial"] == ["A", "B", "C"]
+
+
+# -- live route with alternate typed answers (#915) -------------------------------------------
+# One request per SKU whose listing or policy changed. Python keeps the 0.8 shelf rule, the
+# 0.2 to 0.8 band that sends a tag to review, and the SQL that counts the matches.
+
+
+WRITING_A = ({"writing": 0.99, "other": 0.01}, 0.97, 0.02)
+WRITING_B = ({"writing": 0.95, "other": 0.05}, 0.91, 0.05)
+PAPER_C = ({"paper": 0.97, "other": 0.03}, 0.92, 0.03)
+ERASABLE_PEN = ({"writing": 0.98, "other": 0.02}, 0.04, 0.96)
+
+
+def facet_typed(table):
+    """Typed answers keyed by the first word of each listing (the lab's listings are distinct)."""
+
+    def respond(state, questions):
+        shelf, refillable, erasable = table[state["listing"].split()[0]]
+        return {"shelf": shelf, "refillable": refillable, "erasable": erasable}
+
+    return respond
+
+
+DEFAULT_TABLE = {"Refillable": WRITING_A, "Fountain": WRITING_B, "Pocket": PAPER_C}
+
+
+def test_live_default_finds_two_refillable_writing_tools_in_three_requests(typed_live):
+    evidence, live, service = route_run("facet_index", facet_typed(DEFAULT_TABLE))
+    assert evidence["outcome"] == "Found 2 refillable writing tools"
+    assert evidence["details"]["matches"] == ["A", "B"]
+    assert evidence["details"]["refreshed"] == [] and evidence["details"]["review"] == []
+    assert evidence["calls"] == len(service.calls) == live["attempts"] == 3
+
+
+def test_live_replacement_is_refreshed_and_drops_out_of_matches(typed_live):
+    table = {**DEFAULT_TABLE, "Single-use": ERASABLE_PEN}
+    evidence, _, service = route_run("facet_index", facet_typed(table), challenge=True)
+    assert evidence["outcome"] == "Found 1 refillable writing tool"
+    assert evidence["details"]["refreshed"] == ["A"]
+    assert evidence["details"]["tags"]["A"] == ["erasable"]
+    assert evidence["calls"] == len(service.calls) == 4
+
+
+def test_live_unexpected_writing_shelf_for_a_paper_notebook_is_counted(typed_live):
+    # Python counts the shelf and tag Jev returned; it does not check the product itself.
+    table = {**DEFAULT_TABLE, "Pocket": ({"writing": 0.97, "other": 0.03}, 0.92, 0.03)}
+    evidence, _, _ = route_run("facet_index", facet_typed(table))
+    assert evidence["outcome"] == "Found 3 refillable writing tools"
+    assert evidence["details"]["matches"] == ["A", "B", "C"]
+
+
+def test_live_low_confidence_shelf_goes_to_review_and_the_outcome_says_so(typed_live):
+    table = {**DEFAULT_TABLE, "Refillable": ({"writing": 0.60, "other": 0.40}, 0.97, 0.02)}
+    evidence, _, service = route_run("facet_index", facet_typed(table))
+    assert evidence["outcome"] == "Found 1 refillable writing tool; 1 item waits for review"
+    assert evidence["details"]["review"] == ["A"]
+    assert evidence["details"]["tags"]["A"] == []
+    assert evidence["calls"] == len(service.calls) == 3
+
+
+def test_live_tag_inside_the_band_sends_the_whole_item_to_review(typed_live):
+    table = {**DEFAULT_TABLE, "Refillable": (WRITING_A[0], 0.50, 0.02)}
+    evidence, _, _ = route_run("facet_index", facet_typed(table))
+    assert evidence["details"]["review"] == ["A"]
+    assert evidence["details"]["matches"] == ["B"]
+
+
+def test_live_every_item_in_review_says_nothing_was_resolved(typed_live):
+    # The case that said "Found 0" before: every answer is uncertain, so every item waits.
+    uncertain = ({"writing": 0.60, "other": 0.40}, 0.97, 0.02)
+    evidence, _, service = route_run(
+        "facet_index",
+        facet_typed({"Refillable": uncertain, "Fountain": uncertain, "Pocket": uncertain}),
+    )
+    assert evidence["details"]["matches"] == []
+    assert evidence["details"]["review"] == ["A", "B", "C"]
+    assert evidence["outcome"] == "Found 0 refillable writing tools; 3 items wait for review"
+    assert evidence["calls"] == len(service.calls) == 3
+
+
+def test_live_clean_empty_result_is_zero_without_review(typed_live):
+    other = ({"writing": 0.02, "other": 0.98}, 0.97, 0.02)
+    evidence, _, service = route_run(
+        "facet_index", facet_typed({"Refillable": other, "Fountain": other, "Pocket": other})
+    )
+    assert evidence["outcome"] == "Found 0 refillable writing tools"
+    assert evidence["details"]["review"] == []
+    assert evidence["calls"] == len(service.calls) == 3
