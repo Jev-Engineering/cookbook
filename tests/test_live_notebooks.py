@@ -22,6 +22,7 @@ labs without a section yet) are the other two lists. A published lab must be in 
 
 from __future__ import annotations
 
+import ast
 import atexit
 import json
 import os
@@ -95,20 +96,54 @@ LIVE_ROWS = {
         True,
         "matches",
     ),
+    "circuit_breaker": ("Breaker open; probe ticket 2; retry tick 8", False, "probe ticket"),
+    "repeatability": (
+        "0/12 pairs disagree, 3/12 decisions correct; cutoff 0.75; disagreement rate 0.00",
+        False,
+        "disagree",
+    ),
+    "reading_load": (
+        "Review the dropped condition; over budget at clauses 3",
+        False,
+        "over budget",
+    ),
+    "message_router": (
+        "Replay index; cancelled changelog; queued jobs held none; blocked by none",
+        False,
+        "cancel",
+    ),
+    "proxy_drift": (
+        "Proxy still active. Readers saw 5 errors. Wrong at events 4, 5, 7, 9, 11; withheld none",
+        False,
+        "retire",
+    ),
+    "plan_compiler": (
+        "Budget exhausted before window. Hold for review.; asked offers, named; pending window",
+        False,
+        "pending",
+    ),
+    "complaint_map": (
+        "Highest mean impact in NE; per report NW 0.46, NE 0.80, SW 0.10, SE no rating",
+        False,
+        "highest",
+    ),
+    "workflow_graph": (
+        "Review required. Unreachable steps include label; destinations named 4",
+        False,
+        "review",
+    ),
+    "end_of_turn": (
+        "Kept the full request at 1640 ms (silence alone cuts off at 900 ms); cut off no; judgments 3",
+        False,
+        "cut off",
+    ),
 }
 LIVE_LABS = tuple(LIVE_ROWS)
+# Labs whose challenge sends the same first request as the default (checked by a test below). Their
+# text says so; the labs in SAME_INPUT_CHALLENGES do too.
+SAME_FIRST_REQUEST = ("teach_back", "facet_index", "meeting_delta", "outline_reflow")
 PILOT_LABS = ("cafe_cart",)
-WAITING = (
-    "circuit_breaker",
-    "complaint_map",
-    "end_of_turn",
-    "message_router",
-    "plan_compiler",
-    "proxy_drift",
-    "reading_load",
-    "repeatability",
-    "workflow_graph",
-)
+WAITING = ()
 
 REQUIRED_TEXT = (
     "requests to TypeSafe's service with your key",
@@ -200,6 +235,9 @@ def _flipped(answers, questions):
     after the scripted top one, and noul is complemented. Box answers are kept."""
     out = {}
     for name, body in answers.items():
+        if name not in questions:
+            # The scripted answer for this state is for another question the request does not ask.
+            continue
         question, prov = questions[name], Provenance.synthetic()
         if body["type"] == "choice":
             names = list(question["criteria"])
@@ -252,6 +290,25 @@ class _Resp:
         return json.dumps(self._body)
 
 
+def _first_option_answers(answers, questions):
+    """Each choice moves to its first option with probability 0.9, so a lab that needs a decided
+    answer gets one. Other answers and any question the request asks but the script lacks are valid."""
+    out = {}
+    for name, body in answers.items():
+        if name not in questions:
+            continue
+        if body["type"] == "choice":
+            names = list(questions[name]["criteria"])
+            rest = (1.0 - 0.9) / (len(names) - 1)
+            probs = {n: (0.9 if i == 0 else rest) for i, n in enumerate(names)}
+            out[name] = ChoiceAnswer.from_probabilities(probs, Provenance.synthetic()).to_dict()
+            out[name].pop("provenance", None)
+        else:
+            out[name] = dict(body)
+    out.update(_neutral({n: q for n, q in questions.items() if n not in out}))
+    return {name: out[name] for name in questions}
+
+
 class _Fake:
     def system_one(self, **kwargs):
         key = json.dumps(kwargs["state"], sort_keys=True, default=str)
@@ -285,6 +342,8 @@ class _Fake:
                 missing = {n: q for n, q in kwargs["questions"].items() if n not in flipped}
                 answers = {**flipped, **_neutral(missing)}
                 answers = {name: answers[name] for name in kwargs["questions"]}
+            if os.environ.get("LIVE_ANSWERS") == "first_option":
+                answers = _first_option_answers(answers, kwargs["questions"])
         if sorted(answers) != sorted(kwargs["questions"]):
             raise AssertionError("the answers do not match the questions asked")
         body = {"model": kwargs["model"], "usage": {"input_tokens": 1, "output_tokens": 1}}
@@ -428,8 +487,11 @@ def _start_and_run(nb, env, count, tmp_path):
         raise
 
 
-def run_lab_kernel(slug: str, tmp_path: Path, *, key: bool = True):
-    """Run one lab's cell plan in one fresh kernel. Returns (texts, errors, records)."""
+def run_lab_kernel(slug: str, tmp_path: Path, *, key: bool = True, alt_answers: str = "flipped"):
+    """Run one lab's cell plan in one fresh kernel. Returns (texts, errors, records).
+
+    ``alt_answers`` names the answers of the "alt" phase: "flipped" (the default) or "first_option".
+    """
     count = tmp_path / "sends.jsonl"
     count.write_text("", "utf-8")
     env = dict(os.environ)
@@ -445,7 +507,18 @@ def run_lab_kernel(slug: str, tmp_path: Path, *, key: bool = True):
     env.pop("LIVE_ANSWERS", None)
     nb = new_notebook(
         cells=[new_code_cell(PRELUDE, id="prelude")]
-        + [new_code_cell(text, id=cell_id) for cell_id, text in cell_plan(slug)]
+        + [
+            new_code_cell(
+                text.replace(
+                    'os.environ["LIVE_ANSWERS"] = "flipped"',
+                    f'os.environ["LIVE_ANSWERS"] = "{alt_answers}"',
+                )
+                if cell_id == "alt-prep"
+                else text,
+                id=cell_id,
+            )
+            for cell_id, text in cell_plan(slug)
+        ]
     )
     retry_failed_starts(lambda: _start_and_run(nb, env, count, tmp_path), "live notebook kernel")
     texts, errors = {}, {}
@@ -688,7 +761,7 @@ def test_the_section_is_three_cells_with_switches_off_and_a_cap_of_twice_the_req
     assert forbidden_phrases(prose, TEXT_MAY_SAY.get(slug, ())) == []
     if not any(p.images for p in preview([Scenario(LAB[slug], challenge=True)]).scenarios):
         assert "No images are sent." in prose
-    if slug in SAME_INPUT_CHALLENGES:
+    if slug in SAME_INPUT_CHALLENGES or slug in SAME_FIRST_REQUEST:
         assert "same first request" in prose
     line = " ".join(source(reflection).split())
     assert line.startswith("**Reflection.** ") and "## " not in source(reflection)
@@ -739,3 +812,156 @@ def test_the_section_in_a_kernel_sends_what_the_preview_lists_and_stops_as_it_sa
     assert len(other) == 1 and "not reached" not in other[0] and "not run" not in other[0]
     assert "stopped in" not in texts["alt"]
     assert table_row(other[0]) != expected
+
+
+@pytest.mark.parametrize("slug", SAME_FIRST_REQUEST)
+def test_the_challenge_sends_the_default_first_request_for_the_labs_that_say_so(slug):
+    default = LAB[slug].run()["trace"][0]
+    challenge = LAB[slug].run(challenge=True)["trace"][0]
+    assert default["state"] == challenge["state"]
+    assert sorted(default["result"]["answers"]) == sorted(challenge["result"]["answers"])
+
+
+def test_date_anchor_prints_a_pickup_date_when_jev_decides_the_day(tmp_path):
+    """The scripted challenge leaves the day undecided, so its row says "pickup none". A first-option
+    answer must print the date the lab computes: the next Thursday after the receipt, 2027-01-07.
+    A row fixed at "pickup none" fails here."""
+    texts, errors, _ = run_lab_kernel("date_anchor", tmp_path, alt_answers="first_option")
+    assert not errors["alt"]
+    rows = [line for line in texts["alt"].splitlines() if "Jev live" in line]
+    assert len(rows) == 1 and "pickup 2027-01-07" in rows[0], rows
+    assert "pickup none" not in rows[0]
+
+
+# -- the shared requests, request by request, and the numbers the texts name ----------------
+
+# How many leading requests a challenge shares with its default, request by request (the state, the
+# question names and their wording). Each text says so; a longer list is a false sentence.
+SHARED_LEADING = {
+    "teach_back": 2,
+    "facet_index": 3,
+    "meeting_delta": 3,
+    "outline_reflow": 1,
+    "reading_load": 4,
+    "seam_shift": 2,
+    "contact_tournament": 3,
+    "mask_test": 12,
+    "switchback": 6,
+    "repeatability": 6,
+}
+NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 6: "six", 8: "eight", 12: "twelve"}
+TEXT_LABS = (
+    "circuit_breaker",
+    "repeatability",
+    "reading_load",
+    "message_router",
+    "proxy_drift",
+    "plan_compiler",
+    "complaint_map",
+    "workflow_graph",
+    "end_of_turn",
+)
+
+
+def _requests(trace):
+    return [
+        (json.dumps(step["state"], sort_keys=True, default=str), sorted(step["questions"]))
+        for step in trace
+    ]
+
+
+@pytest.mark.parametrize("slug", sorted(SHARED_LEADING))
+def test_the_requests_a_text_calls_shared_are_the_default_ones(slug):
+    default = _requests(LAB[slug].run()["trace"])
+    challenge = _requests(LAB[slug].run(challenge=True)["trace"])
+    n = SHARED_LEADING[slug]
+    assert len(default) >= n and len(challenge) >= n
+    assert default[:n] == challenge[:n]
+    if n < min(len(default), len(challenge)):
+        assert default[n] != challenge[n], f"request {n + 1} is shared, but the text says it is not"
+    # The same requests in full: the state and the wording of every question, not only its name.
+    default_full = _wording(LAB[slug].run()["trace"])
+    challenge_full = _wording(LAB[slug].run(challenge=True)["trace"])
+    assert default_full[:n] == challenge_full[:n]
+    if n < min(len(default_full), len(challenge_full)):
+        assert default_full[n] != challenge_full[n], f"request {n + 1} is shared in wording"
+
+
+def _wording(trace):
+    """Each request's state and each question's full definition, as JSON text."""
+    return [
+        (
+            json.dumps(step["state"], sort_keys=True, default=str),
+            json.dumps(step["questions"], sort_keys=True, default=str),
+        )
+        for step in trace
+    ]
+
+
+@pytest.mark.parametrize("slug", TEXT_LABS)
+def test_the_text_names_the_scripted_request_count(slug):
+    prose = " ".join(source(cells_of(slug)[-3]).split())
+    assert f"{NUMBER_WORDS[planned_requests(slug)]} requests" in prose
+
+
+def show_row_of(slug):
+    """The notebook's own show_row, taken from its live code cell and nothing else."""
+    tree = ast.parse(source(live_cell(slug)))
+    func = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == DESCRIBE)
+    namespace: dict = {}
+    exec(compile(ast.Module(body=[func], type_ignores=[]), slug, "exec"), namespace)
+    return namespace[DESCRIBE]
+
+
+def test_message_router_names_a_held_first_message_and_its_blocker():
+    show = show_row_of("message_router")
+    held_first = {
+        "outcome": "Review the message",
+        "details": {"cancelled": [], "held": [], "blocked_by": "lead"},
+    }
+    assert (
+        show("x", held_first)
+        == "Review the message; cancelled none; queued jobs held none; blocked by lead"
+    )
+    held_jobs = {
+        "outcome": "Replay index",
+        "details": {"cancelled": ["changelog"], "held": ["index"], "blocked_by": "correction"},
+    }
+    assert (
+        show("x", held_jobs)
+        == "Replay index; cancelled changelog; queued jobs held index; blocked by correction"
+    )
+    assert (
+        show("x", {})
+        == "no outcome recorded; cancelled none; queued jobs held none; blocked by none"
+    )
+
+
+def test_complaint_map_prints_a_real_zero_mean_and_no_rating_only_for_none():
+    show = show_row_of("complaint_map")
+    cells = {
+        "NW": {"per_report": 0.0},
+        "NE": {"per_report": None},
+        "SW": {"per_report": 1.5},
+    }
+    row = show("x", {"outcome": "Highest mean impact in SW", "details": {"cells": cells}})
+    assert row.endswith("per report NW 0.00, NE no rating, SW 1.50, SE no rating"), row
+
+
+def test_workflow_graph_counts_only_destinations_that_are_named():
+    show = show_row_of("workflow_graph")
+    answers = {
+        "check": {"choice": "test"},
+        "intake.next": {"choice": "check"},
+        "label.next": {"choice": "unknown"},
+        "check.yes": {"choice": "shelve"},
+    }
+    evidence = {
+        "outcome": "Review required. Unresolved choice for label.next",
+        "trace": [{"result": {"answers": answers}}],
+    }
+    assert (
+        show("x", evidence)
+        == "Review required. Unresolved choice for label.next; destinations named 2"
+    )
+    assert show("x", {}) == "no outcome recorded; destinations named 0"

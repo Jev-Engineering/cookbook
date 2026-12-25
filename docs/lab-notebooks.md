@@ -133,7 +133,8 @@ The rules for a notebook's author:
 - **Kinds of lab.** Say what applies, in one line each:
   - *Same request as the default* (the challenge's first request equals the default's, as in
     `teach_back`, `facet_index`, `meeting_delta` and `outline_reflow`, as well as `SAME_INPUT_CHALLENGES`):
-    say which requests are shared and that the rest can differ.
+    say "same first request", which requests are shared, and that the rest can differ. A test checks
+    the first request of each lab named in the shared test's `SAME_FIRST_REQUEST`.
   - *Scripted-only challenge* (`seam_shift`, `mask_test`, `reading_load`, `contact_tournament`,
     `switchback`): the challenge changes only the scripted answers. Say that only the scripted row has
     that twist, and Jev is not given it.
