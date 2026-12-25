@@ -63,7 +63,7 @@ python -m jev_cookbook.labs cafe_cart --live --model jev-1.13.0 --max-requests 8
 # Bulk live: a whole level or every lab needs --confirm-bulk, and shares one cap.
 python -m jev_cookbook.labs --level Beginner --live --model jev-1.13.0 --max-requests 40 --confirm-bulk
 
-# Back to offline: the default. The same command without --live.
+# Back to offline: the default. Leave out --live, --model and --max-requests.
 python -m jev_cookbook.labs cafe_cart --compare
 ```
 

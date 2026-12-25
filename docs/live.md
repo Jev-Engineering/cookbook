@@ -710,7 +710,8 @@ of its own. Nothing is sent unless the reader sets two switches to `True` in tha
 
 1. Install the optional SDK: `python -m pip install -e ".[live]"` in the repository.
 2. Put the key and the environment switch in your terminal, before you start Jupyter:
-   `export TYPESAFE_API_KEY=...` and `export JEV_COOKBOOK_LIVE=1`. Never paste a key into a cell,
+   `read -rs TYPESAFE_API_KEY && export TYPESAFE_API_KEY`, which keeps the key out of the shell
+   history, and `export JEV_COOKBOOK_LIVE=1`. Never paste a key into a cell,
    a widget, a command argument or an output. A cell never asks for one.
 3. Choose `MODEL`, a pinned name such as `jev-1.14.0`. A notebook accepts only pinned names, so each
    labelled result is for a fixed model and the answer can be checked against it. An alias such as

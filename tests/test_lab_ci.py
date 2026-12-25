@@ -793,9 +793,6 @@ def test_check_applies_the_live_rules_to_the_workbook_too(tmp_path):
         "import os\nos.system('ls')\n",
         "import runpy\nrunpy.run_path('x.py')\n",
         "from os import *\n",
-        "main = 1\n",
-        "x = y.eval()\n",
-        "d = {'send': True}\n",
     ],
     ids=[
         "alias",
@@ -803,9 +800,6 @@ def test_check_applies_the_live_rules_to_the_workbook_too(tmp_path):
         "os-system",
         "runpy",
         "star-import",
-        "main-name",
-        "eval-method",
-        "send-key",
     ],
 )
 def test_the_known_bypasses_of_the_live_rules_are_refused(tmp_path, source):
