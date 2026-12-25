@@ -797,3 +797,89 @@ def test_lab_ci_closes_each_loophole(tmp_path, name, source):
     sources = source if isinstance(source, list) else [source]
     path = notebook_with(tmp_path, sources)
     assert lab_ci.live_switch_problems(path, "nb"), name
+
+
+# -- the workbook: Box refusal, scripted scoring, return to offline, saved outputs ---------------
+
+
+def wb_lesson_cells():
+    """The workbook's scripted cells, in order, without its live cell (which is last)."""
+    live = cell_with(WORKBOOK, "live_section(")
+    return [src for src in code_sources(WORKBOOK) if src != live]
+
+
+def wb_live_cell(**changes):
+    return switch(cell_with(WORKBOOK, "live_section("), **changes)
+
+
+def test_the_workbook_refuses_a_model_that_cannot_take_a_box_before_anything_is_sent(tmp_path):
+    setup = cell_with(WORKBOOK, "labs = {lab.slug")
+    texts, sends, errors = run_kernel(
+        tmp_path, [setup, wb_live_cell(live=True, send=True, model="jev-1.13.0", cap=30)]
+    )
+    assert not errors and sends == 0
+    assert "Refused:" in texts[-1] and "Box" in texts[-1]
+
+
+def test_the_workbook_scripted_predictions_and_scoring_are_the_same_after_a_live_run(tmp_path):
+    """The scoring after a live run equals the scoring the committed notebook saved, so a live
+    value that reached it (even one written by the live cell itself) would fail here."""
+    lesson = wb_lesson_cells()
+    score = cell_with(WORKBOOK, "for name, expected in observed.items()")
+    saved = next(
+        c for c in json.loads(WORKBOOK.read_text("utf-8"))["cells"] if c.get("id") == "run-28"
+    )
+    committed = "".join("".join(o.get("text", [])) for o in saved["outputs"])
+    (tmp_path / "offline").mkdir()
+    (tmp_path / "live").mkdir()
+    offline, sends0, errors0 = run_kernel(
+        tmp_path / "offline", [*lesson, wb_live_cell(live=False, send=False), score]
+    )
+    live, sends, errors = run_kernel(
+        tmp_path / "live", [*lesson, wb_live_cell(live=True, send=True, cap=30), score]
+    )
+    assert not errors0 and not errors and sends0 == 0 and sends > 0
+    assert offline[:-2] == live[:-2]  # every scripted cell prints the same
+    assert offline[-1] == committed
+    assert live[-1] == committed
+
+
+def test_the_workbook_returns_to_offline_and_its_lesson_restarts_from_its_starting_state(tmp_path):
+    lesson = wb_lesson_cells()
+    live_on = wb_live_cell(live=True, send=True, cap=30)
+    live_off = wb_live_cell(live=False, send=True)
+    (tmp_path / "on").mkdir()
+    (tmp_path / "full").mkdir()
+    _, sends_on, errors_on = run_kernel(tmp_path / "on", [*lesson, live_on])
+    full, sends_full, errors = run_kernel(tmp_path / "full", [*lesson, live_on, live_off, *lesson])
+    assert not errors_on and not errors
+    assert sends_on > 0
+    assert sends_full == sends_on  # switching back sends nothing
+    n = len(lesson)
+    assert "Mode: OFFLINE" in full[n + 1] and "not run (LIVE is False)" in full[n + 1]
+    # The lesson run again after the live run prints what the lesson prints from its starting state.
+    (tmp_path / "base").mkdir()
+    base, _, _ = run_kernel(tmp_path / "base", lesson)
+    assert full[n + 2 :] == base
+
+
+def test_the_committed_live_outputs_say_offline_hold_no_key_and_the_setup_states_the_warnings():
+    for path in (CAFE, WORKBOOK):
+        cells = json.loads(path.read_text("utf-8"))["cells"]
+        live = [
+            c for c in cells if c["cell_type"] == "code" and "live_section(" in "".join(c["source"])
+        ]
+        assert len(live) == 1, path.name
+        live_text = "".join("".join(o.get("text", [])) for o in live[0].get("outputs", []))
+        assert "Mode: OFFLINE" in live_text and "Mode: LIVE" not in live_text, path.name
+        saved = "".join("".join(o.get("text", [])) for c in cells for o in c.get("outputs", []))
+        assert DUMMY not in saved
+        assert not re.search(r"TYPESAFE_API_KEY\s*=\s*\S", saved)
+        assert not re.search(r"sk-[A-Za-z0-9]{8,}", saved)
+        prose = " ".join(
+            "".join(c["source"]) for c in cells if c["cell_type"] == "markdown"
+        ).split()
+        prose = " ".join(prose)
+        assert "Restarting the kernel starts a new cap" in prose, path.name
+        assert "sends again on Restart and Run All" in prose, path.name
+        assert "back to `False` before you save" in prose, path.name
