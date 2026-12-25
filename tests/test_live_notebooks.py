@@ -78,7 +78,11 @@ LIVE_ROWS = {
         False,
         "disagree",
     ),
-    "reading_load": ("Review the dropped condition; over budget at clauses 3", False, "over budget"),
+    "reading_load": (
+        "Review the dropped condition; over budget at clauses 3",
+        False,
+        "over budget",
+    ),
     "message_router": ("Replay index; cancelled changelog; held none", False, "cancel"),
     "proxy_drift": (
         "Proxy still active. Readers saw 5 errors. Wrong at events 4, 5, 7, 9, 11; withheld none",
@@ -205,6 +209,9 @@ def _flipped(answers, questions):
     after the scripted top one, and noul is complemented. Box answers are kept."""
     out = {}
     for name, body in answers.items():
+        if name not in questions:
+            # The scripted answer for this state is for another question the request does not ask.
+            continue
         question, prov = questions[name], Provenance.synthetic()
         if body["type"] == "choice":
             names = list(question["criteria"])
