@@ -64,25 +64,25 @@ LIVE_ROWS = {
     "quiet_cues": ("chant cue silence", False, "cue"),
     "outline_reflow": ("12 calls; review lines [4]", False, "review"),
     "teach_back": ("4 calls; checked off order on line 2", False, "check off"),
+    "seam_shift": ("crop at 480 covers 0%", False, "cover"),
+    "contact_tournament": ("candidate 7; Review key 7", False, "candidate"),
+    "mask_test": ("Accept A after checks", True, "accept"),
+    "probability_islands": ("top cell A7; Withhold the location", False, "top cell"),
+    "switchback": ("proposal 140, 380, 220, 460; Review the proposed seal", False, "proposal"),
+    "feeder_visits": ("Logged 3 feeder visits", True, "visits"),
+    "ocr_check": ("matches 0.84 and 0.12; Review OCR candidate", True, "matches"),
 }
 LIVE_LABS = tuple(LIVE_ROWS)
 PILOT_LABS = ("cafe_cart",)
 WAITING = (
     "circuit_breaker",
     "complaint_map",
-    "contact_tournament",
     "end_of_turn",
-    "feeder_visits",
-    "mask_test",
     "message_router",
-    "ocr_check",
     "plan_compiler",
-    "probability_islands",
     "proxy_drift",
     "reading_load",
     "repeatability",
-    "seam_shift",
-    "switchback",
     "workflow_graph",
 )
 
