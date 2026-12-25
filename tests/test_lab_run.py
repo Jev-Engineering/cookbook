@@ -794,6 +794,8 @@ def test_a_stopped_lab_keeps_its_partial_trace_and_retry_count(live_env, no_slee
     assert "partial" in report.as_dict()["stopped"] and report.as_dict()["stopped"]["partial"]
     assert "partial:" in report.text()
     json.dumps(report.as_dict(), allow_nan=False)
+    # A key in the state of the partial trace (not only an extra field) must be caught too.
+    assert DUMMY not in json.dumps(report.as_dict(), allow_nan=False, default=str)
 
 
 def test_ctrl_c_keeps_the_completed_paid_results_and_still_ends_the_run(live_env, no_sleep):

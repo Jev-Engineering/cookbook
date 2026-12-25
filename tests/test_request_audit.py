@@ -1198,3 +1198,21 @@ def test_an_images_option_stated_as_off_does_not_pass():
     facts = _facts(images=True)
     body = "The images option is off. Set `JEV_COOKBOOK_LIVE=1` to go live."
     assert any("images" in p for p in audit_guard.switch_problems(facts, _section(body)))
+
+
+def test_a_sentence_that_says_not_to_use_the_model_is_accepted():
+    facts = _facts(box=True)
+    body = "Do not use `jev-1.13.0`, which is refused for Box. Use `jev-1.14.0` for Box."
+    assert not [p for p in audit_guard.switch_problems(facts, _section(body)) if "jev-1.13.0" in p]
+
+
+def test_an_images_sentence_that_mentions_off_only_for_the_refusal_is_accepted():
+    facts = _facts(images=True)
+    body = "The images option is on; with it off the call is refused."
+    assert not [p for p in audit_guard.switch_problems(facts, _section(body)) if "images" in p]
+
+
+def test_a_setting_that_says_an_alias_is_refused_still_names_the_model():
+    facts = _facts(box=True)
+    body = "Select `jev-1.13.0`, since aliases are refused. Use `jev-1.14.0` for Box."
+    assert any("jev-1.13.0" in p for p in audit_guard.switch_problems(facts, _section(body)))
