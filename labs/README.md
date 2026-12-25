@@ -105,11 +105,11 @@ located or connected.
 
 | Lab and questions | What changes in the challenge? |
 | --- | --- |
-| [Map 311 reports without losing repeats](complaint_map.md)<br>Noul, Score | Three repeat reports move the highest mean to a different cell. |
-| [Recover a flowchart from named steps](workflow_graph.md)<br>Choice | A plausible route strands a required step. |
-| [Wait for the end of a voice request](end_of_turn.md)<br>Noul | A long pause would cut off the recipient’s name. |
-| [Count feeder visits through an occlusion](feeder_visits.md)<br>Choice | A longer obstruction splits a bird’s visit. |
-| [Verify a drawer number with two views](ocr_check.md)<br>Box, Noul | The boxes agree while the close-up rejects the last digit. |
+| [Map 311 reports without losing repeats](complaint_map.md) · [notebook](complaint_map/notebook.ipynb)<br>Noul, Score | Three repeat reports move the highest mean to a different cell. |
+| [Recover a flowchart from named steps](workflow_graph.md) · [notebook](workflow_graph/notebook.ipynb)<br>Choice | A plausible route strands a required step. |
+| [Wait for the end of a voice request](end_of_turn.md) · [notebook](end_of_turn/notebook.ipynb)<br>Noul | A long pause would cut off the recipient’s name. |
+| [Count feeder visits through an occlusion](feeder_visits.md) · [notebook](feeder_visits/notebook.ipynb)<br>Choice | A longer obstruction splits a bird’s visit. |
+| [Verify a drawer number with two views](ocr_check.md) · [notebook](ocr_check/notebook.ipynb)<br>Box, Noul | The boxes agree while the close-up rejects the last digit. |
 
 ## Advanced
 

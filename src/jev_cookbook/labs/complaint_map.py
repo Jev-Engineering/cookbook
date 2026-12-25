@@ -64,7 +64,7 @@ def plot(cells: dict):
     """Draw comparable heatmaps in memory, with grey for missing observations."""
     from matplotlib.figure import Figure
 
-    figure = Figure(figsize=(7, 3.5), layout="constrained")
+    figure = Figure(figsize=(5, 3.4), layout="constrained")
     rows = (("NW", "NE"), ("SW", "SE"))
     panels = (("per_text", "One vote per text"), ("per_report", "One vote per report"))
     for axis, (key, title) in zip(figure.subplots(1, 2), panels, strict=True):
@@ -72,7 +72,8 @@ def plot(cells: dict):
         values = [[v if v is not None else float("nan") for v in row] for row in grid]
         axis.set_facecolor("#e1e5eb")
         axis.imshow(values, cmap="YlOrRd", vmin=0, vmax=2, origin="upper", interpolation="nearest")
-        axis.set(title=title, xticks=[], yticks=[])
+        axis.set_title(title, loc="center")
+        axis.set(xticks=[], yticks=[])
         for y, row in enumerate(rows):
             for x, name in enumerate(row):
                 value = grid[y][x]
@@ -86,33 +87,52 @@ def plot(cells: dict):
     return figure
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Compare report-weighted impact to the biased one-vote-per-text baseline."""
-    paint = "The bench paint has chipped but we can still sit here."
-    closure = "The climbing frame is fenced off. Nobody can use it."
-    courts = "One of the two tennis courts is closed."
-    vague = "Please check the park."
-    reports = [
-        (25, 160, paint),
-        (60, 130, closure),
-        (145, 155, courts),
-        (80, 70, paint),
-        (35, 50, vague),
+PAINT = "The bench paint has chipped but we can still sit here."
+CLOSURE = "The climbing frame is fenced off. Nobody can use it."
+COURTS = "One of the two tennis courts is closed."
+VAGUE = "Please check the park."
+
+
+def reports(
+    *, challenge: bool = False, added_text: str | None = None
+) -> list[tuple[int, int, str]]:
+    """The synthetic reports as (x, y, text). The challenge adds three reports to the northwest.
+
+    ``added_text`` replaces the text of those three; the default keeps the bench paint.
+    """
+    result = [
+        (25, 160, PAINT),
+        (60, 130, CLOSURE),
+        (145, 155, COURTS),
+        (80, 70, PAINT),
+        (35, 50, VAGUE),
     ]
     if challenge:
-        reports.extend([(12, 120, paint), (75, 115, paint), (88, 177, paint)])
+        added = PAINT if added_text is None else added_text
+        result.extend([(12, 120, added), (75, 115, added), (88, 177, added)])
+    return result
+
+
+def run(
+    *, challenge: bool = False, backend: Backend | None = None, added_text: str | None = None
+) -> dict:
+    """Compare report-weighted impact to the biased one-vote-per-text baseline.
+
+    ``added_text`` is the text of the three challenge reports; the default is the bench paint.
+    """
+    reports_list = reports(challenge=challenge, added_text=added_text)
 
     def script(state, questions, rng):
         specific, weights = {
-            paint: (0.98, [9, 1, 0]),
-            closure: (0.96, [0, 1, 9]),
-            courts: (0.93, [2, 8, 0]),
-            vague: (0.12, [1, 1, 1]),
+            PAINT: (0.98, [9, 1, 0]),
+            CLOSURE: (0.96, [0, 1, 9]),
+            COURTS: (0.93, [2, 8, 0]),
+            VAGUE: (0.12, [1, 1, 1]),
         }[state["report"]]
         return {"specific": specific, "impact": weights}
 
     trial = Trial(backend, script)
-    cells = heatmap(reports, trial)
+    cells = heatmap(reports_list, trial)
     leaders = highest(cells, "per_report")
     outcome = f"Highest mean impact in {', '.join(leaders)}" if leaders else "No rated reports"
     return trial.finish(
