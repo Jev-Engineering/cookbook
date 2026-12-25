@@ -30,6 +30,21 @@ with scripted probabilities of 0.96 and 0.92. In the challenge Cy says
 “I might have time.” Turn 4 scores 0.42 and goes to review. Both runs skip
 three repeats and make four calls.
 
+## When Jev hears a tentative reply
+
+The two transcripts differ in one input: turn 4 is “I will.” in the default
+and “I might have time.” in the challenge. The rest of the transcript is the
+same. A live run asks about every turn again, so any turn can come back
+differently.
+
+Python records a commitment at 0.85 or above. A score above 0.15 and below
+0.85 goes to review, and a score of 0.15 or less is ignored. A replayed turn
+is recognized by its number and costs no request.
+
+The plain CLI prints only the count, and the count does not show what is
+waiting. Use `--json` to read `details.review`, then read those turns in
+context before you decide.
+
 ## Try it
 
 Call `run(replay_last=2)`, which replays the last two turns as one more

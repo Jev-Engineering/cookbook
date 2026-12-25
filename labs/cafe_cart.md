@@ -30,6 +30,22 @@ Python replaces one size and adds up the entire cart in integer cents. A
 large drink adds 75 cents exactly once. Compare the third call's cart with
 `details.cart` to see which cup changed.
 
+## When Jev reads the correction differently
+
+The two runs differ in one input: the correction text, “Make Blue a large.”
+or “Make one of those large.” The order is the same. A live run draws each
+answer again, so the cups and sizes can come back different in either run.
+
+Python needs at least 0.75 for the cup and for the size of the correction.
+An unclear cup or size keeps the cart as it was and asks. The total shown
+then is the cart before the correction. Python adds the large surcharge once,
+to the one cup it accepted.
+
+If an answer names a cup that the correction does not name, compare the
+trace with the words of the correction before you rely on the total. If the
+outcome asks to clarify the original order, `details.cart` is empty, and the
+trace shows the cups that were read before the stop.
+
 ## Try it
 
 Open the [café notebook](cafe_cart/notebook.ipynb). It asks which cup the

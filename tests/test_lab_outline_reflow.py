@@ -11,6 +11,7 @@ from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs import outline_reflow
 from jev_cookbook.labs.outline_reflow import recover, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_answers import live_lab, route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -157,3 +158,99 @@ def test_pair_join_keyword_moves_only_the_challenge_pair():
     joined = outline_reflow.run(challenge=True, pair_join=0.8)
     assert joined["calls"] == 11
     assert joined["details"]["review_lines"] == []
+
+
+# -- live route with alternate typed answers (#915) -------------------------------------------
+# One join question per pair of non-blank neighbours, then one role per block. Python keeps the
+# 0.8 join and role rules, the 0.2 review band and the Markdown rendering.
+
+
+HARBOR_ROLES = {
+    "Harbor survey": {"title": 0.97, "text": 0.03},
+    "Bird count": {"section": 0.97, "text": 0.03},
+    "What to pack": {"section": 0.97, "text": 0.03},
+    "Pocket guide": {"item": 0.97, "text": 0.03},
+    "Warm socks": {"item": 0.97, "text": 0.03},
+}
+TEXT = {"text": 0.97, "item": 0.03}
+WRAP = {("Look for herons", "near the jetty."): 0.98}
+
+
+def outline_typed(joins=WRAP, roles=HARBOR_ROLES, join_default=0.03):
+    def respond(state, questions):
+        if "join" in questions:
+            return {"join": joins.get((state["first"], state["second"]), join_default)}
+        return {"role": roles.get(state["block"], TEXT)}
+
+    return respond
+
+
+def test_live_default_renders_the_field_note_in_eleven_requests(typed_live):
+    evidence, live, service = route_run("outline_reflow", outline_typed())
+    assert evidence["outcome"] == "Render the field note"
+    assert evidence["details"]["review_lines"] == []
+    assert evidence["details"]["outline"] == ["Harbor survey", "Bird count", "What to pack"]
+    assert evidence["calls"] == len(service.calls) == live["attempts"] == 11
+
+
+def test_live_uncertain_wrap_is_kept_apart_and_marked_for_review(typed_live):
+    evidence, _, service = route_run(
+        "outline_reflow",
+        outline_typed(joins={("Morning watch", "Cove at dawn"): 0.5}),
+        challenge=True,
+    )
+    assert evidence["outcome"] == "Review the marked lines"
+    assert evidence["details"]["review_lines"] == [4]
+    assert "Morning watch\n\nCove at dawn" in evidence["details"]["markdown"]
+    assert evidence["calls"] == len(service.calls) == 12
+
+
+def test_live_unexpected_section_role_adds_a_heading(typed_live):
+    roles = {**HARBOR_ROLES, "Pocket guide": {"section": 0.90, "text": 0.10}}
+    evidence, _, _ = route_run("outline_reflow", outline_typed(roles=roles))
+    assert evidence["outcome"] == "Render the field note"
+    assert "## Pocket guide" in evidence["details"]["markdown"]
+    assert evidence["details"]["outline"] == [
+        "Harbor survey",
+        "Bird count",
+        "What to pack",
+        "Pocket guide",
+    ]
+
+
+def test_live_low_confidence_role_falls_back_to_text_and_is_listed(typed_live):
+    roles = {**HARBOR_ROLES, "Warm socks": {"item": 0.60, "text": 0.40}}
+    evidence, _, _ = route_run("outline_reflow", outline_typed(roles=roles))
+    assert evidence["outcome"] == "Review the marked lines"
+    assert evidence["details"]["review_lines"] == [8]
+    assert "- Warm socks" not in evidence["details"]["markdown"]
+
+
+@pytest.mark.parametrize(
+    ("join", "outcome", "requests"),
+    [
+        (0.80, "Render the field note", 11),  # at 0.8 the wrap is joined
+        (0.20, "Render the field note", 12),  # at 0.2 it is not joined and not sent to review
+    ],
+    ids=["at_0.8_joins", "at_0.2_splits_without_review"],
+)
+def test_live_join_thresholds_are_inclusive_at_08_and_exclusive_at_02(
+    typed_live, join, outcome, requests
+):
+    evidence, _, service = route_run(
+        "outline_reflow", outline_typed(joins={("Look for herons", "near the jetty."): join})
+    )
+    assert evidence["outcome"] == outcome
+    assert evidence["details"]["review_lines"] == []
+    assert evidence["calls"] == len(service.calls) == requests
+
+
+def test_live_blank_text_makes_no_request(typed_live):
+    def must_not_send(state, questions):
+        raise AssertionError("a blank field note must not reach the model")
+
+    evidence, service = live_lab(
+        "outline_reflow", must_not_send, lambda backend: recover(Trial(backend, None), "")
+    )
+    assert evidence["calls"] == 0 and service.calls == []
+    assert evidence["details"]["outline"] == [] and evidence["details"]["markdown"] == ""

@@ -81,6 +81,20 @@ def draft_for(*, challenge: bool = False, profile: str = PROFILE) -> Choice:
     )
 
 
+def outcome_for(report: dict) -> str:
+    """Name decided defects first; name items still in review apart from them, never as defects."""
+    errors, review = report["errors"], report["review"]
+    if not errors and not review:
+        return "Draft passes"
+    if errors:
+        outcome = f"Revise draft -> {', '.join(errors)}"
+    else:
+        return f"Review draft -> {', '.join(review)}"
+    if review:
+        outcome += f"; {', '.join(review)} {'waits' if len(review) == 1 else 'wait'} for review"
+    return outcome
+
+
 def run(*, challenge: bool = False, backend: Backend | None = None, profile: str = PROFILE) -> dict:
     """Check whether an editor could use one Choice to route a story pitch."""
     sample = PITCH
@@ -93,8 +107,4 @@ def run(*, challenge: bool = False, backend: Backend | None = None, profile: str
 
     trial = Trial(backend, script)
     report = lint(trial, sample, draft)
-    findings = report["errors"] + report["review"]
-    outcome = "Draft passes"
-    if findings:
-        outcome = f"{report['status'].capitalize()} draft -> {', '.join(findings)}"
-    return trial.finish(outcome, **report)
+    return trial.finish(outcome_for(report), **report)

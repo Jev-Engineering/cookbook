@@ -48,6 +48,22 @@ Look for herons near the jetty.
 The challenge needs seven block decisions. Check `details.review_lines` to
 find the doubtful break in the original note, before Markdown adds spacing.
 
+## When Jev joins a different pair
+
+The two cases differ in one input: the text. The default wraps “Look for
+herons” and “near the jetty.”; the challenge has “Morning watch” and “Cove at
+dawn,” which may stand alone. A live run asks every join and every role again,
+so any of them can come back differently.
+
+Python joins a pair at 0.80 or higher and keeps it apart at 0.20 or lower. A
+pair in between goes to review, and the second line of that pair is listed in
+`review_lines`. A block whose role is below 0.80 becomes ordinary text and is
+listed there too. A confident join is not listed at all.
+
+If two lines you read as separate are joined, open the original lines and the
+pair's probability in `--trace`. An empty `review_lines` means no join was
+doubtful. It does not mean every join is right.
+
 ## Try it
 
 Call `run(challenge=True, pair_join=0.8)`, which sets the scripted join

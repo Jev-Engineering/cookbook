@@ -20,6 +20,8 @@ from collections.abc import Callable, Mapping
 from types import ModuleType
 from typing import Any
 
+import pytest
+
 LIVE_SDK_MODULES = ("typesafe_sdk", "httpx2")
 LIVE_SDK_MARKER = "live_sdk"
 INSTALL_HINT = 'pip install -e ".[live]"'
@@ -149,3 +151,15 @@ def pytest_terminal_summary(terminalreporter: Any, exitstatus: int, config: Any)
     terminalreporter.write_sep("-", "optional live extra")
     counts = sdk_gated_counts(terminalreporter.stats)
     terminalreporter.write_line(summary_line(missing_live_modules(), counts))
+
+
+@pytest.fixture
+def typed_live(monkeypatch):
+    """The live route with typed answers (tests/lab_answers.py), for the decision-lab tests.
+
+    Imported inside the fixture on purpose: tests/test_live_reporting.py runs a copy of this file
+    in a folder with no ``tests`` package, so a top-level import of tests.lab_answers fails there.
+    """
+    from tests.lab_answers import enable_live
+
+    return enable_live(monkeypatch)
