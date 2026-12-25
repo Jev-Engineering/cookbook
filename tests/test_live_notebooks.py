@@ -74,7 +74,7 @@ LIVE_ROWS = {
         "check off",
     ),
     "seam_shift": (
-        "crop at 480 covers 0%; Winning crop covers 0% of the target width",
+        "best-scored crop at 480 covers 0%; Winning crop covers 0% of the target width",
         False,
         "cover",
     ),
@@ -92,7 +92,7 @@ LIVE_ROWS = {
         "visits",
     ),
     "ocr_check": (
-        "predicted zz-not-an-option; matches 0.84 and 0.12; Review OCR candidate",
+        "predicted zz-not-an-option; matches 0.840 and 0.120; Review OCR candidate",
         True,
         "matches",
     ),
@@ -965,3 +965,91 @@ def test_workflow_graph_counts_only_destinations_that_are_named():
         == "Review required. Unresolved choice for label.next; destinations named 2"
     )
     assert show("x", {}) == "no outcome recorded; destinations named 0"
+
+
+# -- the numbers the image texts state, against the preview and the requests really sent -----
+
+IMAGE_TEXT_LABS = (
+    "seam_shift",
+    "contact_tournament",
+    "mask_test",
+    "probability_islands",
+    "switchback",
+    "feeder_visits",
+    "ocr_check",
+)
+_WORD_NUMBERS = {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+}
+
+
+def _as_number(token: str):
+    return int(token) if token.isdigit() else _WORD_NUMBERS.get(token.lower())
+
+
+def _numbers_before(pattern: str, prose: str) -> list:
+    return [_as_number(token) for token in re.findall(pattern, prose, re.I)]
+
+
+def _image_facts(slug: str) -> dict:
+    """What the preview says and what the challenge's requests carry, counted from the code."""
+    scenario = preview([Scenario(LAB[slug], challenge=True)]).scenarios[0]
+    trace = LAB[slug].run(challenge=True)["trace"]
+    pictures = {digest for step in trace for digest in step["assets"].values()}
+    return {
+        "requests": len(scenario.requests),
+        "copies": scenario.image_copies_scripted,
+        "most_in_one": scenario.max_images_per_decision,
+        "distinct": len(pictures),
+    }
+
+
+@pytest.mark.parametrize("slug", IMAGE_TEXT_LABS)
+def test_the_counts_in_an_image_text_match_the_preview_and_the_requests_sent(slug):
+    facts = _image_facts(slug)
+    prose = " ".join(source(cells_of(slug)[-3]).split())
+    requests = _numbers_before(r"\b(\w+) requests\b", prose)
+    assert facts["requests"] in requests, (facts, requests)
+    assert all(n <= facts["requests"] for n in requests if n is not None), requests
+    assert facts["copies"] in _numbers_before(r"\b(\w+) image cop(?:y|ies)\b", prose), facts
+    distinct = _numbers_before(r"\b(\w+) distinct pictures\b", prose)
+    if slug == "mask_test":
+        assert distinct == [facts["distinct"]], (facts, distinct)
+    if distinct:
+        assert distinct == [facts["distinct"]], (facts, distinct)
+    most = _numbers_before(r"\bat most (\w+) in one request\b", prose)
+    if slug == "switchback":
+        assert most == [facts["most_in_one"]], (facts, most)
+    elif most:
+        assert most == [facts["most_in_one"]], (facts, most)
+
+
+def test_the_switchback_text_names_the_scripted_second_reading_by_its_kind():
+    prose = " ".join(source(cells_of("switchback")[-3]).split())
+    readings = re.findall(r"a second (\w+) reading of (0\.\d+)", prose)
+    assert readings == [("design", "0.91")], readings
+    script = LAB["switchback"].run(challenge=True)["trace"]
+    pattern = [s for s in script if "pattern" in s["questions"]][1]
+    assert pattern["result"]["answers"]["pattern"]["noul"] == 0.91
+
+
+@pytest.mark.parametrize("slug", ("seam_shift", "contact_tournament", "mask_test", "switchback"))
+def test_the_shared_requests_sentence_names_the_shared_count(slug):
+    prose = " ".join(source(cells_of(slug)[-3]).split())
+    sentences = [s for s in prose.split(". ") if "are the same as the default's" in s]
+    assert sentences, "no sentence says which requests are the same as the default's"
+    words = {NUMBER_WORDS[SHARED_LEADING[slug]]}
+    if SHARED_LEADING[slug] == 2:
+        words.add("both")
+    assert any(w in sentences[0].lower() for w in words), (slug, sentences[0])

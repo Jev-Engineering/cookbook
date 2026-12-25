@@ -255,3 +255,15 @@ def test_show_row_counts_zero_visits_and_prints_the_prediction_values():
     assert show("c", {"outcome": "stopped", "details": {"visits": None}}) == (
         "predicted 0; visits not reached; stopped"
     )
+
+
+def test_show_row_says_so_far_while_an_uncertain_sighting_is_waiting_for_review():
+    show = _live_show_row("feeder_visits", "feeder-live", {"visits": "two"})
+    waiting = {
+        "outcome": "Review uncertain sightings",
+        "details": {"visits": {"left": [{}], "right": []}, "review": [{"perch": "left"}]},
+    }
+    assert (
+        show("c", waiting)
+        == "predicted two; left 1 and right 0 visits so far; Review uncertain sightings"
+    )

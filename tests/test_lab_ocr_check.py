@@ -393,7 +393,7 @@ def _live_show_row(slug, cell_id, guesses=None):
 def test_show_row_prints_zero_matches_and_a_missing_match_as_not_reached():
     show = _live_show_row("ocr_check", "ocr-live", {"ocr": False})
     assert show("c", {"outcome": "O", "details": {"matches": [0.0, 0.0]}}) == (
-        "predicted False; matches 0.00 and 0.00; O"
+        "predicted False; matches 0.000 and 0.000; O"
     )
     assert show("c", {"outcome": "Review plate visibility", "details": {"matches": None}}) == (
         "predicted False; matches not reached; Review plate visibility"

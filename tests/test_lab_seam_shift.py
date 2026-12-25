@@ -203,14 +203,25 @@ def test_show_row_prints_zero_and_none_as_true_values():
     show = _live_show_row("seam_shift", "seam-live")
     assert (
         show("c", {"outcome": "O", "details": {"augmented": {"left": 0, "coverage": 0.0}}})
-        == "crop at 0 covers 0%; O"
+        == "best-scored crop at 0 covers 0%; O"
     )
     assert (
         show("c", {"outcome": "O", "details": {"augmented": {"left": None, "coverage": None}}})
-        == "crop not chosen; O"
+        == "crop not decided; O"
     )
-    assert show("c", {}) == "crop not chosen; no outcome recorded"
+    assert show("c", {}) == "crop not decided; no outcome recorded"
     assert (
         show("c", {"outcome": "stopped early", "details": {"augmented": None}})
-        == "crop not chosen; stopped early"
+        == "crop not decided; stopped early"
+    )
+
+
+def test_show_row_names_no_crop_position_when_no_crop_wins():
+    show = _live_show_row("seam_shift", "seam-live")
+    no_winner = {
+        "outcome": "No winning crop: no crop reaches a matching fragment",
+        "details": {"augmented": {"left": 0, "coverage": 0.5}},
+    }
+    assert show("c", no_winner) == (
+        "no winning crop; No winning crop: no crop reaches a matching fragment"
     )
