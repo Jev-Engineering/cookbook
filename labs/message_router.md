@@ -51,7 +51,7 @@ task, a queue cannot promise to stop it.
 
 ## Compare live routes
 
-The challenge adds one message that addresses the changelog request. The first request is the same in both cases. Later requests depend on earlier routes: a steered message becomes guidance in later requests, and a correction that addresses a message that is not pending gets no request. So a live run sends at most four requests, and fewer when Jev steers. Jev's route for each message is drawn afresh.
+The challenge adds one message that addresses the changelog request. The first request is the same in both cases. Later requests depend on earlier routes: a steered message becomes guidance in later requests, and a correction that addresses a message that is not pending gets no request. So the default sends at most three requests and the challenge at most four. A run sends fewer when a message is held for review or pauses the work, or when the correction's target is not pending. Jev's route for each message is drawn afresh.
 
 Python accepts steer or queue only at a route probability of at least 0.90 and a stop score of at most 0.10. An interrupt needs a stop score of at least 0.90 and a valid target. Anything else holds the queue for review. Steered messages are guidance for later routes. They never become queued work.
 

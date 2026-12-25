@@ -55,7 +55,7 @@ The challenge changes an input: the check step now says that a complete game goe
 
 Python accepts a role or destination only when its chosen answer has a probability of at least 0.80, inclusive, and no other answer ties with it. An unknown answer, a tie or a weaker answer sends the notes for review, and no graph is shown. Once every answer passes, Python checks that each destination exists, that branches lead to distinct steps, that every step is reachable and that the process ends.
 
-When Jev answers differently, read the outcome first. `Review required` names the step or destination that failed, such as `Low confidence for check.yes`. `details.graph` is null in that case, and the trace keeps the answers. For an unreachable step, look at the destination the trace gives on the branch that leads toward it.
+When Jev answers differently, read the outcome first. `Review required` names the step or destination that failed, such as `Low confidence for check.yes`, or says that the links form a cycle. `details.graph` is null in that case, and the trace keeps the answers. For an unreachable step, look at the destination the trace gives on the branch that leads toward it.
 
 ## Try it
 
