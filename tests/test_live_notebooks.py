@@ -64,26 +64,50 @@ LIVE_ROWS = {
     "quiet_cues": ("chant cue silence", False, "cue"),
     "outline_reflow": ("12 calls; review lines [4]", False, "review"),
     "teach_back": ("4 calls; checked off order on line 2", False, "check off"),
+    "circuit_breaker": ("Breaker open; probe ticket 2; retry tick 8", False, "probe ticket"),
+    "repeatability": (
+        "0/12 pairs disagree, 3/12 decisions correct; cutoff 0.75; disagreement rate 0.00",
+        False,
+        "disagree",
+    ),
+    "reading_load": ("Review the dropped condition; over budget at clauses 3", False, "over budget"),
+    "message_router": ("Replay index; cancelled changelog; held none", False, "cancel"),
+    "proxy_drift": (
+        "Proxy still active. Readers saw 5 errors. Wrong at events 4, 5, 7, 9, 11; withheld none",
+        False,
+        "retire",
+    ),
+    "plan_compiler": (
+        "Budget exhausted before window. Hold for review. Asked offers, named; pending window",
+        False,
+        "pending",
+    ),
+    "complaint_map": (
+        "Highest mean impact in NE; per report NW 0.46, NE 0.80, SW 0.10, SE no rating",
+        False,
+        "highest",
+    ),
+    "workflow_graph": (
+        "Review required. Unreachable steps include label; destinations named 4",
+        False,
+        "review",
+    ),
+    "end_of_turn": (
+        "Kept the full request at 1640 ms (silence alone cuts off at 900 ms); cut off no; judgments 3",
+        False,
+        "cut off",
+    ),
 }
 LIVE_LABS = tuple(LIVE_ROWS)
 PILOT_LABS = ("cafe_cart",)
 WAITING = (
-    "circuit_breaker",
-    "complaint_map",
     "contact_tournament",
-    "end_of_turn",
     "feeder_visits",
     "mask_test",
-    "message_router",
     "ocr_check",
-    "plan_compiler",
     "probability_islands",
-    "proxy_drift",
-    "reading_load",
-    "repeatability",
     "seam_shift",
     "switchback",
-    "workflow_graph",
 )
 
 REQUIRED_TEXT = (
