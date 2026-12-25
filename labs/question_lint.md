@@ -33,6 +33,24 @@ The challenge adds a question about the photographer's fee. That calls for
 a second answer, and the pitch gives no price. The result changes to
 `revise` with both `bundled` and `unsupported` listed.
 
+## When Jev flags a different defect
+
+The challenge differs from the default in one input: the question also asks
+for the photographer's charge. Only the draft changes. A live run draws each
+answer again, so any of the three defects can come back differently in either
+run.
+
+Python checks the wording first. Blank instructions, a blank description, or
+two descriptions that match after normalizing stop the draft with no request.
+Then a `Noul` at 0.80 or higher is a decided defect, and one above 0.20 is
+still in review. The outcome names the decided defects first and the open
+items after them.
+
+If a defect comes back that the draft does not seem to have, compare the
+question text with the wording of that defect. The model sees only the draft
+and the pitch. The three questions test three named defects, and a draft with
+another problem can pass them.
+
 ## Try it
 
 Set the `profile` description to the same text as `notice` in `run`. Both runs

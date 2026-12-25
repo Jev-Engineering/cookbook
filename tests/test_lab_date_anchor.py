@@ -10,6 +10,7 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.date_anchor import next_weekday, pickup, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_answers import fixed, live_lab, route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -117,3 +118,80 @@ def test_the_edited_receipt_in_the_notebook_gives_the_issue_numbers(tmp_path):
 
 def test_the_default_and_the_december_30_run_send_identical_requests():
     assert run(received=date(2026, 12, 30))["trace"] == run()["trace"]
+
+
+# -- live route with alternate typed answers (#915) -------------------------------------------
+# The two original scenarios go through run_selection on the live route; only the typed answer
+# changes. Python keeps the date rule, the 0.75 threshold and the review outcome.
+
+
+def test_live_confirmed_note_books_the_thursday_in_one_request(typed_live):
+    evidence, live, service = route_run(
+        "date_anchor", fixed(pickup={"day_1": 0.94, "day_2": 0.04, "ask": 0.02})
+    )
+    assert evidence["mode"] == "live"
+    assert evidence["outcome"] == "Pickup on 2027-01-07"
+    assert evidence["details"]["phrase"] == "next Thursday"
+    assert evidence["calls"] == len(service.calls) == live["attempts"] == 1
+    assert live["source"] == ["recorded"] and live["retries"] == 0
+
+
+def test_live_unexpected_choice_books_the_tuesday_it_names(typed_live):
+    evidence, _, service = route_run(
+        "date_anchor", fixed(pickup={"day_1": 0.04, "day_2": 0.94, "ask": 0.02})
+    )
+    assert evidence["outcome"] == "Pickup on 2027-01-05"
+    assert evidence["details"]["phrase"] == "next Tuesday"
+    assert len(service.calls) == 1
+
+
+def test_live_ambiguous_note_with_tied_days_asks_and_keeps_no_date(typed_live):
+    evidence, _, service = route_run(
+        "date_anchor",
+        fixed(pickup={"day_1": 0.45, "day_2": 0.45, "ask": 0.10}),
+        challenge=True,
+    )
+    assert evidence["outcome"] == "Confirm which day is pickup"
+    assert evidence["details"]["pickup_date"] is None
+    assert "phrase" not in evidence["details"]
+    assert evidence["calls"] == len(service.calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("day_1", "outcome"),
+    [(0.74, "Confirm which day is pickup"), (0.75, "Pickup on 2027-01-07")],
+    ids=["just_below_threshold", "at_threshold"],
+)
+def test_live_confidence_threshold_is_inclusive_at_075(typed_live, day_1, outcome):
+    rest = (1.0 - day_1) / 2
+    evidence, _, _ = route_run(
+        "date_anchor", fixed(pickup={"day_1": day_1, "day_2": rest, "ask": rest})
+    )
+    assert evidence["outcome"] == outcome
+
+
+def test_live_early_stop_on_ask_keeps_the_note_and_no_date(typed_live):
+    evidence, _, service = route_run(
+        "date_anchor", fixed(pickup={"day_1": 0.05, "day_2": 0.05, "ask": 0.90})
+    )
+    assert evidence["outcome"] == "Confirm which day is pickup"
+    assert evidence["details"]["pickup_date"] is None
+    assert evidence["details"]["message"] == LAB_CONFIRMED
+    assert len(service.calls) == 1
+
+
+def test_live_note_without_a_weekday_asks_for_a_day_with_zero_requests(typed_live):
+    def must_not_send(state, questions):
+        raise AssertionError("a note with no weekday must not reach the model")
+
+    evidence, service = live_lab(
+        "date_anchor",
+        must_not_send,
+        lambda backend: pickup(Trial(backend, None), "Tomorrow.", date(2026, 12, 31)),
+    )
+    assert evidence["calls"] == 0 and service.calls == []
+    assert evidence["outcome"] == "Ask for a pickup day"
+    assert evidence["details"]["pickup_date"] is None
+
+
+LAB_CONFIRMED = "I'll pick up the camera next Thursday. Send a reminder next Tuesday."

@@ -28,6 +28,23 @@ challenge makes one call and the commentator stays quiet through both breaks.
 `details.timeout.reason` says `no line fits` and `details.chant.reason` says
 `crowd selected`. Only the chant appears in that run's request trace.
 
+## When Jev picks a different line
+
+The two timeouts differ in one input: the word limit, 8 in the default and 3
+in the challenge. The event and the lines are the same. A live run draws each
+answer again, so the default timeout and the chant can each come back
+differently. The challenge's timeout allows only 3 words, no line fits, and
+nothing is asked there.
+
+Python first drops every line longer than the limit. If none fit, no question
+is asked. If some fit, Python plays a line only when Jev gives it more than
+half the probability. When no line has more than half, the crowd plays.
+
+The outcome shows `silence` for a chosen crowd and for a split vote alike.
+`details.timeout.reason` and `details.chant.reason` say which: `crowd selected`,
+`no majority` or `no line fits`. The probabilities in `--trace` show how close
+a split was.
+
 ## Try it
 
 Raise the challenge timeout limit from `3` to `4` in `run`. The line “All

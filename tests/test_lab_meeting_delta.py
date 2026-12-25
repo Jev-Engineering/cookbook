@@ -10,6 +10,7 @@ from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs import meeting_delta
 from jev_cookbook.labs.meeting_delta import Turn, collect, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_answers import live_lab, route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -139,3 +140,86 @@ def test_replay_keyword_adds_one_window_and_zero_leaves_the_run_alone():
     assert replayed["calls"] == 4
     assert replayed["details"]["duplicates"] == 5
     assert replayed["details"]["commitments"] == [2, 4]
+
+
+# -- live route with alternate typed answers (#915) -------------------------------------------
+# One request per distinct turn. Python keeps the 0.85 commitment line, the 0.15 review band, and
+# the rule that a replayed turn costs no request.
+
+
+def meeting_typed(by_text, default=0.03):
+    """A commitment probability for each turn, by its text; other turns get ``default``."""
+
+    def respond(state, questions):
+        return {"commitment": by_text.get(state["current"]["text"], default)}
+
+    return respond
+
+
+def test_live_default_captures_two_commitments_in_four_requests(typed_live):
+    evidence, live, service = route_run("meeting_delta", meeting_typed({"I will.": 0.95}))
+    assert evidence["outcome"] == "Captured 2 commitments"
+    assert evidence["details"]["commitments"] == [2, 4]
+    assert evidence["details"]["review"] == [] and evidence["details"]["duplicates"] == 3
+    assert evidence["calls"] == len(service.calls) == live["attempts"] == 4
+
+
+def test_live_tentative_reply_goes_to_review_and_is_not_captured(typed_live):
+    evidence, _, service = route_run(
+        "meeting_delta",
+        meeting_typed({"I will.": 0.95, "I might have time.": 0.42}),
+        challenge=True,
+    )
+    assert evidence["details"]["commitments"] == [2]
+    assert evidence["details"]["review"] == [4]
+    assert evidence["calls"] == len(service.calls) == 4
+
+
+def test_live_unexpected_commitment_on_a_question_is_captured(typed_live):
+    # Python trusts the probability for the turn. Turn 1 is a question; Jev's 0.90 captures it.
+    evidence, _, _ = route_run(
+        "meeting_delta",
+        meeting_typed({"Who will draft the exhibit caption?": 0.90, "I will.": 0.95}),
+    )
+    assert evidence["details"]["commitments"] == [1, 2, 4]
+
+
+@pytest.mark.parametrize(
+    ("probability", "commitments", "review"),
+    [(0.85, [2, 4], []), (0.849, [], [2, 4])],
+    ids=["at_0.85_is_a_commitment", "just_below_0.85_is_review"],
+)
+def test_live_commitment_threshold_is_inclusive_at_085(
+    typed_live, probability, commitments, review
+):
+    evidence, _, _ = route_run("meeting_delta", meeting_typed({"I will.": probability}))
+    assert evidence["details"]["commitments"] == commitments
+    assert evidence["details"]["review"] == review
+
+
+def test_live_uncertain_replies_are_all_review_and_none_captured(typed_live):
+    evidence, _, service = route_run("meeting_delta", meeting_typed({"I will.": 0.5}))
+    assert evidence["details"]["commitments"] == []
+    assert evidence["details"]["review"] == [2, 4]
+    assert evidence["calls"] == len(service.calls) == 4
+
+
+def test_live_no_commitments_at_all_is_an_empty_result_with_four_requests(typed_live):
+    evidence, _, service = route_run("meeting_delta", meeting_typed({}))
+    assert evidence["details"]["commitments"] == [] and evidence["details"]["review"] == []
+    assert evidence["calls"] == len(service.calls) == 4
+
+
+def test_live_replayed_window_costs_no_extra_request(typed_live):
+    evidence, service = live_lab(
+        "meeting_delta", meeting_typed({"I will.": 0.95}), run, replay_last=2
+    )
+    assert evidence["details"]["commitments"] == [2, 4]
+    assert evidence["details"]["duplicates"] == 5
+    assert evidence["calls"] == len(service.calls) == 4
+
+
+def test_live_a_commitment_at_exactly_015_is_ignored_not_reviewed(typed_live):
+    evidence, _, _ = route_run("meeting_delta", meeting_typed({"I will.": 0.15}))
+    assert evidence["details"]["commitments"] == []
+    assert evidence["details"]["review"] == []
