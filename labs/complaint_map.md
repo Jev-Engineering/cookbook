@@ -1,6 +1,6 @@
 # Map 311 reports without losing repeats
 
-Intermediate · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/complaint_map.py)
+Intermediate · [All labs](README.md) · [Notebook](complaint_map/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/complaint_map.py)
 
 Five reports arrive from a fictional park. Two benches have chipped paint,
 one climbing frame is fenced off, one tennis court is closed, and someone
