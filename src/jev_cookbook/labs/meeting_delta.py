@@ -60,8 +60,11 @@ def collect(trial: Trial, windows: list[list[Turn]]) -> dict:
     )
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Compare an acceptance with a tentative reply in the second window."""
+def run(*, challenge: bool = False, backend: Backend | None = None, replay_last: int = 0) -> dict:
+    """Compare an acceptance with a tentative reply in the second window.
+
+    ``replay_last`` appends one more window that repeats the last that many turns. Zero is the default.
+    """
     turns = [
         Turn(1, "Ari", "Who will draft the exhibit caption?"),
         Turn(2, "Bo", "I will."),
@@ -69,6 +72,8 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         Turn(4, "Cy", "I might have time." if challenge else "I will."),
     ]
     windows = [turns[:2], turns[1:], turns[2:]]
+    if replay_last:
+        windows.append(turns[-replay_last:])
 
     def script(state, questions, rng):
         current = state["current"]
