@@ -38,7 +38,27 @@ LAB = {lab.slug: lab for lab in LABS}
 # Installed in the kernel: a counting fake client behind the live backend, plus the two patches
 # the interrupt tests need. Answers have the service's shape, as in tests/test_lab_run.py.
 FAKE_PRELUDE = """
-import json, os
+import importlib.util, json, os, sys, types
+
+if importlib.util.find_spec("typesafe_sdk") is None:
+    # The optional SDK is not installed (the py3.10 shards): a stand-in lets the live path build
+    # its fake client. The fake replaces every client, so the stand-in is never called.
+    _stub = types.ModuleType("typesafe_sdk")
+
+    class RetryPolicy:
+        def __init__(self, **options):
+            self.options = options
+
+    class TypeSafeClient:
+        def __init__(self, **options):
+            raise AssertionError("tests inject a fake client; no SDK client is built")
+
+    class Image:
+        def __init__(self, data):
+            self.data = data
+
+    _stub.RetryPolicy, _stub.TypeSafeClient, _stub.Image = RetryPolicy, TypeSafeClient, Image
+    sys.modules["typesafe_sdk"] = _stub
 from jev_cookbook import BoxAnswer, ChoiceAnswer, NoulAnswer, Provenance, ScoreAnswer
 from jev_cookbook.labs import exercise as _exercise
 from jev_cookbook.labs import run as _run
