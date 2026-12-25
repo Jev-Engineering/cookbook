@@ -648,7 +648,7 @@ def test_workbook_early_stops_are_described_in_every_cell_that_reads_them(tmp_pa
     assert "The drawer check did not reach a box: Review plate visibility" in printed
     assert "No coordinates were released on this path. The released value here is False." in printed
     assert "The café stopped before it read a correction" in printed
-    assert "the lab stopped before a tile, a proposed box and readings existed" in printed
+    assert "the lab stopped before all of a tile, a proposed box and readings existed" in printed
     assert "observed nothing: the lab stopped first" in printed
 
 

@@ -42,7 +42,8 @@ rows in this photo, so a box that cannot hold the whole number goes to review.
 All three go to `Review plate location`. The confidences and both boxes are in the
 trace (`--trace`), not in `details`, so the scripted details stay as they are:
 `details.drawer_box` is the full-photo box. `details.mapped_pixels` is null when no
-box was mapped, which happens for a confidence or share rule. A box that is too
+box was mapped: a confidence or share rule, a second view that is not clearly visible, or a box
+that runs into padding. A box that is too
 small, or that overlaps too little, is still listed there: a 155 by 96 pixel plate
 lists `[180, 144, 335, 240]` with overlap 1.0, and an overlap of 0.47 lists
 `[180, 120, 460, 200]`. Check `overlap` and the size of the listed box together.

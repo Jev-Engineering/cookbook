@@ -259,3 +259,29 @@ def test_the_learner_path_names_the_failed_check_at_0_82_0_95_and_0_50(tmp_path)
             edits={"OUTLINE_A_AFTER = 0.82": f"OUTLINE_A_AFTER = {value}"},
         )["outputs"]
         assert text in outputs["mask-feedback"], value
+
+
+def _live_show_row(slug, cell_id, guesses=None):
+    """The live cell's show_row, read from the notebook and run on evidence the shared answers
+    never reach: None, 0, 0.0, False and a stop with no details."""
+    import ast
+    import json
+
+    notebook = Path(__file__).resolve().parents[1] / "labs" / slug / "notebook.ipynb"
+    cells = json.loads(notebook.read_text("utf-8"))["cells"]
+    code = next("".join(c["source"]) for c in cells if c.get("id") == cell_id)
+    func = next(
+        n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "show_row"
+    )
+    namespace = {"guesses": guesses or {}}
+    exec(compile(ast.Module([func], []), "show_row", "exec"), namespace)
+    return namespace["show_row"]
+
+
+def test_show_row_prints_each_prediction_value_as_true_text():
+    for value, text in ((None, "no prediction yet"), (0, "0"), (0.0, "0.0"), (False, "False")):
+        show = _live_show_row("mask_test", "mask-live", {"decision": value})
+        assert show("c", {"outcome": "O"}) == f"predicted {text}; O"
+    assert _live_show_row("mask_test", "mask-live", {"decision": None})("c", {}) == (
+        "predicted no prediction yet; no outcome recorded"
+    )

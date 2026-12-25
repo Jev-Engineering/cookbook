@@ -151,3 +151,77 @@ def test_overlay_and_crop_drawings_have_the_expected_size_and_seam():
     panel = seam_shift.crop_panel(0, "A")
     assert panel.width == 640
     assert panel.getpixel((641 - 2, 200)) == (0, 0, 0)  # the seam sits on the crop's right edge
+
+
+# -- the live section (#918): the picture titles of the notebook -----------------------------------
+
+
+def test_each_crop_panel_title_names_its_columns_and_fits_the_panel():
+    import json
+
+    from PIL import Image as _Image
+
+    nb = json.loads(
+        (Path(__file__).resolve().parents[1] / "labs" / "seam_shift" / "notebook.ipynb").read_text(
+            "utf-8"
+        )
+    )
+    reveal = next("".join(c["source"]) for c in nb["cells"] if c.get("id") == "seam-reveal")
+    # The notebook builds each title with this f-string; the test uses the same text.
+    assert 'f"{label} {case}: columns {start} to {start + seam_shift.TILE}"' in reveal
+    font = seam_shift._font(28)
+    for label, case, start in (
+        ("A", "fixed grid", 0),
+        ("B", "default", 160),
+        ("C", "challenge", 480),
+    ):
+        title = f"{label} {case}: columns {start} to {start + seam_shift.TILE}"
+        panel = seam_shift.crop_panel(start, title)
+        assert isinstance(panel, _Image.Image)
+        assert font.getlength(title) <= panel.width - 16, title
+        assert f"columns {start} to {start + 320}" in title
+
+
+def _live_show_row(slug, cell_id, guesses=None):
+    """The live cell's show_row, read from the notebook and run on evidence the shared answers
+    never reach: None, 0, 0.0, False and a stop with no details."""
+    import ast
+    import json
+
+    notebook = Path(__file__).resolve().parents[1] / "labs" / slug / "notebook.ipynb"
+    cells = json.loads(notebook.read_text("utf-8"))["cells"]
+    code = next("".join(c["source"]) for c in cells if c.get("id") == cell_id)
+    func = next(
+        n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "show_row"
+    )
+    namespace = {"guesses": guesses or {}}
+    exec(compile(ast.Module([func], []), "show_row", "exec"), namespace)
+    return namespace["show_row"]
+
+
+def test_show_row_prints_zero_and_none_as_true_values():
+    show = _live_show_row("seam_shift", "seam-live")
+    assert (
+        show("c", {"outcome": "O", "details": {"augmented": {"left": 0, "coverage": 0.0}}})
+        == "best-scored crop at 0 covers 0%; O"
+    )
+    assert (
+        show("c", {"outcome": "O", "details": {"augmented": {"left": None, "coverage": None}}})
+        == "crop not decided; O"
+    )
+    assert show("c", {}) == "crop not decided; no outcome recorded"
+    assert (
+        show("c", {"outcome": "stopped early", "details": {"augmented": None}})
+        == "crop not decided; stopped early"
+    )
+
+
+def test_show_row_names_no_crop_position_when_no_crop_wins():
+    show = _live_show_row("seam_shift", "seam-live")
+    no_winner = {
+        "outcome": "No winning crop: no crop reaches a matching fragment",
+        "details": {"augmented": {"left": 0, "coverage": 0.5}},
+    }
+    assert show("c", no_winner) == (
+        "no winning crop; No winning crop: no crop reaches a matching fragment"
+    )

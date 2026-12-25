@@ -308,3 +308,93 @@ def test_a_plate_too_small_for_the_number_goes_to_review_even_when_the_views_agr
     result = run(backend=_ocr_backend(small, 0.91, 0.91, agreeing))
     assert result["outcome"] == "Review plate location"
     assert result["details"]["overlap"] is not None and result["details"]["overlap"] >= 0.75
+
+
+# -- the live section (#918): withheld cases, and the notebook's own output -----------------------
+
+
+def _withheld(
+    full_conf=0.91, detail_conf=0.91, detail_visible=0.98, full_edges=None, detail_edges=None
+):
+
+    def script(state, questions, rng):
+        if state["photo"] == "<drawer>":
+            edges = full_edges or dict(left=0.28125, top=0.375, right=0.71875, bottom=0.625)
+            return {
+                "visible": 0.98,
+                "matches": 0.97,
+                "plate": BoxAnswer(edges, full_conf, Provenance.synthetic()),
+            }
+        edges = detail_edges or dict(left=0.17, top=0.325, right=0.83, bottom=0.675)
+        return {
+            "visible": detail_visible,
+            "matches": 0.99,
+            "plate": BoxAnswer(edges, detail_conf, Provenance.synthetic()),
+        }
+
+    return run(backend=ScriptedBackend(script))
+
+
+def test_mapped_pixels_is_null_for_a_confidence_rule_withholding():
+    assert _withheld(full_conf=0.5)["details"]["mapped_pixels"] is None
+
+
+def test_mapped_pixels_is_null_for_the_share_rule():
+    big = dict(left=0.0, top=0.0, right=1.0, bottom=1.0)
+    assert _withheld(full_edges=big)["details"]["mapped_pixels"] is None
+
+
+def test_mapped_pixels_is_null_when_the_second_view_is_not_clearly_visible():
+    assert _withheld(detail_visible=0.5)["details"]["mapped_pixels"] is None
+
+
+def test_mapped_pixels_is_null_when_the_box_runs_into_padding():
+    # The padded close-up has bands at its top, so an edge at 0.1 of it lies in the padding.
+    into_padding = dict(left=0.1, top=0.1, right=0.9, bottom=0.9)
+    assert _withheld(detail_edges=into_padding)["details"]["mapped_pixels"] is None
+
+
+def test_the_executed_notebook_prints_the_candidate_318():
+    import json
+
+    nb = json.loads(
+        (Path(__file__).resolve().parents[1] / "labs" / "ocr_check" / "notebook.ipynb").read_text(
+            "utf-8"
+        )
+    )
+    reveal = next(cell for cell in nb["cells"] if cell.get("id") == "ocr-reveal")
+    printed = "".join(
+        "".join(output.get("text", ""))
+        for output in reveal.get("outputs", [])
+        if output.get("output_type") == "stream"
+    )
+    row = next(line for line in printed.splitlines() if line.startswith("default "))
+    assert row.split()[1] == "318", row
+    assert "318" in printed
+
+
+def _live_show_row(slug, cell_id, guesses=None):
+    """The live cell's show_row, read from the notebook and run on evidence the shared answers
+    never reach: None, 0, 0.0, False and a stop with no details."""
+    import ast
+    import json
+
+    notebook = Path(__file__).resolve().parents[1] / "labs" / slug / "notebook.ipynb"
+    cells = json.loads(notebook.read_text("utf-8"))["cells"]
+    code = next("".join(c["source"]) for c in cells if c.get("id") == cell_id)
+    func = next(
+        n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "show_row"
+    )
+    namespace = {"guesses": guesses or {}}
+    exec(compile(ast.Module([func], []), "show_row", "exec"), namespace)
+    return namespace["show_row"]
+
+
+def test_show_row_prints_zero_matches_and_a_missing_match_as_not_reached():
+    show = _live_show_row("ocr_check", "ocr-live", {"ocr": False})
+    assert show("c", {"outcome": "O", "details": {"matches": [0.0, 0.0]}}) == (
+        "predicted False; matches 0.000 and 0.000; O"
+    )
+    assert show("c", {"outcome": "Review plate visibility", "details": {"matches": None}}) == (
+        "predicted False; matches not reached; Review plate visibility"
+    )
