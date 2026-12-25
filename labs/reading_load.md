@@ -1,6 +1,6 @@
 # Catch a dropped condition in a game rule
 
-Expert · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/reading_load.py)
+Expert · [All labs](README.md) · [Notebook](reading_load/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/reading_load.py)
 
 Does the ferry condition still apply when the pawn moves? An editor wants
 a game rule to ask the reader to track at most two ideas at once. A tempting
@@ -40,9 +40,10 @@ back to three. Both runs flag clause 3 in `over_budget`. The challenge returns
 
 ## Try it
 
-Change `budget=2` to `budget=3` in `run`. Both lists of over-budget clauses
-should clear. The default rule now fits, while the challenge still flags the
-premature release.
+Pass `budget=3` to `run`, or change `BUDGET` in the [notebook](reading_load/notebook.ipynb).
+Both lists of over-budget clauses should clear. The default rule now fits, while
+the challenge still flags the premature release. The restore at clause 3 does not
+depend on the budget, so the challenge still asks for review.
 
 This offline exercise uses original scripted judgments. It checks only the
 dependencies the editor supplies. The budget is a writing constraint and
