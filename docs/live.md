@@ -61,10 +61,11 @@ A recipe notebook opened from that shell then sends billed requests without you 
 
 **Verified and not verified.** Every live path on this page is exercised with a fake service in the
 test suite, and those tests send no request: see [Verified coverage](#verified-coverage). No real call
-has been made while building this cookbook. The model name the service returns for a pinned ID is not
-known yet, so the model check has not run against the real service. Billing, token counts, and the
-image and Box paths have also not been checked against the real service. A bounded smoke test against
-the real service is planned outside CI.
+succeeded while these lab runs and live sections were built: the only attempt used an invented key and
+ended in a service error. The model name the service returns for a pinned ID is not known yet, so the
+model check has not run against the real service. Billing, token counts, and the image and Box paths
+have also not been checked against the real service. A bounded smoke test against the real service is
+planned outside CI.
 
 ## Verified coverage
 
