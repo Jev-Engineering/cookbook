@@ -99,7 +99,14 @@ class _Fake:
             number = sum(1 for _ in handle)
         if os.environ.get("PILOT_INTERRUPT_AT") == str(number):
             raise KeyboardInterrupt
+        if os.environ.get("PILOT_ECHO_KEY"):
+            raise RuntimeError("the service echoed " + os.environ["TYPESAFE_API_KEY"])
         answers = {name: _answer(q) for name, q in kwargs["questions"].items()}
+        if os.environ.get("PILOT_ASK_DRINK") and "drink" in answers:
+            answers["drink"] = ChoiceAnswer.from_probabilities(
+                {"chai": 0.01, "cocoa": 0.01, "ask": 0.98}, Provenance.synthetic()
+            ).to_dict()
+            answers["drink"].pop("provenance", None)
         served = os.environ.get("PILOT_RETURN_MODEL") or kwargs["model"]
         return _Resp({"model": served, "usage": {"input_tokens": 1, "output_tokens": 1}, "answers": answers})
 
@@ -124,6 +131,76 @@ if _patch == "after":
         _orig_selection(scenarios, live=live)
         raise KeyboardInterrupt
     _exercise.run_selection = _interrupt_after_the_last_request
+if _patch == "print_interrupt":
+    _orig_table = _exercise._print_table
+
+    def _interrupt_while_printing(labels, scripted, rows, describe, missing):
+        if rows:
+            raise KeyboardInterrupt
+        return _orig_table(labels, scripted, rows, describe, missing)
+    _exercise._print_table = _interrupt_while_printing
+if _patch == "preview_interrupt_second":
+    _orig_preview = _exercise.preview
+    _sends_planned = {"n": 0}
+
+    def _preview_once_then_interrupt(scenarios, settings=None):
+        if settings is None:
+            return _orig_preview(scenarios)
+        _sends_planned["n"] += 1
+        if _sends_planned["n"] == 2:
+            raise KeyboardInterrupt
+        return _orig_preview(scenarios, settings)
+    _exercise.preview = _preview_once_then_interrupt
+if _patch == "lab_echo":
+    from jev_cookbook.labs import cafe_cart as _echo_cafe
+
+    _orig_echo_cafe = _echo_cafe.run
+
+    def _echoing_run(*, challenge=False, backend=None):
+        if challenge and backend is not None:
+            raise RuntimeError("the lab echoed " + os.environ["TYPESAFE_API_KEY"])
+        return _orig_echo_cafe(challenge=challenge, backend=backend)
+    _echo_cafe.run = _echoing_run
+if _patch in ("cafe_early", "cafe_default_early"):
+    from jev_cookbook import ScriptedBackend as _Scripted
+    from jev_cookbook.labs import cafe_cart as _cafe
+
+    def _ask_drink(state, questions, rng):
+        if "order" in state:
+            return {"drink": "ask", "size": "regular"}
+        return {"cup": "Blue", "size": "regular"}
+    _orig_cafe = _cafe.run
+    _stopped = _orig_cafe(challenge=True, backend=_Scripted(_ask_drink))
+    _stopped_default = _orig_cafe(challenge=False, backend=_Scripted(_ask_drink))
+
+    def _cafe_run(*, challenge=False, backend=None):
+        if _patch == "cafe_early" and challenge:
+            return _stopped
+        if _patch == "cafe_default_early" and not challenge:
+            return _stopped_default
+        return _orig_cafe(challenge=challenge, backend=backend)
+    _cafe.run = _cafe_run
+if _patch == "workbook_early":
+    from jev_cookbook.labs import switchback as _switchback
+    from jev_cookbook.labs.catalog import Lab as _Lab
+
+    _early = {
+        ("ocr_check", True): {"mode": "scripted", "calls": 1, "trace": [], "outcome": "Review plate visibility", "details": {"candidate": "4821"}},
+        ("contact_tournament", True): {"mode": "scripted", "calls": 2, "trace": [], "outcome": "Review the final", "details": {"finalists": [3, 7], "candidate": 7}},
+        ("cafe_cart", True): {"mode": "scripted", "calls": 1, "trace": [], "outcome": "Clarify the original order", "details": {"cup": "Gold", "cart": {}, "total_cents": None}},
+    }
+    _orig_lab_run = _Lab.run
+
+    def _lab_run(self, *, challenge=False, backend=None):
+        return _early.get((self.slug, challenge)) or _orig_lab_run(self, challenge=challenge, backend=backend)
+    _Lab.run = _lab_run
+    _orig_switchback = _switchback.run
+
+    def _switchback_early(*, challenge=False, backend=None):
+        if challenge:
+            return {"mode": "scripted", "calls": 1, "trace": [], "outcome": "Review the box", "details": {"candidate": "seal"}}
+        return _orig_switchback(challenge=challenge, backend=backend)
+    _switchback.run = _switchback_early
 """
 
 
@@ -152,7 +229,15 @@ def switch(source: str, *, live=None, send=None, model=None, cap=None) -> str:
 
 
 def run_kernel(
-    tmp_path, cells, *, key=True, live_env=True, interrupt_at=None, patch=None, returned_model=None
+    tmp_path,
+    cells,
+    *,
+    key=True,
+    live_env=True,
+    interrupt_at=None,
+    patch=None,
+    returned_model=None,
+    extra_env=None,
 ):
     """Run ``cells`` in one fresh kernel, after the fake is installed. Returns (texts, sends, errors)."""
     count = tmp_path / "count.txt"
@@ -170,6 +255,7 @@ def run_kernel(
     env.pop("PILOT_RETURN_MODEL", None)
     if returned_model is not None:
         env["PILOT_RETURN_MODEL"] = returned_model
+    env.update(extra_env or {})
     if interrupt_at is not None:
         env["PILOT_INTERRUPT_AT"] = str(interrupt_at)
     if patch is not None:
@@ -224,6 +310,7 @@ def test_the_preview_sends_nothing_and_says_so(tmp_path):
     assert not errors and sends == 0
     assert "Nothing was sent. Set SEND = True" in texts[-1]
     assert "Live run (no request is sent by this preview)" in texts[-1]
+    assert "images: no" in texts[-1] and "1 request scripted" not in texts[-1]
     assert "Jev live" not in texts[-1]
 
 
@@ -234,7 +321,7 @@ def test_send_runs_once_and_prints_one_table_with_source_labels(tmp_path):
     assert not errors and sends == 3
     assert "requested jev-1.14.0, returned jev-1.14.0" in texts[-1]
     assert "Attempts: 3 of 6 spent, 3 left." in texts[-1]
-    assert "scripted  Clarify the correction" in texts[-1]
+    assert "scripted  cup ask; Clarify the correction" in texts[-1]
 
 
 def test_switching_live_off_after_a_send_sends_nothing(tmp_path):
@@ -419,10 +506,7 @@ def test_the_helper_builds_no_backend_for_a_refused_switch(monkeypatch):
     monkeypatch.setattr(run_module, "LiveBackend", never)
     monkeypatch.setenv("JEV_COOKBOOK_LIVE", "1")
     monkeypatch.setenv("TYPESAFE_API_KEY", DUMMY)
-    scenario = [Scenario(LAB["cafe_cart"], True)]
-    result = live_section(
-        "pilot-refused", scenario, live="yes", send=True, model="jev-1.14.0", max_requests=3
-    )
+    result = live_section("cafe_cart", live="yes", send=True, model="jev-1.14.0", max_requests=3)
     assert result["mode"] == "refused"
 
 
@@ -490,3 +574,226 @@ def test_lab_ci_refuses_a_switch_that_is_on_or_missing_or_duplicated(tmp_path, s
 def test_the_committed_notebooks_pass_the_switch_rule():
     assert lab_ci.live_switch_problems(CAFE, "labs/cafe_cart/notebook.ipynb") == []
     assert lab_ci.live_switch_problems(WORKBOOK, "labs/notebook.ipynb") == []
+
+
+# -- early stops, redaction, and the paid results that must survive ---------------------------
+
+CAFE_CELLS = None  # all code cells of the café, in order
+
+
+def café_all():
+    return code_sources(CAFE)
+
+
+def wb_all():
+    return code_sources(WORKBOOK)
+
+
+def test_cafe_live_clarification_before_any_cart_is_described_through_the_real_lab(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path, [cafe_cell(live=True, send=True, cap=6)], extra_env={"PILOT_ASK_DRINK": "1"}
+    )
+    assert not errors and sends == 1  # the drink question is refused at once: one request
+    assert "cup not asked; Clarify the original order" in texts[-1]
+    assert "Attempts: 1 of 6 spent, 5 left." in texts[-1]
+
+
+def test_cafe_a_clarification_before_any_cart_is_described_not_raised(tmp_path):
+    texts, sends, errors = run_kernel(tmp_path, café_all(), patch="cafe_early")
+    assert not errors
+    printed = "".join(texts)
+    assert "The lab stopped before the correction, so there is no resize to score." in printed
+    assert "none: the lab stopped before a correction was read" in printed
+    assert "no price yet" in printed
+
+
+def test_cafe_a_default_case_that_stops_before_a_price_is_described(tmp_path):
+    texts, sends, errors = run_kernel(tmp_path, café_all(), patch="cafe_default_early")
+    assert not errors
+    assert "The default case stopped before a price" in "".join(texts)
+
+
+def test_workbook_early_stops_are_described_in_every_cell_that_reads_them(tmp_path):
+    texts, sends, errors = run_kernel(tmp_path, wb_all(), patch="workbook_early")
+    assert not errors and sends == 0
+    printed = "".join(texts)
+    assert "The drawer check did not reach a box: Review plate visibility" in printed
+    assert "No coordinates were released on this path. The released value here is False." in printed
+    assert "The café stopped before it read a correction" in printed
+    assert "the lab stopped before a tile, a proposed box and readings existed" in printed
+    assert "observed nothing: the lab stopped first" in printed
+
+
+def test_a_failure_that_repeats_the_key_is_redacted_in_the_cell_output(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path, [cafe_cell(live=True, send=True, cap=6)], extra_env={"PILOT_ECHO_KEY": "1"}
+    )
+    assert not errors and sends == 1
+    assert "The live run stopped in cafe_cart/challenge" in texts[-1]
+    assert "the service echoed" in texts[-1]
+    assert DUMMY not in "".join(texts)
+
+
+def test_a_lab_error_that_repeats_the_key_is_redacted_by_the_run(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path, [cafe_cell(live=True, send=True, cap=6)], patch="lab_echo"
+    )
+    assert not errors and sends == 0
+    assert "The live run stopped in cafe_cart/challenge (lab error)" in texts[-1]
+    assert "the lab echoed" in texts[-1]
+    assert DUMMY not in "".join(texts)
+
+
+def test_a_live_stop_is_printed_once(tmp_path):
+    texts, sends, errors = run_kernel(tmp_path, [cafe_cell(live=True, send=True, cap=2)])
+    assert not errors and sends == 2
+    assert texts[-1].count("This run's cap is spent. Restart the kernel to start a new cap.") == 1
+
+
+def test_workbook_a_cap_stop_through_the_real_labs_is_described(tmp_path):
+    setup = cell_with(WORKBOOK, "labs = {lab.slug")
+    source = switch(cell_with(WORKBOOK, "live_section("), live=True, send=True, cap=2)
+    texts, sends, errors = run_kernel(tmp_path, [setup, source])
+    assert not errors and sends == 2
+    assert "This run's cap is spent." in texts[-1]
+    assert "not reached" in texts[-1]
+
+
+def test_a_spent_cap_is_not_offered_again(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path,
+        [
+            cafe_cell(live=True, send=True, cap=2),
+            cafe_cell(live=True, send=True, cap=2),
+        ],
+    )
+    assert not errors and sends == 2
+    assert "This run's cap is spent." in texts[-1]
+    assert "Set SEND = True" not in texts[-1]
+    assert "Sending now" not in texts[-1]
+
+
+def test_a_describe_that_raises_still_shows_the_outcome_and_the_attempts(tmp_path):
+    cell = switch(cell_with(CAFE, "live_section("), live=True, send=True, cap=6).replace(
+        "describe=cup_and_outcome", "describe=lambda label, evidence: 1 / 0"
+    )
+    texts, sends, errors = run_kernel(tmp_path, [cell])
+    assert not errors and sends == 3
+    assert (
+        "Quote $6.50 (describe failed: ZeroDivisionError)" in texts[-1]
+        or "(describe failed: ZeroDivisionError)" in texts[-1]
+    )
+    assert "Attempts: 3 of 6 spent, 3 left." in texts[-1]
+
+
+def test_an_interrupt_while_printing_still_shows_the_outcomes_and_the_attempts(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path, [cafe_cell(live=True, send=True, cap=6)], patch="print_interrupt"
+    )
+    assert not errors and sends == 3
+    assert "cafe_cart/challenge: Quote $" in texts[-1]
+    assert "Attempts: 3 of 6 spent, 3 left." in texts[-1]
+
+
+def test_an_interrupt_in_the_preview_of_a_second_call_reports_the_run_count(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path,
+        [cafe_cell(live=True, send=True, cap=6), cafe_cell(live=True, send=True, cap=6)],
+        patch="preview_interrupt_second",
+    )
+    assert not errors and sends == 3
+    assert "Interrupted." in texts[-1]
+    assert "Attempts: 3 of 6 spent, 3 left." in texts[-1]
+
+
+def test_a_key_removed_mid_run_is_refused_plainly(tmp_path):
+    remove_key = "import os\nos.environ.pop('TYPESAFE_API_KEY', None)\n"
+    texts, sends, errors = run_kernel(
+        tmp_path,
+        [
+            cafe_cell(live=True, send=True, cap=6),
+            remove_key,
+            cafe_cell(live=True, send=True, cap=6),
+        ],
+    )
+    assert not errors and sends == 3
+    assert "Refused:" in texts[-1]
+    assert DUMMY not in "".join(texts)
+
+
+def test_an_sdk_without_image_support_is_refused_plainly(tmp_path):
+    setup = cell_with(WORKBOOK, "labs = {lab.slug")
+    no_images = (
+        "import types\nimport jev_cookbook.labs.run as _run\n"
+        "_run.check_live_environment = lambda: types.SimpleNamespace()\n"
+    )
+    source = switch(cell_with(WORKBOOK, "live_section("), live=True, send=True, cap=30)
+    texts, sends, errors = run_kernel(tmp_path, [setup, no_images, source])
+    assert not errors and sends == 0
+    assert "Refused:" in texts[-1] and "image" in texts[-1]
+
+
+# -- the copy-ready example and the lab CI loopholes -----------------------------------------------
+
+
+def test_the_docs_example_is_the_cafe_cell_itself():
+    docs = (ROOT / "docs" / "lab-notebooks.md").read_text("utf-8")
+    start = docs.index("### A copy-ready example")
+    block = docs[docs.index("```python", start) + len("```python") :]
+    block = block[: block.index("```")]
+    assert block.strip() == cell_with(CAFE, "live_section(").strip()
+
+
+LOOPHOLES = [
+    ("a magic line", "%pip install jev_cookbook\nLIVE = False\nSEND = False\n"),
+    (
+        "live=not LIVE",
+        "LIVE = False\nSEND = False\nlive_section('cafe_cart', live=not LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "live=ON",
+        "ON = True\nLIVE = False\nSEND = False\nlive_section('cafe_cart', live=ON, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "a ** unpacking",
+        "LIVE = False\nSEND = False\nlive_section('cafe_cart', live=LIVE, send=SEND, **{'model': 'jev-1.14.0', 'max_requests': 3})\n",
+    ),
+    (
+        "the call in another cell",
+        [
+            "LIVE = False\nSEND = False\n",
+            "live_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+        ],
+    ),
+    (
+        "a second call in another cell",
+        [
+            "LIVE = False\nSEND = False\n",
+            "live_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+            "live_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+        ],
+    ),
+    (
+        "open_run as a module attribute",
+        "LIVE = False\nSEND = False\nimport jev_cookbook.labs.run as run_module\nrun_module.open_run(None)\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "open_run as a bare name",
+        "LIVE = False\nSEND = False\nopen_run('cafe_cart', None)\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "open_run directly",
+        "LIVE = False\nSEND = False\nfrom jev_cookbook.labs.run import open_run\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "LiveBackend directly",
+        "LIVE = False\nSEND = False\nfrom jev_cookbook.live import LiveBackend\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+]
+
+
+@pytest.mark.parametrize("name,source", LOOPHOLES, ids=[name for name, _ in LOOPHOLES])
+def test_lab_ci_closes_each_loophole(tmp_path, name, source):
+    sources = source if isinstance(source, list) else [source]
+    path = notebook_with(tmp_path, sources)
+    assert lab_ci.live_switch_problems(path, "nb"), name

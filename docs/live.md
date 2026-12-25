@@ -623,8 +623,11 @@ of its own. Nothing is sent unless the reader sets two switches to `True` in tha
 2. Put the key and the environment switch in your terminal, before you start Jupyter:
    `export TYPESAFE_API_KEY=...` and `export JEV_COOKBOOK_LIVE=1`. Never paste a key into a cell,
    a widget, a command argument or an output. A cell never asks for one.
-3. Choose `MODEL`, a pinned name such as `jev-1.14.0`. An alias such as `jev-latest` is refused
-   by the notebook helper. Box questions need a model that accepts a Box.
+3. Choose `MODEL`, a pinned name such as `jev-1.14.0`. A notebook accepts only pinned names, so each
+   labelled result is for a fixed model and the answer can be checked against it. An alias such as
+   `jev-latest` is refused there. The command line also accepts `jev-latest` and `jev-preview`,
+   because a terminal user may want the moving model and its output records the model that answered.
+   Box questions need a model that accepts a Box.
 4. Choose `MAX_REQUESTS`, the cap for the whole run, retries included.
 
 **The cell.** `LIVE = False` and `SEND = False` are on the first two lines, so running the cell
@@ -641,35 +644,33 @@ always uses what is visible. Then:
 
 **Each run.** Running the cell again asks again. It counts against the same cap, and the cell says so
 before it sends. Labs that already ran are run again, not kept. A changed model or cap for a run that
-has started is refused, with the values to put back. Restarting the kernel is the only way to start a
-new cap, and it does so for every notebook at once.
+has started is refused, with the values to put back. When the cap is spent, the cell says so and
+does not offer to send. Restarting the kernel starts a new cap for that notebook only.
 
-**Interrupts.** An interrupt at any point ends in the same cell with a table of what finished, and the
-attempts spent. An interrupt before the first request shows zero attempts. An interrupted request may
-still have been billed.
+**Interrupts.** An interrupt during the preview, during a request, or while the table is printed ends
+in the same cell: it shows the outcomes received, or "no result recorded", and the attempts spent,
+read from the run itself. An interrupt during the scripted lesson, before anything is sent, is an
+ordinary interrupt of that cell, and nothing was sent. An interrupted request may still have been
+billed.
 
 **Saving.** A notebook saved with `SEND = True` sends again on Restart and Run All, under a full cap
 after a restart. Set `SEND` back to `False` before you save.
 
-**Edits.** To change a lab's setting for a live run, put the edit around the call in the same cell:
+**Edits.** A setting changed with `temporary()` reaches the call only when the `with` block wraps the
+call, in the same cell. Put it there, and the preview and the sent requests both see the change:
 
 ```python
 with temporary(SIZE_CENTS, large=LARGE_CENTS):
     live_result = live_section(
-        "cafe-pilot",
-        scenarios,
-        live=LIVE,
-        send=SEND,
-        model=MODEL,
-        max_requests=MAX_REQUESTS,
-        describe=cup_and_outcome,
+        "cafe_cart", live=LIVE, send=SEND, model=MODEL, max_requests=MAX_REQUESTS
     )
 ```
 
-The preview and the sent requests then see the same setting, because they run inside the same block.
-An edit made in another cell cannot reach the call in this cell. An edit made through a scripted
-backend, or through a keyword argument of a lab's `run()`, cannot reach it either, because a scenario
-holds only the default or the challenge case.
+A setting changed by a lasting edit in an earlier cell also reaches the call, and the preview shows
+it. A changed request, such as a new drink option, changes the preview too. Only a `temporary()`
+block that has already ended is gone. An edit made through a scripted backend, or through a keyword
+argument of a lab's `run()`, cannot reach the call, because a scenario holds only the default or the
+challenge case.
 
 **Bounds.** A lab's decision bound (`MAX_DECISIONS`) is for its unedited code. When the requests the
 preview plans are more than that bound, the preview shows no bound and says that its estimate is

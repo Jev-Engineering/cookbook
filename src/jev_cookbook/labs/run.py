@@ -299,7 +299,8 @@ class Preview:
         for s in self.scenarios:
             at_most = "no fixed bound" if s.decisions_at_most is None else s.decisions_at_most
             lines.append(
-                f"  {s.label:<28} {s.decisions_scripted:>2} requests scripted, "
+                f"  {s.label:<28} {s.decisions_scripted:>2} "
+                f"request{'' if s.decisions_scripted == 1 else 's'} scripted, "
                 f"at most {at_most} decisions"
             )
             if s.images:
