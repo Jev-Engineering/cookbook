@@ -151,3 +151,32 @@ def test_overlay_and_crop_drawings_have_the_expected_size_and_seam():
     panel = seam_shift.crop_panel(0, "A")
     assert panel.width == 640
     assert panel.getpixel((641 - 2, 200)) == (0, 0, 0)  # the seam sits on the crop's right edge
+
+
+# -- the live section (#918): the picture titles of the notebook -----------------------------------
+
+
+def test_each_crop_panel_title_names_its_columns_and_fits_the_panel():
+    import json
+
+    from PIL import Image as _Image
+
+    nb = json.loads(
+        (Path(__file__).resolve().parents[1] / "labs" / "seam_shift" / "notebook.ipynb").read_text(
+            "utf-8"
+        )
+    )
+    reveal = next("".join(c["source"]) for c in nb["cells"] if c.get("id") == "seam-reveal")
+    # The notebook builds each title with this f-string; the test uses the same text.
+    assert 'f"{label} {case}: columns {start} to {start + seam_shift.TILE}"' in reveal
+    font = seam_shift._font(28)
+    for label, case, start in (
+        ("A", "fixed grid", 0),
+        ("B", "default", 160),
+        ("C", "challenge", 480),
+    ):
+        title = f"{label} {case}: columns {start} to {start + seam_shift.TILE}"
+        panel = seam_shift.crop_panel(start, title)
+        assert isinstance(panel, _Image.Image)
+        assert font.getlength(title) <= panel.width - 16, title
+        assert f"columns {start} to {start + 320}" in title

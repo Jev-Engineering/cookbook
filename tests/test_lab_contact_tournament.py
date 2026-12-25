@@ -187,3 +187,21 @@ def test_key_pair_has_one_label_per_crop_and_no_label_crosses_into_the_gap():
     assert len(runs) == 2, runs
     assert runs[0][0] >= 5 and runs[0][1] < 260, runs
     assert runs[1][0] >= 260 and runs[1][1] <= page.width - 5, runs
+
+
+# -- the live section (#918, images): key numbers in the descriptions -----------------------------
+
+
+def test_each_cell_names_its_key_number_and_that_keys_board_box():
+    import re
+
+    from jev_cookbook.labs.catalog import LABS
+    from jev_cookbook.labs.run import Scenario, preview
+
+    boxes = lab.components(lab.scene())
+    lab_ = next(item for item in LABS if item.slug == "contact_tournament")
+    text = preview([Scenario(lab_, challenge=True)]).text()
+    cells = re.findall(r"cell ([A-D]) is key (\d+), board box \((\d+), (\d+), (\d+), (\d+)\)", text)
+    assert len(cells) == 3 * 4 + 2  # three heats of four keys, then the two finalists
+    for letter, key, *box in cells:
+        assert tuple(int(v) for v in box) == boxes[int(key) - 1], (letter, key)

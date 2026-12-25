@@ -267,3 +267,93 @@ def test_the_sheet_figure_has_one_panel_and_names_both_grids():
     figure = switchback.sheet_figure()
     assert len(figure.axes) == 1
     assert "solid = grid 1, dashed = grid 2" in figure.axes[0].get_title(loc="center")
+
+
+# -- the live section (#918, images) -------------------------------------------------------------
+
+
+def _preview_lines(slug, marker):
+    from jev_cookbook.labs.catalog import LABS
+    from jev_cookbook.labs.run import Scenario, preview
+
+    lab_ = next(item for item in LABS if item.slug == slug)
+    text = preview([Scenario(lab_, challenge=True)]).text()
+    return [line for line in text.splitlines() if marker in line]
+
+
+def test_the_row_half_of_the_mapping_sentence_names_the_tile_top():
+    import re
+
+    lines = _preview_lines("switchback", "row v is row")
+    assert len(lines) == 25  # one shows line per image copy in the distinct pictures
+    for line in lines:
+        box = re.search(r"bounds \((\d+), (\d+), (\d+), (\d+)\)", line)
+        row = re.search(r"row v is row (\d+) \+ v", line)
+        column = re.search(r"column (\d+) \+ u", line)
+        assert int(row.group(1)) == int(box.group(2)), line
+        assert int(column.group(1)) == int(box.group(1)), line
+
+
+def _run_cell_26(stub_run):
+    """The workbook's switchback cell (run-26), with switchback.run replaced by ``stub_run``."""
+    import types
+
+    from PIL import Image
+
+    from jev_cookbook.labs import switchback as module
+    from jev_cookbook.labs.trial import picture as _picture  # noqa: F401
+
+    nb = __import__("json").loads(
+        (Path(__file__).resolve().parents[1] / "labs" / "notebook.ipynb").read_text("utf-8")
+    )
+    code = next("".join(c["source"]) for c in nb["cells"] if c.get("id") == "run-26")
+    proxy = types.SimpleNamespace(
+        scene=module.scene, cover_center=module.cover_center, run=stub_run
+    )
+    printed = []
+    namespace = {
+        "switchback": proxy,
+        "Image": Image,
+        "observed": {},
+        "display": lambda image: printed.append("displayed"),
+        "print": lambda *args: printed.append(" ".join(str(a) for a in args)),
+    }
+    exec(compile(code, "run-26", "exec"), namespace)
+    return printed, namespace
+
+
+def test_workbook_cell_26_says_all_of_a_tile_a_box_and_readings_when_it_stops_early():
+    from jev_cookbook.labs import switchback as module
+
+    real = module.run
+    stops = {
+        "Review the shortlist": {"tile": None, "proposal": None, "readings": None},
+        "Review the design": {"tile": [140, 280, 420, 560], "proposal": None, "readings": None},
+        "No pixels changed": {
+            "tile": [140, 280, 420, 560],
+            "proposal": [1, 2, 3, 4],
+            "readings": None,
+        },
+    }
+    for outcome, details in stops.items():
+
+        def stub(challenge=False, _outcome=outcome, _details=details, **kwargs):
+            if challenge:
+                return {"outcome": _outcome, "details": dict(_details), "calls": 1, "trace": []}
+            return real(**kwargs)
+
+        printed, _ = _run_cell_26(stub)
+        text = " ".join(printed)
+        assert (
+            f"{outcome} - the lab stopped before all of a tile, a proposed box and readings existed"
+            in text
+        ), text
+        assert "before a tile, a proposed box" not in text, text
+
+
+def test_workbook_cell_26_draws_when_every_detail_exists():
+    from jev_cookbook.labs import switchback as module
+
+    printed, namespace = _run_cell_26(module.run)
+    assert namespace["observed"]["removed"] in (True, False)
+    assert "displayed" in printed

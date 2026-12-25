@@ -72,13 +72,29 @@ LIVE_ROWS = {
         False,
         "check off",
     ),
-    "seam_shift": ("crop at 480 covers 0%", False, "cover"),
+    "seam_shift": (
+        "crop at 480 covers 0%; Winning crop covers 0% of the target width",
+        False,
+        "cover",
+    ),
     "contact_tournament": ("candidate 7; Review key 7", False, "candidate"),
-    "mask_test": ("Accept A after checks", True, "accept"),
+    "mask_test": (
+        "predicted zz-not-an-option; Largest drop selects E. Accept A after checks.",
+        True,
+        "accept",
+    ),
     "probability_islands": ("top cell A7; Withhold the location", False, "top cell"),
     "switchback": ("proposal 140, 380, 220, 460; Review the proposed seal", False, "proposal"),
-    "feeder_visits": ("Logged 3 feeder visits", True, "visits"),
-    "ocr_check": ("matches 0.84 and 0.12; Review OCR candidate", True, "matches"),
+    "feeder_visits": (
+        "predicted zz-not-an-option; left 2 and right 1 visits; Logged 3 feeder visits",
+        True,
+        "visits",
+    ),
+    "ocr_check": (
+        "predicted zz-not-an-option; matches 0.84 and 0.12; Review OCR candidate",
+        True,
+        "matches",
+    ),
 }
 LIVE_LABS = tuple(LIVE_ROWS)
 PILOT_LABS = ("cafe_cart",)
@@ -108,6 +124,9 @@ REQUIRED_TEXT = (
 )
 # Sentences that only one lab needs, checked in its own text cell.
 EXTRA_TEXT = {"smart_lights": ("A changed table is never sent",)}
+# Questions the flipped run keeps as scripted, per lab. The ocr_check visibility check, flipped to
+# "not visible", stops the run before its row; the other questions still flip.
+FLIP_KEEP: dict[str, tuple[str, ...]] = {"ocr_check": ("visible",)}
 # A sentence that would claim an edit reaches the call, or that the reader asked the same question.
 FORBIDDEN_TEXT = ("can reach this call", "same question")
 # Per lab, the forbidden phrases its text may still say because they are true for that lab.
@@ -258,6 +277,11 @@ class _Fake:
                 # the questions this request asks, and fail if one of them has no answer.
                 # A question the scripted answers never gave for this state gets a valid answer.
                 flipped = _flipped(answers, kwargs["questions"])
+                # Questions a lab keeps as scripted (FLIP_KEEP): a visibility check that the
+                # flip would turn into a stop before the row this lab shows.
+                for _kept in os.environ.get("LIVE_KEEP", "").split(","):
+                    if _kept in answers:
+                        flipped[_kept] = dict(answers[_kept])
                 missing = {n: q for n, q in kwargs["questions"].items() if n not in flipped}
                 answers = {**flipped, **_neutral(missing)}
                 answers = {name: answers[name] for name in kwargs["questions"]}
@@ -416,6 +440,7 @@ def run_lab_kernel(slug: str, tmp_path: Path, *, key: bool = True):
     env["JEV_COOKBOOK_LIVE"] = "1"
     env["LIVE_COUNT"] = str(count)
     env["LIVE_SLUG"] = slug
+    env["LIVE_KEEP"] = ",".join(FLIP_KEEP.get(slug, ()))
     env.pop("LIVE_INTERRUPT_AT", None)
     env.pop("LIVE_ANSWERS", None)
     nb = new_notebook(

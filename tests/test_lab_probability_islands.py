@@ -243,3 +243,23 @@ def test_the_close_up_box_size_cutoff_holds_on_both_sides(pixels, too_small):
     from jev_cookbook.labs.probability_islands import box_too_small
 
     assert box_too_small(pixels) is too_small
+
+
+# -- the live section (#918, images) -------------------------------------------------------------
+
+
+def test_the_row_half_of_the_mapping_sentence_names_the_close_up_top():
+    import re
+
+    from jev_cookbook.labs.catalog import LABS
+    from jev_cookbook.labs.run import Scenario, preview
+
+    lab_ = next(item for item in LABS if item.slug == "probability_islands")
+    text = preview([Scenario(lab_, challenge=True)]).text()
+    lines = [line for line in text.splitlines() if "row v is row" in line]
+    assert len(lines) == 1
+    box = re.search(r"bounds \((\d+), (\d+), (\d+), (\d+)\)", lines[0])
+    row = re.search(r"row v is row (\d+) \+ v", lines[0])
+    column = re.search(r"column (\d+) \+ u", lines[0])
+    assert int(row.group(1)) == int(box.group(2)), lines[0]
+    assert int(column.group(1)) == int(box.group(1)), lines[0]

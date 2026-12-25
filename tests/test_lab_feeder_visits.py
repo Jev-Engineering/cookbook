@@ -202,3 +202,30 @@ def test_the_feeder_notebook_prints_the_jay_on_the_right_at_one_and_two_seconds(
             in output
         )
     assert "  0 s: cardinal on the left perch; empty on the right perch" in output
+
+
+# -- the live section (#918, images): perch positions in the descriptions -------------------------
+
+
+def test_the_described_perch_positions_are_where_the_frames_draw_the_birds():
+    import numpy as np
+
+    from jev_cookbook.labs.feeder_visits import draw_frame
+
+    assert "left perch is centred near x = 136" in _frame_text()
+    assert "right perch near x = 424" in _frame_text()
+    left = np.asarray(draw_frame("cardinal", "empty"))
+    red = np.all(left == (202, 49, 43), axis=2)
+    cols = np.nonzero(red)[1]
+    assert cols.size > 0 and abs(cols.mean() - 136) <= 12
+    right = np.asarray(draw_frame("empty", "jay"))
+    blue = np.all(right == (42, 118, 171), axis=2)
+    assert abs(np.nonzero(blue)[1].mean() - 424) <= 12
+
+
+def _frame_text():
+    from jev_cookbook.labs.catalog import LABS
+    from jev_cookbook.labs.run import Scenario, preview
+
+    lab_ = next(item for item in LABS if item.slug == "feeder_visits")
+    return preview([Scenario(lab_, challenge=True)]).text()
