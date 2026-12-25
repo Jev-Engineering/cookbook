@@ -113,7 +113,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         solid = filled(tile)
         before, outer_before = measure(tile, letter, "as drawn")
         after, outer_after = measure(
-            solid, letter, "centre hole filled only where filled() closes it, otherwise as drawn"
+            solid, letter, "centre hole filled when the lab closes it, otherwise as drawn"
         )
         changed = ImageChops.difference(tile, solid).getbbox()
         left, top, right, bottom = changed or (0, 0, 0, 0)

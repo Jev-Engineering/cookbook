@@ -14,6 +14,7 @@ import itertools
 import json
 import sys
 
+import numpy as np
 import pytest
 from PIL import Image, ImageOps
 
@@ -1064,7 +1065,9 @@ def _named_crop(slug: str, challenge: bool, ref: str, state, text: str) -> Image
         return mask.filled(tile) if "centre hole filled" in text else tile
     if slug == "probability_islands":
         if ref == "<tray>":
-            return islands.scene()
+            tray = islands.scene()
+            assert _bounds_in(text) == (0, 0, tray.width, tray.height), text
+            return tray
         return islands.scene(marked=False).crop(_bounds_in(text))
     if slug == "switchback":
         scene = switchback.scene()
@@ -1082,13 +1085,81 @@ def _named_crop(slug: str, challenge: bool, ref: str, state, text: str) -> Image
         return scene.crop(bounds)
     if slug == "feeder_visits":
         index = int(re.search(r"t = (\d+) s", text).group(1))
-        return feeder_visits.frames(challenge=challenge)[index]
+        frame = feeder_visits.frames(challenge=challenge)[index]
+        assert _bounds_in(text) == (0, 0, frame.width, frame.height), text
+        return frame
     if slug == "ocr_check":
         drawer = ocr_check.draw_drawer()
         if ref == "<drawer>":
+            assert _bounds_in(text) == (0, 0, drawer.width, drawer.height), text
             return drawer
         return prepare_image(drawer.crop(_bounds_in(text)))[0]
     raise AssertionError(f"no expectation for {slug}")
+
+
+def _source_for(slug: str, ref: str, state, text: str) -> Image.Image | None:
+    """The full image the sent crop was cut from, as the lab itself draws it."""
+    if slug == "seam_shift":
+        return seam_shift.scene()
+    if slug == "mask_test":
+        sheet_image = mask.scene()
+        if "centre hole filled" in text:
+            box = _bounds_in(text)
+            sheet_image = sheet_image.copy()
+            sheet_image.paste(mask.filled(sheet_image.crop(box)), box[:2])
+        return sheet_image
+    if slug == "probability_islands":
+        return islands.scene(marked=False) if ref == "<crop>" else islands.scene()
+    if slug == "switchback":
+        sheet_image = switchback.scene()
+        if text.endswith("with the centre covered"):
+            box = _bounds_in(text)
+            proposal = normalized_to_pixels(
+                tile_to_image(
+                    BoxAnswer(dict(state["proposed"]), None, _Provenance.synthetic()),
+                    box,
+                    *sheet_image.size,
+                ),
+                *sheet_image.size,
+            )
+            return switchback.cover_center(sheet_image, proposal)
+        return sheet_image
+    if slug == "ocr_check":
+        return ocr_check.draw_drawer()
+    return None
+
+
+def _mapping_holds(slug: str, text: str, sent: Image.Image, source: Image.Image) -> bool:
+    """Check the description's own offset sentence against every pixel of the sent image.
+
+    Returns False when the description states no offset. Otherwise the sent image (or, for the
+    padded close-up, its non-padding part) must equal the source at the offset the sentence states,
+    pixel for pixel, so a one-pixel error at any edge is caught.
+    """
+    if slug == "ocr_check":
+        found = re.search(r"photo pixel \((\d+) \+ u - (\d+), (\d+) \+ v - (\d+)\)", text)
+        if found is None:
+            return False
+        left, pad_x, top, pad_y = (int(value) for value in found.groups())
+        box = _bounds_in(text)
+        width, height = box[2] - box[0], box[3] - box[1]
+        got = np.asarray(sent)[pad_y : pad_y + height, pad_x : pad_x + width]
+        want = np.asarray(source)[top : top + height, left : left + width]
+        assert got.shape == want.shape and np.array_equal(got, want), (
+            f"{slug}: the padded crop does not map back to the photo at the stated offset"
+        )
+        return True
+    found = re.search(r"column u (?:of this (?:crop|tile) )?is column (\d+) \+ u", text)
+    if found is None:
+        return False
+    left = int(found.group(1))
+    top = _bounds_in(text)[1]
+    got = np.asarray(sent)
+    want = np.asarray(source)[top : top + sent.height, left : left + sent.width]
+    assert got.shape == want.shape and np.array_equal(got, want), (
+        f"{slug}: the sent image does not match the source at the offset its text states"
+    )
+    return True
 
 
 @pytest.mark.parametrize("challenge", [False, True])
@@ -1096,12 +1167,19 @@ def _named_crop(slug: str, challenge: bool, ref: str, state, text: str) -> Image
 def test_every_sent_image_is_described_and_its_description_names_the_crop_sent(slug, challenge):
     evidence, seen = _sent_images(slug, challenge)
     assert seen, f"{slug} sent no image"
+    mapped = 0
     for state, ref, asset, text in seen:
         assert text, f"{slug} {ref} has no description in the preview"
+        sent = _decode(asset)
         expected = _named_crop(slug, challenge, ref, state, text)
-        assert _same(_decode(asset), expected), (
+        assert _same(sent, expected), (
             f"{slug} {ref}: the image sent is not the one its description names"
         )
+        source = _source_for(slug, ref, state, text)
+        if source is not None and _mapping_holds(slug, text, sent, source):
+            mapped += 1
+    if slug in ("seam_shift", "probability_islands", "switchback", "mask_test", "ocr_check"):
+        assert mapped > 0, f"{slug}: no description's offset sentence was checked"
     # The descriptions are for the preview only: no description text reaches the trace.
     trace = json.dumps(evidence["trace"])
     assert all(text not in trace for _, _, _, text in seen)
