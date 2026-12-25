@@ -171,9 +171,10 @@ def live_switch_problems(path: Path, rel: str) -> list[str]:
     alias of ``live_section`` (an ``as`` name, a variable, ``partial``), no alias of a switch name,
     no match pattern that binds a switch name, and none of the names in ``REFUSED_NAMES``.
 
-    Left to human review, deliberately: ``getattr``, ``__import__``, ``importlib`` and the SDK
-    imported under its own name. They need a deliberate author, and the reader's key and switch
-    still decide whether anything is sent.
+    Left to human review, deliberately: ``getattr``, ``__import__``, ``importlib``, the SDK
+    imported under its own name, and an alias of a module such as ``import os as o; o.system()``,
+    which this check does not follow. They need a deliberate author, and the reader's key and
+    switch still decide whether anything is sent.
     """
     notebook = json.loads(path.read_text("utf-8"))
     problems: list[str] = []

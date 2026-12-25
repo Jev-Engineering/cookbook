@@ -111,6 +111,9 @@ LIVE_ROWS = {
     ),
 }
 LIVE_LABS = tuple(LIVE_ROWS)
+# Labs whose challenge sends the same first request as the default (checked by a test below). Their
+# text says so; the labs in SAME_INPUT_CHALLENGES do too.
+SAME_FIRST_REQUEST = ("teach_back", "facet_index", "meeting_delta", "outline_reflow")
 PILOT_LABS = ("cafe_cart",)
 WAITING = (
     "contact_tournament",
@@ -264,6 +267,25 @@ class _Resp:
         return json.dumps(self._body)
 
 
+def _first_option_answers(answers, questions):
+    """Each choice moves to its first option with probability 0.9, so a lab that needs a decided
+    answer gets one. Other answers and any question the request asks but the script lacks are valid."""
+    out = {}
+    for name, body in answers.items():
+        if name not in questions:
+            continue
+        if body["type"] == "choice":
+            names = list(questions[name]["criteria"])
+            rest = (1.0 - 0.9) / (len(names) - 1)
+            probs = {n: (0.9 if i == 0 else rest) for i, n in enumerate(names)}
+            out[name] = ChoiceAnswer.from_probabilities(probs, Provenance.synthetic()).to_dict()
+            out[name].pop("provenance", None)
+        else:
+            out[name] = dict(body)
+    out.update(_neutral({n: q for n, q in questions.items() if n not in out}))
+    return {name: out[name] for name in questions}
+
+
 class _Fake:
     def system_one(self, **kwargs):
         key = json.dumps(kwargs["state"], sort_keys=True, default=str)
@@ -292,6 +314,8 @@ class _Fake:
                 missing = {n: q for n, q in kwargs["questions"].items() if n not in flipped}
                 answers = {**flipped, **_neutral(missing)}
                 answers = {name: answers[name] for name in kwargs["questions"]}
+            if os.environ.get("LIVE_ANSWERS") == "first_option":
+                answers = _first_option_answers(answers, kwargs["questions"])
         if sorted(answers) != sorted(kwargs["questions"]):
             raise AssertionError("the answers do not match the questions asked")
         body = {"model": kwargs["model"], "usage": {"input_tokens": 1, "output_tokens": 1}}
@@ -435,8 +459,11 @@ def _start_and_run(nb, env, count, tmp_path):
         raise
 
 
-def run_lab_kernel(slug: str, tmp_path: Path, *, key: bool = True):
-    """Run one lab's cell plan in one fresh kernel. Returns (texts, errors, records)."""
+def run_lab_kernel(slug: str, tmp_path: Path, *, key: bool = True, alt_answers: str = "flipped"):
+    """Run one lab's cell plan in one fresh kernel. Returns (texts, errors, records).
+
+    ``alt_answers`` names the answers of the "alt" phase: "flipped" (the default) or "first_option".
+    """
     count = tmp_path / "sends.jsonl"
     count.write_text("", "utf-8")
     env = dict(os.environ)
@@ -451,7 +478,18 @@ def run_lab_kernel(slug: str, tmp_path: Path, *, key: bool = True):
     env.pop("LIVE_ANSWERS", None)
     nb = new_notebook(
         cells=[new_code_cell(PRELUDE, id="prelude")]
-        + [new_code_cell(text, id=cell_id) for cell_id, text in cell_plan(slug)]
+        + [
+            new_code_cell(
+                text.replace(
+                    'os.environ["LIVE_ANSWERS"] = "flipped"',
+                    f'os.environ["LIVE_ANSWERS"] = "{alt_answers}"',
+                )
+                if cell_id == "alt-prep"
+                else text,
+                id=cell_id,
+            )
+            for cell_id, text in cell_plan(slug)
+        ]
     )
     retry_failed_starts(lambda: _start_and_run(nb, env, count, tmp_path), "live notebook kernel")
     texts, errors = {}, {}
@@ -694,7 +732,7 @@ def test_the_section_is_three_cells_with_switches_off_and_a_cap_of_twice_the_req
     assert forbidden_phrases(prose, TEXT_MAY_SAY.get(slug, ())) == []
     if not any(p.images for p in preview([Scenario(LAB[slug], challenge=True)]).scenarios):
         assert "No images are sent." in prose
-    if slug in SAME_INPUT_CHALLENGES:
+    if slug in SAME_INPUT_CHALLENGES or slug in SAME_FIRST_REQUEST:
         assert "same first request" in prose
     line = " ".join(source(reflection).split())
     assert line.startswith("**Reflection.** ") and "## " not in source(reflection)
@@ -745,3 +783,22 @@ def test_the_section_in_a_kernel_sends_what_the_preview_lists_and_stops_as_it_sa
     assert len(other) == 1 and "not reached" not in other[0] and "not run" not in other[0]
     assert "stopped in" not in texts["alt"]
     assert table_row(other[0]) != expected
+
+
+@pytest.mark.parametrize("slug", SAME_FIRST_REQUEST)
+def test_the_challenge_sends_the_default_first_request_for_the_labs_that_say_so(slug):
+    default = LAB[slug].run()["trace"][0]
+    challenge = LAB[slug].run(challenge=True)["trace"][0]
+    assert default["state"] == challenge["state"]
+    assert sorted(default["result"]["answers"]) == sorted(challenge["result"]["answers"])
+
+
+def test_date_anchor_prints_a_pickup_date_when_jev_decides_the_day(tmp_path):
+    """The scripted challenge and the flipped answers never decide a day, so their rows say "pickup
+    none". A confident answer must print the date the lab computes: the next Thursday after the
+    receipt, 2027-01-07."""
+    texts, errors, _ = run_lab_kernel("date_anchor", tmp_path, alt_answers="first_option")
+    assert not errors["alt"]
+    rows = [line for line in texts["alt"].splitlines() if "Jev live" in line]
+    assert len(rows) == 1 and "pickup 2027-01-07" in rows[0], rows
+    assert "pickup none" not in rows[0]
