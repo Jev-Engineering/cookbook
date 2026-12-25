@@ -345,8 +345,9 @@ def _import_sdk() -> Any:
         import typesafe_sdk
     except ImportError:
         raise LiveConfigError(
-            "the live backend needs the optional typesafe-sdk package. Install it with "
-            "pip install 'jev_cookbook[live]' (or pip install typesafe-sdk), then set "
+            "the live backend needs the optional typesafe-sdk package. From a checkout of the "
+            "repository, install it with python -m pip install -e '.[live]' (or pip install "
+            "typesafe-sdk). 'jev_cookbook[live]' is not on PyPI and does not install. Then set "
             f"{LIVE_ENV}=1 and {API_KEY_ENV}. Offline runs do not need it."
         ) from None
     return typesafe_sdk

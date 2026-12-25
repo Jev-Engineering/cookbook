@@ -803,8 +803,8 @@ def test_a_model_outside_the_shape_is_refused_before_anything_is_sent(capsys, li
 
 
 def test_a_budget_message_names_the_flag_not_the_python_argument(capsys, live_env):
-    """Fails if the message translation for --max-requests is removed. (--max-retries is refused
-    earlier, by the argument check, so it has no settings message to translate here.)"""
+    """Fails if the message translation for --max-requests is removed. It does not cover
+    --max-retries."""
     code, _, err = _cli(
         capsys,
         ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "2"],

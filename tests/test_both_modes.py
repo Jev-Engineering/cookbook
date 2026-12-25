@@ -39,7 +39,8 @@ for name in ("typesafe_sdk", "httpx2"):
 LAUNCHER = BLOCK + "from jev_cookbook.labs.__main__ import main\nmain(sys.argv[1:])\n"
 
 
-def run_code(code, env_extra=None, *, key=True):
+def run_code(code, argv=(), env_extra=None, *, key=True):
+    """Run ``code`` in a child process with a clean environment; a key and the switch only if asked."""
     import os
 
     env = {k: v for k, v in os.environ.items() if not k.startswith(("TYPESAFE_", "JEV_COOKBOOK_"))}
@@ -49,8 +50,17 @@ def run_code(code, env_extra=None, *, key=True):
         env["JEV_COOKBOOK_LIVE"] = "1"
     env.update(env_extra or {})
     return subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, env=env, cwd=ROOT, timeout=240
+        [sys.executable, "-c", code, *argv],
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=ROOT,
+        timeout=240,
     )
+
+
+def run_child(argv, env_extra=None, *, key=True):
+    return run_code(LAUNCHER, argv, env_extra, key=key)
 
 
 def test_the_child_really_cannot_open_a_socket_or_import_the_sdk():
@@ -74,25 +84,6 @@ except ImportError:
     assert "sdk: missing" in result.stdout
 
 
-def run_child(argv, env_extra=None, *, key=True):
-    import os
-
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("TYPESAFE_", "JEV_COOKBOOK_"))}
-    env["PYTHONPATH"] = str(ROOT / "src")
-    if key:
-        env["TYPESAFE_API_KEY"] = DUMMY
-        env["JEV_COOKBOOK_LIVE"] = "1"
-    env.update(env_extra or {})
-    return subprocess.run(
-        [sys.executable, "-c", LAUNCHER, *argv],
-        capture_output=True,
-        text=True,
-        env=env,
-        cwd=ROOT,
-        timeout=240,
-    )
-
-
 def test_the_full_scripted_comparison_needs_no_sdk_network_or_key_and_matches_the_baseline():
     result = run_child(["--all", "--compare", "--json"])
     assert result.returncode == 0, result.stderr[-800:]
@@ -107,38 +98,36 @@ def test_without_a_key_the_scripted_comparison_is_the_same():
 
 
 def test_the_documented_preview_sends_nothing_even_with_a_key_and_the_switch_on():
-    argv = [
-        "cafe_cart",
-        "--compare",
-        "--preview",
-        "--live",
-        "--model",
-        PINNED,
-        "--max-requests",
-        "6",
-    ]
-    result = run_child(argv)
+    result = run_child(DOCUMENTED["preview"])
     assert result.returncode == 0, result.stderr[-800:]
     assert "no request is sent by this preview" in result.stdout
-    assert "Attempt cap for the whole selection: 6" in result.stdout
+    assert "Attempt cap for the whole selection: 18" in result.stdout
     assert DUMMY not in result.stdout + result.stderr
 
 
 def test_the_documented_live_example_runs_with_a_fake_service(capsys, monkeypatch):
-    # The example from docs/live.md: one lab, an explicit model and cap, the switch and the key.
+    # The live command from docs/live.md, with the fake service. Nothing reaches the network.
     monkeypatch.setenv("JEV_COOKBOOK_LIVE", "1")
     monkeypatch.setenv("TYPESAFE_API_KEY", DUMMY)
     monkeypatch.delenv("TYPESAFE_BASE_URL", raising=False)
     service = FakeService()
-    main(
-        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "8", "--json"], client=service
-    )
+    main(DOCUMENTED["live"], client=service)
     out = capsys.readouterr().out
-    (report,) = json.loads(out)
-    assert report["mode"] == "live"
-    assert report["live"]["model_requested"] == PINNED
-    assert report["live"]["attempts"] == len(service.calls) <= 8
+    assert service.calls and len(service.calls) <= 18
     assert DUMMY not in out
+
+
+def test_the_documented_switch_back_runs_scripted_in_a_clean_shell():
+    # docs/live.md: unset the switch and the key, then run the offline command. Run as written.
+    result = run_child(DOCUMENTED["offline"], key=False)
+    assert result.returncode == 0, result.stderr[-800:]
+    assert "scripted" in result.stdout and "Quote $6.90" in result.stdout
+
+
+def test_a_live_flag_after_the_switch_is_unset_is_refused_and_sends_nothing():
+    result = run_child(DOCUMENTED["live"][:-1], key=False)  # the live command, without --trace
+    assert result.returncode == 2, result.stdout[-400:]
+    assert "scripted" not in result.stdout
 
 
 def test_the_live_example_refuses_to_run_without_the_switch(capsys, monkeypatch):
@@ -195,9 +184,18 @@ DOCUMENTED = {
         "--model",
         PINNED,
         "--max-requests",
-        "6",
+        "18",
     ],
-    "live": ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "8", "--trace"],
+    "live": [
+        "cafe_cart",
+        "--compare",
+        "--live",
+        "--model",
+        PINNED,
+        "--max-requests",
+        "18",
+        "--trace",
+    ],
 }
 
 
@@ -240,3 +238,47 @@ def test_the_coverage_table_names_tests_that_exist():
         for path, name in references:
             source = (ROOT / path).read_text("utf-8")
             assert re.search(rf"^def {re.escape(name)}\(", source, re.M), f"{path}::{name}"
+
+
+def test_the_run_report_and_ledger_never_contain_the_key(monkeypatch):
+    from jev_cookbook.labs.catalog import LABS
+    from jev_cookbook.labs.run import LiveRun, LiveSettings, Scenario, run_selection
+
+    monkeypatch.setenv("JEV_COOKBOOK_LIVE", "1")
+    monkeypatch.setenv("TYPESAFE_API_KEY", DUMMY)
+    lab = next(lab for lab in LABS if lab.slug == "cafe_cart")
+    live = LiveRun("918d-no-key", LiveSettings(model=PINNED, max_requests=8), client=FakeService())
+    try:
+        report = run_selection([Scenario(lab)], live=live)
+        ledger = live.ledger()
+    finally:
+        live.close()
+    assert report.results and report.ledger is not None
+    assert DUMMY not in json.dumps(report.as_dict(), default=str)
+    assert DUMMY not in json.dumps(ledger, default=str)
+
+
+def test_redaction_replaces_the_key_in_error_text(monkeypatch):
+    from jev_cookbook.live import redact_message
+
+    monkeypatch.setenv("TYPESAFE_API_KEY", DUMMY)
+    message = redact_message(f"service said no for key {DUMMY}")
+    assert DUMMY not in message and "[redacted]" in message
+
+
+def test_a_budget_exhaustion_keeps_the_scenario_that_finished(monkeypatch):
+    # cafe_cart's default needs 3 requests; with a cap of 4 the challenge runs out on its second.
+    from jev_cookbook.labs.catalog import LABS
+    from jev_cookbook.labs.run import LiveRun, LiveSettings, Scenario, run_selection
+
+    monkeypatch.setenv("JEV_COOKBOOK_LIVE", "1")
+    monkeypatch.setenv("TYPESAFE_API_KEY", DUMMY)
+    lab = next(lab for lab in LABS if lab.slug == "cafe_cart")
+    live = LiveRun("918d-budget", LiveSettings(model=PINNED, max_requests=4), client=FakeService())
+    try:
+        report = run_selection([Scenario(lab), Scenario(lab, challenge=True)], live=live)
+    finally:
+        live.close()
+    assert report.stop is not None
+    assert [r.scenario.challenge for r in report.results] == [False]
+    assert report.results[0].live is not None

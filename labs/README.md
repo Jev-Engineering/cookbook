@@ -47,10 +47,9 @@ on independent data before using a similar policy in an application.
 
 ### Preview, live and back to offline
 
-Three commands go beyond the scripted runs above. For what a live run sends, its billing,
-the cap and how to switch back, read [two ways to run a lab](../docs/live.md#two-ways-to-run-a-lab).
-Only `--live` can send
-requests, and it always needs an explicit model and attempt cap.
+Three commands go beyond the scripted runs above. Only `--live` can send requests, and it
+always needs an explicit model and attempt cap. For what a live run sends, its billing, the cap
+and how to switch back, read [two ways to run a lab](../docs/live.md#two-ways-to-run-a-lab).
 
 ```sh
 # Preview: prints the requests the selection would make. Sends nothing; needs no key or SDK.

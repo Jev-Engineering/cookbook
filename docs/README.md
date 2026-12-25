@@ -6,7 +6,7 @@
 
 1. [Install the cookbook](getting-started.md) and compare two corrections to a café order. No API key is needed.
 2. [Open the guided workbook](../labs/notebook.ipynb) to see five worked comparisons, from ambiguous dates to a misplaced box.
-3. Try a full notebook. [Classify a review](../recipes/01-sentiment-classification/README.md) or [spot a screenshot error](../recipes/61-screenshot-error-state-recognition/README.md). Both use `Choice`. To run with a key, read [two ways to run a lab](live.md#two-ways-to-run-a-lab) first.
+3. Try a full notebook. [Classify a review](../recipes/01-sentiment-classification/README.md) or [spot a screenshot error](../recipes/61-screenshot-error-state-recognition/README.md). Both use `Choice`. A lab run with a key takes the flags in [two ways to run a lab](live.md#two-ways-to-run-a-lab); recipes read the environment instead, so unset the key and switch first.
 
 ## Build and evaluate a decision
 
