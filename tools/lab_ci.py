@@ -83,6 +83,22 @@ def linked_notebooks(markdown: Path, root: Path) -> tuple[set[str], list[str]]:
 
 # Names that start a live run or reach the backend. A published notebook uses live_section only.
 LOWER_LEVEL_LIVE = frozenset({"open_run", "LiveRun", "LiveBackend", "run_selection", "get_run"})
+# Names that reach a backend, the SDK or the command line, or run code from a string. A published
+# notebook has no use for them, so a copy that brings one in by accident is refused.
+REFUSED_NAMES = frozenset(
+    {
+        "get_backend",
+        "TypeSafeClient",
+        "main",
+        "subprocess",
+        "exec",
+        "eval",
+        "globals",
+        "locals",
+        "vars",
+        "setattr",
+    }
+)
 
 
 def _is_name(node: ast.AST | None, name: str) -> bool:
@@ -96,7 +112,13 @@ def live_switch_problems(path: Path, rel: str) -> list[str]:
     ``live_section(..., live=LIVE, send=SEND, ...)`` call. No other assignment to either name, no
     ``**`` unpacking or ``live``/``send`` keyword other than those two names, no literal ``True`` for
     them, no dictionary key ``"live"`` or ``"send"``, no direct use of the lower-level live names, and
-    no code cell that does not parse (a magic or shell line would hide code from this check).
+    no code cell that does not parse (a magic or shell line would hide code from this check), no
+    alias of ``live_section`` (an ``as`` name, a variable, ``partial``), no alias of a switch name,
+    no match pattern that binds a switch name, and none of the names in ``REFUSED_NAMES``.
+
+    Left to human review, deliberately: ``getattr``, ``__import__``, ``importlib`` and the SDK
+    imported under its own name. They need a deliberate author, and the reader's key and switch
+    still decide whether anything is sent.
     """
     notebook = json.loads(path.read_text("utf-8"))
     problems: list[str] = []
@@ -127,6 +149,13 @@ def live_switch_problems(path: Path, rel: str) -> list[str]:
                 allowed.add(id(node.targets[0]))
                 if ast.unparse(node.value) != "False":
                     problems.append(f"{rel}: {name} must be False in the committed notebook")
+        live_section_funcs = {
+            id(node.func)
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "live_section"
+        }
         for node in ast.walk(tree):
             if (
                 isinstance(node, ast.Name)
@@ -143,6 +172,24 @@ def live_switch_problems(path: Path, rel: str) -> list[str]:
                 problems.append(f"{rel}: {node.attr} is a lower-level live name; use live_section")
             if isinstance(node, ast.alias) and node.name in LOWER_LEVEL_LIVE:
                 problems.append(f"{rel}: {node.name} is a lower-level live name; use live_section")
+            if isinstance(node, ast.alias):
+                if node.asname in switch_cells or (
+                    node.asname is None and node.name in switch_cells
+                ):
+                    problems.append(f"{rel}: a switch name may not be an import alias")
+                if node.name == "live_section" and node.asname is not None:
+                    problems.append(f"{rel}: live_section is imported under another name")
+                if node.name in REFUSED_NAMES or node.name in ("subprocess", "__main__"):
+                    problems.append(f"{rel}: {node.name} is not used in a published notebook")
+            if isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name in switch_cells:
+                problems.append(f"{rel}: a match pattern may not bind {node.name}")
+            if isinstance(node, ast.Name) and node.id in REFUSED_NAMES:
+                problems.append(f"{rel}: {node.id} is not used in a published notebook")
+            if isinstance(node, ast.Attribute) and node.attr in REFUSED_NAMES:
+                problems.append(f"{rel}: {node.attr} is not used in a published notebook")
+            if isinstance(node, ast.Name) and node.id == "live_section":
+                if id(node) not in live_section_funcs:
+                    problems.append(f"{rel}: live_section may only be called by its name")
             if isinstance(node, ast.Dict) and any(
                 isinstance(key, ast.Constant) and key.value in ("live", "send") for key in node.keys
             ):

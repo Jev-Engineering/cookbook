@@ -628,7 +628,8 @@ of its own. Nothing is sent unless the reader sets two switches to `True` in tha
    `jev-latest` is refused there. The command line also accepts `jev-latest` and `jev-preview`,
    because a terminal user may want the moving model and its output records the model that answered.
    Box questions need a model that accepts a Box.
-4. Choose `MAX_REQUESTS`, the cap for the whole run, retries included.
+4. Choose `MAX_REQUESTS`, the cap: the most requests the run may send, retries included. A run
+   sends its requests to TypeSafe's service with your key, and they may be billed.
 
 **The cell.** `LIVE = False` and `SEND = False` are on the first two lines, so running the cell
 always uses what is visible. Then:
@@ -656,8 +657,12 @@ billed.
 **Saving.** A notebook saved with `SEND = True` sends again on Restart and Run All, under a full cap
 after a restart. Set `SEND` back to `False` before you save.
 
-**Edits.** A setting changed with `temporary()` reaches the call only when the `with` block wraps the
-call, in the same cell. Put it there, and the preview and the sent requests both see the change:
+**Edits.** A setting changed with `temporary()` reaches the call when the `with` block wraps the call,
+in the same cell. An edit reaches the call whether it was made in that cell or in an earlier one. The
+preview shows it only when it changes what is asked, for example a new drink option. A price or a
+threshold, such as the café's surcharge, is in no request, so the preview is the same; it changes only
+what Python does with the answers. Here the surcharge is 125 cents, and the default quote becomes
+`$7.40` where the code had `$6.90`:
 
 ```python
 with temporary(SIZE_CENTS, large=LARGE_CENTS):
@@ -666,15 +671,13 @@ with temporary(SIZE_CENTS, large=LARGE_CENTS):
     )
 ```
 
-A setting changed by a lasting edit in an earlier cell also reaches the call, and the preview shows
-it. A changed request, such as a new drink option, changes the preview too. Only a `temporary()`
-block that has already ended is gone. An edit made through a scripted backend, or through a keyword
+Only a `temporary()` block that has already ended is gone. An edit made through a scripted backend, or through a keyword
 argument of a lab's `run()`, cannot reach the call, because a scenario holds only the default or the
 challenge case.
 
 **Bounds.** A lab's decision bound (`MAX_DECISIONS`) is for its unedited code. When the requests the
-preview plans are more than that bound, the preview shows no bound and says that its estimate is
-not one. The cap still limits what is sent.
+preview plans are more than that bound, the preview shows "no fixed bound" for that lab and prints
+"Upper bound: none. The attempt cap is the only limit." The cap still limits what is sent.
 
 **What leaves the machine** is stated in each notebook's own text, and it is checked against the
 requests that the preview prints.

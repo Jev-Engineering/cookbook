@@ -297,11 +297,14 @@ class Preview:
         else:
             lines.append("Scripted run: offline, no request is sent, no key or SDK needed.")
         for s in self.scenarios:
-            at_most = "no fixed bound" if s.decisions_at_most is None else s.decisions_at_most
+            bound = (
+                "no fixed bound"
+                if s.decisions_at_most is None
+                else f"at most {s.decisions_at_most} decisions"
+            )
             lines.append(
                 f"  {s.label:<28} {s.decisions_scripted:>2} "
-                f"request{'' if s.decisions_scripted == 1 else 's'} scripted, "
-                f"at most {at_most} decisions"
+                f"request{'' if s.decisions_scripted == 1 else 's'} scripted, {bound}"
             )
             if s.images:
                 lines.append(

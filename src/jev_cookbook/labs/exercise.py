@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
 
-from jev_cookbook.live import LiveConfigError
+from jev_cookbook.live import LiveConfigError, check_live_environment
 
 from .catalog import LABS
 from .run import (
@@ -166,38 +166,47 @@ def _send(run_name, scenarios, settings, model, max_requests, send, state) -> st
     if not send:
         print("Nothing was sent. Set SEND = True and run this cell to send these values.")
         return "preview"
+    try:
+        check_live_environment()  # the key, the switch and the SDK, before anything is announced
+        state["run"] = open_run(run_name, settings)
+    except RunNameInUse as exc:
+        print(f"Refused: {exc} Nothing was sent. Restart the kernel to start a new cap.")
+        return "refused"
+    except LiveConfigError as exc:  # a key, the switch or the SDK is missing
+        print(f"Refused: {exc}")
+        return "refused"
     print(
         f"Sending now. Running again counts against the same cap of {max_requests} attempts; "
         "labs already run are run again, not kept."
     )
     try:
-        state["run"] = open_run(run_name, settings)
         state["report"] = run_selection(scenarios, live=state["run"])
-    except RunNameInUse as exc:
-        print(f"Refused: {exc} Nothing was sent. Restart the kernel to start a new cap.")
-        return "refused"
-    except LiveConfigError as exc:  # a key, the switch or the SDK is missing, or no images
+    except LiveConfigError as exc:  # removed or changed after the run began, or no image support
         print(f"Refused: {exc}")
         return "refused"
     return "sent"
 
 
+def _rows(state) -> dict[str, tuple[dict[str, Any], str]]:
+    report = state["report"]
+    if report is None:
+        return {}
+    return {r.scenario.label: (r.evidence, _source(r.live)) for r in report.results}
+
+
 def _show(labels, scripted, state, describe, run_name, max_requests) -> None:
     """Print the table, the attempts and any stop. If this printing is interrupted, a plain
     fallback still shows the outcomes received and the attempts spent."""
-    report = state["report"]
-    rows = (
-        {}
-        if report is None
-        else {r.scenario.label: (r.evidence, _source(r.live)) for r in report.results}
-    )
     missing = "no result recorded (interrupted)" if state["interrupted"] else "not reached"
     try:
+        rows = _rows(state)
         _print_table(labels, scripted, rows, describe, missing)
         print(_attempts(run_name, max_requests))
+        report = state["report"]
         if report is not None and report.stop is not None and not state["interrupted"]:
             print(stop_explanation(report.stop))
     except KeyboardInterrupt:
+        rows = _rows(state)
         for label in labels:
             print(f"{label}: {rows[label][0]['outcome'] if label in rows else missing}")
         print(_attempts(run_name, max_requests))
@@ -251,6 +260,8 @@ def live_section(
         images = any(p.images or p.box for p in preview(scenarios).scenarios)
         settings = LiveSettings(model=model, max_requests=max_requests, images=images)
         mode = _send(name, scenarios, settings, model, max_requests, send, state)
+        if mode == "sent":
+            _show(labels, scripted, state, describe, name, max_requests)
     except SelectionError as exc:
         print(f"Refused: {exc}")
         return {"mode": "refused", "results": {}}
@@ -258,14 +269,14 @@ def live_section(
         if not scripted:
             print("Interrupted before the scripted lesson finished. Nothing was sent.")
             return {"mode": "interrupted", "results": {}}
-        mode = "sent"
         state["interrupted"] = True
         print(
             "Interrupted. The rows show what finished; an interrupted request may still be billed."
         )
+        _show(labels, scripted, state, describe, name, max_requests)
+        mode = "sent"
     if mode != "sent":
         return {"mode": mode, "results": {}}
-    _show(labels, scripted, state, describe, name, max_requests)
     report = state["report"]
     done = {} if report is None else {r.scenario.label: r.evidence for r in report.results}
     return {"mode": "sent", "results": done}

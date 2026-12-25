@@ -5,7 +5,7 @@
 Each decision lab can have its own notebook at `labs/<slug>/notebook.ipynb`. The
 notebook lets a reader predict, run the same code the CLI runs, change one value,
 and reset. It runs offline with the scripted backend. Its optional last section can ask Jev the same
-question, but only when the reader sets one visible switch (see
+question, but only when the reader sets two visible switches (see
 [the optional live section](#the-optional-live-section)). It never edits the installed
 package, and it never changes a lab's `run()` except as described under
 [Three routes](#three-routes-for-the-editable-control).

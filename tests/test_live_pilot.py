@@ -7,6 +7,7 @@ can interrupt a request on request. The key is a dummy assembled here. No networ
 
 from __future__ import annotations
 
+import atexit
 import os
 import re
 import sys
@@ -28,7 +29,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import json  # noqa: E402
 
 import lab_ci  # noqa: E402
-from execute_notebook import KERNEL_NAME, RunningInterpreterSpecs  # noqa: E402
+from execute_notebook import KERNEL_NAME, RunningInterpreterSpecs, retry_failed_starts  # noqa: E402
 
 CAFE = ROOT / "labs" / "cafe_cart" / "notebook.ipynb"
 WORKBOOK = ROOT / "labs" / "notebook.ipynb"
@@ -151,6 +152,16 @@ if _patch == "preview_interrupt_second":
             raise KeyboardInterrupt
         return _orig_preview(scenarios, settings)
     _exercise.preview = _preview_once_then_interrupt
+if _patch == "rows_interrupt":
+    _orig_rows = _exercise._rows
+    _rows_calls = {"n": 0}
+
+    def _rows_interrupted_once(state):
+        _rows_calls["n"] += 1
+        if _rows_calls["n"] == 1:
+            raise KeyboardInterrupt
+        return _orig_rows(state)
+    _exercise._rows = _rows_interrupted_once
 if _patch == "lab_echo":
     from jev_cookbook.labs import cafe_cart as _echo_cafe
 
@@ -228,6 +239,33 @@ def switch(source: str, *, live=None, send=None, model=None, cap=None) -> str:
     return source
 
 
+def _start_and_run(nb, env, count, tmp_path):
+    """One attempt: a new kernel, the cells run once. A start that fails (a port clash, a kernel that
+    dies before it answers) is retried by ``retry_failed_starts``; a failure in a cell is not, since
+    cell errors are recorded in the outputs and nothing here raises for them. Each attempt clears
+    the send count, because a failed start ran no cell and sent nothing."""
+    count.write_text("", "utf-8")
+    for cell in nb.cells[1:]:
+        cell.outputs = []
+    manager = AsyncKernelManager(
+        kernel_name=KERNEL_NAME, kernel_spec_manager=RunningInterpreterSpecs()
+    )
+    client = NotebookClient(
+        nb,
+        km=manager,
+        kernel_name=KERNEL_NAME,
+        timeout=300,
+        allow_errors=True,
+        resources={"metadata": {"path": str(tmp_path)}},
+    )
+    try:
+        client.execute(env=env)
+    except BaseException:
+        # nbclient registers an exit-time cleanup and does not remove it after a failed start.
+        atexit.unregister(client._cleanup_kernel)
+        raise
+
+
 def run_kernel(
     tmp_path,
     cells,
@@ -264,18 +302,7 @@ def run_kernel(
         cells=[new_code_cell(FAKE_PRELUDE, id="prelude")]
         + [new_code_cell(source, id=f"cell-{number}") for number, source in enumerate(cells)]
     )
-    manager = AsyncKernelManager(
-        kernel_name=KERNEL_NAME, kernel_spec_manager=RunningInterpreterSpecs()
-    )
-    client = NotebookClient(
-        nb,
-        km=manager,
-        kernel_name=KERNEL_NAME,
-        timeout=300,
-        allow_errors=True,
-        resources={"metadata": {"path": str(tmp_path)}},
-    )
-    client.execute(env=env)
+    retry_failed_starts(lambda: _start_and_run(nb, env, count, tmp_path), "pilot kernel")
     texts = [
         "".join(o.get("text", "") for o in c.outputs if o["output_type"] == "stream")
         for c in nb.cells[1:]
@@ -310,7 +337,7 @@ def test_the_preview_sends_nothing_and_says_so(tmp_path):
     assert not errors and sends == 0
     assert "Nothing was sent. Set SEND = True" in texts[-1]
     assert "Live run (no request is sent by this preview)" in texts[-1]
-    assert "images: no" in texts[-1] and "1 request scripted" not in texts[-1]
+    assert "images: no" in texts[-1] and "3 requests scripted" in texts[-1]
     assert "Jev live" not in texts[-1]
 
 
@@ -487,6 +514,7 @@ def test_the_workbook_sends_its_five_examples_within_the_cap(tmp_path):
     assert not errors
     assert 0 < sends <= 30
     assert "Jev live" in texts[-1] and "Attempts:" in texts[-1]
+    assert "removed: not reached" in texts[-1]  # the switchback stopped before its readings
     assert DUMMY not in "".join(texts)
 
 
@@ -521,7 +549,7 @@ def test_the_notebooks_link_to_the_setup_once():
     for path in (CAFE, WORKBOOK):
         text = path.read_text("utf-8")
         assert "docs/live.md#live-sections-in-notebooks" in text
-        assert "Restarting the kernel starts a new cap" in text
+        assert "Restarting the kernel starts the count again" in text
     assert "## Live sections in notebooks" in (ROOT / "docs" / "live.md").read_text("utf-8")
 
 
@@ -577,8 +605,6 @@ def test_the_committed_notebooks_pass_the_switch_rule():
 
 
 # -- early stops, redaction, and the paid results that must survive ---------------------------
-
-CAFE_CELLS = None  # all code cells of the café, in order
 
 
 def café_all():
@@ -679,10 +705,7 @@ def test_a_describe_that_raises_still_shows_the_outcome_and_the_attempts(tmp_pat
     )
     texts, sends, errors = run_kernel(tmp_path, [cell])
     assert not errors and sends == 3
-    assert (
-        "Quote $6.50 (describe failed: ZeroDivisionError)" in texts[-1]
-        or "(describe failed: ZeroDivisionError)" in texts[-1]
-    )
+    assert "Jev live  Quote $6.50 (describe failed: ZeroDivisionError)" in texts[-1]
     assert "Attempts: 3 of 6 spent, 3 left." in texts[-1]
 
 
@@ -718,6 +741,7 @@ def test_a_key_removed_mid_run_is_refused_plainly(tmp_path):
     )
     assert not errors and sends == 3
     assert "Refused:" in texts[-1]
+    assert "Sending now" not in texts[-1]
     assert DUMMY not in "".join(texts)
 
 
@@ -880,6 +904,133 @@ def test_the_committed_live_outputs_say_offline_hold_no_key_and_the_setup_states
             "".join(c["source"]) for c in cells if c["cell_type"] == "markdown"
         ).split()
         prose = " ".join(prose)
-        assert "Restarting the kernel starts a new cap" in prose, path.name
+        assert "Restarting the kernel starts the count again" in prose, path.name
         assert "sends again on Restart and Run All" in prose, path.name
+        assert "may be billed" in prose, path.name
+        assert "the most requests this cell can send" in prose, path.name
         assert "back to `False` before you save" in prose, path.name
+
+
+ACCIDENTAL = [
+    (
+        "live_section imported under another name",
+        "LIVE = False\nSEND = False\nfrom jev_cookbook.labs.exercise import live_section as ls\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "live_section held in a variable",
+        "LIVE = False\nSEND = False\nls = live_section\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "live_section through partial",
+        "LIVE = False\nSEND = False\nimport functools\nfunctools.partial(live_section, live=True)\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "a switch named by an import alias",
+        "LIVE = False\nSEND = False\nimport os as LIVE\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "a switch bound by a match pattern",
+        "LIVE = False\nSEND = False\nmatch 1:\n    case SEND:\n        pass\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "a switch set through globals()",
+        "LIVE = False\nSEND = False\nglobals().update({'LIVE': True})\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "get_backend",
+        "LIVE = False\nSEND = False\nget_backend('jev-1.14.0')\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "the SDK client by name",
+        "LIVE = False\nSEND = False\nTypeSafeClient(api_key='x')\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "the command line's main",
+        "LIVE = False\nSEND = False\nfrom jev_cookbook.labs.__main__ import main\nmain(['--live'])\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "subprocess",
+        "LIVE = False\nSEND = False\nimport subprocess\nsubprocess.run(['python', '-m', 'jev_cookbook.labs', '--live'])\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "main imported and not used",
+        "LIVE = False\nSEND = False\nfrom jev_cookbook.labs.__main__ import main\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "subprocess imported and not used",
+        "LIVE = False\nSEND = False\nimport subprocess\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "exec",
+        "LIVE = False\nSEND = False\nexec('live_section(\\\"cafe_cart\\\", live=True, send=True, model=\\\"jev-1.14.0\\\", max_requests=3)')\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+    (
+        "two live_section calls in one cell",
+        "LIVE = False\nSEND = False\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\nlive_section('cafe_cart', live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n",
+    ),
+]
+
+
+@pytest.mark.parametrize("name,source", ACCIDENTAL, ids=[name for name, _ in ACCIDENTAL])
+def test_lab_ci_closes_each_accidental_route(tmp_path, name, source):
+    assert lab_ci.live_switch_problems(notebook_with(tmp_path, [source]), "nb"), name
+
+
+def test_a_port_clash_at_kernel_start_is_retried_and_the_send_count_restarts(tmp_path, monkeypatch):
+    real = _start_and_run
+    attempts = {"n": 0}
+
+    def clash_once(nb, env, count, path):
+        attempts["n"] += 1
+        if attempts["n"] == 1:
+            raise RuntimeError("Kernel died before replying to kernel_info: Address already in use")
+        return real(nb, env, count, path)
+
+    monkeypatch.setattr(sys.modules[__name__], "_start_and_run", clash_once)
+    texts, sends, errors = run_kernel(tmp_path, [cafe_cell(live=True, send=True, cap=6)])
+    assert attempts["n"] == 2
+    assert not errors and sends == 3  # the failed start sent nothing, so the count is the run's own
+
+
+def test_a_dead_kernel_is_not_retried(tmp_path, monkeypatch):
+    from nbclient.exceptions import DeadKernelError
+
+    attempts = {"n": 0}
+
+    def dies(nb, env, count, path):
+        attempts["n"] += 1
+        raise DeadKernelError("the kernel died while a cell was running")
+
+    monkeypatch.setattr(sys.modules[__name__], "_start_and_run", dies)
+    with pytest.raises(DeadKernelError):
+        run_kernel(tmp_path, [cafe_cell(live=True, send=True, cap=6)])
+    assert attempts["n"] == 1
+
+
+def test_a_failing_cell_is_recorded_once_and_never_retried(tmp_path, monkeypatch):
+    real = _start_and_run
+    attempts = {"n": 0}
+
+    def counting(nb, env, count, path):
+        attempts["n"] += 1
+        return real(nb, env, count, path)
+
+    monkeypatch.setattr(sys.modules[__name__], "_start_and_run", counting)
+    texts, sends, errors = run_kernel(tmp_path, ["raise ValueError('a cell failed')"])
+    assert attempts["n"] == 1
+    assert errors and errors[0]["ename"] == "ValueError"
+
+
+def test_an_interrupt_between_the_last_answer_and_the_table_keeps_the_results(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path, [cafe_cell(live=True, send=True, cap=6)], patch="rows_interrupt"
+    )
+    assert not errors and sends == 3
+    assert "cafe_cart/challenge: Quote $" in texts[-1]
+    assert "Attempts: 3 of 6 spent, 3 left." in texts[-1]
+
+
+def test_one_request_is_said_in_the_singular():
+    text = preview([Scenario(LAB["date_anchor"], True)]).text()
+    assert " 1 request scripted, " in text
+    assert "at most no fixed bound" not in text
