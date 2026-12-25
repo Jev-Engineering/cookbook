@@ -1,6 +1,6 @@
 # Wait for the end of a voice request
 
-Intermediate · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/end_of_turn.py)
+Intermediate · [All labs](README.md) · [Notebook](end_of_turn/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/end_of_turn.py)
 
 A speaker pauses after “Send a message to” and then adds “Sarah saying I
 have the map.” When should a voice assistant stop listening? This offline lab

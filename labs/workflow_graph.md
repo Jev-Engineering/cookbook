@@ -1,6 +1,6 @@
 # Recover a flowchart from named steps
 
-Intermediate · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/workflow_graph.py)
+Intermediate · [All labs](README.md) · [Notebook](workflow_graph/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/workflow_graph.py)
 
 A lending library receives donated board games. Its notes list five steps
 out of order. The intake desk logs each box and checks whether all the pieces

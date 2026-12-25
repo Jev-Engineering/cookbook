@@ -1,6 +1,6 @@
 # Count feeder visits through an occlusion
 
-Intermediate · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/feeder_visits.py)
+Intermediate · [All labs](README.md) · [Notebook](feeder_visits/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/feeder_visits.py)
 
 A branch swings across the left perch of a bird feeder. When a red bird
 comes back into view, should its appearance start a new visit? A blue bird

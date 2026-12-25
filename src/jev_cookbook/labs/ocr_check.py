@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from math import isclose
+from typing import Any
 
 from PIL import Image, ImageDraw
 
@@ -48,6 +49,16 @@ def dspy_round_trip(edges: Mapping[str, float]) -> dict[str, float]:
     return dspy.BoundingBox(**edges).model_dump()
 
 
+def close_up(plate: Any, drawer: Image.Image) -> tuple[Image.Image, ImageTransform]:
+    """The padded close-up of a plate box, and the transform between it and the drawer.
+
+    The crop keeps a quarter of the plate's size on each side, then pads it to the API's limits.
+    """
+    bounds = crop_bounds(plate, *drawer.size, expand=0.25)
+    crop, padding = prepare_image(drawer.crop(bounds))
+    return crop, ImageTransform.crop(bounds, *drawer.size).then(padding)
+
+
 def verify_location(
     transform: ImageTransform, plate: BoxAnswer, detail: BoxAnswer
 ) -> tuple[list[int] | None, float | None]:
@@ -62,17 +73,27 @@ def verify_location(
     return list(normalized_to_pixels(mapped, *transform.original_size)), box_iou(plate, mapped)
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Check a proposed OCR reading, never asking the model to transcribe text."""
+def run(
+    *,
+    challenge: bool = False,
+    backend: Backend | None = None,
+    top_edges: Mapping[str, float] | None = None,
+) -> dict:
+    """Check a proposed OCR reading, never asking the model to transcribe text.
+
+    ``top_edges`` maps a view, ``"drawer"`` or ``"close-up"``, to a plate top edge that replaces
+    the scripted one for that view only. Views not named keep their scripted edge.
+    """
     candidate = "316" if challenge else "318"
+    tops = {"drawer": 0.375, "close-up": 0.325, **(top_edges or {})}
 
     def script(state, questions, rng):
         full = state["photo"] == "<drawer>"
         if full:
-            edges = dict(left=0.28125, top=0.375, right=0.71875, bottom=0.625)
+            edges = dict(left=0.28125, top=tops["drawer"], right=0.71875, bottom=0.625)
             match = {"318": 0.97, "316": 0.84}
         else:
-            edges = dict(left=0.17, top=0.325, right=0.83, bottom=0.675)
+            edges = dict(left=0.17, top=tops["close-up"], right=0.83, bottom=0.675)
             match = {"318": 0.99, "316": 0.12}
         return {
             "visible": 0.98,
@@ -99,9 +120,7 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
     if full["visible"].noul < 0.8:
         return trial.finish("Review plate visibility", candidate=candidate)
 
-    bounds = crop_bounds(full["plate"], *drawer.size, expand=0.25)
-    crop, padding = prepare_image(drawer.crop(bounds))
-    transform = ImageTransform.crop(bounds, *drawer.size).then(padding)
+    crop, transform = close_up(full["plate"], drawer)
     detail = trial.decide(
         {"candidate": candidate, "photo": "<crop>"}, questions, assets={"<crop>": picture(crop)}
     )
@@ -124,3 +143,67 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
         mapped_pixels=pixels,
         overlap=round(overlap, 4) if overlap is not None else None,
     )
+
+
+def _outline(axis, box: Mapping[str, float], size: tuple[int, int], color: str) -> None:
+    import matplotlib.pyplot as plt
+
+    width, height = size
+    axis.add_patch(
+        plt.Rectangle(
+            (box["left"] * width, box["top"] * height),
+            (box["right"] - box["left"]) * width,
+            (box["bottom"] - box["top"]) * height,
+            fill=False,
+            edgecolor=color,
+            lw=2,
+        )
+    )
+
+
+def plate_figure(drawer: Image.Image, plate: Mapping[str, float]):
+    """The full drawer above its padded close-up, with the plate outlined in each view."""
+    import matplotlib.pyplot as plt
+
+    crop, transform = close_up(plate, drawer)
+    figure, axes = plt.subplots(2, 1, figsize=(4.5, 6.2), layout="constrained")
+    axes[0].imshow(drawer)
+    _outline(axes[0], plate, drawer.size, "#ff3ea5")
+    axes[0].set_title("Full drawer, plate outlined", fontsize=10, loc="left")
+    axes[1].imshow(crop)
+    _outline(axes[1], transform.to_derived(plate), crop.size, "#ff3ea5")
+    axes[1].set_title(
+        f"Padded close-up, {crop.size[0]} by {crop.size[1]} pixels.\n"
+        "The grey bands are padding, not part of the photo.",
+        fontsize=10,
+        loc="left",
+    )
+    for axis in axes:
+        axis.axis("off")
+    return figure
+
+
+def edge_figure(drawer: Image.Image, plate: Mapping[str, float], top: float):
+    """The padded close-up with a dashed line at a proposed top edge, and the plate's own top edge.
+
+    The two lines are named in a legend, not on the picture, so no label covers a line.
+    """
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+
+    crop, transform = close_up(plate, drawer)
+    plate_top = transform.to_derived(plate)["top"]
+    figure, axis = plt.subplots(figsize=(4.5, 3.8), layout="constrained")
+    axis.imshow(crop)
+    axis.axhline(plate_top * crop.size[1], color="#ffdc78", lw=2, zorder=2)
+    axis.axhline(top * crop.size[1], color="#b00020", ls="--", lw=2, zorder=3)
+    handles = [
+        Line2D([], [], color="#b00020", ls="--", lw=2, label=f"edited top {top:g}"),
+        Line2D([], [], color="#ffdc78", lw=2, label="plate's own top edge"),
+    ]
+    axis.legend(
+        handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=2, fontsize=9
+    )
+    axis.set_title("Padded close-up: grey bands are padding", fontsize=10, loc="left")
+    axis.axis("off")
+    return figure
