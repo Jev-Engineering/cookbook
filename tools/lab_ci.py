@@ -17,6 +17,18 @@ prints one line per problem, exiting 1 if there is any. It rejects:
 Rollout is incremental: a registry slug without a notebook is fine and is not reported. A notebook
 is published once it is in ``labs/<slug>/notebook.ipynb``.
 
+With ``complete=True`` (the ``--complete`` flag, which the labs workflow passes now that the collection
+is whole) the collection itself is also checked, against ``LAB_COUNT`` and ``LABS_PER_LEVEL``. It rejects:
+
+- a registry that does not hold exactly 25 distinct labs, or does not hold five labs per level;
+- a registry entry whose level is not one of the five levels (misclassified);
+- a registry lab with no published notebook (missing), or no guide ``labs/<slug>.md``;
+- a guide for a slug the registry does not list (orphaned);
+- a lab that ``labs/README.md`` does not list, or lists under another level's heading, or whose
+  guide's level line says another level (misclassified).
+
+The 100 recipe notebooks are not labs and are not counted here; ``recipe_count`` reports them.
+
 ``matrix`` runs the same checks, then prints the notebooks to execute as JSON in the shape GitHub
 Actions needs for ``strategy.matrix``: ``{"include": [{"name": ..., "notebook": ...}, ...]}``. The
 workbook is always included as ``workbook``. With ``--github-output`` it also writes ``matrix=``
@@ -37,13 +49,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKBOOK = "labs/notebook.ipynb"
-LINK = re.compile(r"\]\(([^)\s]+)\)")
+# Inline links, with an optional <angle-bracketed> target and an optional "title", and reference
+# definitions such as "[nb]: labs/x/notebook.ipynb". Both kinds name a file a reader may open.
+LINK = re.compile(r'\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)')
+REFERENCE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?", re.MULTILINE)
+LAB_COUNT = 25
+LEVELS = ("Beginner", "Easy", "Intermediate", "Advanced", "Expert")
+LABS_PER_LEVEL = 5
+RECIPE_COUNT = 100
 
 
-def registry_slugs(root: Path) -> tuple[list[str], list[str]]:
-    """Return the slugs in ``LABS`` in order, and any problems with the registry itself."""
+def registry_entries(root: Path) -> tuple[list[tuple[str, str]], list[str]]:
+    """Return ``(slug, level)`` for each ``Lab(...)`` in ``LABS``, in order, and any registry problems."""
     tree = ast.parse((root / "src/jev_cookbook/labs/catalog.py").read_text("utf-8"))
-    slugs: list[str] = []
+    entries: list[tuple[str, str]] = []
     for node in tree.body:
         if isinstance(node, ast.Assign) and any(
             isinstance(t, ast.Name) and t.id == "LABS" for t in node.targets
@@ -56,11 +75,29 @@ def registry_slugs(root: Path) -> tuple[list[str], list[str]]:
                     and entry.args
                     and isinstance(entry.args[0], ast.Constant)
                 ):
-                    slugs.append(entry.args[0].value)
+                    level = entry.args[2] if len(entry.args) > 2 else None
+                    if level is None:
+                        level_value = next(
+                            (k.value for k in entry.keywords if k.arg == "level"), None
+                        )
+                        level = level_value
+                    level_text = (
+                        level.value
+                        if isinstance(level, ast.Constant) and isinstance(level.value, str)
+                        else ""
+                    )
+                    entries.append((entry.args[0].value, level_text))
+    slugs = [slug for slug, _ in entries]
     problems = [
         f"registry: duplicate entry '{s}'" for s in sorted({s for s in slugs if slugs.count(s) > 1})
     ]
-    return slugs, problems
+    return entries, problems
+
+
+def registry_slugs(root: Path) -> tuple[list[str], list[str]]:
+    """Return the slugs in ``LABS`` in order, and any problems with the registry itself."""
+    entries, problems = registry_entries(root)
+    return [slug for slug, _ in entries], problems
 
 
 def linked_notebooks(markdown: Path, root: Path) -> tuple[set[str], list[str]]:
@@ -70,7 +107,8 @@ def linked_notebooks(markdown: Path, root: Path) -> tuple[set[str], list[str]]:
     """
     targets: set[str] = set()
     outside: list[str] = []
-    for target in LINK.findall(markdown.read_text("utf-8")):
+    text = markdown.read_text("utf-8")
+    for target in [*LINK.findall(text), *REFERENCE.findall(text)]:
         path = target.split("#", 1)[0]
         if path.endswith(".ipynb") and "://" not in path:
             resolved = (markdown.parent / path).resolve()
@@ -81,9 +119,13 @@ def linked_notebooks(markdown: Path, root: Path) -> tuple[set[str], list[str]]:
     return targets, outside
 
 
-def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
-    """Return (problems, published slugs). Problems is empty when the labs are consistent."""
-    slugs, problems = registry_slugs(root)
+def check(root: Path = ROOT, *, complete: bool = False) -> tuple[list[str], list[str]]:
+    """Return (problems, published slugs). Problems is empty when the labs are consistent.
+
+    ``complete`` adds the collection checks (25 labs, five per level, placed under the right level).
+    """
+    entries, problems = registry_entries(root)
+    slugs = [slug for slug, _ in entries]
     labs = root / "labs"
     registered = set(slugs)
     published: dict[str, str] = {}
@@ -132,12 +174,108 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
         for rel in sorted(targets):
             if not (root / rel).is_file():
                 problems.append(f"{where}: links to {rel}, which does not exist")
+    if complete:
+        problems.extend(collection_problems(root, entries, set(published)))
     return problems, sorted(published)
 
 
-def matrix(root: Path = ROOT) -> list[dict[str, str]]:
+def index_levels(root: Path) -> dict[str, str]:
+    """The level heading (``## Beginner`` and so on) of the table row that lists each lab guide."""
+    found: dict[str, str] = {}
+    heading = ""
+    index = root / "labs" / "README.md"
+    if not index.is_file():
+        return found
+    for line in index.read_text("utf-8").splitlines():
+        if line.startswith("## "):
+            heading = line[3:].strip()
+            continue
+        if not line.startswith("| ["):
+            continue  # only the lab rows of the level tables place a lab; prose links do not
+        for slug in re.findall(r"\]\(([a-z_]+)\.md\)", line):
+            found.setdefault(slug, heading)
+    return found
+
+
+def guide_level(root: Path, slug: str) -> str | None:
+    """The level word on a lab guide's line under its title, such as ``Beginner · [All labs]``."""
+    guide = root / "labs" / f"{slug}.md"
+    if not guide.is_file():
+        return None
+    for line in guide.read_text("utf-8").splitlines()[1:4]:
+        match = re.match(r"^([A-Za-z]+) · ", line)
+        if match:
+            return match.group(1)
+    return None
+
+
+def collection_problems(
+    root: Path, entries: list[tuple[str, str]], published: set[str]
+) -> list[str]:
+    """The whole-collection checks: count, levels, notebooks, guides, index and orphans."""
+    problems: list[str] = []
+    slugs = [slug for slug, _ in entries]
+    distinct = set(slugs)
+    if len(distinct) != LAB_COUNT:
+        problems.append(f"registry: expected {LAB_COUNT} distinct labs, found {len(distinct)}")
+    for level in LEVELS:
+        count = sum(1 for _, lv in entries if lv == level)
+        if count != LABS_PER_LEVEL:
+            problems.append(f"registry: {level} has {count} lab(s); expected {LABS_PER_LEVEL}")
+    listed = index_levels(root)
+    for slug, level in entries:
+        if level not in LEVELS:
+            problems.append(f"registry: lab '{slug}' has unknown level '{level}' (misclassified)")
+        if slug not in published:
+            problems.append(
+                f"registry: lab '{slug}' has no published notebook labs/{slug}/notebook.ipynb"
+            )
+        guide = root / "labs" / f"{slug}.md"
+        if not guide.is_file():
+            problems.append(f"registry: lab '{slug}' has no guide labs/{slug}.md")
+        elif guide_level(root, slug) != level:
+            problems.append(
+                f"labs/{slug}.md: level line says '{guide_level(root, slug)}', registry says '{level}' (misclassified)"
+            )
+        if slug not in listed:
+            problems.append(f"labs/README.md: does not list lab '{slug}' (missing from the index)")
+        elif listed[slug] != level:
+            problems.append(
+                f"labs/README.md: lists '{slug}' under {listed[slug]}, registry says {level} (misclassified)"
+            )
+    for slug in sorted(distinct & published):
+        # The link runs both ways: the guide names its notebook (above), and the notebook names its guide.
+        notebook = root / "labs" / slug / "notebook.ipynb"
+        cells = json.loads(notebook.read_text("utf-8")).get("cells", [])
+        text = "\n".join(
+            "".join(cell.get("source", [])) for cell in cells if cell.get("cell_type") == "markdown"
+        )
+        if f"{slug}.md" not in text:
+            problems.append(
+                f"labs/{slug}/notebook.ipynb: has no link back to its guide labs/{slug}.md"
+            )
+    for guide in sorted((root / "labs").glob("*.md")):
+        if guide.name != "README.md" and guide.stem not in distinct:
+            problems.append(
+                f"labs/{guide.name}: orphaned guide; no registry entry for '{guide.stem}'"
+            )
+    return problems
+
+
+def recipe_count(root: Path = ROOT) -> int:
+    """The recipe notebooks, counted apart from the labs: ``recipes/<number>-slug/notebook.ipynb``."""
+    return len(
+        [
+            p
+            for p in (root / "recipes").glob("*/notebook.ipynb")
+            if re.match(r"^\d+-", p.parent.name)
+        ]
+    )
+
+
+def matrix(root: Path = ROOT, *, complete: bool = False) -> list[dict[str, str]]:
     """The notebooks to execute: every published lab, then the workbook."""
-    _, published = check(root)
+    _, published = check(root, complete=complete)
     items = [{"name": slug, "notebook": f"labs/{slug}/notebook.ipynb"} for slug in published]
     return [*items, {"name": "workbook", "notebook": WORKBOOK}]
 
@@ -149,8 +287,13 @@ def main(argv: list[str] | None = None) -> int:
         "--root", type=Path, default=ROOT, help="repository root (default: this one)"
     )
     parser.add_argument("--github-output", help="file that receives matrix= and count= lines")
+    parser.add_argument(
+        "--complete",
+        action="store_true",
+        help="also require the whole collection: 25 labs, five per level, all placed correctly",
+    )
     args = parser.parse_args(argv)
-    problems, published = check(args.root)
+    problems, published = check(args.root, complete=args.complete)
     if problems:
         for problem in problems:
             print(f"lab check: {problem}")
@@ -161,7 +304,7 @@ def main(argv: list[str] | None = None) -> int:
             f"labs: {len(published)} published lab notebook(s) match the registry; workbook found"
         )
         return 0
-    items = matrix(args.root)
+    items = matrix(args.root, complete=args.complete)
     text = json.dumps({"include": items}, separators=(",", ":"))
     print(text)
     if args.github_output:

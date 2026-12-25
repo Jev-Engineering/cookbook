@@ -44,6 +44,9 @@ Committed outputs are visible on GitHub, so the order matters.
   the input is fine.
 - The prediction cell is committed as `None`, with no output and no code comment that names an
   option or an answer. A blank answer is never scored as wrong.
+- Each notebook has exactly one prediction, written `guesses["name"] = None` with double quotes.
+  Options in the question are double-quoted strings, also for numbers and `True`/`False`, and the
+  expected value is compared as `str(...)`. `tests/lab_checks.py` rejects a second prediction.
 - Use `check_prediction(guess, expected, hint)` from `jev_cookbook.labs.exercise`. The caller
   computes `expected` from the lab code, never by typing a result into the notebook. A wrong
   answer gets the hint, which should name the rule that refused it. A right one is confirmed.
@@ -78,12 +81,6 @@ café declares `"6.15"`, the challenge total, along with its outcomes.
 What the check does not do: it cannot see paraphrases (“the correct cup is the one you did not
 pick”), answers spelled another way, image content, or wording that uses no declared term. A
 human reader must read the notebook for those before it is merged.
-- Use `check_prediction(guess, expected, hint)` from `jev_cookbook.labs.exercise`. The caller
-  computes `expected` from the lab code, never by typing a result into the notebook. A wrong
-  answer gets the hint, which should name the rule that refused it. A right one is confirmed.
-- Compute every number in the notebook. Do not type one into prose unless a test pins it.
-- No stderr output, no absolute paths, no secrets, no widgets, no `input()` prompt.
-- Commit the notebook with fresh outputs from `python tools/execute_notebook.py labs/<slug>`.
 
 ## Three routes for the editable control
 
