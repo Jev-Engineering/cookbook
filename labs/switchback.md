@@ -41,7 +41,8 @@ python -m jev_cookbook.labs switchback --compare
 | Challenge | 140, 380, 220, 460 | 0.95 | 0.96 → 0.91 | 0.97 → 0.97 | Review |
 
 The challenge covers the neighbor’s dot. The three-dot seal stays visible.
-Use the [walkthrough](notebook.ipynb) to see both interventions, and the [notebook](switchback/notebook.ipynb) for the final box check. The returned
+Use the [walkthrough](notebook.ipynb) to see both interventions, and the
+[notebook](switchback/notebook.ipynb) for the final box check. The returned
 `proposal` lets you inspect a failed box without publishing it as `box`.
 
 ## Try it

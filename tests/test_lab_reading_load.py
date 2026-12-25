@@ -95,6 +95,14 @@ def test_notebook_default_budget_matches_the_keyword_default():
     assert reading_load.run(budget=2) == reading_load.run()
 
 
+def test_the_typed_requirement_in_the_notebook_matches_the_lab():
+    # The notebook prints "ferry, clauses 1 to 3" as typed text. The lab must agree with it.
+    for challenge in (False, True):
+        history = reading_load.run(challenge=challenge)["details"]["history"]
+        assert all("ferry" in history[number]["checked"] for number in range(3))
+        assert "ferry" not in history[3]["checked"]
+
+
 @pytest.mark.parametrize(
     "guess,message",
     [
@@ -114,9 +122,30 @@ def test_notebook_learner_path_for_each_prediction(tmp_path, guess, message):
 @pytest.mark.parametrize(
     "budget,lines",
     [
-        ("2", ["The challenge still exceeds the budget."]),
-        ("3", ["Neither run exceeds the budget now."]),
-        ("4", ["Neither run exceeds the budget now."]),
+        (
+            "2",
+            [
+                "The default outcome is 'Split the game rule'.",
+                "The challenge outcome is 'Review the dropped condition'.",
+                "The challenge still exceeds the budget.",
+            ],
+        ),
+        (
+            "3",
+            [
+                "The default outcome is 'Rule fits the budget'.",
+                "The challenge outcome is 'Review the dropped condition'.",
+                "Neither run exceeds the budget now.",
+            ],
+        ),
+        (
+            "4",
+            [
+                "The default outcome is 'Rule fits the budget'.",
+                "The challenge outcome is 'Review the dropped condition'.",
+                "Neither run exceeds the budget now.",
+            ],
+        ),
     ],
     ids=["original-2", "shipped-3", "invited-4"],
 )
@@ -126,5 +155,4 @@ def test_notebook_each_budget_feedback_follows_the_computed_result(tmp_path, bud
     )["outputs"]
     for line in lines:
         assert line in outputs["rl-feedback"]
-    assert "The challenge outcome is 'Review the dropped condition'." in outputs["rl-feedback"]
     assert "The reset matches the first reveal." in outputs["rl-reset"]

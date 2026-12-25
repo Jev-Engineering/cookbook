@@ -103,7 +103,7 @@ def test_retry_charges_failed_attempt_and_keeps_last_successful_step():
     assert attempted == ["offers", "named", "named"]
 
 
-# Notebook checks (#909): the prediction, the offers control, the feedback and the reset.
+# Notebook checks (#909): the prediction, the offers control, the prompts, the feedback and the reset.
 NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "plan_compiler" / "notebook.ipynb"
 ANSWER_TERMS = (
     "List the seed offer",
@@ -128,6 +128,13 @@ def test_notebook_learner_path_for_each_prediction(tmp_path, guess, message):
     assert message in outputs["pc-reveal"]
     assert "Budget exhausted before window" in outputs["pc-reveal"]
     assert "Scripted answer to “offers”: 0.96 probability of yes." in outputs["pc-input"]
+    for prompt in (
+        "Is the writer offering spare seeds?",
+        "Does the offer name the plant?",
+        "Does it specify a pickup time?",
+        "Does the writer request a specific kind of seed?",
+    ):
+        assert prompt in outputs["pc-input"]
 
 
 @pytest.mark.parametrize(
@@ -135,15 +142,25 @@ def test_notebook_learner_path_for_each_prediction(tmp_path, guess, message):
     [
         (
             "0.10",
-            ["default: the desk reached wanted, then the run ended at: Ask the writer for details"],
+            [
+                "default: the desk reached wanted, then the run ended at: Ask the writer for details",
+                "challenge: the desk reached wanted, then the run ended at: Ask the writer for details",
+            ],
         ),
         (
             "0.50",
             [
-                "default: the desk never reached wanted. The run ended at: Review an uncertain answer"
+                "default: the desk never reached wanted. The run ended at: Review an uncertain answer",
+                "challenge: the desk never reached wanted. The run ended at: Review an uncertain answer",
             ],
         ),
-        ("0.96", ["default: the desk never reached wanted. The run ended at: List the seed offer"]),
+        (
+            "0.96",
+            [
+                "default: the desk never reached wanted. The run ended at: List the seed offer",
+                "challenge: the desk never reached wanted. The run ended at: Budget exhausted before window. Hold for review.",
+            ],
+        ),
     ],
     ids=["shipped-0.10", "invited-0.50", "original-0.96"],
 )
