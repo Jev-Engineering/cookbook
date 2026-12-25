@@ -34,10 +34,44 @@ python -m jev_cookbook.labs --all --compare --json
 
 Use `--json` for the computed details, including the cart in cents, and
 add `--trace` for each state, question, typed response and image digest.
-One call can carry several questions. All CLI runs use synthetic inputs
+One call can carry several questions. These default runs use synthetic inputs
 and scripted answers. No account, device, hosted model or key is required.
 Results describe the code’s behavior on these inputs. Choose thresholds
 on independent data before using a similar policy in an application.
+
+### Preview, live and back to offline
+
+Three commands go beyond the scripted runs above. Only `--live` can send
+requests, and it always needs an explicit model and attempt cap.
+
+```sh
+# Preview: prints the requests the selection would make. Sends nothing; needs no key or SDK.
+python -m jev_cookbook.labs cafe_cart --compare --preview
+python -m jev_cookbook.labs cafe_cart --compare --preview --live --model jev-1.13.0 --max-requests 6
+
+# Live: one lab, one attempt cap for the whole run, retries included.
+# Needs JEV_COOKBOOK_LIVE=1 and TYPESAFE_API_KEY in the environment, and the live extra installed.
+python -m jev_cookbook.labs cafe_cart --live --model jev-1.13.0 --max-requests 8 --trace
+
+# Bulk live: a whole level or every lab needs --confirm-bulk, and shares one cap.
+python -m jev_cookbook.labs --level Beginner --live --model jev-1.13.0 --max-requests 40 --confirm-bulk
+
+# Back to offline: the default. The same command without --live.
+python -m jev_cookbook.labs cafe_cart --compare
+```
+
+The key is read only from `TYPESAFE_API_KEY`; no flag accepts it. A key
+or `JEV_COOKBOOK_LIVE=1` alone changes nothing: every run is scripted until
+you add `--live`. `--model` and `--max-requests` have no defaults, and
+`--allow-images` and `--long-context` must be given when a lab needs them.
+A challenge in `seam_shift`, `mask_test`, `reading_load`, `contact_tournament`
+or `switchback` changes only the scripted answers, so a live challenge
+sends the same first request as its default, and the output says so.
+A live run prints the model requested and returned, decisions, attempts,
+retries and what is left of the cap. It never labels a live result as scripted.
+Exit codes: `0` complete, `1` stopped early (partial results are printed and
+labelled), `2` nothing was sent, `130` Ctrl-C. `--json` writes only JSON to
+stdout; messages go to stderr. See [Lab runs in the live guide](../docs/live.md#lab-runs).
 
 ## Beginner
 
@@ -83,11 +117,11 @@ Use a control or a baseline to challenge a convincing result.
 
 | Lab and questions | What changes in the challenge? |
 | --- | --- |
-| [Guard a circuit breaker against late advice](circuit_breaker.md)<br>Choice | A duplicate success cannot override a failed recovery probe. |
-| [Compare repeatability with accuracy](repeatability.md)<br>Choice, Noul | A higher cutoff improves consistency and hurts accuracy. |
-| [Find the right key in a contact-sheet tournament](contact_tournament.md)<br>Choice, Noul | An early vote eliminates the target. Verify the finalist. |
-| [Find a connector by pooling neighboring cells](probability_islands.md)<br>Choice, Box, Noul | A weak bridge disappears. The crop moves to a decoy. |
-| [When the wrong symbol wins the mask test](mask_test.md)<br>Noul | A square loses the most evidence. Check its outline too. |
+| [Guard a circuit breaker against late advice](circuit_breaker.md) · [notebook](circuit_breaker/notebook.ipynb)<br>Choice | A duplicate success cannot override a failed recovery probe. |
+| [Compare repeatability with accuracy](repeatability.md) · [notebook](repeatability/notebook.ipynb)<br>Choice, Noul | A higher cutoff improves consistency and hurts accuracy. |
+| [Find the right key in a contact-sheet tournament](contact_tournament.md) · [notebook](contact_tournament/notebook.ipynb)<br>Choice, Noul | An early vote eliminates the target. Verify the finalist. |
+| [Find a connector by pooling neighboring cells](probability_islands.md) · [notebook](probability_islands/notebook.ipynb)<br>Choice, Box, Noul | A weak bridge disappears. The crop moves to a decoy. |
+| [When the wrong symbol wins the mask test](mask_test.md) · [notebook](mask_test/notebook.ipynb)<br>Noul | A square loses the most evidence. Check its outline too. |
 
 ## Expert
 

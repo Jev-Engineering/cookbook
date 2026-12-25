@@ -1,6 +1,6 @@
 # Find a connector by pooling neighboring cells
 
-Advanced · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/probability_islands.py)
+Advanced · [All labs](README.md) · [Notebook](probability_islands/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/probability_islands.py)
 
 You can inspect one close-up of a parts tray. Find the amber connector
 with a ring on the left and a solid diamond on the right. The most likely

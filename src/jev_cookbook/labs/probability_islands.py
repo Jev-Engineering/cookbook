@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from math import fsum, isclose
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 from jev_cookbook import Backend, Box, BoxAnswer, Choice, Noul, Provenance
 from jev_cookbook.labs.trial import Trial, picture
@@ -105,10 +105,15 @@ def _script(state, questions, rng):
     raise ValueError("No scripted close-up for this region")
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Raise the cell cutoff just enough to lose the bridge between two endpoints."""
+def run(
+    *, challenge: bool = False, backend: Backend | None = None, floor: float | None = None
+) -> dict:
+    """Raise the cell cutoff just enough to lose the bridge between two endpoints.
+
+    ``floor`` overrides the cutoff of 0.10, or 0.12 in the challenge, for a notebook's own rescoring.
+    """
     trial = Trial(backend, _script)
-    floor = 0.12 if challenge else 0.10
+    floor = (0.12 if challenge else 0.10) if floor is None else floor
     grid = scene()
     question = Choice(
         instructions=f"Which tray cell best locates {TARGET}?",
@@ -147,3 +152,31 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
     box = tile_to_image(location.box, bounds, *grid.size)
     pixels = normalized_to_pixels(box, *grid.size)
     return trial.finish("Mark the connector", **details, box=list(pixels))
+
+
+def close_up_figure(runs: list[tuple[str, dict]]) -> Image.Image:
+    """Stack each run's close-up side by side, with its label and any box it marked in red."""
+    font = ImageFont.load_default(size=40)
+    tiles = []
+    for label, result in runs:
+        details = result["details"]
+        origin = details["crop"][:2]
+        crop = scene(marked=False).crop(tuple(details["crop"]))
+        if details.get("box"):
+            box = details["box"]
+            ImageDraw.Draw(crop).rectangle(
+                [box[0] - origin[0], box[1] - origin[1], box[2] - origin[0], box[3] - origin[1]],
+                outline="#ff4d6d",
+                width=6,
+            )
+        tiles.append((label, crop))
+    columns = [max(tile.width, int(font.getlength(label)) + 10) for label, tile in tiles]
+    width = sum(columns) + 30 * (len(tiles) - 1)
+    height = max(tile.height for _, tile in tiles) + 60
+    page = Image.new("RGB", (width, height), "#0f1b2d")
+    x = 0
+    for (label, tile), column in zip(tiles, columns, strict=True):
+        ImageDraw.Draw(page).text((x, 8), label, fill="#ffffff", font=font)
+        page.paste(tile, (x, 60))
+        x += column + 30
+    return page
