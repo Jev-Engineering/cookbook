@@ -189,7 +189,7 @@ def test_the_map_labels_every_quarter_exactly_for_the_shipped_closure_text():
             "SE\nNo rating\nNo reports",
         ]
     )
-    assert [axis.get_title() for axis in figure.axes] == [
+    assert [axis.get_title(loc="center") for axis in figure.axes] == [
         "One vote per text",
         "One vote per report",
     ]

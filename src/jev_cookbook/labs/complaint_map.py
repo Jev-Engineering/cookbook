@@ -72,7 +72,8 @@ def plot(cells: dict):
         values = [[v if v is not None else float("nan") for v in row] for row in grid]
         axis.set_facecolor("#e1e5eb")
         axis.imshow(values, cmap="YlOrRd", vmin=0, vmax=2, origin="upper", interpolation="nearest")
-        axis.set(title=title, xticks=[], yticks=[])
+        axis.set_title(title, loc="center")
+        axis.set(xticks=[], yticks=[])
         for y, row in enumerate(rows):
             for x, name in enumerate(row):
                 value = grid[y][x]
