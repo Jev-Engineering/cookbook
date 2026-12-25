@@ -124,7 +124,14 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
             criteria={**{k: f"Cell {k}" for k in slots}, "NONE": "No matching key"},
         )
         state = {"round": name, "slots": slots, "image": "<sheet>"}
-        result = trial.decide(state, {"pick": pick}, assets={"<sheet>": picture(page)})
+        listing = "; ".join(f"cell {k} is key {i}, board box {boxes[i]}" for k, i in slots.items())
+        describe = {
+            "<sheet>": f"{name}: a 480 x 360 sheet of enlarged crops from the 420 x 300 board. "
+            f"{listing}. Board boxes are (left, top, right, bottom) in board pixels."
+        }
+        result = trial.decide(
+            state, {"pick": pick}, assets={"<sheet>": picture(page)}, describe=describe
+        )
         answer = result["pick"]
         first, second = sorted(answer.probabilities.values(), reverse=True)[:2]
         lead = first - second
@@ -149,7 +156,14 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
     crop = ImageOps.pad(board.crop(boxes[winner]), (480, 320), Image.Resampling.NEAREST, color=INK)
     matches = Noul(instructions=f"Does the isolated key in <crop> have {TARGET}?")
     verdict = trial.decide(
-        {"id": winner, "image": "<crop>"}, {"matches": matches}, assets={"<crop>": picture(crop)}
+        {"id": winner, "image": "<crop>"},
+        {"matches": matches},
+        assets={"<crop>": picture(crop)},
+        describe={
+            "<crop>": f"bounds {boxes[winner]} of the 420 x 300 board (left, top, right, "
+            f"bottom, in board pixels): key {winner} cut from those pixels, enlarged to fit "
+            "480 x 320 and centred on the ink colour"
+        },
     )
     accepted = verdict["matches"].noul >= MIN_MATCH
     return trial.finish(
