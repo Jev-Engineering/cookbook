@@ -7,6 +7,7 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.quiet_cues import choose_cue, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_answers import live_lab, route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -123,3 +124,89 @@ def test_the_shipped_four_word_limit_offers_score_and_two_calls_in_the_notebook(
     assert "Calls: 2, before the edit: 1" in outputs["cue-feedback"]
     assert "score: 4 words" in outputs["cue-reveal"]
     assert "comeback: 8 words" in outputs["cue-reveal"]
+
+
+# -- live route with alternate typed answers (#915) -------------------------------------------
+# One request per break that has a fitting line. Python keeps the word count, the 50% majority
+# rule and the crowd sound; a break with no fitting line makes no request.
+
+
+CHANT = {"score": 0.05, "silence": 0.95}
+
+
+def cue_typed(timeout):
+    """The timeout gets ``timeout``; the chant gets the crowd (only the score line fits there)."""
+
+    def respond(state, questions):
+        if state["event"].startswith("A timeout"):
+            return {"cue": timeout}
+        return {"cue": CHANT}
+
+    return respond
+
+
+def test_live_default_timeout_plays_the_comeback_in_two_requests(typed_live):
+    evidence, live, service = route_run(
+        "quiet_cues", cue_typed({"comeback": 0.80, "score": 0.15, "silence": 0.05})
+    )
+    assert evidence["outcome"] == "Timeout -> comeback / Chant -> silence"
+    assert evidence["details"]["timeout"]["reason"] == "line selected"
+    assert evidence["details"]["chant"]["reason"] == "crowd selected"
+    assert evidence["calls"] == len(service.calls) == live["attempts"] == 2
+
+
+def test_live_challenge_with_no_fitting_line_makes_no_timeout_request(typed_live):
+    evidence, _, service = route_run(
+        "quiet_cues", cue_typed({"comeback": 0.80, "score": 0.15, "silence": 0.05}), challenge=True
+    )
+    assert evidence["outcome"] == "Timeout -> silence / Chant -> silence"
+    assert evidence["details"]["timeout"] == {
+        "cue": "silence",
+        "reason": "no line fits",
+        "text": "",
+    }
+    assert evidence["calls"] == len(service.calls) == 1
+
+
+def test_live_unexpected_fitting_line_is_played_as_the_choice(typed_live):
+    evidence, _, _ = route_run(
+        "quiet_cues", cue_typed({"comeback": 0.10, "score": 0.80, "silence": 0.10})
+    )
+    assert evidence["outcome"] == "Timeout -> score / Chant -> silence"
+    assert evidence["details"]["timeout"]["text"] == "All square at forty."
+
+
+@pytest.mark.parametrize(
+    ("comeback", "reason", "cue"),
+    [(0.50, "no majority", "silence"), (0.51, "line selected", "comeback")],
+    ids=["at_half_is_no_majority", "just_over_half_plays_the_line"],
+)
+def test_live_majority_is_strictly_more_than_half(typed_live, comeback, reason, cue):
+    rest = (1.0 - comeback) / 2
+    evidence, _, _ = route_run(
+        "quiet_cues", cue_typed({"comeback": comeback, "score": rest, "silence": rest})
+    )
+    assert evidence["details"]["timeout"]["reason"] == reason
+    assert evidence["details"]["timeout"]["cue"] == cue
+
+
+def test_live_near_tie_between_line_and_score_plays_the_crowd(typed_live):
+    evidence, _, service = route_run(
+        "quiet_cues", cue_typed({"comeback": 0.45, "score": 0.45, "silence": 0.10})
+    )
+    assert evidence["outcome"] == "Timeout -> silence / Chant -> silence"
+    assert evidence["details"]["timeout"]["reason"] == "no majority"
+    assert evidence["calls"] == len(service.calls) == 2
+
+
+def test_live_break_with_no_lines_at_all_makes_no_request(typed_live):
+    def must_not_send(state, questions):
+        raise AssertionError("a break with no lines must not reach the model")
+
+    evidence, service = live_lab(
+        "quiet_cues",
+        must_not_send,
+        lambda backend: choose_cue(Trial(backend, None), "A timeout.", 8, {}),
+    )
+    assert evidence == {"cue": "silence", "reason": "no line fits", "text": ""}
+    assert service.calls == []

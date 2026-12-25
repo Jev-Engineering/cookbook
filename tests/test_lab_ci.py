@@ -7,6 +7,7 @@ rejected by the same commands the labs workflow runs.
 
 from __future__ import annotations
 
+import ast
 import copy
 import json
 import re
@@ -623,3 +624,46 @@ def test_the_learner_path_reports_the_figures_a_cell_shows(tmp_path):
     assert "figure shown" in result["outputs"]["figure"]
     with pytest.raises(AssertionError, match="exactly once"):
         run_learner_path(source, tmp_path / "bad", guess="None", edits={"nowhere": "x"})
+
+
+# check_prediction prints "Not yet." before every wrong answer's hint, so a hint must not repeat it.
+REPEATED_PREFIX = "Not yet"
+
+
+def prediction_hints(nb: dict) -> list[str]:
+    """The hint (third argument or ``hint=``) of each check_prediction call in the code cells."""
+    hints = []
+    for cell in nb["cells"]:
+        if cell["cell_type"] != "code":
+            continue
+        for node in ast.walk(ast.parse("".join(cell["source"]))):
+            if not (
+                isinstance(node, ast.Call) and getattr(node.func, "id", None) == "check_prediction"
+            ):
+                continue
+            args = [kw.value for kw in node.keywords if kw.arg == "hint"]
+            if len(node.args) >= 3:
+                args.append(node.args[2])
+            for arg in args:
+                if isinstance(arg, ast.JoinedStr):  # an f-string: only its leading literal counts
+                    arg = arg.values[0] if arg.values else ast.Constant("")
+                # None marks a hint that is not a literal, which the test below refuses.
+                hints.append(arg.value if isinstance(arg, ast.Constant) else None)
+    return hints
+
+
+def test_no_published_hint_repeats_the_not_yet_prefix():
+    hints_by_notebook = {
+        path.relative_to(ROOT).as_posix(): prediction_hints(
+            json.loads(path.read_text(encoding="utf-8"))
+        )
+        for path in sorted(ROOT.glob("labs/**/notebook.ipynb"))
+    }
+    assert sum(map(len, hints_by_notebook.values())) > 0, "no check_prediction hint was found"
+    not_literal = {name: hints.count(None) for name, hints in hints_by_notebook.items()}
+    assert {name: n for name, n in not_literal.items() if n} == {}, "a hint must be a literal"
+    repeated = {
+        name: [h for h in hints if h is not None and h.startswith(REPEATED_PREFIX)]
+        for name, hints in hints_by_notebook.items()
+    }
+    assert {name: hints for name, hints in repeated.items() if hints} == {}

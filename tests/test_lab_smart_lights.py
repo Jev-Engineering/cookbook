@@ -9,6 +9,7 @@ import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.smart_lights import run
+from tests.lab_answers import fixed, route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -120,3 +121,97 @@ def test_smart_lights_edited_case_0(tmp_path, old, new, expected):
     ]
     for line in expected:
         assert line in outputs["smart-feedback"]
+
+
+# -- live route with alternate typed answers (#915) -------------------------------------------
+# One request asks all four fields. Python keeps the 0.8 bar for each field, the early stops for
+# unclear or unrelated requests, and the support table. Nothing here switches a light.
+
+
+COMMAND = {"command": 0.97, "other": 0.03}
+HALL = {"hall": 0.98, "studio": 0.02}
+PENDANT = {"pendant": 0.97, "lamp": 0.03}
+HALF = {"half": 0.99, "on": 0.01}
+
+
+def light_fields(**overrides):
+    """The four typed fields for the default request: a hall pendant set to half."""
+    fields = {"intent": COMMAND, "room": HALL, "device": PENDANT, "action": HALF}
+    fields.update(overrides)
+    return fixed(**fields)
+
+
+def test_live_hall_pendant_half_previews_at_fifty_percent_in_one_request(typed_live):
+    evidence, live, service = route_run("smart_lights", light_fields())
+    assert evidence["outcome"] == "Preview hall pendant at 50%"
+    assert evidence["details"]["preview"] == {
+        "room": "hall",
+        "device": "pendant",
+        "brightness_pct": 50,
+    }
+    assert evidence["calls"] == len(service.calls) == live["attempts"] == 1
+
+
+def test_live_studio_pendant_cannot_dim_so_the_combination_is_rejected(typed_live):
+    evidence, _, service = route_run(
+        "smart_lights", light_fields(room={"studio": 0.98, "hall": 0.02}), challenge=True
+    )
+    assert evidence["outcome"] == "Reject unsupported combination"
+    assert evidence["details"] == {"field": "combination", "preview": None}
+    assert evidence["calls"] == len(service.calls) == 1
+
+
+def test_live_unexpected_on_for_the_studio_pendant_is_previewed(typed_live):
+    fields = {
+        "intent": COMMAND,
+        "room": {"studio": 0.98, "hall": 0.02},
+        "device": PENDANT,
+        "action": {"on": 0.97, "half": 0.03},
+    }
+    evidence, _, _ = route_run("smart_lights", fixed(**fields), challenge=True)
+    assert evidence["outcome"] == "Preview studio pendant at 100%"
+
+
+@pytest.mark.parametrize(
+    ("room", "outcome", "asked"),
+    [
+        ({"hall": 0.70, "studio": 0.30}, "Ask for clarification", "room"),  # low confidence
+        ({"hall": 0.79, "studio": 0.21}, "Ask for clarification", "room"),  # just below the bar
+        ({"hall": 0.80, "studio": 0.20}, "Preview hall pendant at 50%", None),  # at the bar
+    ],
+    ids=["low_confidence", "just_below_0.8", "at_0.8_passes"],
+)
+def test_live_per_field_bar_is_inclusive_at_08(typed_live, room, outcome, asked):
+    evidence, _, _ = route_run("smart_lights", light_fields(room=room))
+    assert evidence["outcome"] == outcome
+    if asked is None:
+        assert "field" not in evidence["details"]
+    else:
+        assert evidence["details"] == {"field": asked, "preview": None}
+
+
+def test_live_tied_device_asks_for_the_fixture_and_makes_no_preview(typed_live):
+    evidence, _, service = route_run(
+        "smart_lights", light_fields(device={"pendant": 0.5, "lamp": 0.5})
+    )
+    assert evidence["outcome"] == "Ask for clarification"
+    assert evidence["details"] == {"field": "device", "preview": None}
+    assert evidence["calls"] == len(service.calls) == 1
+
+
+def test_live_other_request_is_skipped_at_the_first_field(typed_live):
+    evidence, _, service = route_run(
+        "smart_lights", light_fields(intent={"other": 0.90, "command": 0.10})
+    )
+    assert evidence["outcome"] == "Skip unsupported request"
+    assert evidence["details"] == {"field": "intent", "preview": None}
+    assert evidence["calls"] == len(service.calls) == 1
+
+
+def test_live_unclear_request_is_an_empty_result_that_asks(typed_live):
+    evidence, _, service = route_run(
+        "smart_lights", light_fields(intent={"unclear": 0.95, "command": 0.05})
+    )
+    assert evidence["outcome"] == "Ask for clarification"
+    assert evidence["details"] == {"field": "intent", "preview": None}
+    assert evidence["calls"] == len(service.calls) == 1

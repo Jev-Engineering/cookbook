@@ -35,6 +35,22 @@ question on update 3. A single passing score would have checked off both
 steps by then. Waiting one more update leaves `even` open in the challenge,
 so the tutor knows what to ask about next.
 
+## When Jev judges a line differently
+
+The two explanations differ in one input: the learner's words. In the
+challenge the learner asks whether to average and then says “pick 4.” The
+rest is the same. A live run scores every line again, so the earlier scores
+can differ too.
+
+Each level covers both clarity and correctness, from missing or wrong to
+clearly explained. Python has no separate check of the arithmetic. It passes
+a point at 1.75 or above and confirms it after two passes in a row. A failed
+line restarts that point's run.
+
+If a wrong answer is scored as clearly explained, the rule accepts that score.
+Read the line against the rubric in `--trace`, and treat a pass on a wrong
+answer as a finding about the judgment.
+
 ## Try it
 
 Change `streak[name] == 2` to `streak[name] == 1`. Both runs now stop after

@@ -12,6 +12,7 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.cafe_cart import SIZE_CENTS, run
 from jev_cookbook.labs.exercise import temporary
+from tests.lab_answers import route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -186,3 +187,127 @@ def test_the_learner_path_takes_an_edited_surcharge_as_its_control(tmp_path):
     assert "Default quote: Quote $7.40" in outputs["cafe-feedback"]
     assert "Challenge: Clarify the correction $6.15" in outputs["cafe-feedback"]
     assert result["figures"]["cafe-feedback"] == 0
+
+
+# -- live route with alternate typed answers (#915) -------------------------------------------
+# Each cup is one request (drink and size together); the correction is one more. Python keeps the
+# 0.75 rule for every field, the cents total and the order of the outcomes.
+
+
+CHAI = {"chai": 0.96, "cocoa": 0.02, "ask": 0.02}
+COCOA = {"chai": 0.02, "cocoa": 0.96, "ask": 0.02}
+REGULAR = {"regular": 0.96, "large": 0.04}
+LARGE = {"large": 0.98, "regular": 0.02}
+
+
+def cafe_typed(*, blue, gold, cup, size):
+    """Typed answers: a (drink, size) pair per cup, then the correction's (cup, size)."""
+    cups = {"Blue": blue, "Gold": gold}
+
+    def respond(state, questions):
+        if "order" in state:
+            drink, cup_size = cups[state["cup"]]
+            return {"drink": drink, "size": cup_size}
+        return {"cup": cup, "size": size}
+
+    return respond
+
+
+def test_live_default_correction_quotes_the_named_cup_in_three_requests(typed_live):
+    respond = cafe_typed(
+        blue=(CHAI, REGULAR),
+        gold=(COCOA, REGULAR),
+        cup={"Blue": 0.95, "Gold": 0.05},
+        size=LARGE,
+    )
+    evidence, live, service = route_run("cafe_cart", respond)
+    assert evidence["mode"] == "live"
+    assert evidence["outcome"] == "Quote $6.90"
+    assert evidence["details"]["original_cents"] == 615
+    assert evidence["details"]["total_cents"] == 690
+    assert evidence["details"]["cart"]["Blue"] == {"drink": "chai", "size": "large"}
+    assert evidence["calls"] == len(service.calls) == live["attempts"] == 3
+
+
+def test_live_unexpected_cup_is_applied_when_it_is_clear(typed_live):
+    respond = cafe_typed(
+        blue=(CHAI, REGULAR),
+        gold=(COCOA, REGULAR),
+        cup={"Blue": 0.10, "Gold": 0.90},
+        size=LARGE,
+    )
+    evidence, _, service = route_run("cafe_cart", respond, challenge=True)
+    assert evidence["outcome"] == "Quote $6.90"
+    assert evidence["details"]["cart"]["Gold"] == {"drink": "cocoa", "size": "large"}
+    assert evidence["details"]["cart"]["Blue"] == {"drink": "chai", "size": "regular"}
+    assert evidence["calls"] == len(service.calls) == 3
+
+
+def test_live_low_confidence_cup_clarifies_and_keeps_the_cart(typed_live):
+    respond = cafe_typed(
+        blue=(CHAI, REGULAR),
+        gold=(COCOA, REGULAR),
+        cup={"Blue": 0.60, "Gold": 0.40},
+        size=LARGE,
+    )
+    evidence, _, service = route_run("cafe_cart", respond, challenge=True)
+    assert evidence["outcome"] == "Clarify the correction"
+    assert evidence["details"]["cart"]["Blue"] == {"drink": "chai", "size": "regular"}
+    assert evidence["details"]["total_cents"] == 615  # the cart before the correction
+    assert evidence["calls"] == len(service.calls) == 3
+
+
+@pytest.mark.parametrize(
+    ("large", "outcome"),
+    [(0.74, "Clarify the correction"), (0.75, "Quote $6.90")],
+    ids=["just_below_threshold", "at_threshold"],
+)
+def test_live_size_threshold_is_inclusive_at_075(typed_live, large, outcome):
+    respond = cafe_typed(
+        blue=(CHAI, REGULAR),
+        gold=(COCOA, REGULAR),
+        cup={"Blue": 0.95, "Gold": 0.05},
+        size={"large": large, "regular": 1.0 - large},
+    )
+    evidence, _, _ = route_run("cafe_cart", respond)
+    assert evidence["outcome"] == outcome
+
+
+def test_live_unclear_first_cup_stops_the_order_before_any_total(typed_live):
+    respond = cafe_typed(
+        blue=({"chai": 0.10, "cocoa": 0.0, "ask": 0.90}, REGULAR),
+        gold=(COCOA, REGULAR),
+        cup=LARGE,
+        size=LARGE,
+    )
+    evidence, _, service = route_run("cafe_cart", respond)
+    assert evidence["outcome"] == "Clarify the original order"
+    assert evidence["details"] == {"cup": "Blue", "cart": {}, "total_cents": None}
+    assert evidence["calls"] == len(service.calls) == 1
+
+
+def test_live_unclear_size_on_second_cup_stops_before_the_correction(typed_live):
+    respond = cafe_typed(
+        blue=(CHAI, REGULAR),
+        gold=(COCOA, {"regular": 0.5, "large": 0.5}),
+        cup=LARGE,
+        size=LARGE,
+    )
+    evidence, _, service = route_run("cafe_cart", respond)
+    assert evidence["outcome"] == "Clarify the original order"
+    assert evidence["details"]["cup"] == "Gold"
+    assert evidence["details"]["total_cents"] is None
+    assert evidence["calls"] == len(service.calls) == 2
+
+
+def test_live_correction_naming_no_cup_keeps_the_cart_and_costs_three_requests(typed_live):
+    respond = cafe_typed(
+        blue=(CHAI, REGULAR),
+        gold=(COCOA, REGULAR),
+        cup="ask",
+        size=LARGE,
+    )
+    evidence, _, service = route_run("cafe_cart", respond, challenge=True)
+    assert evidence["outcome"] == "Clarify the correction"
+    assert evidence["details"]["cart"]["Gold"] == {"drink": "cocoa", "size": "regular"}
+    assert evidence["calls"] == len(service.calls) == 3

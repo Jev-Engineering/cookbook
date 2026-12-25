@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 
 from jev_cookbook import Choice, ScriptedBackend
-from jev_cookbook.labs.question_lint import draft_for, duplicate_groups, lint, run
+from jev_cookbook.labs.question_lint import PITCH, draft_for, duplicate_groups, lint, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_answers import fixed, live_lab, route_run
 from tests.lab_checks import run_learner_path
 
 
@@ -135,3 +136,108 @@ def test_a_duplicate_before_a_blank_description_is_reported_as_a_duplicate():
         "review": [],
     }
     assert trial.calls == 0
+
+
+# -- live route with alternate typed answers (#915) -------------------------------------------
+# Python checks the draft's wording first; a draft it rejects never reaches the model. A Noul at or
+# above 0.8 is a definite error, one above 0.2 is kept for review, and the rest pass.
+
+
+CLEAN = {"bundled": 0.04, "unsupported": 0.08, "overlap": 0.06}
+
+
+def test_live_clean_draft_passes_in_one_request(typed_live):
+    evidence, live, service = route_run("question_lint", fixed(**CLEAN))
+    assert evidence["outcome"] == "Draft passes"
+    assert evidence["details"] == {"status": "pass", "errors": [], "review": []}
+    assert evidence["calls"] == len(service.calls) == live["attempts"] == 1
+
+
+def test_live_bundled_and_unsupported_draft_is_sent_back_for_revision(typed_live):
+    evidence, _, service = route_run(
+        "question_lint",
+        fixed(bundled=0.96, unsupported=0.92, overlap=0.06),
+        challenge=True,
+    )
+    assert evidence["outcome"] == "Revise draft -> bundled, unsupported"
+    assert evidence["details"]["errors"] == ["bundled", "unsupported"]
+    assert evidence["calls"] == len(service.calls) == 1
+
+
+def test_live_unexpected_overlap_is_a_definite_error(typed_live):
+    evidence, _, _ = route_run("question_lint", fixed(**{**CLEAN, "overlap": 0.90}))
+    assert evidence["outcome"] == "Revise draft -> overlap"
+
+
+@pytest.mark.parametrize(
+    ("overlap", "status", "outcome"),
+    [
+        (0.20, "pass", "Draft passes"),
+        (0.21, "review", "Review draft -> overlap"),
+        (0.50, "review", "Review draft -> overlap"),
+        (0.80, "revise", "Revise draft -> overlap"),
+    ],
+    ids=["at_0.2_passes", "just_above_0.2_reviews", "middle_reviews", "at_0.8_is_an_error"],
+)
+def test_live_thresholds_split_pass_review_and_revise(typed_live, overlap, status, outcome):
+    evidence, _, _ = route_run("question_lint", fixed(**{**CLEAN, "overlap": overlap}))
+    assert evidence["details"]["status"] == status
+    assert evidence["outcome"] == outcome
+
+
+def test_live_duplicate_description_after_normalizing_is_rejected_with_zero_requests(typed_live):
+    def must_not_send(state, questions):
+        raise AssertionError("a rejected draft must not reach the model")
+
+    evidence, service = live_lab(
+        "question_lint", must_not_send, run, profile="  announce a   LOCAL change. "
+    )
+    assert evidence["calls"] == 0 and service.calls == []
+    assert evidence["outcome"] == "Revise draft -> duplicate descriptions"
+    assert evidence["details"]["status"] == "revise"
+    assert evidence["details"]["review"] == []
+
+
+@pytest.mark.parametrize(
+    ("draft", "error"),
+    [
+        (
+            Choice(instructions="   ", criteria={"notice": "Local", "profile": "Story"}),
+            "missing instructions",
+        ),
+        (
+            Choice(instructions="Which section?", criteria={"notice": "Local", "profile": "  "}),
+            "missing description",
+        ),
+    ],
+    ids=["blank_question", "blank_description"],
+)
+def test_live_other_rejected_drafts_make_zero_requests(typed_live, draft, error):
+    def must_not_send(state, questions):
+        raise AssertionError("a rejected draft must not reach the model")
+
+    evidence, service = live_lab(
+        "question_lint",
+        must_not_send,
+        lambda backend: lint(Trial(backend, None), PITCH, draft),
+    )
+    assert service.calls == []
+    assert evidence["status"] == "revise" and evidence["errors"] == [error]
+    assert evidence["review"] == []
+
+
+def test_live_decided_defect_and_open_review_are_named_apart(typed_live):
+    evidence, _, service = route_run(
+        "question_lint", fixed(bundled=0.96, unsupported=0.04, overlap=0.50)
+    )
+    assert evidence["outcome"] == "Revise draft -> bundled; overlap waits for review"
+    assert evidence["details"]["errors"] == ["bundled"]
+    assert evidence["details"]["review"] == ["overlap"]
+    assert evidence["calls"] == len(service.calls) == 1
+
+
+def test_live_two_open_reviews_under_a_decided_error_are_both_named_as_waiting(typed_live):
+    evidence, _, _ = route_run("question_lint", fixed(bundled=0.50, unsupported=0.50, overlap=0.90))
+    assert evidence["outcome"] == "Revise draft -> overlap; bundled, unsupported wait for review"
+    assert evidence["details"]["errors"] == ["overlap"]
+    assert evidence["details"]["review"] == ["bundled", "unsupported"]
