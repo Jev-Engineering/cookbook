@@ -32,6 +32,22 @@ tags in one transaction.
 | Default | 3 | 0 calls | refillable | A, B |
 | Challenge | 3 | 1 call for A | erasable | B |
 
+## When Jev sorts a changed listing differently
+
+The default and challenge runs differ in one input: the supplier replaces
+listing A with a single-use erasable pen. The other two listings are the same.
+A live run draws every answer again, so any listing can come back differently
+in either run.
+
+Python keeps a shelf only at 0.80 or higher, and a tag only at 0.80 or higher.
+A shelf below 0.80, or a tag between 0.20 and 0.80, sends the whole item to
+review and clears its tags. The outcome says how many items are waiting, and
+`details.review` names them.
+
+If an item lands on a different shelf, check it against the listing in
+`--trace`. Items that are waiting are not in the match count, so read
+`details.review` before you trust the number.
+
 ## Try it
 
 Call `run(policy="v2")`. Both runs now make six calls. The
