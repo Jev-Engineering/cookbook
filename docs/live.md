@@ -589,16 +589,25 @@ these. A flag or a key alone changes nothing: a selection with no `LiveRun` is s
   never exceed them. A bound of `None` would mean no fixed bound; the preview would then say so.
 - **Cap below the estimate.** Allowed. The preview then says the run may stop early. A cap is never
   raised to fit an estimate.
-- **Model mismatch.** A pinned model (`jev-1.13.0`, `jev-1.14.0`) that answers with a different
-  model stops the run as `model mismatch` before that answer is counted or recorded. An alias such
-  as `jev-latest` may answer with any version.
+- **Model mismatch.** A pinned model (`jev-1.13.0`, `jev-1.14.0`) whose answer names a different
+  model stops the run as `model mismatch`. The decision is not counted and its answer is not
+  recorded, but the attempt that produced it, and any tokens the service reported, are counted. The
+  check compares the exact returned name with the requested one; `jev-1.14`, `JEV-1.13.0` or a
+  name with a suffix is not a pinned ID and is not checked. Aliases (`jev-latest`, `jev-preview`)
+  may answer with any version and are never stopped. This check has not been tried against the
+  real service, so the exact string it returns for a pinned ID is unverified. If a pinned run stops
+  as `model mismatch`, do not assume the answer was wrong: read the returned name in the output,
+  confirm the model ID with the service's model list, and rerun with the name it actually returns
+  if that is the intended model.
 - **Terminal (`python -m jev_cookbook.labs`).** The CLI is a thin wrapper over this module. Without
   `--live` every command is unchanged and scripted. `--preview` calls `preview()` and sends nothing.
   `--live` needs `--model` and `--max-requests`, the environment switch and key, and the SDK. A
   whole level or `--all` also needs `--confirm-bulk`, and shares one cap. Exit codes: `0` complete,
   `1` stopped with labelled partial results, `2` nothing was sent (bad settings, a refused selection,
-  or a missing key, switch or SDK), `130` Ctrl-C. Messages go to stderr, and `--json` writes only
-  JSON to stdout. No flag accepts a key. See the examples in
+  or a missing key, switch or SDK), `3` the output pipe closed (not a stopped run; calls already
+  made are paid), `130` Ctrl-C. Messages go to stderr, and `--json` writes only JSON to stdout: a
+  list of rows, or one object with `--preview`. No flag accepts a key, and no error message repeats
+  a value you typed. See the examples in
   [the lab guide](../labs/README.md#preview-live-and-back-to-offline).
 
 The per-call budget of `get_backend()` is unchanged, and recipes still rely on it. Only lab runs

@@ -9,19 +9,31 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
 import sys
 import uuid
 from dataclasses import asdict
-from typing import Any
+from typing import Any, NoReturn
 
-from jev_cookbook.labs.catalog import LABS, SAME_INPUT_CHALLENGES
+from jev_cookbook.labs.catalog import LABS
 from jev_cookbook.live import LiveConfigError, redact_message
 
 EXIT_STOPPED = 1  # a live run stopped early; completed and partial results were printed
 EXIT_USAGE = 2  # bad flags or settings, or a selection refused before anything was sent
 EXIT_INTERRUPTED = 130  # Ctrl-C, after the completed results were printed
+EXIT_OUTPUT = 3  # the output pipe closed; this is not a stopped run
 
 LIVE_ONLY = ("model", "max_requests", "max_retries", "allow_images", "long_context", "confirm_bulk")
+# Flags that existed on main. Their unique abbreviations keep working, as they did there; flags
+# added for live runs are never abbreviated.
+OLD_FLAGS = ("--all", "--level", "--challenge", "--compare", "--trace", "--json", "--help")
+# The only model names the terminal accepts: the two aliases and pinned IDs such as jev-1.13.0.
+MODEL_SHAPE = re.compile(r"jev-(?:latest|preview|[0-9]+\.[0-9]+\.[0-9]+)")
+GENERIC_ERROR = (
+    "invalid arguments. The values you typed are not shown. Run with --help for the options. "
+    "A key is never accepted as an argument: set TYPESAFE_API_KEY in the environment instead."
+)
 HINTS = {
     "budget exhausted": (
         "Nothing was sent after the stop. Raise --max-requests and run again. A new run starts a "
@@ -37,7 +49,8 @@ HINTS = {
     ),
     "model mismatch": (
         "The service answered with a different model than the pinned one. That answer was not "
-        "used. Check the model ID, then run again."
+        "used, and its attempt and any tokens are counted. Check the model ID, then run again. "
+        "The check compares the exact returned name; see docs/live.md."
     ),
     "configuration": "Fix the setting named above, then run again. Nothing was sent.",
     "lab error": "A lab stopped on an unexpected error. No scripted answer was substituted.",
@@ -48,9 +61,69 @@ HINTS = {
 }
 
 
-def main(argv: list[str] | None = None, *, client: Any = None) -> None:
-    """Run the CLI. ``client`` is for tests and notebooks; no command-line flag can set it."""
-    parser = argparse.ArgumentParser(
+class _Parser(argparse.ArgumentParser):
+    """Never prints a value the user typed: argparse messages that contain one are replaced."""
+
+    user_values: frozenset[str] = frozenset()
+
+    def error(self, message: str) -> NoReturn:
+        if any(_mentions(value, message) for value in self.user_values):
+            message = GENERIC_ERROR
+        self.print_usage(sys.stderr)
+        self.exit(EXIT_USAGE, f"{self.prog}: error: {message}\n")
+
+
+def _mentions(value: str, message: str) -> bool:
+    pattern = rf"(?<![\w-]){re.escape(value)}(?![\w-])"
+    return bool(value) and re.search(pattern, message) is not None
+
+
+class _Once(argparse.Action):
+    """A value flag may be given once: a second value would silently replace the first."""
+
+    def __call__(self, parser, namespace, values, option_string=None):  # type: ignore[no-untyped-def]
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error(f"{option_string} was given more than once; give it once")
+        setattr(namespace, self.dest, values)
+
+
+def _expand_old_abbreviations(argv: list[str]) -> list[str]:
+    """Unique abbreviations of main's flags, expanded as argparse expanded them there."""
+    out = []
+    for token in argv:
+        name, sep, rest = token.partition("=")
+        if token.startswith("--") and len(name) > 2:
+            matches = [flag for flag in OLD_FLAGS if flag.startswith(name)]
+            if len(matches) == 1:
+                token = matches[0] + sep + rest
+        out.append(token)
+    return out
+
+
+def _flagged(text: str) -> str:
+    """Name the command's flags in a message that came from the library's Python arguments."""
+    for python_name, flag in (
+        ("images=True", "--allow-images"),
+        ("max_requests", "--max-requests"),
+        ("max_retries", "--max-retries"),
+    ):
+        text = text.replace(python_name, flag)
+    return text
+
+
+def _emit(text: object, stream: Any = None) -> None:
+    """Print text the console can show. Characters it cannot encode are escaped, not dropped."""
+    stream = stream or sys.stdout
+    encoding = getattr(stream, "encoding", None) or "ascii"
+    print(str(text).encode(encoding, "backslashreplace").decode(encoding), file=stream)
+
+
+def _given(value: Any) -> bool:
+    return value is not None and value is not False
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = _Parser(
         prog="python -m jev_cookbook.labs",
         description=(
             "Browse Jev decision labs. Run them offline (the default), preview a live run, or run "
@@ -61,11 +134,12 @@ def main(argv: list[str] | None = None, *, client: Any = None) -> None:
             "  python -m jev_cookbook.labs cafe_cart --compare\n"
             "  python -m jev_cookbook.labs cafe_cart --compare --preview\n"
             "  python -m jev_cookbook.labs cafe_cart --live --model jev-1.13.0 --max-requests 8\n"
-            "  python -m jev_cookbook.labs --level Easy --live --model jev-1.13.0 "
+            "  python -m jev_cookbook.labs --level Beginner --live --model jev-1.13.0 "
             "--max-requests 40 --confirm-bulk\n"
             "  python -m jev_cookbook.labs cafe_cart --offline   (back to scripted answers)"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
+        allow_abbrev=False,
     )
     select = parser.add_mutually_exclusive_group()
     select.add_argument("name", nargs="?", help="lab name from the list")
@@ -76,7 +150,11 @@ def main(argv: list[str] | None = None, *, client: Any = None) -> None:
     mode.add_argument("--challenge", action="store_true", help="run the changed scenario")
     mode.add_argument("--compare", action="store_true", help="run both scenarios side by side")
     parser.add_argument("--trace", action="store_true", help="include each request and response")
-    parser.add_argument("--json", action="store_true", help="emit a JSON array")
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="emit JSON: a list of rows; with --preview, one object. Nothing else is printed to stdout",
+    )
     parser.add_argument(
         "--preview",
         action="store_true",
@@ -89,16 +167,29 @@ def main(argv: list[str] | None = None, *, client: Any = None) -> None:
     backend.add_argument(
         "--offline", action="store_true", help="scripted answers (the default); back from --live"
     )
-    live = parser.add_argument_group("live options (with --live or --preview --live)")
-    live.add_argument("--model", help="model to request, such as jev-1.13.0 (required with --live)")
+    live = parser.add_argument_group("live options (with --live, or --preview --live)")
+    live.add_argument(
+        "--model",
+        action=_Once,
+        default=None,
+        help="model to request: jev-latest, jev-preview or a pinned ID such as jev-1.13.0 "
+        "(required with --live)",
+    )
     live.add_argument(
         "--max-requests",
+        action=_Once,
         type=int,
+        default=None,
         metavar="N",
         help="attempt cap for the whole selection, retries included (required with --live)",
     )
     live.add_argument(
-        "--max-retries", type=int, metavar="N", help="retries per decision (default: 2)"
+        "--max-retries",
+        action=_Once,
+        type=int,
+        default=None,
+        metavar="N",
+        help="retries per decision (default: 2)",
     )
     live.add_argument("--allow-images", action="store_true", help="allow image and Box requests")
     live.add_argument(
@@ -109,14 +200,47 @@ def main(argv: list[str] | None = None, *, client: Any = None) -> None:
         action="store_true",
         help="required to run --live over --all or --level; there is no prompt",
     )
-    # argparse would echo an unknown value back in its error, so a key pasted as an argument would
-    # be printed. Unknown arguments are reported without their values instead.
-    args, extras = parser.parse_known_args(argv)
+    return parser
+
+
+def main(argv: list[str] | None = None, *, client: Any = None) -> None:
+    """Run the CLI. ``client`` is for tests and notebooks; no command-line flag can set it."""
+    try:
+        _run(argv, client)
+    except BrokenPipeError:
+        _output_pipe_closed()
+
+
+def _output_pipe_closed() -> None:
+    try:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+    except (OSError, ValueError, AttributeError):
+        pass
+    print(
+        "error: the output pipe closed before all output was written. If this was a live run, "
+        "the calls it made were paid for; rerun without closing the pipe to see the rest.",
+        file=sys.stderr,
+    )
+    sys.exit(EXIT_OUTPUT)
+
+
+def _run(argv: list[str] | None, client: Any) -> None:
+    parser = build_parser()
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # Values the user typed, so no parser message can repeat one. Flag names are not values.
+    values = set()
+    for token in argv:
+        if token.startswith("-"):
+            _, sep, rest = token.partition("=")
+            if sep and rest:
+                values.add(rest)
+        else:
+            values.add(token)
+    parser.user_values = frozenset(values)
+    # Unknown arguments are reported without their values, so a key pasted as one is not printed.
+    args, extras = parser.parse_known_args(_expand_old_abbreviations(argv))
     if extras:
-        parser.error(
-            "unrecognized arguments (values are not shown). A key is never accepted as an "
-            "argument: set TYPESAFE_API_KEY in the environment instead."
-        )
+        parser.error("unrecognized arguments")
 
     labs = [
         lab
@@ -126,19 +250,25 @@ def main(argv: list[str] | None = None, *, client: Any = None) -> None:
     ]
     if not labs:
         parser.error("no matching lab. Run without arguments to list the names")
-    run = args.name is not None or args.all or (args.live and args.level is not None)
+    run = (
+        args.name is not None
+        or args.all
+        or ((args.live or args.preview) and args.level is not None)
+    )
     if not run and (args.compare or args.challenge or args.trace):
         parser.error("specify a lab name or --all to run the selected labs")
     if not args.live:
-        given = [
-            f"--{name.replace('_', '-')}"
-            for name in LIVE_ONLY
-            if getattr(args, name) not in (None, False)
-        ]
+        given = [f"--{name.replace('_', '-')}" for name in LIVE_ONLY if _given(getattr(args, name))]
         if given:
             parser.error(f"{', '.join(given)} only applies with --live")
-    elif args.model is None or args.max_requests is None:
-        parser.error("--live needs --model and --max-requests. Neither has a default.")
+    else:
+        if args.model is None or args.max_requests is None:
+            parser.error("--live needs --model and --max-requests. Neither has a default.")
+        if not MODEL_SHAPE.fullmatch(args.model):
+            parser.error(
+                "--model must be jev-latest, jev-preview or a pinned ID such as jev-1.13.0. "
+                "The value is not shown."
+            )
     if args.preview or args.live:
         if not run:
             parser.error("specify a lab name, --all or --level to preview or run labs")
@@ -170,8 +300,8 @@ def main(argv: list[str] | None = None, *, client: Any = None) -> None:
         print(json.dumps(rows, indent=2, allow_nan=False))
 
 
-def _fail(message: object, code: int) -> None:
-    print(f"error: {redact_message(str(message))}", file=sys.stderr)
+def _fail(message: object, code: int) -> NoReturn:
+    _emit(f"error: {redact_message(_flagged(str(message)))}", sys.stderr)
     sys.exit(code)
 
 
@@ -189,7 +319,7 @@ def _settings(parser: argparse.ArgumentParser, args: argparse.Namespace) -> Any:
     try:
         return LiveSettings(**options)
     except (TypeError, ValueError) as exc:
-        parser.error(redact_message(str(exc)))
+        parser.error(_flagged(redact_message(str(exc))))
 
 
 def _live_or_preview(
@@ -223,7 +353,7 @@ def _live_or_preview(
         if args.json:
             print(json.dumps(plan.as_dict(), indent=2, allow_nan=False))
         else:
-            print(plan.text())
+            _emit(plan.text())
         return
 
     try:
@@ -237,28 +367,34 @@ def _live_or_preview(
 
     interrupted = False
     report = None
+    refused: LiveConfigError | None = None
     try:
         report = run_selection(scenarios, live=live)
     except KeyboardInterrupt as interrupt:
         interrupted = True
         report = getattr(interrupt, "partial_report", None)
+    except LiveConfigError as exc:  # refused before the first request, e.g. the SDK lacks images
+        refused = exc
     finally:
         live.close()
 
+    if refused is not None:
+        _fail(refused, EXIT_USAGE)
     if args.json:
         print(json.dumps(_live_rows(report, scenarios, args), indent=2, allow_nan=False))
     else:
-        _print_live(report, scenarios, settings, args)
+        _print_live(report, plan, settings, args)
     if interrupted:
-        print(f"error: {HINTS['interrupted']}", file=sys.stderr)
+        _emit(f"error: {HINTS['interrupted']}", sys.stderr)
         sys.exit(EXIT_INTERRUPTED)
     if report is not None and report.stop is not None:
         stop = report.stop
-        print(
-            f"error: stopped ({stop.reason}) in {stop.scenario}: {redact_message(stop.message)}",
-            file=sys.stderr,
+        _emit(
+            f"error: stopped ({stop.reason}) in {stop.scenario}: "
+            f"{redact_message(_flagged(stop.message))}",
+            sys.stderr,
         )
-        print(f"error: {HINTS.get(stop.reason, '')}", file=sys.stderr)
+        _emit(f"error: {HINTS.get(stop.reason, '')}", sys.stderr)
         sys.exit(EXIT_STOPPED)
 
 
@@ -291,7 +427,7 @@ def _live_rows(report: Any, scenarios: list, args: argparse.Namespace) -> list[d
             "complete": False,
             "stopped": {
                 "reason": stop.reason,
-                "message": redact_message(stop.message),
+                "message": redact_message(_flagged(stop.message)),
                 "decisions": stop.decisions,
                 "attempts": stop.attempts,
                 "retries": stop.retries,
@@ -308,38 +444,39 @@ def _scenario_name(scenario: Any) -> str:
     return "challenge" if scenario.challenge else "default"
 
 
-def _print_live(report: Any, scenarios: list, settings: Any, args: argparse.Namespace) -> None:
-    print(
+def _print_live(report: Any, plan: Any, settings: Any, args: argparse.Namespace) -> None:
+    _emit(
         f"Live run. Model requested: {settings.model}. Attempt cap for the whole selection: "
         f"{settings.max_requests}, retries included. Retries per decision: {settings.max_retries}."
     )
-    same = [s.label for s in scenarios if s.challenge and s.lab.slug in SAME_INPUT_CHALLENGES]
-    if same:
-        print(
-            f"Same input: {', '.join(same)} changes only scripted answers, so the live challenge "
-            "sent the same requests as its default."
-        )
+    # The same wording as the preview: only the first request is the same input.
+    for note in plan.notes:
+        if note.startswith("Same input"):
+            _emit(note)
     if report is None:
-        print("No lab finished before the run was interrupted.")
+        _emit("No lab finished before the run was interrupted.")
         return
     for result in report.results:
         live_info = result.live
         returned = ", ".join(live_info["model_returned"] or []) or "none"
-        print(
+        _emit(
             f"  {result.scenario.label:<28} live {live_info['decisions']:>2} decisions, "
             f"{live_info['attempts']} attempts ({live_info['retries']} retries), model returned "
             f"{returned}, {live_info['remaining']} attempts left   {result.evidence['outcome']}"
         )
         if args.trace:
-            print(json.dumps({"details": result.evidence["details"]}, indent=2))
+            evidence = result.evidence
+            _emit(
+                json.dumps({"details": evidence["details"], "trace": evidence["trace"]}, indent=2)
+            )
     if report.stop is not None:
         stop = report.stop
-        print(
+        _emit(
             f"  {stop.scenario:<28} PARTIAL, stopped ({stop.reason}): {stop.decisions} decisions, "
             f"{stop.attempts} attempts ({stop.retries} retries) completed; the lab did not finish."
         )
         if args.trace:
-            print(json.dumps({"partial_trace": list(stop.partial_trace)}, indent=2))
+            _emit(json.dumps({"partial_trace": list(stop.partial_trace)}, indent=2))
     ledger = report.ledger
     usage = ledger.get("usage")
     usage_text = (
@@ -349,7 +486,7 @@ def _print_live(report: Any, scenarios: list, settings: Any, args: argparse.Name
     )
     if usage and not ledger["usage_complete"]:
         usage_text += " (partial: some attempts returned no usage counts)"
-    print(
+    _emit(
         f"Attempts used {ledger['requests_made']} of {ledger['max_requests']}; remaining "
         f"{ledger['requests_remaining']}. Usage: {usage_text}."
     )

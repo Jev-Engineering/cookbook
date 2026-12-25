@@ -70,7 +70,8 @@ sends the same first request as its default, and the output says so.
 A live run prints the model requested and returned, decisions, attempts,
 retries and what is left of the cap. It never says “scripted”.
 Exit codes: `0` complete, `1` stopped early (partial results are printed and
-labelled), `2` nothing was sent, `130` Ctrl-C. `--json` writes only JSON to
+labelled), `2` nothing was sent, `3` the output pipe closed (not a stopped run),
+`130` Ctrl-C. `--json` writes only JSON to
 stdout; messages go to stderr. See [Lab runs in the live guide](../docs/live.md#lab-runs).
 
 ## Beginner

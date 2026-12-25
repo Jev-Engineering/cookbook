@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import re
 import shutil
@@ -152,6 +153,7 @@ def test_cli_redirected_to_a_windows_text_file_uses_printable_outcomes(tmp_path,
 
 # -- terminal live option: offline by default, explicit live, preview, and stops ----------
 
+from jev_cookbook.labs.__main__ import EXIT_OUTPUT  # noqa: E402
 from jev_cookbook.labs.catalog import SAME_INPUT_CHALLENGES  # noqa: E402
 from jev_cookbook.labs.run import Scenario, preview  # noqa: E402
 from tests.test_lab_run import (  # noqa: E402
@@ -416,7 +418,7 @@ def test_mixed_image_requirements_refuse_the_whole_selection(capsys, live_env):
         ["--level", "Easy", "--live", "--model", PINNED, "--max-requests", "100", "--confirm-bulk"],
         client=Counting(),
     )
-    assert code == 2 and "images=True" in err
+    assert code == 2 and "--allow-images" in err
 
 
 def test_bulk_live_needs_confirmation_and_shares_one_cap(capsys, live_env):
@@ -499,3 +501,216 @@ def test_ctrl_c_reports_completed_results_and_exits_130(capsys, live_env):
     assert code == 130 and rows[-1]["stopped"]["reason"] == "interrupted"
     assert rows[-1]["complete"] is False and "Ctrl-C" in err
     assert len(client.calls) == 3
+
+
+# -- review of #930: no value echoed, strict model shape, exact exit codes, no lost output ---
+
+
+def _every_flag():
+    from jev_cookbook.labs.__main__ import build_parser
+
+    return sorted(
+        flag
+        for flag in build_parser()._option_string_actions
+        if flag.startswith("--") and flag != "--help"
+    )
+
+
+def _key_forms(flag):
+    """Every way the key can reach the parser through one flag: value, =value, abbreviation."""
+    forms = [[flag, DUMMY], [f"{flag}={DUMMY}"], ["cafe_cart", "--live", flag, DUMMY]]
+    for cut in range(4, len(flag)):
+        prefix = flag[:cut]
+        forms.append([prefix, DUMMY])
+        forms.append([f"{prefix}={DUMMY}"])
+    return forms
+
+
+@pytest.mark.parametrize("flag", _every_flag())
+def test_a_typed_key_is_never_printed_through_any_flag(capsys, live_env, flag):
+    """Fails if the parser stops replacing messages that contain a typed value."""
+    for argv in _key_forms(flag) + [[DUMMY], ["cafe_cart", DUMMY]]:
+        client = Counting()
+        code, out, err = _cli(capsys, argv, client=client)
+        assert code == 2, argv
+        assert DUMMY not in out + err, argv
+        assert client.calls == [], argv
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["cafe_cart", "--live", "--model", DUMMY, "--max-requests", "5"],
+        ["cafe_cart", "--live", "--model", DUMMY, "--max-requests", "5", "--allow-images"],
+        ["cafe_cart", "--live", "--model", "jev-1.14", "--max-requests", "5"],
+        ["cafe_cart", "--live", "--model", "JEV-1.13.0", "--max-requests", "5"],
+        ["cafe_cart", "--live", "--model", " jev-1.13.0", "--max-requests", "5"],
+        ["cafe_cart", "--live", "--model", "jev-1.13.0\u200b", "--max-requests", "5"],
+        ["cafe_cart", "--live", "--model", "gpt-4", "--max-requests", "5"],
+    ],
+)
+def test_model_shape_is_checked_before_anything_is_sent(capsys, live_env, argv):
+    """Fails if the strict model-name check is removed: the request would carry the value."""
+    client = Counting()
+    code, out, err = _cli(capsys, argv, client=client)
+    assert code == 2 and client.calls == []
+    assert DUMMY not in out + err and "--model must be" in err
+
+
+def test_repeated_and_unpinned_live_flags_are_refused(capsys, live_env):
+    client = Counting()
+    code, _, err = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "5", "--max-requests", "500"],
+        client=client,
+    )
+    assert code == 2 and "given more than once" in err and client.calls == []
+    for zero in (["--max-requests", "0"], ["--max-retries", "0"]):
+        code, _, err = _cli(capsys, ["cafe_cart", *zero], client=client)
+        assert code == 2 and "only applies with --live" in err and client.calls == []
+
+
+def test_abbreviations_behave_as_on_main_and_new_flags_are_never_abbreviated(capsys):
+    for argv in (["cafe_cart", "--comp"], ["cafe_cart", "--cha"], ["--lev", "Easy", "--json"]):
+        code, out, _ = _cli(capsys, argv)
+        assert code == 0 and out, argv
+    code, _, err = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--mod", PINNED, "--max", "5"],
+        client=Counting(),
+    )
+    assert code == 2 and "unrecognized" in err
+    code, _, _ = _cli(capsys, ["cafe_cart", "--allow"], client=Counting())
+    assert code == 2
+
+
+def test_alias_models_skip_the_mismatch_check(capsys, live_env):
+    """Fails if the pinned-only rule is removed: a version change under an alias is allowed."""
+    code, out, err = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", "jev-latest", "--max-requests", "10", "--json"],
+        client=OtherModel(),
+    )
+    (row,) = json.loads(out)
+    assert code == 0 and row["complete"] is True and "mismatch" not in err
+    assert row["live"]["model_returned"] == ["jev-1.12.0"]
+
+
+def test_live_close_is_called_once_for_each_run(capsys, live_env, monkeypatch):
+    """Fails if the CLI stops closing its run."""
+    from jev_cookbook.live import LiveBackend
+
+    closed = []
+    real_close = LiveBackend.close
+
+    def counting_close(self):
+        closed.append(self)
+        return real_close(self)
+
+    monkeypatch.setattr(LiveBackend, "close", counting_close)
+    code, _, _ = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "10", "--json"],
+        client=Counting(),
+    )
+    assert code == 0 and len(closed) == 1
+
+
+def test_an_unprintable_returned_model_is_escaped_and_the_result_kept(
+    monkeypatch, live_env, capsys
+):
+    """A non-cp1252 character in a returned name must not lose a paid result."""
+
+    class Odd(FakeService):
+        def system_one(self, **kwargs):
+            resp = super().system_one(**kwargs)
+            body = json.loads(resp.model_dump_json())
+            body["model"] = "jev-1.13.0\u200b"
+            return Resp(body)
+
+    stream = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", stream)
+    code, _, _ = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", "jev-latest", "--max-requests", "10"],
+        client=Odd(),
+    )
+    stream.flush()
+    text = stream.buffer.getvalue().decode("cp1252")
+    assert code == 0 and "\\u200b" in text and "Attempts used 3 of 10" in text
+
+
+def test_a_closed_pipe_is_not_reported_as_a_stopped_run(monkeypatch, live_env, capsys):
+    class ClosedPipe:
+        encoding = "utf-8"
+
+        def write(self, _):
+            raise BrokenPipeError
+
+        def flush(self):
+            raise BrokenPipeError
+
+        def fileno(self):
+            raise OSError("no file descriptor")
+
+    monkeypatch.setattr(sys, "stdout", ClosedPipe())
+    code, _, err = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "10", "--json"],
+        client=Counting(),
+    )
+    assert code == EXIT_OUTPUT != 1 and "output pipe closed" in err
+
+
+def test_live_text_prints_the_trace_as_the_offline_run_does(capsys, live_env):
+    code, out, _ = _cli(
+        capsys,
+        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "10", "--trace"],
+        client=Counting(),
+    )
+    assert code == 0 and '"trace"' in out and '"details"' in out
+
+
+def test_same_input_wording_matches_the_preview(capsys, live_env):
+    code, out, _ = _cli(
+        capsys,
+        [
+            "seam_shift",
+            "--challenge",
+            "--live",
+            "--model",
+            PINNED,
+            "--max-requests",
+            "40",
+            "--allow-images",
+        ],
+        client=Counting(),
+    )
+    assert code == 0 and "first request as its default" in out
+
+
+def test_a_refusal_from_the_sdk_is_a_usage_error_not_a_traceback(monkeypatch, capsys, live_env):
+    import types
+
+    import jev_cookbook.labs.run as run_module
+
+    monkeypatch.setattr(run_module, "check_live_environment", lambda: types.SimpleNamespace())
+    client = Counting()
+    code, _, err = _cli(
+        capsys,
+        ["seam_shift", "--live", "--model", PINNED, "--max-requests", "40", "--allow-images"],
+        client=client,
+    )
+    assert code == 2 and "Traceback" not in err and client.calls == []
+
+
+def test_level_with_preview_does_not_need_live(capsys):
+    code, out, _ = _cli(capsys, ["--level", "Beginner", "--preview"])
+    assert code == 0 and "no request is sent" in out
+
+
+def test_help_names_the_bulk_example_that_works(capsys):
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    text = capsys.readouterr().out
+    assert "--level Beginner --live" in text and "--level Easy --live" not in text
