@@ -229,6 +229,10 @@ def draw_links(result: dict, *, title: str):
             mid_x, mid_y = (start[0] + stop[0]) / 2, (start[1] + stop[1]) / 2
             label_x = mid_x + 0.5 * rad * (stop[1] - start[1])
             label_y = mid_y - 0.5 * rad * (stop[0] - start[0]) + (0.1 if rad == 0 else 0)
+            # Two labels from one step move apart, clear of the other arrow's line and head.
+            if fan:
+                label_x += -0.16 if i == 0 else 0.16
+                label_y += 0.04 if i == 0 else -0.04
             axis.text(
                 label_x,
                 label_y,

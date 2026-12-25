@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib.util
 from pathlib import Path
 
 import pytest
@@ -10,6 +9,7 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.complaint_map import cell, heatmap, run
 from jev_cookbook.labs.trial import Trial
+from tests import _style_assertions as _style
 from tests.lab_answers import enable_live, live_lab, route_capped, route_run
 from tests.lab_checks import run_learner_path
 
@@ -146,13 +146,6 @@ def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
         f"Quarters whose per-text mean changed: {', '.join(moved) or 'none'}"
         in outputs["map-feedback"]
     )
-
-
-_spec = importlib.util.spec_from_file_location(
-    "_style_assertions", Path(__file__).with_name("_style_assertions.py")
-)
-_style = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_style)
 
 
 @pytest.fixture(autouse=True)

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib.util
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +10,7 @@ import pytest
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.trial import Trial
 from jev_cookbook.labs.workflow_graph import ReviewNeeded, reconstruct, run, validate
+from tests import _style_assertions as _style
 from tests.lab_answers import capped, enable_live, route_capped, route_run
 from tests.lab_checks import run_learner_path
 
@@ -159,13 +159,6 @@ def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
     assert f"Python's result: {result['outcome']}" in outputs["flow-feedback"]
 
 
-_spec = importlib.util.spec_from_file_location(
-    "_style_assertions", Path(__file__).with_name("_style_assertions.py")
-)
-_style = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_style)
-
-
 @pytest.fixture(autouse=True)
 def _close_figures():
     yield
@@ -247,6 +240,37 @@ def test_the_workflow_figure_has_no_overlapping_or_cut_off_text_and_no_crossing_
     for i in range(len(lines)):
         for j in range(i + 1, len(lines)):
             assert not _crossing(lines[i], lines[j]), f"arrows {i} and {j} cross in {case}"
+
+
+@pytest.mark.parametrize("case", list(_WORKFLOW_CASES))
+def test_no_arrow_or_arrowhead_enters_the_label_of_another_arrow(case):
+    """A label may sit on its own arrow, but no other arrow's line or head may reach it.
+
+    The head is about 10 pixels long, so an arrow counts as entering a label when its line or its
+    end point, grown by 10 pixels, reaches the label's box. A label sits on its own arrow, so exactly
+    one arrow may reach it; a second arrow reaching it is a collision.
+    """
+    from jev_cookbook.labs.workflow_graph import POSITIONS
+
+    figure = _workflow_figure(case)
+    lines = _arrow_polylines(figure)
+    axis = figure.axes[0]
+    labels = [t for t in axis.texts if t.get_text() and t.get_text() not in POSITIONS]
+    assert labels, "no arrow labels drawn"
+    for label in labels:
+        box = label.get_window_extent()
+        reached = []
+        for index, pts in enumerate(lines):
+            line_hit = any(
+                box.x0 - 2 <= x <= box.x1 + 2 and box.y0 - 2 <= y <= box.y1 + 2 for x, y in pts
+            )
+            ex, ey = pts[-1]
+            head_hit = box.x0 - 10 <= ex <= box.x1 + 10 and box.y0 - 10 <= ey <= box.y1 + 10
+            if line_hit or head_hit:
+                reached.append(index)
+        assert len(reached) <= 1, (
+            f"label {label.get_text()!r} in {case} is reached by arrows {reached}"
+        )
 
 
 def test_the_workflow_labels_are_exact_for_the_shipped_edit():
@@ -370,3 +394,37 @@ def test_an_empty_step_list_is_refused_before_any_request(monkeypatch):
         with pytest.raises(ReviewNeeded, match="Missing entry"):
             reconstruct({}, "intake", Trial(live.backend, None))
     assert service.calls == []
+
+
+def test_the_red_outline_marks_exactly_the_steps_the_reason_names():
+    # The shipped edit sends both branches of "check" to "label", and Python's reason names "check".
+    from matplotlib.colors import to_hex
+
+    from jev_cookbook.labs.workflow_graph import POSITIONS, draw_links
+
+    result = run(check_no="label")
+    assert result["details"]["reason"] == "Identical branch destinations at check"
+    figure = draw_links(result, title="outline")
+    outlines = {
+        text.get_text(): to_hex(text.get_bbox_patch().get_edgecolor())
+        for text in figure.axes[0].texts
+        if text.get_text() in POSITIONS
+    }
+    assert set(outlines) == set(POSITIONS)
+    assert outlines["check"] == "#b00020"
+    assert {step for step, colour in outlines.items() if colour == "#b00020"} == {"check"}
+    assert {colour for step, colour in outlines.items() if step != "check"} == {"#1f4e79"}
+
+
+def test_the_red_outline_is_absent_when_no_step_is_named():
+    from matplotlib.colors import to_hex
+
+    from jev_cookbook.labs.workflow_graph import POSITIONS, draw_links
+
+    figure = draw_links(run(), title="outline")
+    colours = {
+        to_hex(text.get_bbox_patch().get_edgecolor())
+        for text in figure.axes[0].texts
+        if text.get_text() in POSITIONS
+    }
+    assert colours == {"#1f4e79"}

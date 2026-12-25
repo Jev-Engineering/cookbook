@@ -334,3 +334,30 @@ def test_a_single_steered_message_is_singular(monkeypatch):
     )
     assert evidence["outcome"] == "Steered 1 message. No follow-ups."
     assert len(service.calls) == 1
+
+
+def steer_script(state, questions, rng):
+    if state["message"] == "Stop this task.":
+        return {"route": {"interrupt": 9, "steer": 1}, "stop": 0.98}
+    if state["message"].startswith("Note:"):
+        return {"route": {"steer": 9, "queue": 1}, "stop": 0.10}
+    return {"route": {"queue": 9, "steer": 1}, "stop": 0.10}
+
+
+def test_two_cancelled_jobs_are_both_named_in_the_steered_outcome():
+    result = plan(
+        Trial(None, steer_script),
+        "Draft a guide.",
+        [
+            Message("a", "Draft the intro."),
+            Message("b", "Draft the outro."),
+            Message("n1", "Note: keep it short."),
+            Message("n2", "Note: use plain words."),
+            Message("x", "Stop this task.", "a"),
+            Message("y", "Stop this task.", "b"),
+        ],
+    )
+    assert result["details"]["steered"] == ["n1", "n2"]
+    assert result["details"]["cancelled"] == ["a", "b"]
+    assert result["details"]["replay"] == []
+    assert result["outcome"] == "Steered 2 messages, cancelled a, b. No follow-ups."

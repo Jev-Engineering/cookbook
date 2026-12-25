@@ -5,7 +5,8 @@ A lab declares literals at the top of its own tests/test_lab_<slug>.py:
 
 - ``ANSWER_TERMS``: the words the notebook must not show before its prediction cell. Put every
   revealed answer and outcome here, including prices and other numbers the reveal shows, such as
-  "6.15". Terms are matched ignoring case, and never as part of a longer word or number.
+  "6.15". Terms are matched ignoring case, and never inside a longer word or number: a term is
+  not preceded by a word character, and one that ends in a letter or digit is not followed by one.
 - ``PREDICTION_OPTIONS``: the choices the prediction question lists, such as "Blue".
 
 and calls ``run_learner_path`` at least once, so the lab's learner path runs in a fresh kernel.
@@ -16,7 +17,8 @@ What ``leaks`` checks, before the prediction cell, ignoring case:
   and every ``text/*`` entry of rich output (``text/plain``, ``text/html``, ``text/markdown``);
 - the question cell right before the prediction. Its quoted options are removed first, so a quoted
   option is never flagged there; any other use of a term is a leak;
-- the prediction cell itself, which must have no output and must contain no term.
+- every prediction cell itself, which must have no output and must contain no term. A notebook
+  has exactly one prediction line; a second one is reported.
 
 What it does not check: paraphrases, answers spelled another way, image content, and wording that
 uses no declared term. A human reader must still read the notebook for those.
@@ -78,14 +80,35 @@ def _strip_options(text: str, options: tuple[str, ...]) -> str:
     return re.sub(rf'"(?:{quoted})"', " ", text, flags=re.IGNORECASE)
 
 
+def prediction_cells(nb: dict) -> list[int]:
+    """Every code cell that sets a prediction to None, in order."""
+    return [
+        index
+        for index, cell in enumerate(nb["cells"])
+        if cell["cell_type"] == "code" and PREDICTION.search(cell_source(cell))
+    ]
+
+
 def leaks(nb: dict, terms: tuple[str, ...], options: tuple[str, ...]) -> list[str]:
-    """Each place a term appears before the prediction, as ``cell-id: term``. Empty when clean."""
+    """Each place a term appears before the prediction, as ``cell-id: term``. Empty when clean.
+
+    Every prediction cell is held to the prediction rules, not only the first, and a notebook with
+    more than one prediction line is itself a problem.
+    """
     index = prediction_index(nb)
     cells = nb["cells"]
     problems = []
-    prediction = cells[index]
-    if prediction.get("outputs"):
-        problems.append(f"{prediction['id']}: the prediction cell has output")
+    predictions = prediction_cells(nb)
+    if len(predictions) > 1:
+        ids = ", ".join(cells[i]["id"] for i in predictions)
+        problems.append(f"{ids}: {len(predictions)} prediction cells; exactly one is allowed")
+    for at in predictions:
+        prediction = cells[at]
+        if prediction.get("outputs"):
+            problems.append(f"{prediction['id']}: the prediction cell has output")
+        for term in terms:
+            if _term_pattern(term).search(cell_source(prediction)):
+                problems.append(f"{prediction['id']}: {term!r}")
     question = index - 1 if index >= 1 else None
     for position, cell in enumerate(cells[:index]):
         text = cell_strings(cell)
@@ -94,9 +117,6 @@ def leaks(nb: dict, terms: tuple[str, ...], options: tuple[str, ...]) -> list[st
         for term in terms:
             if _term_pattern(term).search(text):
                 problems.append(f"{cell['id']}: {term!r}")
-    for term in terms:
-        if _term_pattern(term).search(cell_source(prediction)):
-            problems.append(f"{prediction['id']}: {term!r}")
     return problems
 
 
@@ -121,7 +141,8 @@ def run_learner_path(
     Returns ``{"outputs": {cell id: text}, "figures": {cell id: count}, "notebook": executed JSON}``.
     Text is the stream output plus every ``text/*`` output, so a lab's own assertions can read it.
     Raises AssertionError when the prediction line or an edit does not match exactly once, or when
-    the executor fails (a stale or raising cell, or stderr output).
+    the executor fails (a raising cell, or an error or stderr output). Freshness is a separate check,
+    tools/check_notebook_fresh.py, which the labs workflow runs.
     """
     nb = json.loads(notebook.read_text("utf-8"))
     predictions = 0
@@ -222,6 +243,7 @@ def declaration_problems(slug: str, test_file: Path | None = None) -> list[str]:
     if not test_file.is_file():
         return [f"{path} is missing: a published lab declares its answer terms there"]
     found, problems, names = _read_declarations(test_file)
+    problems = [f"{path}: {problem}" for problem in problems]
     for name in TERM_CONSTANTS:
         if name not in found and not any(name in p for p in problems):
             problems.append(f"{path} must assign {name} as a literal")

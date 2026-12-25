@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import importlib.util
 from pathlib import Path
 
 import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.feeder_visits import run, visit_log
+from tests import _style_assertions as _style
 from tests.lab_checks import run_learner_path
 
 
@@ -131,25 +131,7 @@ def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
     assert f"Total visits: {total} · calls: 5" in outputs["feeder-feedback"]
 
 
-_spec = importlib.util.spec_from_file_location(
-    "_style_assertions", Path(__file__).with_name("_style_assertions.py")
-)
-_style = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_style)
-
-
-def _assert_inside_axes(axis):
-    """Every label of a plot sits inside its own axes, not just inside the figure."""
-    inside = axis.get_window_extent()
-    for artist in axis.texts:
-        if artist.get_text():
-            box = artist.get_window_extent()
-            assert (
-                inside.x0 <= box.x0
-                and box.x1 <= inside.x1
-                and inside.y0 <= box.y0
-                and box.y1 <= inside.y1
-            ), f"{artist.get_text()!r} lies outside its axes"
+_assert_inside_axes = _style.assert_inside_axes
 
 
 @pytest.fixture(autouse=True)
@@ -188,3 +170,35 @@ def test_the_strip_has_no_overlapping_or_cut_off_text_at_every_gap(gap):
 def test_the_strip_labels_each_frame_and_visit_exactly(gap, visits):
     texts = sorted(t.get_text() for t in _strip(gap).axes[0].texts if t.get_text())
     assert texts == sorted(_STRIP_CELLS + visits)
+
+
+def test_the_frames_the_notebook_describes_come_from_the_lab_trace():
+    # The notebook prints each frame from the challenge's own trace; these are the typed facts the
+    # reader is told, pinned here so a change to the frames or the script must update both.
+    trace = run(challenge=True)["trace"]
+    facts = {
+        step["state"]["timestamp_seconds"]: (
+            step["result"]["answers"]["left"]["choice"],
+            step["result"]["answers"]["right"]["choice"],
+        )
+        for step in trace
+    }
+    assert facts == {
+        0: ("cardinal", "empty"),
+        1: ("blocked", "jay"),
+        2: ("blocked", "jay"),
+        3: ("cardinal", "empty"),
+        4: ("empty", "empty"),
+    }
+
+
+def test_the_feeder_notebook_prints_the_jay_on_the_right_at_one_and_two_seconds(tmp_path):
+    output = run_learner_path(NOTEBOOK, tmp_path / "frames", guess="None")["outputs"][
+        "feeder-input"
+    ]
+    for second in (1, 2):
+        assert (
+            f"  {second} s: foliage hides it on the left perch; blue jay on the right perch"
+            in output
+        )
+    assert "  0 s: cardinal on the left perch; empty on the right perch" in output

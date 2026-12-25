@@ -50,9 +50,10 @@ If an item lands on a different shelf, check it against the listing in
 
 ## Try it
 
-Call `run(policy="v2")`. Both runs now make six calls. The
-[notebook](facet_index/notebook.ipynb) has a control cell that sets the
-policy.
+Call `run(policy="v2")`. Both runs now make six calls. The scripted answers
+stay the same. Bump this version when you want to apply revised rules to
+unchanged listings. The [notebook](facet_index/notebook.ipynb) has a control
+cell that sets the policy.
 
 This offline example uses synthetic answers and an in-memory database. It
 processes inserts and updates only. Removing a listing from a feed leaves its

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "jev_cookbook"
 version = "1.0.0"
-description = "Shared code for the Jev Cookbook: typed decisions with Jev."
+description = "Shared code for the Jev Cookbook: typed decisions with Jev, 100 recipes and 25 lab notebooks that run offline."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
