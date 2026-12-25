@@ -20,9 +20,7 @@ from collections.abc import Callable, Mapping
 from types import ModuleType
 from typing import Any
 
-# The live-route fixture for the decision labs (tests/lab_answers.py). Imported here, once, so every
-# test module can request it by name without importing it.
-from tests.lab_answers import typed_live  # noqa: F401
+import pytest
 
 LIVE_SDK_MODULES = ("typesafe_sdk", "httpx2")
 LIVE_SDK_MARKER = "live_sdk"
@@ -153,3 +151,15 @@ def pytest_terminal_summary(terminalreporter: Any, exitstatus: int, config: Any)
     terminalreporter.write_sep("-", "optional live extra")
     counts = sdk_gated_counts(terminalreporter.stats)
     terminalreporter.write_line(summary_line(missing_live_modules(), counts))
+
+
+@pytest.fixture
+def typed_live(monkeypatch):
+    """The live route with typed answers (tests/lab_answers.py), for the decision-lab tests.
+
+    Imported inside the fixture on purpose: importing the lab run module at collection time loads
+    the optional SDK before tests/test_live_reporting.py has counted the live extra.
+    """
+    from tests.lab_answers import enable_live
+
+    return enable_live(monkeypatch)

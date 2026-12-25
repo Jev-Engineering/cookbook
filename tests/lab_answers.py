@@ -27,8 +27,6 @@ import types
 from collections.abc import Callable, Mapping
 from typing import Any
 
-import pytest
-
 from jev_cookbook import ChoiceAnswer, NoulAnswer, Provenance, ScoreAnswer
 from jev_cookbook.labs import run as run_module
 from jev_cookbook.labs.catalog import LABS
@@ -107,8 +105,7 @@ def settings(**kw: Any) -> LiveSettings:
     return LiveSettings(**base)
 
 
-@pytest.fixture
-def typed_live(monkeypatch):
+def enable_live(monkeypatch):
     """Live mode switched on with a dummy key, and a clean run registry for each test."""
     monkeypatch.setenv("JEV_COOKBOOK_LIVE", "1")
     monkeypatch.setenv("TYPESAFE_API_KEY", DUMMY)
