@@ -1,12 +1,14 @@
 """Validate the whole form and charge attempts across pauses and failures."""
 
 from graphlib import CycleError
+from pathlib import Path
 
 import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.plan_compiler import FORM, Runner, Step, run
 from jev_cookbook.labs.trial import Trial
+from tests.lab_checks import run_learner_path
 
 
 def test_checkpoint_preserves_progress_and_does_not_repeat_work():
@@ -99,3 +101,76 @@ def test_retry_charges_failed_attempt_and_keeps_last_successful_step():
     assert detail["pending"] == "window"
     assert runner.advance(10) == detail
     assert attempted == ["offers", "named", "named"]
+
+
+# Notebook checks (#909): the prediction, the offers control, the prompts, the feedback and the reset.
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "plan_compiler" / "notebook.ipynb"
+ANSWER_TERMS = (
+    "List the seed offer",
+    "Ask the writer for details",
+    "Budget exhausted before window",
+    "Hold for review",
+)
+PREDICTION_OPTIONS = ("visit", "skip")
+
+
+@pytest.mark.parametrize(
+    "guess,message",
+    [
+        ("None", "No prediction yet"),
+        ('"visit"', "Not yet. Follow the edge the desk takes after offers"),
+        ('"skip"', "Right. The code gives this answer."),
+    ],
+    ids=["blank", "wrong", "right"],
+)
+def test_notebook_learner_path_for_each_prediction(tmp_path, guess, message):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "run", guess=guess)["outputs"]
+    assert message in outputs["pc-reveal"]
+    assert "Budget exhausted before window" in outputs["pc-reveal"]
+    assert "Scripted answer to “offers”: 0.96 probability of yes." in outputs["pc-input"]
+    for prompt in (
+        "Is the writer offering spare seeds?",
+        "Does the offer name the plant?",
+        "Does it specify a pickup time?",
+        "Does the writer request a specific kind of seed?",
+    ):
+        assert prompt in outputs["pc-input"]
+
+
+@pytest.mark.parametrize(
+    "value,lines",
+    [
+        (
+            "0.10",
+            [
+                "default: the desk reached wanted, then the run ended at: Ask the writer for details",
+                "challenge: the desk reached wanted, then the run ended at: Ask the writer for details",
+            ],
+        ),
+        (
+            "0.50",
+            [
+                "default: the desk never reached wanted. The run ended at: Review an uncertain answer",
+                "challenge: the desk never reached wanted. The run ended at: Review an uncertain answer",
+            ],
+        ),
+        (
+            "0.96",
+            [
+                "default: the desk never reached wanted. The run ended at: List the seed offer",
+                "challenge: the desk never reached wanted. The run ended at: Budget exhausted before window. Hold for review.",
+            ],
+        ),
+    ],
+    ids=["shipped-0.10", "invited-0.50", "original-0.96"],
+)
+def test_notebook_each_offers_value_feedback_follows_the_computed_result(tmp_path, value, lines):
+    outputs = run_learner_path(
+        NOTEBOOK,
+        tmp_path / value,
+        guess='"skip"',
+        edits={"OFFERS_PROBABILITY = 0.10": f"OFFERS_PROBABILITY = {value}"},
+    )["outputs"]
+    for line in lines:
+        assert line in outputs["pc-feedback"]
+    assert "The reset matches the first reveal." in outputs["pc-reset"]

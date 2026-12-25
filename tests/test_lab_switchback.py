@@ -1,12 +1,17 @@
 """Inspect the real crops and intervention as well as the scripted outcomes."""
 
+from pathlib import Path
+
+import numpy as np
 import pytest
 from PIL import ImageChops
 
 from jev_cookbook import BoxAnswer, Provenance, ScriptedBackend
+from jev_cookbook.labs import switchback
 from jev_cookbook.labs import switchback as lab
 from jev_cookbook.labs.trial import picture
 from jev_cookbook.vision import image_reference
+from tests.lab_checks import run_learner_path
 
 
 def test_both_axes_cover_marks_even_when_they_cross_both_grid_lines():
@@ -103,3 +108,159 @@ def test_unaltered_paper_cannot_supply_evidence_even_with_high_box_confidence():
     assert report["calls"] == 6
     assert report["details"]["proposal"] == [190, 325, 270, 405]
     assert report["details"]["box"] is None
+
+
+# Notebook checks (#909): the prediction, the ballot control, the figures and the reset.
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "switchback" / "notebook.ipynb"
+ANSWER_TERMS = (
+    "Mark the three-dot seal",
+    "Review the tile votes",
+    "Review the proposed seal",
+    "t140_280",
+    "t0_280",
+)
+PREDICTION_OPTIONS = ("same", "different")
+
+
+def test_votes_name_the_tiles_by_their_digests_and_reverse_the_second_ballot():
+    first, second = switchback.votes(switchback.run())
+    assert first["A"][0] == "t140_280" and second["C"][0] == "t140_280"
+    assert second["A"][0] == "t0_280"
+    assert first["A"][1] == second["C"][1]
+
+
+def test_a_digest_that_does_not_match_its_tile_is_refused():
+    result = switchback.run()
+    result["trace"][0]["assets"]["<t0_0>"] = "image:sha256:" + "0" * 64
+    with pytest.raises(ValueError, match="does not match"):
+        switchback.votes(result)
+
+
+def _vote_titles(result):
+    """Each vote panel's title, as (row, letter, picked, tile, digest prefix), in axes order."""
+    ballots = switchback.votes(result)
+    picks = [
+        c["result"]["answers"]["pick"]["choice"]
+        for c in result["trace"]
+        if "pick" in c["questions"]
+    ]
+    rows = []
+    for row, ballot in enumerate(ballots):
+        for letter, (tile, digest) in ballot.items():
+            rows.append((row, letter, letter == picks[row], tile, digest.split(":")[2][:8]))
+    return rows
+
+
+@pytest.mark.parametrize("ballots", [("A", "A"), ("A", "C")])
+def test_each_vote_panel_names_the_letter_tile_digest_and_pick_the_ballots_show(ballots):
+    result = switchback.run(ballots=ballots)
+    figure = switchback.votes_figure(result)
+    for axis, (row, letter, picked, tile, short) in zip(
+        figure.axes, _vote_titles(result), strict=True
+    ):
+        lines = axis.get_title(loc="center").split("\n")
+        assert lines[0] == f"Vote {row + 1}, {letter}" + (" (picked)" if picked else "")
+        assert lines[1] == tile
+        assert lines[2] == f"digest {short}"
+
+
+def test_each_vote_panel_shows_the_lab_crop_it_names():
+    result = switchback.run(ballots=("A", "A"))
+    crops = switchback.tile_crops()
+    figure = switchback.votes_figure(result)
+    for axis, (_, _, _, tile, _) in zip(figure.axes, _vote_titles(result), strict=True):
+        shown = np.asarray(axis.images[0].get_array())
+        assert np.array_equal(shown, np.asarray(crops[tile]))
+
+
+def test_the_sheet_figure_draws_grid_one_solid_white_and_grid_two_dashed_yellow():
+    axis = switchback.sheet_figure().axes[0]
+    grid_one, grid_two, rows = axis.collections
+    assert grid_one.get_linestyles()[0][1] is None
+    assert np.allclose(grid_one.get_colors()[0], [1, 1, 1, 1])
+    assert grid_two.get_linestyles()[0][1] is not None
+    assert np.allclose(grid_two.get_colors()[0][:3], [1.0, 0.8196, 0.4], atol=1e-3)
+    assert rows.get_linestyles()[0][1] is None
+
+
+def test_every_figure_title_lies_inside_its_figure():
+    for figure in (switchback.sheet_figure(), switchback.votes_figure(switchback.run())):
+        figure.canvas.draw()
+        renderer = figure.canvas.get_renderer()
+        for axis in figure.axes:
+            box = axis.title.get_window_extent(renderer)
+            assert box.x0 >= 0 and box.y0 >= 0
+            assert box.x1 <= figure.bbox.x1 and box.y1 <= figure.bbox.y1
+
+
+def test_no_two_vote_titles_overlap():
+    figure = switchback.votes_figure(switchback.run(ballots=("A", "A")))
+    figure.canvas.draw()
+    renderer = figure.canvas.get_renderer()
+    boxes = [axis.title.get_window_extent(renderer) for axis in figure.axes]
+    for number, box in enumerate(boxes):
+        for other in boxes[number + 1 :]:
+            assert not box.overlaps(other)
+
+
+@pytest.mark.parametrize(
+    "guess,message",
+    [
+        ("None", "No prediction yet"),
+        ('"different"', "Not yet. Look at the reversed views"),
+        ('"same"', "Right. The code gives this answer."),
+    ],
+    ids=["blank", "wrong", "right"],
+)
+def test_notebook_learner_path_for_each_prediction(tmp_path, guess, message):
+    result = run_learner_path(NOTEBOOK, tmp_path / "run", guess=guess)
+    assert message in result["outputs"]["sb-reveal"]
+    assert "Mark the three-dot seal" in result["outputs"]["sb-votes"]
+    assert result["figures"]["sb-sheet"] == 1
+    assert result["figures"]["sb-figure"] == 1
+
+
+@pytest.mark.parametrize(
+    "ballots,lines",
+    [
+        (
+            '("A", "A")',
+            [
+                "The ballots disagree, so the search stops.",
+                "Requests made: 4 of 8. Outcome: Review the tile votes",
+            ],
+        ),
+        (
+            '("A", "C")',
+            [
+                "The ballots agree, so the search goes on.",
+                "Requests made: 8 of 8. Outcome: Mark the three-dot seal",
+            ],
+        ),
+    ],
+    ids=["shipped-A-A", "original-A-C"],
+)
+def test_notebook_each_ballot_feedback_follows_the_computed_result(tmp_path, ballots, lines):
+    result = run_learner_path(
+        NOTEBOOK,
+        tmp_path / ballots.translate(str.maketrans("", "", '(), "')),
+        guess='"same"',
+        edits={'BALLOTS = ("A", "A")': f"BALLOTS = {ballots}"},
+    )
+    for line in lines:
+        assert line in result["outputs"]["sb-feedback"]
+    assert result["figures"]["sb-experiment-figure"] == 1
+    assert "The reset matches the first reveal." in result["outputs"]["sb-reset"]
+
+
+def test_the_vote_figure_marks_exactly_the_picked_letters():
+    titles = [ax.get_title(loc="center") for ax in switchback.votes_figure(switchback.run()).axes]
+    assert sum("(picked)" in title for title in titles) == 2
+    assert any("Vote 1, A (picked)" in title for title in titles)
+    assert any("Vote 2, C (picked)" in title for title in titles)
+
+
+def test_the_sheet_figure_has_one_panel_and_names_both_grids():
+    figure = switchback.sheet_figure()
+    assert len(figure.axes) == 1
+    assert "solid = grid 1, dashed = grid 2" in figure.axes[0].get_title(loc="center")
