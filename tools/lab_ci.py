@@ -81,6 +81,28 @@ def linked_notebooks(markdown: Path, root: Path) -> tuple[set[str], list[str]]:
     return targets, outside
 
 
+LIVE_SWITCH = re.compile(r"^LIVE\s*=.*$", re.MULTILINE)
+
+
+def live_switch_problems(path: Path, rel: str) -> list[str]:
+    """A committed notebook with a live switch must have exactly one switch, set to False.
+
+    A saved notebook with LIVE = True sends again on Restart and Run All, so it is never published.
+    """
+    notebook = json.loads(path.read_text("utf-8"))
+    sources = [
+        "".join(cell.get("source", []))
+        for cell in notebook.get("cells", [])
+        if cell.get("cell_type") == "code"
+    ]
+    found = [line for source in sources for line in LIVE_SWITCH.findall(source)]
+    if not found:
+        return []
+    if len(found) == 1 and found[0].split("#", 1)[0].strip() == "LIVE = False":
+        return []
+    return [f"{rel}: the live switch must be exactly one line, 'LIVE = False' (found {len(found)})"]
+
+
 def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     """Return (problems, published slugs). Problems is empty when the labs are consistent."""
     slugs, problems = registry_slugs(root)
@@ -101,12 +123,14 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
             )
             continue
         if path == labs / "notebook.ipynb":
+            problems.extend(live_switch_problems(path, rel))
             continue
         folder = path.parent.name
         if folder not in registered:
             problems.append(f"{rel}: unknown slug '{folder}' (not in the lab registry)")
             continue
         published[folder] = rel
+        problems.extend(live_switch_problems(path, rel))
     if not (root / WORKBOOK).is_file():
         problems.append(f"{WORKBOOK}: the guided workbook is missing")
 

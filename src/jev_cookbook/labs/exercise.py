@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import json
+import re
 from collections.abc import Iterator, Mapping, MutableMapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
+
+from jev_cookbook.live import LiveConfigError
 
 from .run import (
     LiveSettings,
-    Preview,
-    RunReport,
+    RunNameInUse,
     Scenario,
+    SelectionError,
     get_run,
     open_run,
     preview,
@@ -88,148 +92,246 @@ def temporary(target: MutableMapping[str, Any] | Any, /, **changes: Any) -> Iter
 
 # -- an optional live pass for a notebook ----------------------------------------------------
 #
-# A notebook's live section calls LiveComparison and nothing else. It composes labs/run.py
-# (preview, open_run, run_selection) and reimplements none of it. The notebook owns the visible
-# switch (LIVE), the model and the cap; this module has no default for any of them.
+# A notebook's live section calls LiveComparison.preview() and LiveComparison.run() with the
+# values the reader sees in the switch cell. Both compose labs/run.py and reimplement none of it.
+# The helper has no default model or cap. LIVE = False always means offline.
 
-OFFLINE_MODE_LINE = (
-    "Mode: OFFLINE. The scripted answers above; no request is sent, even if a key is set."
-)
+# The pinned-model rule of labs/run.py in PR #930, repeated here until #930 is on main; then import it.
+PINNED_MODEL = re.compile(r"jev-\d+\.\d+\.\d+")
+REFUSED_MODEL = "MODEL must be a pinned model name such as jev-1.14.0. Nothing was sent. The value is not shown."
+
+# Process state keyed by run name, as labs/run.py keeps its runs. A kernel restart clears it,
+# which also starts a new cap.
+_SHOWN: dict[
+    str, tuple[tuple, str]
+] = {}  # settings and request fingerprint of the last live preview
+_KEPT: dict[
+    str, dict[str, tuple[dict, str]]
+] = {}  # results already paid for: label -> (evidence, source)
+
+
+def _fingerprint(plan: Any) -> str:
+    """The requests a preview describes, as plain data. An edit that changes them changes this."""
+    return json.dumps(plan.as_dict(full=True)["scenarios"], sort_keys=True, default=str)
+
+
+def _shown_plan(plan: Any) -> Any:
+    """The bound counts the unedited lab. Once the scripted requests exceed it, show no bound."""
+    if plan.decisions_at_most is not None and plan.decisions_scripted > plan.decisions_at_most:
+        return replace(
+            plan,
+            scenarios=tuple(replace(s, decisions_at_most=None) for s in plan.scenarios),
+            decisions_at_most=None,
+            attempts_at_most=None,
+            may_stop_early=True,
+            notes=(
+                *plan.notes,
+                "These requests are more than the lab's own bound, which is for the unedited lab. "
+                "No bound is shown.",
+            ),
+        )
+    return plan
+
+
+def _run_state(name: str, settings: LiveSettings) -> str:
+    """Attempts spent and left, and whether the values shown would be refused."""
+    try:
+        run = get_run(name)
+    except LookupError:
+        return f"Run '{name}': not started. Its cap starts with the first live run."
+    if run.closed:
+        return (
+            f"Run '{name}' is closed: {run.requests_made} of {run.live.max_requests} attempts were "
+            "spent, and a closed run cannot continue. Restarting the kernel starts a new cap."
+        )
+    line = (
+        f"Run '{name}': {run.requests_made} of {run.live.max_requests} attempts spent, "
+        f"{run.requests_remaining} left."
+    )
+    if run.settings != settings:
+        line += (
+            f" It was started with model {run.settings.model} and cap {run.settings.max_requests}, "
+            f"and these cells show {settings.model} and {settings.max_requests}, so nothing is sent. "
+            "Put back the values it started with to continue, or restart the kernel. A restart "
+            "starts a new cap, and a notebook saved with LIVE = True sends again on Restart and Run "
+            "All: set LIVE = False before you save."
+        )
+    return line
+
+
+def _source(live: dict[str, Any]) -> str:
+    returned = live.get("model_returned") or []
+    got = ", ".join(returned) if returned else "none returned"
+    return f"Jev live, requested {live['model_requested']}, returned {got}"
 
 
 class LiveComparison:
-    """One notebook's optional live pass over some lab scenarios, with its own attempt cap.
+    """One notebook's live pass over some lab scenarios, under one named run and one cap.
 
-    ``live=False`` (the notebook's ``LIVE = False``) runs the scripted scenarios and never
-    touches the live backend, the key or the environment. ``live=True`` needs ``JEV_COOKBOOK_LIVE=1``,
-    the key and the optional SDK, all set outside the notebook; ``run()`` refuses otherwise and
-    sends nothing. ``run_name`` names the one run that owns the cap: re-running a cell continues
-    it with the attempts left and never refills it. ``client`` is a test seam only: it is given
-    once, when the run starts. A notebook never passes it.
+    ``preview(live=..., model=..., max_requests=...)`` describes what a run would send, with the
+    attempts already spent and left, and sends nothing. ``run(live=..., model=..., max_requests=...)``
+    sends only when ``live`` is True and the values match the last preview of this run. False always
+    runs offline. Any other difference is refused with a plain message, and nothing is sent.
+    """
+
+    def __init__(
+        self, run_name: str, scenarios: Sequence[Scenario], *, images: bool = False
+    ) -> None:
+        if type(images) is not bool:
+            raise TypeError("images must be True or False")
+        self.run_name = run_name
+        self.scenarios = tuple(scenarios)
+        self.images = images
+
+    def _settings(self, model: Any, max_requests: Any) -> LiveSettings:
+        if type(model) is not str or not PINNED_MODEL.fullmatch(model):
+            raise ValueError(REFUSED_MODEL)
+        return LiveSettings(model=model, max_requests=max_requests, images=self.images)
+
+    def preview(self, *, live: bool, model: str, max_requests: int) -> str:
+        """Text for the cell. Sends nothing; it records the values so that ``run`` can check them."""
+        if type(live) is not bool:
+            return "LIVE must be True or False. Nothing was sent."
+        mode = (
+            "Mode: LIVE. Nothing is sent by this preview."
+            if live
+            else "Mode: OFFLINE. Nothing is sent. This is what LIVE = True would send."
+        )
+        try:
+            settings = self._settings(model, max_requests)
+            plan = preview(self.scenarios, settings)
+        except (ValueError, TypeError, SelectionError) as exc:
+            return f"{mode}\nRefused: {exc}"
+        if live:
+            _SHOWN[self.run_name] = ((model, max_requests, self.images), _fingerprint(plan))
+        return "\n".join([mode, _run_state(self.run_name, settings), _shown_plan(plan).text()])
+
+    def run(self, *, live: bool, model: str, max_requests: int) -> LivePass:
+        """Run the scenarios. A lab already paid for in this run is kept, not sent again."""
+        if type(live) is not bool:
+            return LivePass.refused("LIVE must be True or False. Nothing was sent.")
+        if not live:
+            report = run_selection(self.scenarios)
+            kept = {r.scenario.label: (r.evidence, "scripted (offline)") for r in report.results}
+            labels = tuple(s.label for s in self.scenarios)
+            return LivePass("offline", labels, kept=kept, fresh=frozenset(kept))
+        try:
+            settings = self._settings(model, max_requests)
+        except ValueError as exc:
+            return LivePass.refused(str(exc))
+        shown = _SHOWN.get(self.run_name)
+        if shown is None or shown[0] != (model, max_requests, self.images):
+            return LivePass.refused(
+                "The preview does not show these values. Run the preview cell with them first. "
+                "Nothing was sent."
+            )
+        try:
+            plan = preview(self.scenarios, settings)
+        except SelectionError as exc:
+            return LivePass.refused(str(exc))
+        if _fingerprint(plan) != shown[1]:
+            return LivePass.refused(
+                "The requests changed since the preview, for example because an edit is active. "
+                "Run the preview in the same cell as the run. Nothing was sent."
+            )
+        try:
+            live_run = open_run(self.run_name, settings)
+        except RunNameInUse:
+            return LivePass.refused(_run_state(self.run_name, settings) + " Nothing was sent.")
+        except LiveConfigError as exc:
+            return LivePass.refused(str(exc))
+        labels = tuple(s.label for s in self.scenarios)
+        kept = _KEPT.setdefault(self.run_name, {})
+        pending = tuple(s for s in self.scenarios if s.label not in kept)
+        report, interrupted = None, False
+        if pending:
+            try:
+                report = run_selection(pending, live=live_run)
+            except KeyboardInterrupt as interrupt:
+                report, interrupted = interrupt.partial_report, True
+        fresh = set()
+        if report is not None:
+            for result in report.results:
+                label = result.scenario.label
+                kept[label] = (result.evidence, _source(result.live))
+                fresh.add(label)
+        return LivePass(
+            "interrupted" if interrupted else "live",
+            labels,
+            kept=dict(kept),
+            fresh=frozenset(fresh),
+            stop=None if report is None else report.stop,
+            live_run=live_run,
+        )
+
+
+class LivePass:
+    """What one ``LiveComparison.run()`` produced. ``status`` is offline, live, interrupted or refused.
+
+    ``kept`` maps each lab label to its result and source. ``fresh`` lists the labels this run
+    produced; the rest were paid for by an earlier run in this kernel.
     """
 
     def __init__(
         self,
-        run_name: str,
-        scenarios: Sequence[Scenario],
+        status: str,
+        labels: Sequence[str] = (),
         *,
-        live: bool,
-        model: str,
-        max_requests: int,
-        images: bool = False,
-        client: Any = None,
+        message: str = "",
+        kept: Mapping[str, tuple[dict, str]] | None = None,
+        fresh: frozenset = frozenset(),
+        stop: Any = None,
+        live_run: Any = None,
     ) -> None:
-        # Validated even when offline, so a bad model or cap shows before the switch is turned on.
-        self.settings = LiveSettings(model=model, max_requests=max_requests, images=images)
-        if type(live) is not bool:
-            raise TypeError("LIVE must be True or False")
-        self.run_name = run_name
-        self.scenarios = tuple(scenarios)
-        self.live = live
-        self._client = client
+        self.status = status
+        self.labels = tuple(labels)
+        self.message = message
+        self.kept = dict(kept or {})
+        self.fresh = frozenset(fresh)
+        self.stop = stop  # a Stop from labs/run.py
+        self.live_run = live_run
 
-    def preview(self) -> Preview:
-        """What a run would do, with nothing sent. Print ``.text()`` before ``run()``."""
-        return preview(self.scenarios, self.settings if self.live else None)
-
-    def summary(self) -> str:
-        """A short preview for a notebook cell: what would be sent, sent by no one yet.
-
-        The full request-by-request text is ``preview().text()``. This summary names each
-        scenario's questions and images instead of quoting them, so it stays readable.
-        """
-        plan = self.preview()
-        if plan.mode == "live":
-            lines = [
-                self.mode_line(),
-                f"Model {plan.model}. Cap: {plan.max_requests} attempts for the whole run, "
-                f"retries included ({plan.max_retries} retries per decision). "
-                f"Images: {'yes' if plan.images else 'no'}.",
-            ]
-        else:
-            lines = ["Scripted preview: nothing is sent, and no key or SDK is needed."]
-        for scenario in plan.scenarios:
-            notes = []
-            if scenario.questions:
-                notes.append("questions: " + ", ".join(scenario.questions))
-            if scenario.box:
-                notes.append("a Box")
-            if scenario.images:
-                notes.append(f"{scenario.image_copies_scripted} image copies")
-            lines.append(
-                f"  {scenario.label:<30} {scenario.decisions_scripted} requests scripted"
-                + (f"; {'; '.join(notes)}" if notes else "")
-            )
-        lines.append(
-            f"Estimate: {plan.decisions_scripted} requests if every answer arrives first time."
-        )
-        if plan.attempts_at_most is not None:
-            early = ", so the run may stop early" if plan.may_stop_early else ""
-            lines.append(
-                f"With retries, at most {plan.attempts_at_most} attempts; the cap is "
-                f"{plan.max_requests}{early}."
-            )
-        lines.append("Later requests depend on earlier answers, so a live run may send others.")
-        lines.append("The request-by-request text is preview().text().")
-        return "\n".join(lines)
-
-    def mode_line(self) -> str:
-        if not self.live:
-            return OFFLINE_MODE_LINE
-        return (
-            f"Mode: LIVE. Jev model {self.settings.model}, one cap of "
-            f"{self.settings.max_requests} attempts for this whole run, retries included."
-        )
-
-    def run(self) -> LivePass:
-        """Run the scenarios once more under the same cap. A stop is returned, never raised."""
-        if not self.live:
-            report = run_selection(self.scenarios)
-            return LivePass(OFFLINE_MODE_LINE, report, None)
-        try:
-            get_run(self.run_name)
-            started = True
-        except LookupError:
-            started = False
-        live_run = open_run(self.run_name, self.settings, client=None if started else self._client)
-        report = run_selection(self.scenarios, live=live_run)
-        return LivePass(self.mode_line(), report, live_run)
-
-
-@dataclass(frozen=True)
-class LivePass:
-    """The outcome of one ``LiveComparison.run()``: its mode, what each scenario returned, and
-    why it stopped, if it did. Labels are ``"<slug>/default"`` or ``"<slug>/challenge"``."""
-
-    mode_line: str
-    report: RunReport
-    live_run: Any  # a LiveRun, or None when offline
-
-    @property
-    def live(self) -> bool:
-        return self.live_run is not None
-
-    @property
-    def source(self) -> str:
-        """The source label a table should show beside each result."""
-        if not self.live:
-            return "scripted (offline)"
-        return f"Jev live, {self.live_run.live.requested_model}"
-
-    @property
-    def stop(self) -> Any:  # a Stop, or None
-        return self.report.stop
+    @classmethod
+    def refused(cls, message: str) -> LivePass:
+        return cls("refused", message=message)
 
     def evidence(self, label: str) -> dict[str, Any] | None:
-        """The lab's own result for ``label``, or None when the run stopped before reaching it."""
-        for result in self.report.results:
-            if result.scenario.label == label:
-                return result.evidence
-        return None
+        """The lab's own result for ``label``, from this run or an earlier one; None if not reached."""
+        entry = self.kept.get(label)
+        return None if entry is None else entry[0]
+
+    def source(self, label: str) -> str:
+        entry = self.kept.get(label)
+        if entry is None:
+            return ""
+        return entry[1] if label in self.fresh else f"{entry[1]}, kept from an earlier run"
 
     def text(self) -> str:
-        """Plain lines for the cell: the mode, each finished scenario, and any stop."""
-        return f"{self.mode_line}\n{self.report.text()}".rstrip()
+        if self.status == "refused":
+            return f"Refused. {self.message}"
+        if self.status == "offline":
+            lines = ["Mode: OFFLINE. The scripted answers; nothing was sent."]
+        else:
+            run = self.live_run
+            lines = [
+                f"Mode: LIVE. Run '{run.name}': {run.requests_made} of {run.live.max_requests} "
+                f"attempts spent, {run.requests_remaining} left."
+            ]
+        for label in self.labels:
+            entry = self.kept.get(label)
+            if entry is None:
+                lines.append(f"  {label:<30} not reached in this run")
+            else:
+                lines.append(f"  {label:<30} {entry[0]['outcome']}  [{self.source(label)}]")
+        if self.status == "interrupted":
+            lines.append(
+                "Interrupted. The rows above are what finished. An interrupted request may still "
+                "have been billed. Running the cell again continues the same cap, and finished labs "
+                "are not sent again."
+            )
+        if self.stop is not None:
+            lines.append(stop_explanation(self.stop))
+        return "\n".join(lines)
 
 
 def stop_explanation(stop: Any) -> str:
