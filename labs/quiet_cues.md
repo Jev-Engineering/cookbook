@@ -1,6 +1,6 @@
 # Leave room for the crowd
 
-Beginner · [All labs](README.md) · [Implementation](../src/jev_cookbook/labs/quiet_cues.py)
+Beginner · [All labs](README.md) · [Notebook](quiet_cues/notebook.ipynb) · [Implementation](../src/jev_cookbook/labs/quiet_cues.py)
 
 Riverside has tied the game at forty. The producer has two approved lines and a
 choice to make during each break. Would the audience rather hear a recap or the
