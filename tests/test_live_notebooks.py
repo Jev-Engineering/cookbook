@@ -22,6 +22,7 @@ labs without a section yet) are the other two lists. A published lab must be in 
 
 from __future__ import annotations
 
+import ast
 import atexit
 import json
 import os
@@ -83,14 +84,18 @@ LIVE_ROWS = {
         False,
         "over budget",
     ),
-    "message_router": ("Replay index; cancelled changelog; held none", False, "cancel"),
+    "message_router": (
+        "Replay index; cancelled changelog; queued jobs held none; blocked by none",
+        False,
+        "cancel",
+    ),
     "proxy_drift": (
         "Proxy still active. Readers saw 5 errors. Wrong at events 4, 5, 7, 9, 11; withheld none",
         False,
         "retire",
     ),
     "plan_compiler": (
-        "Budget exhausted before window. Hold for review. Asked offers, named; pending window",
+        "Budget exhausted before window. Hold for review.; asked offers, named; pending window",
         False,
         "pending",
     ),
@@ -794,11 +799,123 @@ def test_the_challenge_sends_the_default_first_request_for_the_labs_that_say_so(
 
 
 def test_date_anchor_prints_a_pickup_date_when_jev_decides_the_day(tmp_path):
-    """The scripted challenge and the flipped answers never decide a day, so their rows say "pickup
-    none". A confident answer must print the date the lab computes: the next Thursday after the
-    receipt, 2027-01-07."""
+    """The scripted challenge leaves the day undecided, so its row says "pickup none". A first-option
+    answer must print the date the lab computes: the next Thursday after the receipt, 2027-01-07.
+    A row fixed at "pickup none" fails here."""
     texts, errors, _ = run_lab_kernel("date_anchor", tmp_path, alt_answers="first_option")
     assert not errors["alt"]
     rows = [line for line in texts["alt"].splitlines() if "Jev live" in line]
     assert len(rows) == 1 and "pickup 2027-01-07" in rows[0], rows
     assert "pickup none" not in rows[0]
+
+
+# -- the shared requests, request by request, and the numbers the texts name ----------------
+
+# How many leading requests a challenge shares with its default, request by request (the full state
+# and the question names). Each text says so; a longer list is a false sentence.
+SHARED_LEADING = {
+    "teach_back": 2,
+    "facet_index": 3,
+    "meeting_delta": 3,
+    "outline_reflow": 1,
+    "reading_load": 4,
+}
+NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 6: "six", 8: "eight", 12: "twelve"}
+TEXT_LABS = (
+    "circuit_breaker",
+    "repeatability",
+    "reading_load",
+    "message_router",
+    "proxy_drift",
+    "plan_compiler",
+    "complaint_map",
+    "workflow_graph",
+    "end_of_turn",
+)
+
+
+def _requests(trace):
+    return [
+        (json.dumps(step["state"], sort_keys=True, default=str), sorted(step["questions"]))
+        for step in trace
+    ]
+
+
+@pytest.mark.parametrize("slug", sorted(SHARED_LEADING))
+def test_the_requests_a_text_calls_shared_are_the_default_ones(slug):
+    default = _requests(LAB[slug].run()["trace"])
+    challenge = _requests(LAB[slug].run(challenge=True)["trace"])
+    n = SHARED_LEADING[slug]
+    assert len(default) >= n and len(challenge) >= n
+    assert default[:n] == challenge[:n]
+    if n < min(len(default), len(challenge)):
+        assert default[n] != challenge[n], f"request {n + 1} is shared, but the text says it is not"
+
+
+@pytest.mark.parametrize("slug", TEXT_LABS)
+def test_the_text_names_the_scripted_request_count(slug):
+    prose = " ".join(source(cells_of(slug)[-3]).split())
+    assert f"{NUMBER_WORDS[planned_requests(slug)]} requests" in prose
+
+
+def show_row_of(slug):
+    """The notebook's own show_row, taken from its live code cell and nothing else."""
+    tree = ast.parse(source(live_cell(slug)))
+    func = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == DESCRIBE)
+    namespace: dict = {}
+    exec(compile(ast.Module(body=[func], type_ignores=[]), slug, "exec"), namespace)
+    return namespace[DESCRIBE]
+
+
+def test_message_router_names_a_held_first_message_and_its_blocker():
+    show = show_row_of("message_router")
+    held_first = {
+        "outcome": "Review the message",
+        "details": {"cancelled": [], "held": [], "blocked_by": "lead"},
+    }
+    assert (
+        show("x", held_first)
+        == "Review the message; cancelled none; queued jobs held none; blocked by lead"
+    )
+    held_jobs = {
+        "outcome": "Replay index",
+        "details": {"cancelled": ["changelog"], "held": ["index"], "blocked_by": "correction"},
+    }
+    assert (
+        show("x", held_jobs)
+        == "Replay index; cancelled changelog; queued jobs held index; blocked by correction"
+    )
+    assert (
+        show("x", {})
+        == "no outcome recorded; cancelled none; queued jobs held none; blocked by none"
+    )
+
+
+def test_complaint_map_prints_a_real_zero_mean_and_no_rating_only_for_none():
+    show = show_row_of("complaint_map")
+    cells = {
+        "NW": {"per_report": 0.0},
+        "NE": {"per_report": None},
+        "SW": {"per_report": 1.5},
+    }
+    row = show("x", {"outcome": "Highest mean impact in SW", "details": {"cells": cells}})
+    assert row.endswith("per report NW 0.00, NE no rating, SW 1.50, SE no rating"), row
+
+
+def test_workflow_graph_counts_only_destinations_that_are_named():
+    show = show_row_of("workflow_graph")
+    answers = {
+        "check": {"choice": "test"},
+        "intake.next": {"choice": "check"},
+        "label.next": {"choice": "unknown"},
+        "check.yes": {"choice": "shelve"},
+    }
+    evidence = {
+        "outcome": "Review required. Unresolved choice for label.next",
+        "trace": [{"result": {"answers": answers}}],
+    }
+    assert (
+        show("x", evidence)
+        == "Review required. Unresolved choice for label.next; destinations named 2"
+    )
+    assert show("x", {}) == "no outcome recorded; destinations named 0"
