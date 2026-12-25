@@ -153,7 +153,6 @@ def test_cli_redirected_to_a_windows_text_file_uses_printable_outcomes(tmp_path,
 
 # -- terminal live option: offline by default, explicit live, preview, and stops ----------
 
-from jev_cookbook.labs.__main__ import EXIT_OUTPUT  # noqa: E402
 from jev_cookbook.labs.catalog import SAME_INPUT_CHALLENGES  # noqa: E402
 from jev_cookbook.labs.run import Scenario, preview  # noqa: E402
 from tests.test_lab_run import (  # noqa: E402
@@ -246,7 +245,7 @@ def test_a_raw_key_is_never_a_flag(capsys):
 )
 def test_live_options_need_live(capsys, argv):
     code, _, err = _cli(capsys, argv)
-    assert code == 2 and "only applies with --live" in err
+    assert code == 2 and "applies only with --live" in err
 
 
 def test_live_needs_an_explicit_model_and_cap(capsys, live_env):
@@ -503,7 +502,7 @@ def test_ctrl_c_reports_completed_results_and_exits_130(capsys, live_env):
     assert len(client.calls) == 3
 
 
-# -- review of #930: no value echoed, strict model shape, exact exit codes, no lost output ---
+# -- review of #930 (second round): no typed key printed, named flags, exit codes -----------
 
 
 def _every_flag():
@@ -516,48 +515,118 @@ def _every_flag():
     )
 
 
-def _key_forms(flag):
-    """Every way the key can reach the parser through one flag: value, =value, abbreviation."""
-    forms = [[flag, DUMMY], [f"{flag}={DUMMY}"], ["cafe_cart", "--live", flag, DUMMY]]
+KEY_VARIANTS = [
+    DUMMY,  # plain
+    DUMMY + "\n",  # with a trailing newline
+    DUMMY + "\\",  # with a backslash
+    "Dummy-Not-A-Key-0123456789",  # in mixed case
+]
+
+
+def _key_forms(flag, value):
+    """Every way the value can reach the parser through one flag: plain, =value, abbreviation."""
+    forms = [[flag, value], [f"{flag}={value}"], ["cafe_cart", "--live", flag, value]]
     for cut in range(4, len(flag)):
-        prefix = flag[:cut]
-        forms.append([prefix, DUMMY])
-        forms.append([f"{prefix}={DUMMY}"])
+        forms.append([flag[:cut], value])
+        forms.append([f"{flag[:cut]}={value}"])
     return forms
 
 
 @pytest.mark.parametrize("flag", _every_flag())
 def test_a_typed_key_is_never_printed_through_any_flag(capsys, live_env, flag):
-    """Fails if the parser stops replacing messages that contain a typed value."""
-    for argv in _key_forms(flag) + [[DUMMY], ["cafe_cart", DUMMY]]:
-        client = Counting()
-        code, out, err = _cli(capsys, argv, client=client)
-        assert code == 2, argv
-        assert DUMMY not in out + err, argv
-        assert client.calls == [], argv
+    """Fails if a parser message can carry a typed value, in any case or escaped form."""
+    for value in KEY_VARIANTS:
+        for argv in _key_forms(flag, value) + [[value], ["cafe_cart", value]]:
+            client = Counting()
+            code, out, err = _cli(capsys, argv, client=client)
+            assert code == 2, argv
+            assert DUMMY.lower() not in (out + err).lower(), argv
+            assert client.calls == [], argv
+
+
+def test_a_typed_key_as_model_or_cap_is_refused_without_repeating_it(capsys, live_env):
+    for value in KEY_VARIANTS:
+        for argv in (
+            ["cafe_cart", "--live", "--model", value, "--max-requests", "5"],
+            ["cafe_cart", "--live", "--model", PINNED, "--max-requests", value],
+            [
+                "cafe_cart",
+                "--live",
+                "--model",
+                PINNED,
+                "--max-retries",
+                value,
+                "--max-requests",
+                "5",
+            ],
+        ):
+            client = Counting()
+            code, out, err = _cli(capsys, argv, client=client)
+            assert code == 2 and client.calls == [], argv
+            assert DUMMY.lower() not in (out + err).lower(), argv
 
 
 @pytest.mark.parametrize(
-    "argv",
+    "argv, flag_text, value_text",
     [
-        ["cafe_cart", "--live", "--model", DUMMY, "--max-requests", "5"],
-        ["cafe_cart", "--live", "--model", DUMMY, "--max-requests", "5", "--allow-images"],
-        ["cafe_cart", "--live", "--model", "jev-1.14", "--max-requests", "5"],
-        ["cafe_cart", "--live", "--model", "JEV-1.13.0", "--max-requests", "5"],
-        ["cafe_cart", "--live", "--model", " jev-1.13.0", "--max-requests", "5"],
-        ["cafe_cart", "--live", "--model", "jev-1.13.0\u200b", "--max-requests", "5"],
-        ["cafe_cart", "--live", "--model", "gpt-4", "--max-requests", "5"],
+        (["cafe_cart", "--comprae"], "unrecognized --comprae", None),
+        (
+            ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "abc"],
+            "--max-requests",
+            "1 or more",
+        ),
+        (
+            ["cafe_cart", "--live", "--model", PINNED, "--max-retries", "-1"],
+            "--max-retries",
+            "0 or more",
+        ),
+        (["--level", "Nope"], "--level", "Beginner"),
+        (
+            ["cafe_cart", "--live", "--model", "jev-1.13", "--max-requests", "5"],
+            "--model",
+            "jev-latest",
+        ),
+        (["cafe_cart", "--compare=x"], "argument --compare: does not take a value", None),
     ],
 )
-def test_model_shape_is_checked_before_anything_is_sent(capsys, live_env, argv):
-    """Fails if the strict model-name check is removed: the request would carry the value."""
+def test_ordinary_typos_name_the_flag_and_what_it_accepts(
+    capsys, live_env, argv, flag_text, value_text
+):
+    code, out, err = _cli(capsys, argv, client=Counting())
+    assert code == 2 and flag_text in err
+    if value_text:
+        assert value_text in err
+
+
+def test_an_unknown_flag_with_capitals_is_not_named_and_its_value_is_never_printed(capsys):
+    code, out, err = _cli(capsys, ["cafe_cart", "--Comprae=" + DUMMY])
+    assert code == 2 and "--Comprae" not in err
+    assert "an argument was not recognized" in err
+    assert DUMMY.lower() not in (out + err).lower()
+
+
+def test_bulk_refusal_explains_confirm_bulk(capsys, live_env):
     client = Counting()
-    code, out, err = _cli(capsys, argv, client=client)
+    code, _, err = _cli(
+        capsys,
+        ["--level", "Beginner", "--live", "--model", PINNED, "--max-requests", "100"],
+        client=client,
+    )
     assert code == 2 and client.calls == []
-    assert DUMMY not in out + err and "--model must be" in err
+    assert "Add --confirm-bulk to run it, or --preview to check it first." in err
+    assert "sharing one cap of 100 attempts" in err
 
 
-def test_repeated_and_unpinned_live_flags_are_refused(capsys, live_env):
+def test_live_only_flags_without_live_say_what_to_do(capsys):
+    code, _, err = _cli(capsys, ["cafe_cart", "--model", PINNED])
+    assert code == 2
+    assert "--model applies only with --live." in err
+    assert "--live with --preview previews a live run and still sends nothing." in err
+    code, _, err = _cli(capsys, ["cafe_cart", "--model", PINNED, "--max-requests", "5"])
+    assert code == 2 and "--model and --max-requests apply only with --live." in err
+
+
+def test_a_repeated_cap_and_a_zero_cap_without_live_are_refused(capsys, live_env):
     client = Counting()
     code, _, err = _cli(
         capsys,
@@ -565,9 +634,8 @@ def test_repeated_and_unpinned_live_flags_are_refused(capsys, live_env):
         client=client,
     )
     assert code == 2 and "given more than once" in err and client.calls == []
-    for zero in (["--max-requests", "0"], ["--max-retries", "0"]):
-        code, _, err = _cli(capsys, ["cafe_cart", *zero], client=client)
-        assert code == 2 and "only applies with --live" in err and client.calls == []
+    code, _, err = _cli(capsys, ["cafe_cart", "--max-requests", "0"], client=client)
+    assert code == 2 and "argument --max-requests: must be a whole number of 1 or more" in err
 
 
 def test_abbreviations_behave_as_on_main_and_new_flags_are_never_abbreviated(capsys):
@@ -575,11 +643,9 @@ def test_abbreviations_behave_as_on_main_and_new_flags_are_never_abbreviated(cap
         code, out, _ = _cli(capsys, argv)
         assert code == 0 and out, argv
     code, _, err = _cli(
-        capsys,
-        ["cafe_cart", "--live", "--mod", PINNED, "--max", "5"],
-        client=Counting(),
+        capsys, ["cafe_cart", "--live", "--mod", PINNED, "--max", "5"], client=Counting()
     )
-    assert code == 2 and "unrecognized" in err
+    assert code == 2 and "unrecognized --mod" in err
     code, _, _ = _cli(capsys, ["cafe_cart", "--allow"], client=Counting())
     assert code == 2
 
@@ -638,28 +704,6 @@ def test_an_unprintable_returned_model_is_escaped_and_the_result_kept(
     stream.flush()
     text = stream.buffer.getvalue().decode("cp1252")
     assert code == 0 and "\\u200b" in text and "Attempts used 3 of 10" in text
-
-
-def test_a_closed_pipe_is_not_reported_as_a_stopped_run(monkeypatch, live_env, capsys):
-    class ClosedPipe:
-        encoding = "utf-8"
-
-        def write(self, _):
-            raise BrokenPipeError
-
-        def flush(self):
-            raise BrokenPipeError
-
-        def fileno(self):
-            raise OSError("no file descriptor")
-
-    monkeypatch.setattr(sys, "stdout", ClosedPipe())
-    code, _, err = _cli(
-        capsys,
-        ["cafe_cart", "--live", "--model", PINNED, "--max-requests", "10", "--json"],
-        client=Counting(),
-    )
-    assert code == EXIT_OUTPUT != 1 and "output pipe closed" in err
 
 
 def test_live_text_prints_the_trace_as_the_offline_run_does(capsys, live_env):

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 import uuid
@@ -22,18 +21,16 @@ from jev_cookbook.live import LiveConfigError, redact_message
 EXIT_STOPPED = 1  # a live run stopped early; completed and partial results were printed
 EXIT_USAGE = 2  # bad flags or settings, or a selection refused before anything was sent
 EXIT_INTERRUPTED = 130  # Ctrl-C, after the completed results were printed
-EXIT_OUTPUT = 3  # the output pipe closed; this is not a stopped run
 
 LIVE_ONLY = ("model", "max_requests", "max_retries", "allow_images", "long_context", "confirm_bulk")
 # Flags that existed on main. Their unique abbreviations keep working, as they did there; flags
 # added for live runs are never abbreviated.
 OLD_FLAGS = ("--all", "--level", "--challenge", "--compare", "--trace", "--json", "--help")
-# The only model names the terminal accepts: the two aliases and pinned IDs such as jev-1.13.0.
+# The model names the terminal accepts: the two aliases and pinned IDs such as jev-1.13.0.
 MODEL_SHAPE = re.compile(r"jev-(?:latest|preview|[0-9]+\.[0-9]+\.[0-9]+)")
-GENERIC_ERROR = (
-    "invalid arguments. The values you typed are not shown. Run with --help for the options. "
-    "A key is never accepted as an argument: set TYPESAFE_API_KEY in the environment instead."
-)
+# A flag name as a user types it: lowercase letters and hyphens only. Anything else is not named.
+FLAG_NAME = re.compile(r"--[a-z-]+")
+LEVELS = tuple(dict.fromkeys(lab.level for lab in LABS))
 HINTS = {
     "budget exhausted": (
         "Nothing was sent after the stop. Raise --max-requests and run again. A new run starts a "
@@ -62,20 +59,14 @@ HINTS = {
 
 
 class _Parser(argparse.ArgumentParser):
-    """Never prints a value the user typed: argparse messages that contain one are replaced."""
-
-    user_values: frozenset[str] = frozenset()
+    """argparse prints the value of ``--flag=value`` on a flag that takes none. Replace only that."""
 
     def error(self, message: str) -> NoReturn:
-        if any(_mentions(value, message) for value in self.user_values):
-            message = GENERIC_ERROR
+        marker = ": ignored explicit argument"
+        if marker in message:
+            message = message.split(marker)[0] + ": does not take a value"
         self.print_usage(sys.stderr)
         self.exit(EXIT_USAGE, f"{self.prog}: error: {message}\n")
-
-
-def _mentions(value: str, message: str) -> bool:
-    pattern = rf"(?<![\w-]){re.escape(value)}(?![\w-])"
-    return bool(value) and re.search(pattern, message) is not None
 
 
 class _Once(argparse.Action):
@@ -85,6 +76,36 @@ class _Once(argparse.Action):
         if getattr(namespace, self.dest, None) is not None:
             parser.error(f"{option_string} was given more than once; give it once")
         setattr(namespace, self.dest, values)
+
+
+def _count(minimum: int):  # type: ignore[no-untyped-def]
+    """A whole number of at least ``minimum``. The message names the rule, never the value."""
+
+    def parse(value: str) -> int:
+        try:
+            number = int(value)
+        except ValueError:
+            number = None
+        if number is None or number < minimum:
+            raise argparse.ArgumentTypeError(f"must be a whole number of {minimum} or more")
+        return number
+
+    return parse
+
+
+def _level(value: str) -> str:
+    title = value.title()
+    if title not in LEVELS:
+        raise argparse.ArgumentTypeError(f"must be one of {', '.join(LEVELS)}")
+    return title
+
+
+def _model_name(value: str) -> str:
+    if MODEL_SHAPE.fullmatch(value) is None:
+        raise argparse.ArgumentTypeError(
+            "must be jev-latest, jev-preview or a pinned ID such as jev-1.13.0"
+        )
+    return value
 
 
 def _expand_old_abbreviations(argv: list[str]) -> list[str]:
@@ -98,6 +119,24 @@ def _expand_old_abbreviations(argv: list[str]) -> list[str]:
                 token = matches[0] + sep + rest
         out.append(token)
     return out
+
+
+def _unrecognized(extras: list[str]) -> str:
+    """Name an unknown flag only when it is a plain flag name; never print anything after ``=``."""
+    named = []
+    other = False
+    for token in extras:
+        name = token.partition("=")[0]
+        if FLAG_NAME.fullmatch(name):
+            named.append(name)
+        else:
+            other = True
+    parts = []
+    if named:
+        parts.append(f"unrecognized {', '.join(named)}")
+    if other or not named:
+        parts.append("an argument was not recognized")
+    return "; ".join(parts) + ". Run with --help for the options."
 
 
 def _flagged(text: str) -> str:
@@ -144,8 +183,7 @@ def build_parser() -> argparse.ArgumentParser:
     select = parser.add_mutually_exclusive_group()
     select.add_argument("name", nargs="?", help="lab name from the list")
     select.add_argument("--all", action="store_true", help="run every listed lab")
-    levels = list(dict.fromkeys(lab.level for lab in LABS))
-    parser.add_argument("--level", choices=levels, type=str.title, help="filter by difficulty")
+    parser.add_argument("--level", type=_level, help="filter by difficulty: " + ", ".join(LEVELS))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--challenge", action="store_true", help="run the changed scenario")
     mode.add_argument("--compare", action="store_true", help="run both scenarios side by side")
@@ -171,6 +209,7 @@ def build_parser() -> argparse.ArgumentParser:
     live.add_argument(
         "--model",
         action=_Once,
+        type=_model_name,
         default=None,
         help="model to request: jev-latest, jev-preview or a pinned ID such as jev-1.13.0 "
         "(required with --live)",
@@ -178,7 +217,7 @@ def build_parser() -> argparse.ArgumentParser:
     live.add_argument(
         "--max-requests",
         action=_Once,
-        type=int,
+        type=_count(1),
         default=None,
         metavar="N",
         help="attempt cap for the whole selection, retries included (required with --live)",
@@ -186,7 +225,7 @@ def build_parser() -> argparse.ArgumentParser:
     live.add_argument(
         "--max-retries",
         action=_Once,
-        type=int,
+        type=_count(0),
         default=None,
         metavar="N",
         help="retries per decision (default: 2)",
@@ -205,42 +244,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None, *, client: Any = None) -> None:
     """Run the CLI. ``client`` is for tests and notebooks; no command-line flag can set it."""
-    try:
-        _run(argv, client)
-    except BrokenPipeError:
-        _output_pipe_closed()
-
-
-def _output_pipe_closed() -> None:
-    try:
-        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
-    except (OSError, ValueError, AttributeError):
-        pass
-    print(
-        "error: the output pipe closed before all output was written. If this was a live run, "
-        "the calls it made were paid for; rerun without closing the pipe to see the rest.",
-        file=sys.stderr,
-    )
-    sys.exit(EXIT_OUTPUT)
-
-
-def _run(argv: list[str] | None, client: Any) -> None:
     parser = build_parser()
-    argv = list(sys.argv[1:] if argv is None else argv)
-    # Values the user typed, so no parser message can repeat one. Flag names are not values.
-    values = set()
-    for token in argv:
-        if token.startswith("-"):
-            _, sep, rest = token.partition("=")
-            if sep and rest:
-                values.add(rest)
-        else:
-            values.add(token)
-    parser.user_values = frozenset(values)
-    # Unknown arguments are reported without their values, so a key pasted as one is not printed.
+    argv = sys.argv[1:] if argv is None else list(argv)
     args, extras = parser.parse_known_args(_expand_old_abbreviations(argv))
     if extras:
-        parser.error("unrecognized arguments")
+        parser.error(_unrecognized(extras))
 
     labs = [
         lab
@@ -260,15 +268,14 @@ def _run(argv: list[str] | None, client: Any) -> None:
     if not args.live:
         given = [f"--{name.replace('_', '-')}" for name in LIVE_ONLY if _given(getattr(args, name))]
         if given:
-            parser.error(f"{', '.join(given)} only applies with --live")
-    else:
-        if args.model is None or args.max_requests is None:
-            parser.error("--live needs --model and --max-requests. Neither has a default.")
-        if not MODEL_SHAPE.fullmatch(args.model):
+            names = given[0] if len(given) == 1 else ", ".join(given[:-1]) + " and " + given[-1]
+            verb = "applies" if len(given) == 1 else "apply"
             parser.error(
-                "--model must be jev-latest, jev-preview or a pinned ID such as jev-1.13.0. "
-                "The value is not shown."
+                f"{names} {verb} only with --live. --live with --preview previews a live run "
+                "and still sends nothing."
             )
+    elif args.model is None or args.max_requests is None:
+        parser.error("--live needs --model and --max-requests. Neither has a default.")
     if args.preview or args.live:
         if not run:
             parser.error("specify a lab name, --all or --level to preview or run labs")
@@ -325,15 +332,7 @@ def _settings(parser: argparse.ArgumentParser, args: argparse.Namespace) -> Any:
 def _live_or_preview(
     parser: argparse.ArgumentParser, args: argparse.Namespace, labs: list, client: Any
 ) -> None:
-    from jev_cookbook.labs.run import (
-        LiveRun,
-        RunClosed,
-        RunNameInUse,
-        Scenario,
-        SelectionError,
-        preview,
-        run_selection,
-    )
+    from jev_cookbook.labs.run import LiveRun, Scenario, SelectionError, preview, run_selection
 
     challenges = [False, True] if args.compare else [args.challenge]
     scenarios = [Scenario(lab, challenge) for lab in labs for challenge in challenges]
@@ -358,10 +357,6 @@ def _live_or_preview(
 
     try:
         live = LiveRun(f"cli-{uuid.uuid4().hex}", settings, client=client)
-    except RunClosed as exc:
-        _fail(exc, EXIT_USAGE)
-    except RunNameInUse as exc:
-        _fail(exc, EXIT_USAGE)
     except LiveConfigError as exc:
         _fail(exc, EXIT_USAGE)
 
