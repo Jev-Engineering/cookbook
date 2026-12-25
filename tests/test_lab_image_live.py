@@ -10,7 +10,6 @@ the model it was asked for, and the typed evidence the lab returned.
 from __future__ import annotations
 
 import base64
-import importlib.util
 import itertools
 import json
 import sys
@@ -76,9 +75,11 @@ class Service(TypedService):
 @pytest.fixture
 def live(monkeypatch):
     enable_live(monkeypatch)
-    if importlib.util.find_spec("typesafe_sdk") is None:
-        # The helper's stub has no Image, and the image labs send images on the py3.10 shards.
-        monkeypatch.setattr(sys.modules["typesafe_sdk"], "Image", _StubImage, raising=False)
+    # enable_live installs a stub when the SDK is absent (py3.10 shards). The stub has no Image,
+    # which the image labs need; add one to it. With the real SDK there is no stub to change.
+    stub = sys.modules.get("typesafe_sdk")
+    if stub is not None and not hasattr(stub, "Image"):
+        monkeypatch.setattr(stub, "Image", _StubImage, raising=False)
     return monkeypatch
 
 
