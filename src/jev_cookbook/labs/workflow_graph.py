@@ -141,7 +141,7 @@ POSITIONS = {
     "intake": (0, 0),
     "check": (1, 0),
     "label": (2, 0.8),
-    "shelve": (3, 0.8),
+    "shelve": (3, 0),
     "repair": (2, -0.8),
 }
 
@@ -184,32 +184,47 @@ def draw_links(result: dict, *, title: str):
             fontsize=11,
             bbox={"boxstyle": "round,pad=0.4", "fc": "white", "ec": ring, "lw": 2},
         )
-    for step, targets in named_links(result).items():
+    links = named_links(result)
+    incoming: dict[str, int] = {}
+    for targets in links.values():
+        for dest in targets.values():
+            incoming[dest] = incoming.get(dest, 0) + 1
+    seen: dict[str, int] = {}
+    for step, targets in links.items():
+        fan = len(targets) > 1
         for i, (port, dest) in enumerate(targets.items()):
-            rad = 0.0 if len(targets) == 1 else (0.3 if i == 0 else -0.3)
+            # Two links from one step leave from separate points on its right edge, and bow apart.
+            rad = 0.0 if not fan else (0.3 if i == 0 else -0.3)
+            offset = 0.0 if not fan else (0.1 if i == 0 else -0.1)
             x0, y0 = POSITIONS[step]
             x1, y1 = POSITIONS[dest]
+            # Links into one step arrive at separate points on its left edge.
+            index = seen.get(dest, 0)
+            seen[dest] = index + 1
+            arrive = 0.0 if incoming[dest] == 1 else (0.1 if index == 0 else -0.1)
+            start, stop = (x0 + 0.3, y0 + offset), (x1 - 0.3, y1 + arrive)
             axis.annotate(
                 "",
-                xy=(x1, y1),
-                xytext=(x0, y0),
+                xy=stop,
+                xytext=start,
                 arrowprops={
                     "arrowstyle": "-|>",
                     "connectionstyle": f"arc3,rad={rad}",
-                    "shrinkA": 18,
-                    "shrinkB": 18,
+                    "shrinkA": 0,
+                    "shrinkB": 2,
                     "lw": 1.2,
                 },
             )
-            # The arc's apex lies half way out along the control point, so the label sits on it.
-            mid_x, mid_y = (x0 + x1) / 2, (y0 + y1) / 2
-            label_x = mid_x + 0.5 * rad * (y1 - y0)
-            label_y = mid_y - 0.5 * rad * (x1 - x0) + (0.12 if rad == 0 else 0)
+            # The label sits on the arc's midpoint, pushed to the side the arc bows toward.
+            mid_x, mid_y = (start[0] + stop[0]) / 2, (start[1] + stop[1]) / 2
+            label_x = mid_x + 0.5 * rad * (stop[1] - start[1])
+            label_y = mid_y - 0.5 * rad * (stop[0] - start[0]) + (0.1 if rad == 0 else 0)
             axis.text(
                 label_x,
                 label_y,
                 port,
                 ha="center",
+                va="center",
                 fontsize=10,
                 bbox={"fc": "white", "ec": "none", "pad": 0.5},
             )

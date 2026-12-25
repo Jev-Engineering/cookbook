@@ -173,7 +173,10 @@ def plate_figure(drawer: Image.Image, plate: Mapping[str, float]):
     axes[1].imshow(crop)
     _outline(axes[1], transform.to_derived(plate), crop.size, "#ff3ea5")
     axes[1].set_title(
-        f"Padded close-up, {crop.size[0]} by {crop.size[1]} pixels", fontsize=10, loc="left"
+        f"Padded close-up, {crop.size[0]} by {crop.size[1]} pixels.\n"
+        "The grey bands are padding, not part of the photo.",
+        fontsize=10,
+        loc="left",
     )
     for axis in axes:
         axis.axis("off")
@@ -181,31 +184,26 @@ def plate_figure(drawer: Image.Image, plate: Mapping[str, float]):
 
 
 def edge_figure(drawer: Image.Image, plate: Mapping[str, float], top: float):
-    """The padded close-up with a dashed line at a proposed top edge, and the plate's own top edge."""
+    """The padded close-up with a dashed line at a proposed top edge, and the plate's own top edge.
+
+    The two lines are named in a legend, not on the picture, so no label covers a line.
+    """
     import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
 
     crop, transform = close_up(plate, drawer)
     plate_top = transform.to_derived(plate)["top"]
-    figure, axis = plt.subplots(figsize=(4.5, 3.6), layout="constrained")
+    figure, axis = plt.subplots(figsize=(4.5, 3.8), layout="constrained")
     axis.imshow(crop)
-    axis.axhline(top * crop.size[1], color="#b00020", ls="--", lw=2)
-    axis.axhline(plate_top * crop.size[1], color="#ffdc78", lw=2)
-    axis.text(
-        6,
-        top * crop.size[1] - 8,
-        f"edited top {top:g} (red dashes)",
-        color="#b00020",
-        fontsize=9,
-        bbox={"fc": "white", "ec": "none", "pad": 1},
+    axis.axhline(plate_top * crop.size[1], color="#ffdc78", lw=2, zorder=2)
+    axis.axhline(top * crop.size[1], color="#b00020", ls="--", lw=2, zorder=3)
+    handles = [
+        Line2D([], [], color="#b00020", ls="--", lw=2, label=f"edited top {top:g}"),
+        Line2D([], [], color="#ffdc78", lw=2, label="plate's own top edge"),
+    ]
+    axis.legend(
+        handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=2, fontsize=9
     )
-    axis.text(
-        6,
-        plate_top * crop.size[1] - 8,
-        "plate top (yellow line)",
-        color="black",
-        fontsize=9,
-        bbox={"fc": "white", "ec": "none", "pad": 1},
-    )
-    axis.set_title("Padded close-up with the proposed top edge", fontsize=10, loc="left")
+    axis.set_title("Padded close-up: grey bands are padding", fontsize=10, loc="left")
     axis.axis("off")
     return figure

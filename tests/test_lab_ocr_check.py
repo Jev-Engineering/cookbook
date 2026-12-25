@@ -90,6 +90,15 @@ LEARNER_CASES = [
     ("wrong", '"accept"', "Not yet. Check the rule below. Each view must pass"),
     ("right", '"review"', "Right. The code gives this answer."),
 ]
+# The shipped control value and its feedback: a learner-path run must show these exact lines.
+SHIPPED_LINES = [
+    "The close-up's top padding ends at 0.243. The edge 0.05 lies above it, in the top padding.",
+    "close-up edited to 0.05: Review plate location · has no place in the drawer · overlap none",
+    "drawer edited to 0.05: Review plate location · maps back to the drawer · overlap 0.46",
+    "Figure labels: Padded close-up: grey bands are padding | edited top 0.05 | plate's own top edge",
+    "Outcome: Review OCR candidate",
+]
+FIGURE_COUNTS = {"ocr-input": 1, "ocr-feedback": 1}
 EDIT_CASES = [
     ("0.325", "EDGE_TOP = 0.05", "EDGE_TOP = 0.325"),
     ("0.3", "EDGE_TOP = 0.05", "EDGE_TOP = 0.3"),
@@ -101,28 +110,39 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
     outputs = result["outputs"]
     assert message in outputs["ocr-reveal"]
-
+    shown = "\n".join(outputs.values())
+    for line in SHIPPED_LINES:
+        assert line in shown, line
+    for cell_id, count in FIGURE_COUNTS.items():
+        assert result["figures"][cell_id] == count, cell_id
     assert "The reset matches the first reveal." in outputs["ocr-reset"]
-    assert result["figures"]["ocr-input"] == 1
-    assert result["figures"]["ocr-feedback"] == 1
 
 
 @pytest.mark.parametrize("value,old,new", EDIT_CASES, ids=[c[0] for c in EDIT_CASES])
-def test_the_invited_value_and_another_run_end_to_end(tmp_path, value, old, new):
+def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
     result = run_learner_path(
-        NOTEBOOK,
-        tmp_path / value.replace(".", "_"),
-        guess='"review"',
-        edits={old: new},
+        NOTEBOOK, tmp_path / value.replace(".", "_"), guess="None", edits={old: new}
     )
     outputs = result["outputs"]
-    assert "The reset matches the first reveal." in "".join(outputs.values())
-    assert "No" not in outputs["ocr-reveal"][:0]
+    assert "The reset matches the first reveal." in outputs["ocr-reset"]
+    assert result["figures"]["ocr-feedback"] == 1
 
-    from jev_cookbook.labs.ocr_check import run
+    from jev_cookbook.labs.ocr_check import close_up, draw_drawer, run
 
-    close = run(challenge=True, top_edges={"close-up": float(value)})
-    assert f"close-up edited to {float(value)}: {close['outcome']} ·" in outputs["ocr-feedback"]
+    edge = float(value)
+    close = run(challenge=True, top_edges={"close-up": edge})
+    _, transform = close_up(run(challenge=True)["details"]["drawer_box"], draw_drawer())
+    where = (
+        "above it, in the top padding"
+        if edge < float(transform.derived_window[1])
+        else "below it, on the photo"
+    )
+    assert f"close-up edited to {edge}: {close['outcome']} ·" in outputs["ocr-feedback"]
+    assert f"The edge {edge} lies {where}." in outputs["ocr-feedback"]
+    assert (
+        f"Figure labels: Padded close-up: grey bands are padding | edited top {edge:g}"
+        in outputs["ocr-feedback"]
+    )
 
 
 def test_a_top_edge_in_padding_has_no_location_and_the_restored_box_fails_the_digit_check():
@@ -150,6 +170,6 @@ def test_the_drawing_helpers_return_the_plate_and_its_padded_close_up():
     assert len(figure.axes) == 2
     plt.close(figure)
     edge = edge_figure(drawer, plate, 0.05)
-    text = " ".join(t.get_text() for t in edge.axes[0].texts)
-    assert "edited top 0.05" in text
+    legend = [t.get_text() for t in edge.axes[0].get_legend().get_texts()]
+    assert "edited top 0.05" in legend
     plt.close(edge)

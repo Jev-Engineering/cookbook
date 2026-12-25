@@ -64,7 +64,7 @@ def plot(cells: dict):
     """Draw comparable heatmaps in memory, with grey for missing observations."""
     from matplotlib.figure import Figure
 
-    figure = Figure(figsize=(7, 3.5), layout="constrained")
+    figure = Figure(figsize=(5, 3.4), layout="constrained")
     rows = (("NW", "NE"), ("SW", "SE"))
     panels = (("per_text", "One vote per text"), ("per_report", "One vote per report"))
     for axis, (key, title) in zip(figure.subplots(1, 2), panels, strict=True):

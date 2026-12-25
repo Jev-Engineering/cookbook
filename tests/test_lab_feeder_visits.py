@@ -83,6 +83,16 @@ LEARNER_CASES = [
     ("wrong", '"two"', "Not yet. Check the rule below. A blocked frame is skipped"),
     ("right", '"three"', "Right. The code gives this answer."),
 ]
+# The shipped control value and its feedback: a learner-path run must show these exact lines.
+SHIPPED_LINES = [
+    "challenge: 3 visits · Logged 3 feeder visits",
+    "Gap 3 s · left perch: 1 visit(s), 2 confirmed sightings",
+    "Total visits: 2 · calls: 5",
+    "Frame 2 blocked: 2 total visits",
+    "Frame 2 empty:   3 total visits",
+    "Figure labels: Edited: gap 3 seconds",
+]
+FIGURE_COUNTS = {"feeder-input": 1, "feeder-reveal": 1, "feeder-feedback": 1}
 EDIT_CASES = [
     ("2", "MAX_GAP = 3", "MAX_GAP = 2"),
     ("1", "MAX_GAP = 3", "MAX_GAP = 1"),
@@ -94,31 +104,32 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
     outputs = result["outputs"]
     assert message in outputs["feeder-reveal"]
-
-    assert "left perch: 1 visit(s)" in outputs["feeder-feedback"]
+    shown = "\n".join(outputs.values())
+    for line in SHIPPED_LINES:
+        assert line in shown, line
+    for cell_id, count in FIGURE_COUNTS.items():
+        assert result["figures"][cell_id] == count, cell_id
     assert "The reset matches the first reveal." in outputs["feeder-reset"]
-    assert result["figures"]["feeder-input"] == 1
-    assert result["figures"]["feeder-reveal"] == 1
-    assert result["figures"]["feeder-feedback"] == 1
 
 
 @pytest.mark.parametrize("value,old,new", EDIT_CASES, ids=[c[0] for c in EDIT_CASES])
-def test_the_invited_value_and_another_run_end_to_end(tmp_path, value, old, new):
+def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
     result = run_learner_path(
-        NOTEBOOK,
-        tmp_path / value.replace(".", "_"),
-        guess='"three"',
-        edits={old: new},
+        NOTEBOOK, tmp_path / value.replace(".", "_"), guess="None", edits={old: new}
     )
     outputs = result["outputs"]
-    assert "The reset matches the first reveal." in "".join(outputs.values())
-    assert "No" not in outputs["feeder-reveal"][:0]
+    assert "The reset matches the first reveal." in outputs["feeder-reset"]
+    assert result["figures"]["feeder-feedback"] == 1
 
     from jev_cookbook.labs.feeder_visits import run
 
-    result_gap = run(challenge=True, max_gap=float(value))
-    total = sum(len(rows) for rows in result_gap["details"]["visits"].values())
-    assert f"Total visits: {total} · calls: {result_gap['calls']}" in outputs["feeder-feedback"]
+    gap = float(value)
+    result = run(challenge=True, max_gap=gap)
+    left = result["details"]["visits"]["left"]
+    total = sum(len(rows) for rows in result["details"]["visits"].values())
+    assert f"Gap {value} s · left perch: {len(left)} visit(s), " in outputs["feeder-feedback"]
+    assert f"Total visits: {total} · calls: 5" in outputs["feeder-feedback"]
+    assert f"Figure labels: Edited: gap {value} seconds" in outputs["feeder-feedback"]
 
 
 def test_a_three_second_gap_joins_the_blocked_frames_and_an_empty_perch_does_not():

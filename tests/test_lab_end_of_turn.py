@@ -89,6 +89,17 @@ LEARNER_CASES = [
     ("wrong", '"cut off"', "Not yet. Check the rule below. A score between 0.3 and 0.85"),
     ("right", '"keep"', "Right. The code gives this answer."),
 ]
+# The shipped control value and its feedback: a learner-path run must show these exact lines.
+SHIPPED_LINES = [
+    "revision 1 'Send a message to': score 0.06 → extended silence, deadline 1900 ms",
+    "revision 0 'Send a message': score 0.90 → reply ignored, sets no deadline",
+    "revision 0: reply ignored",
+    "Partial score 0.50: between the bands, so the silence timer stands",
+    "Outcome: Cut off the speaker at 900 ms",
+    "Judgments made: 2 · final deadline: 900 ms",
+    "Figure labels: Edited: partial score 0.50",
+]
+FIGURE_COUNTS = {"turn-reveal": 1, "turn-feedback": 1}
 EDIT_CASES = [
     ("0.06", "PARTIAL_SCORE = 0.50", "PARTIAL_SCORE = 0.06"),
     ("0.90", "PARTIAL_SCORE = 0.50", "PARTIAL_SCORE = 0.9"),
@@ -100,31 +111,35 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
     outputs = result["outputs"]
     assert message in outputs["turn-reveal"]
-
-    assert "Outcome:" in outputs["turn-feedback"]
+    shown = "\n".join(outputs.values())
+    for line in SHIPPED_LINES:
+        assert line in shown, line
+    for cell_id, count in FIGURE_COUNTS.items():
+        assert result["figures"][cell_id] == count, cell_id
     assert "The reset matches the first reveal." in outputs["turn-reset"]
-    assert result["figures"]["turn-reveal"] == 1
-    assert result["figures"]["turn-feedback"] == 1
 
 
 @pytest.mark.parametrize("value,old,new", EDIT_CASES, ids=[c[0] for c in EDIT_CASES])
-def test_the_invited_value_and_another_run_end_to_end(tmp_path, value, old, new):
+def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
     result = run_learner_path(
-        NOTEBOOK,
-        tmp_path / value.replace(".", "_"),
-        guess='"keep"',
-        edits={old: new},
+        NOTEBOOK, tmp_path / value.replace(".", "_"), guess="None", edits={old: new}
     )
     outputs = result["outputs"]
-    assert "The reset matches the first reveal." in "".join(outputs.values())
-    assert "No" not in outputs["turn-reveal"][:0]
+    assert "The reset matches the first reveal." in outputs["turn-reset"]
+    assert result["figures"]["turn-feedback"] == 1
 
-    from jev_cookbook.labs.end_of_turn import run
+    from jev_cookbook.labs.end_of_turn import reply_status, run, schedule
 
+    score = float(value)
+    result = run(challenge=True, partial_score=score)
+    updates = schedule(challenge=True)
+    assert f"Outcome: {result['outcome']}" in outputs["turn-feedback"]
     assert (
-        f"Outcome: {run(challenge=True, partial_score=float(value))['outcome']}"
+        f"Judgments made: {result['calls']} · final deadline: {result['details']['end_ms']} ms"
         in outputs["turn-feedback"]
     )
+    assert f"revision 0: reply {reply_status(result, updates[0])}" in outputs["turn-feedback"]
+    assert f"Figure labels: Edited: partial score {score:.2f}" in outputs["turn-feedback"]
 
 
 def test_a_partial_score_between_the_bands_keeps_the_silence_deadline():
@@ -134,6 +149,15 @@ def test_a_partial_score_between_the_bands_keeps_the_silence_deadline():
     assert edited["outcome"] == "Cut off the speaker at 900 ms"
     assert edited["calls"] == 2
     assert run(challenge=True, partial_score=0.06)["outcome"].startswith("Kept the full request")
+
+
+def test_a_reply_after_the_end_is_not_reached_and_an_earlier_one_is_ignored():
+    from jev_cookbook.labs.end_of_turn import reply_status, run, schedule
+
+    updates = schedule(challenge=True)
+    high = run(challenge=True, partial_score=0.90)
+    assert [reply_status(high, u) for u in updates[:2]] == ["not reached", "used"]
+    assert reply_status(run(challenge=True), updates[0]) == "ignored"
 
 
 def test_the_extended_wait_is_drawn_from_the_extended_silence_setting():

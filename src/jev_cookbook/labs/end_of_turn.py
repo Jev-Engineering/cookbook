@@ -134,17 +134,33 @@ def run(
     return listen(Trial(backend, script), updates)
 
 
+def reply_status(result: dict, update: Partial) -> str:
+    """How one judgment's reply was used: "used", "ignored" or "not reached".
+
+    "ignored" means newer words had already arrived. "not reached" means the turn had already
+    ended before the reply arrived, so Python never read it.
+    """
+    details = result["details"]
+    arrival = update.at_ms + update.delay_ms
+    if arrival > details["end_ms"]:
+        return "not reached"
+    if arrival in details["ignored_at_ms"]:
+        return "ignored"
+    return "used"
+
+
 def timeline(result: dict, updates: list[Partial], *, title: str):
     """Draw one result's speech, replies, silence timers and judgment deadlines, in milliseconds.
 
-    Uses the trace's scores and the schedule. A reply Python ignored is grey. A judgment that set
-    a deadline is drawn from its speech to that deadline, so an extended wait is visible.
+    Uses the trace's scores and the schedule. Only a used reply draws a deadline, from its speech
+    to the deadline it set. An ignored reply is grey, and a reply after the end is hollow.
     """
     import matplotlib.pyplot as plt
 
     details = result["details"]
     scores = [step["result"]["answers"]["finished"]["noul"] for step in result["trace"]]
     figure, axis = plt.subplots(figsize=(5, 3.6), layout="constrained")
+    box = {"fc": "white", "ec": "none", "pad": 0.5}
     for i, update in enumerate(updates):
         lift = 0.3 * (i % 2)
         if i >= len(scores):
@@ -156,48 +172,59 @@ def timeline(result: dict, updates: list[Partial], *, title: str):
                 ha="center",
                 fontsize=9,
                 color="dimgrey",
+                bbox=box,
             )
             continue
         axis.plot(update.at_ms, 2, "o", color="#1f4e79")
-        axis.text(update.at_ms, 2.2 + lift, f"speech {i}", ha="center", fontsize=9)
+        axis.text(update.at_ms, 2.2 + lift, f"speech {i}", ha="center", fontsize=9, bbox=box)
         row = 0.6 - 0.25 * i
         axis.plot(
             [update.at_ms, update.at_ms + SILENCE_MS], [row, row], lw=3, color="#bbbbbb", marker=""
         )
         arrival = update.at_ms + update.delay_ms
-        if arrival in details["ignored_at_ms"]:
-            axis.plot(arrival, 1.0, "s", color="grey")
+        status = reply_status(result, update)
+        if status != "used":
+            face = "white" if status == "not reached" else "grey"
+            axis.plot(arrival, 1.0, "s", mfc=face, mec="grey")
             axis.text(
                 arrival,
                 1.15 + lift,
-                f"reply {i}: ignored",
+                f"reply {i}: {status}",
                 ha="center",
                 fontsize=9,
                 color="dimgrey",
+                bbox=box,
             )
             continue
         axis.plot(arrival, 1.0, "s", color="#2e7d32")
         axis.text(
-            arrival,
-            1.15 + lift,
-            f"reply {i}: {scores[i]:.2f}",
-            ha="center",
-            fontsize=9,
-            bbox={"fc": "white", "ec": "none", "pad": 0.5},
+            arrival, 1.15 + lift, f"reply {i}: {scores[i]:.2f}", ha="center", fontsize=9, bbox=box
         )
         judged = judgment_deadline(scores[i], update, arrival)
         if judged is not None:
             end, why = judged
             axis.plot([update.at_ms, end], [row, row], lw=3, color="#e07b00", marker="")
-            axis.text(
-                end,
-                row + 0.07,
-                f"{why}: {end} ms",
-                ha="right",
-                fontsize=9,
-                color="#7a4300",
-                bbox={"fc": "white", "ec": "none", "pad": 0.5},
-            )
+            # Put the label on the open side of the bar, so it stays inside the axes.
+            if end < 1000:
+                axis.text(
+                    end + 30,
+                    row + 0.07,
+                    f"{why}: {end} ms",
+                    ha="left",
+                    fontsize=9,
+                    color="#7a4300",
+                    bbox=box,
+                )
+            else:
+                axis.text(
+                    end - 30,
+                    row + 0.07,
+                    f"{why}: {end} ms",
+                    ha="right",
+                    fontsize=9,
+                    color="#7a4300",
+                    bbox=box,
+                )
     axis.axvline(details["end_ms"], color="#b00020", ls="--")
     axis.text(
         details["end_ms"] + 40,
@@ -206,7 +233,7 @@ def timeline(result: dict, updates: list[Partial], *, title: str):
         color="#b00020",
         fontsize=9,
         ha="left",
-        bbox={"fc": "white", "ec": "none", "pad": 1},
+        bbox=box,
     )
     axis.set_yticks([2, 1, 0.6, 0.35, 0.1], ["speech", "replies", "timer 0", "timer 1", "timer 2"])
     axis.set_ylim(-0.05, 2.9)

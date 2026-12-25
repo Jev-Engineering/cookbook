@@ -113,6 +113,17 @@ LEARNER_CASES = [
     ("wrong", '"flowchart"', "Not yet. Check the rule below. Python tests whether every step"),
     ("right", '"review"', "Right. The code gives this answer."),
 ]
+# The shipped control value and its feedback: a learner-path run must show these exact lines.
+SHIPPED_LINES = [
+    "default: Flowchart ready for inspection",
+    "challenge: Review required. Unreachable steps include label",
+    "Figure labels: Default: links named, graph returned",
+    "Python's result: Review required. Identical branch destinations at check",
+    "Graph returned: False",
+    "validate() on the same links: Identical branch destinations at check",
+    "Figure labels: Edited: check no goes to label",
+]
+FIGURE_COUNTS = {"flow-reveal": 2, "flow-feedback": 1}
 EDIT_CASES = [
     ("repair", 'CHECK_NO = "label"', 'CHECK_NO = "repair"'),
     ("shelve", 'CHECK_NO = "label"', 'CHECK_NO = "shelve"'),
@@ -124,28 +135,28 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
     outputs = result["outputs"]
     assert message in outputs["flow-reveal"]
-
-    assert "validate() on the same links" in outputs["flow-feedback"]
+    shown = "\n".join(outputs.values())
+    for line in SHIPPED_LINES:
+        assert line in shown, line
+    for cell_id, count in FIGURE_COUNTS.items():
+        assert result["figures"][cell_id] == count, cell_id
     assert "The reset matches the first reveal." in outputs["flow-reset"]
-    assert result["figures"]["flow-reveal"] == 2
-    assert result["figures"]["flow-feedback"] == 1
 
 
 @pytest.mark.parametrize("value,old,new", EDIT_CASES, ids=[c[0] for c in EDIT_CASES])
-def test_the_invited_value_and_another_run_end_to_end(tmp_path, value, old, new):
+def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
     result = run_learner_path(
-        NOTEBOOK,
-        tmp_path / value.replace(".", "_"),
-        guess='"review"',
-        edits={old: new},
+        NOTEBOOK, tmp_path / value.replace(".", "_"), guess="None", edits={old: new}
     )
     outputs = result["outputs"]
-    assert "The reset matches the first reveal." in "".join(outputs.values())
-    assert "No" not in outputs["flow-reveal"][:0]
+    assert "The reset matches the first reveal." in outputs["flow-reset"]
+    assert result["figures"]["flow-feedback"] == 1
 
     from jev_cookbook.labs.workflow_graph import run
 
-    assert f"Python's result: {run(check_no=value)['outcome']}" in outputs["flow-feedback"]
+    result = run(check_no=value)
+    assert f"Python's result: {result['outcome']}" in outputs["flow-feedback"]
+    assert f"Figure labels: Edited: check no goes to {value}" in outputs["flow-feedback"]
 
 
 def test_both_check_branches_to_label_stop_at_check_before_reachability():

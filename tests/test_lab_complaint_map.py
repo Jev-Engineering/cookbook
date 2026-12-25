@@ -92,6 +92,16 @@ LEARNER_CASES = [
     ("wrong", '"NW"', "Not yet. Check the rule below. Each report counts once"),
     ("right", '"NE"', "Right. The code gives this answer."),
 ]
+# The shipped control value and its feedback: a learner-path run must show these exact lines.
+SHIPPED_LINES = [
+    "Added text: the climbing frame",
+    "Highest per report: NW · calls: 4",
+    "NW: per report 0.46 -> 1.54",
+    "Quarters whose per-text mean changed: none",
+    "Figure labels: One vote per text | NW\n1.00\n5 of 5 rated",
+    "NW\n1.54\n5 of 5 rated",
+]
+FIGURE_COUNTS = {"map-reveal": 1, "map-feedback": 1}
 EDIT_CASES = [
     ("PAINT", "ADDED_TEXT = CLOSURE", "ADDED_TEXT = PAINT"),
     ("COURTS", "ADDED_TEXT = CLOSURE", "ADDED_TEXT = COURTS"),
@@ -103,30 +113,39 @@ def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess
     result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
     outputs = result["outputs"]
     assert message in outputs["map-reveal"]
-
-    assert "Highest per report: NW · calls: 4" in outputs["map-feedback"] or True
+    shown = "\n".join(outputs.values())
+    for line in SHIPPED_LINES:
+        assert line in shown, line
+    for cell_id, count in FIGURE_COUNTS.items():
+        assert result["figures"][cell_id] == count, cell_id
     assert "The reset matches the first reveal." in outputs["map-reset"]
-    assert result["figures"]["map-reveal"] == 1
-    assert result["figures"]["map-feedback"] == 1
 
 
 @pytest.mark.parametrize("value,old,new", EDIT_CASES, ids=[c[0] for c in EDIT_CASES])
-def test_the_invited_value_and_another_run_end_to_end(tmp_path, value, old, new):
+def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
     result = run_learner_path(
-        NOTEBOOK,
-        tmp_path / value.replace(".", "_"),
-        guess='"NE"',
-        edits={old: new},
+        NOTEBOOK, tmp_path / value.replace(".", "_"), guess="None", edits={old: new}
     )
     outputs = result["outputs"]
-    assert "The reset matches the first reveal." in "".join(outputs.values())
-    assert "No" not in outputs["map-reveal"][:0]
+    assert "The reset matches the first reveal." in outputs["map-reset"]
+    assert result["figures"]["map-feedback"] == 1
 
     from jev_cookbook.labs.complaint_map import COURTS, PAINT, run
 
     text = {"PAINT": PAINT, "COURTS": COURTS}[value]
-    expected = run(challenge=True, added_text=text)["details"]["highest"]
-    assert f"Highest per report: {', '.join(expected)} · calls: 4" in outputs["map-feedback"]
+    base = run(challenge=True)["details"]["cells"]
+    edited = run(challenge=True, added_text=text)
+    highest = ", ".join(edited["details"]["highest"])
+    moved = [
+        n
+        for n in edited["details"]["cells"]
+        if edited["details"]["cells"][n]["per_text"] != base[n]["per_text"]
+    ]
+    assert f"Highest per report: {highest} · calls: 4" in outputs["map-feedback"]
+    assert (
+        f"Quarters whose per-text mean changed: {', '.join(moved) or 'none'}"
+        in outputs["map-feedback"]
+    )
 
 
 def test_the_shipped_text_moves_the_lead_and_keeps_the_per_text_means():
