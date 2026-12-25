@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import importlib.util
+from pathlib import Path
+
 import pytest
 
 from jev_cookbook import BoxAnswer, Provenance, ScriptedBackend
 from jev_cookbook.labs.ocr_check import dspy_round_trip, run
+from tests.lab_checks import run_learner_path
 
 
 def _backend(*, visible=1.0, detail_visible=1.0, detail_box=None, full_match=1.0):
@@ -77,3 +81,109 @@ def test_optional_dspy_keeps_only_valid_normalized_edges():
     assert dspy_round_trip(edges) == edges
     with pytest.raises(ValueError):
         dspy_round_trip({**edges, "left": edges["right"]})
+
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "ocr_check" / "notebook.ipynb"
+ANSWER_TERMS = ("Accept OCR", "Review OCR", "Review plate location", "0.12", "0.84")
+PREDICTION_OPTIONS = ("accept", "review")
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"accept"', "Not yet. Check the rule below. Each view must pass"),
+    ("right", '"review"', "Right. The code gives this answer."),
+]
+# The shipped control value and its feedback: a learner-path run must show these exact lines.
+SHIPPED_LINES = [
+    "The close-up's top padding ends at 0.243. The edge 0.05 lies above it, in the top padding.",
+    "close-up edited to 0.05: Review plate location · has no place in the drawer · overlap none",
+    "drawer edited to 0.05: Review plate location · maps back to the drawer · overlap 0.46",
+    "Outcome: Review OCR candidate",
+]
+FIGURE_COUNTS = {"ocr-input": 1, "ocr-feedback": 1}
+EDIT_CASES = [
+    ("0.325", "EDGE_TOP = 0.05", "EDGE_TOP = 0.325"),
+    ("0.3", "EDGE_TOP = 0.05", "EDGE_TOP = 0.3"),
+]
+
+
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
+    outputs = result["outputs"]
+    assert message in outputs["ocr-reveal"]
+    shown = "\n".join(outputs.values())
+    for line in SHIPPED_LINES:
+        assert line in shown, line
+    for cell_id, count in FIGURE_COUNTS.items():
+        assert result["figures"][cell_id] == count, cell_id
+    assert "The reset matches the first reveal." in outputs["ocr-reset"]
+
+
+@pytest.mark.parametrize("value,old,new", EDIT_CASES, ids=[c[0] for c in EDIT_CASES])
+def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
+    result = run_learner_path(
+        NOTEBOOK, tmp_path / value.replace(".", "_"), guess="None", edits={old: new}
+    )
+    outputs = result["outputs"]
+    assert "The reset matches the first reveal." in outputs["ocr-reset"]
+    assert result["figures"]["ocr-feedback"] == 1
+
+    from jev_cookbook.labs.ocr_check import close_up, draw_drawer, run
+
+    edge = float(value)
+    close = run(challenge=True, top_edges={"close-up": edge})
+    _, transform = close_up(run(challenge=True)["details"]["drawer_box"], draw_drawer())
+    where = (
+        "above it, in the top padding"
+        if edge < float(transform.derived_window[1])
+        else "below it, on the photo"
+    )
+    assert f"close-up edited to {edge}: {close['outcome']} ·" in outputs["ocr-feedback"]
+    assert f"The edge {edge} lies {where}." in outputs["ocr-feedback"]
+
+
+_spec = importlib.util.spec_from_file_location(
+    "_style_assertions", Path(__file__).with_name("_style_assertions.py")
+)
+_style = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_style)
+
+
+@pytest.fixture(autouse=True)
+def _close_figures():
+    yield
+    import matplotlib.pyplot as plt
+
+    plt.close("all")
+
+
+def _edge(top):
+    from jev_cookbook.labs.ocr_check import draw_drawer, edge_figure, run
+
+    return edge_figure(draw_drawer(), run(challenge=True)["details"]["drawer_box"], top)
+
+
+@pytest.mark.parametrize("top", [0.05, 0.325, 0.3])
+def test_the_edge_figure_has_no_overlapping_or_cut_off_text_at_every_value(top):
+    _style.assert_no_overlapping_text(_edge(top), skip_switched_off_axes=True)
+
+
+@pytest.mark.parametrize("top", [0.05, 0.325, 0.3])
+def test_the_edge_figure_names_both_lines_exactly_in_its_legend(top):
+    figure = _edge(top)
+    legend = [t.get_text() for t in figure.axes[0].get_legend().get_texts()]
+    assert legend == [f"edited top {top:g}", "plate's own top edge"]
+    assert figure.axes[0].get_title("left") == "Padded close-up: grey bands are padding"
+
+
+def test_the_plate_figure_labels_its_padding_and_is_legible_at_every_value():
+    from jev_cookbook.labs.ocr_check import draw_drawer, plate_figure, run
+
+    drawer = draw_drawer()
+    plate = run(challenge=True)["details"]["drawer_box"]
+    figure = plate_figure(drawer, plate)
+    _style.assert_no_overlapping_text(figure, skip_switched_off_axes=True)
+    titles = [axis.get_title("left") for axis in figure.axes]
+    assert titles[0] == "Full drawer, plate outlined"
+    assert titles[1] == (
+        "Padded close-up, 420 by 280 pixels.\nThe grey bands are padding, not part of the photo."
+    )

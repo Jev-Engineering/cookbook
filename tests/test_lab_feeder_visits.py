@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import importlib.util
+from pathlib import Path
+
 import pytest
 
 from jev_cookbook import ScriptedBackend
 from jev_cookbook.labs.feeder_visits import run, visit_log
+from tests.lab_checks import run_learner_path
 
 
 def test_occlusion_changes_only_the_left_visit():
@@ -70,3 +74,117 @@ def test_invalid_time_order_and_nonfinite_gap_are_rejected():
         visit_log([(1, "jay"), (1, "blocked")])
     with pytest.raises(ValueError, match="max_gap"):
         visit_log([(1, "jay")], max_gap=float("nan"))
+
+
+NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "feeder_visits" / "notebook.ipynb"
+ANSWER_TERMS = ("Logged 3", "Logged 2")
+PREDICTION_OPTIONS = ("two", "three")
+LEARNER_CASES = [
+    ("blank", "None", "No prediction yet"),
+    ("wrong", '"two"', "Not yet. Check the rule below. A blocked frame is skipped"),
+    ("right", '"three"', "Right. The code gives this answer."),
+]
+# The shipped control value and its feedback: a learner-path run must show these exact lines.
+SHIPPED_LINES = [
+    "challenge: 3 visits · Logged 3 feeder visits",
+    "Gap 3 s · left perch: 1 visit(s), 2 confirmed sightings",
+    "Total visits: 2 · calls: 5",
+    "Frame 2 blocked: 2 total visits",
+    "Frame 2 empty:   3 total visits",
+]
+FIGURE_COUNTS = {"feeder-input": 1, "feeder-reveal": 1, "feeder-feedback": 1}
+EDIT_CASES = [
+    ("2", "MAX_GAP = 3", "MAX_GAP = 2"),
+    ("1", "MAX_GAP = 3", "MAX_GAP = 1"),
+]
+
+
+@pytest.mark.parametrize("name,guess,message", LEARNER_CASES, ids=[c[0] for c in LEARNER_CASES])
+def test_the_learner_path_runs_offline_for_each_prediction(tmp_path, name, guess, message):
+    result = run_learner_path(NOTEBOOK, tmp_path / name, guess=guess)
+    outputs = result["outputs"]
+    assert message in outputs["feeder-reveal"]
+    shown = "\n".join(outputs.values())
+    for line in SHIPPED_LINES:
+        assert line in shown, line
+    for cell_id, count in FIGURE_COUNTS.items():
+        assert result["figures"][cell_id] == count, cell_id
+    assert "The reset matches the first reveal." in outputs["feeder-reset"]
+
+
+@pytest.mark.parametrize("value,old,new", EDIT_CASES, ids=[c[0] for c in EDIT_CASES])
+def test_the_invited_value_runs_end_to_end(tmp_path, value, old, new):
+    result = run_learner_path(
+        NOTEBOOK, tmp_path / value.replace(".", "_"), guess="None", edits={old: new}
+    )
+    outputs = result["outputs"]
+    assert "The reset matches the first reveal." in outputs["feeder-reset"]
+    assert result["figures"]["feeder-feedback"] == 1
+
+    from jev_cookbook.labs.feeder_visits import run
+
+    gap = float(value)
+    result = run(challenge=True, max_gap=gap)
+    left = result["details"]["visits"]["left"]
+    total = sum(len(rows) for rows in result["details"]["visits"].values())
+    assert f"Gap {value} s · left perch: {len(left)} visit(s), " in outputs["feeder-feedback"]
+    assert f"Total visits: {total} · calls: 5" in outputs["feeder-feedback"]
+
+
+_spec = importlib.util.spec_from_file_location(
+    "_style_assertions", Path(__file__).with_name("_style_assertions.py")
+)
+_style = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_style)
+
+
+def _assert_inside_axes(axis):
+    """Every label of a plot sits inside its own axes, not just inside the figure."""
+    inside = axis.get_window_extent()
+    for artist in axis.texts:
+        if artist.get_text():
+            box = artist.get_window_extent()
+            assert (
+                inside.x0 <= box.x0
+                and box.x1 <= inside.x1
+                and inside.y0 <= box.y0
+                and box.y1 <= inside.y1
+            ), f"{artist.get_text()!r} lies outside its axes"
+
+
+@pytest.fixture(autouse=True)
+def _close_figures():
+    yield
+    import matplotlib.pyplot as plt
+
+    plt.close("all")
+
+
+_STRIP_CELLS = ["blocked\nnot seen"] * 2 + ["cardinal"] * 2 + ["empty\nperch"] * 4 + ["jay"] * 2
+
+
+def _strip(gap):
+    from jev_cookbook.labs.feeder_visits import run, strip
+
+    return strip(run(challenge=True, max_gap=gap), title="t")
+
+
+@pytest.mark.parametrize("gap", [0, 1, 2, 3])
+def test_the_strip_has_no_overlapping_or_cut_off_text_at_every_gap(gap):
+    figure = _strip(gap)
+    _style.assert_no_overlapping_text(figure)
+    _assert_inside_axes(figure.axes[0])
+
+
+@pytest.mark.parametrize(
+    "gap,visits",
+    [
+        (3, ["cardinal\n2 seen", "jay\n2 seen"]),
+        (2, ["cardinal\n1 seen", "cardinal\n1 seen", "jay\n2 seen"]),
+        (1, ["cardinal\n1 seen", "cardinal\n1 seen", "jay\n2 seen"]),
+        (0, ["cardinal\n1 seen", "cardinal\n1 seen", "jay\n1 seen", "jay\n1 seen"]),
+    ],
+)
+def test_the_strip_labels_each_frame_and_visit_exactly(gap, visits):
+    texts = sorted(t.get_text() for t in _strip(gap).axes[0].texts if t.get_text())
+    assert texts == sorted(_STRIP_CELLS + visits)
