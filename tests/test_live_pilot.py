@@ -1,688 +1,445 @@
-"""The optional live pass in the café and the workbook: offline by default, explicit live, and
-the early stops both notebooks must describe. Everything here is offline. Live behaviour goes
-through a counting fake client, injected where the live backend is built, and the key is a dummy
-assembled at run time. No network, no real key.
+"""The live section of the café and the workbook, run in real kernels.
+
+Each test runs cells in a fresh kernel, in the order it lists, so cell order and re-runs are real.
+A fake client is installed in the kernel before the cells run; it counts every send in a file and
+can interrupt a request on request. The key is a dummy assembled here. No network, no real key.
 """
 
 from __future__ import annotations
 
-import ast
-import contextlib
-import importlib.util
-import io
-import json
+import os
+import re
 import sys
-import types
 from pathlib import Path
 
 import pytest
+from jupyter_client.manager import AsyncKernelManager
+from nbclient import NotebookClient
+from nbformat.v4 import new_code_cell, new_notebook
 
-from jev_cookbook import ChoiceAnswer, Provenance, ScriptedBackend
-from jev_cookbook.labs import cafe_cart, exercise, switchback
+from jev_cookbook.labs import cafe_cart
 from jev_cookbook.labs import run as run_module
-from jev_cookbook.labs.catalog import LABS, Lab
-from jev_cookbook.labs.exercise import LiveComparison
-from jev_cookbook.labs.run import Scenario
-from tests.test_lab_run import FakeService
+from jev_cookbook.labs.catalog import LABS
+from jev_cookbook.labs.exercise import live_section
+from jev_cookbook.labs.run import Scenario, preview
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import json  # noqa: E402
+
+import lab_ci  # noqa: E402
+from execute_notebook import KERNEL_NAME, RunningInterpreterSpecs  # noqa: E402
+
 CAFE = ROOT / "labs" / "cafe_cart" / "notebook.ipynb"
 WORKBOOK = ROOT / "labs" / "notebook.ipynb"
 DUMMY = "-".join(["dummy", "not", "a", "key", "0123456789"])
-MODEL = "jev-1.14.0"
 LAB = {lab.slug: lab for lab in LABS}
 
-
-@pytest.fixture(autouse=True)
-def sdk_for_fake_clients(monkeypatch):
-    """An explicit live run needs the SDK importable, even with a fake client (as in test_lab_run)."""
-    if importlib.util.find_spec("typesafe_sdk") is None:
-        stub = types.ModuleType("typesafe_sdk")
-
-        class RetryPolicy:
-            def __init__(self, **options):
-                self.options = options
-
-        class TypeSafeClient:
-            def __init__(self, **options):
-                raise AssertionError("tests inject a fake client; no SDK client is built")
-
-        class Image:
-            def __init__(self, data):
-                self.data = data
-
-        stub.RetryPolicy, stub.TypeSafeClient, stub.Image = RetryPolicy, TypeSafeClient, Image
-        monkeypatch.setitem(sys.modules, "typesafe_sdk", stub)
+# Installed in the kernel: a counting fake client behind the live backend, plus the two patches
+# the interrupt tests need. Answers have the service's shape, as in tests/test_lab_run.py.
+FAKE_PRELUDE = """
+import json, os
+from jev_cookbook import BoxAnswer, ChoiceAnswer, NoulAnswer, Provenance, ScoreAnswer
+from jev_cookbook.labs import exercise as _exercise
+from jev_cookbook.labs import run as _run
 
 
-@pytest.fixture
-def env(monkeypatch):
-    """Ambient state a learner might have: a key and the live switch in the environment.
+def _answer(question):
+    kind, names = question["type"], list(question.get("criteria", []))
+    prov = Provenance.synthetic()
+    if kind == "noul":
+        body = NoulAnswer(0.97, prov).to_dict()
+    elif kind == "choice":
+        weights = [9.0] + [1.0] * (len(names) - 1)
+        body = ChoiceAnswer.from_probabilities({n: w / sum(weights) for n, w in zip(names, weights)}, prov).to_dict()
+    elif kind == "score":
+        weights = [1.0] * (len(names) - 1) + [9.0]
+        body = ScoreAnswer.from_probabilities([w / sum(weights) for w in weights], names, prov).to_dict()
+    else:
+        body = BoxAnswer(dict(left=0.25, top=0.25, right=0.75, bottom=0.75), 0.95, prov).to_dict()
+    body.pop("provenance", None)
+    return body
 
-    Also clears the process state the helper keeps per run name, as a fresh kernel would.
-    """
+
+class _Resp:
+    request_id = "req-pilot"
+
+    def __init__(self, body):
+        self._body = body
+
+    def model_dump_json(self):
+        return json.dumps(self._body)
+
+
+class _Fake:
+    def system_one(self, **kwargs):
+        with open(os.environ["PILOT_COUNT"], "a") as handle:
+            handle.write("sent\\n")
+        with open(os.environ["PILOT_COUNT"]) as handle:
+            number = sum(1 for _ in handle)
+        if os.environ.get("PILOT_INTERRUPT_AT") == str(number):
+            raise KeyboardInterrupt
+        answers = {name: _answer(q) for name, q in kwargs["questions"].items()}
+        return _Resp({"model": kwargs["model"], "usage": {"input_tokens": 1, "output_tokens": 1}, "answers": answers})
+
+    def close(self):
+        pass
+
+
+_real_backend = _run.LiveBackend
+_run.LiveBackend = lambda model, *, client=None, **options: _real_backend(model, client=_Fake(), **options)
+
+_patch = os.environ.get("PILOT_PATCH")
+if _patch == "before":
+    def _refuse_before_any_request(*args, **kwargs):
+        raise KeyboardInterrupt
+    _exercise.open_run = _refuse_before_any_request
+if _patch == "after":
+    _orig_selection = _exercise.run_selection
+
+    def _interrupt_after_the_last_request(scenarios, *, live=None):
+        if live is None:
+            return _orig_selection(scenarios)
+        _orig_selection(scenarios, live=live)
+        raise KeyboardInterrupt
+    _exercise.run_selection = _interrupt_after_the_last_request
+"""
+
+
+def code_sources(path: Path) -> list[str]:
+    cells = json.loads(path.read_text("utf-8"))["cells"]
+    return ["".join(c["source"]) for c in cells if c["cell_type"] == "code"]
+
+
+def cell_with(path: Path, marker: str) -> str:
+    return next(src for src in code_sources(path) if marker in src)
+
+
+def switch(source: str, *, live=None, send=None, model=None, cap=None) -> str:
+    """The same cell with its visible switches replaced, as a reader would edit them."""
+    for name, value in (("LIVE", live), ("SEND", send), ("MODEL", model), ("MAX_REQUESTS", cap)):
+        if value is not None:
+            source, count = re.subn(
+                rf"^{name} = .*$",
+                f"{name} = {value!r}".replace("'", '"'),
+                source,
+                count=1,
+                flags=re.M,
+            )
+            assert count == 1, name
+    return source
+
+
+def run_kernel(tmp_path, cells, *, key=True, live_env=True, interrupt_at=None, patch=None):
+    """Run ``cells`` in one fresh kernel, after the fake is installed. Returns (texts, sends, errors)."""
+    count = tmp_path / "count.txt"
+    count.write_text("", "utf-8")
+    env = dict(os.environ)
+    env.pop("JEV_COOKBOOK_LIVE", None)
+    env.pop("TYPESAFE_API_KEY", None)
+    if key:
+        env["TYPESAFE_API_KEY"] = DUMMY
+    if live_env:
+        env["JEV_COOKBOOK_LIVE"] = "1"
+    env["PILOT_COUNT"] = str(count)
+    env.pop("PILOT_INTERRUPT_AT", None)
+    env.pop("PILOT_PATCH", None)
+    if interrupt_at is not None:
+        env["PILOT_INTERRUPT_AT"] = str(interrupt_at)
+    if patch is not None:
+        env["PILOT_PATCH"] = patch
+    nb = new_notebook(
+        cells=[new_code_cell(FAKE_PRELUDE, id="prelude")]
+        + [new_code_cell(source, id=f"cell-{number}") for number, source in enumerate(cells)]
+    )
+    manager = AsyncKernelManager(
+        kernel_name=KERNEL_NAME, kernel_spec_manager=RunningInterpreterSpecs()
+    )
+    client = NotebookClient(
+        nb,
+        km=manager,
+        kernel_name=KERNEL_NAME,
+        timeout=300,
+        allow_errors=True,
+        resources={"metadata": {"path": str(tmp_path)}},
+    )
+    client.execute(env=env)
+    texts = [
+        "".join(o.get("text", "") for o in c.outputs if o["output_type"] == "stream")
+        for c in nb.cells[1:]
+    ]
+    errors = [o for c in nb.cells[1:] for o in c.outputs if o["output_type"] == "error"]
+    sends = len([line for line in count.read_text("utf-8").splitlines() if line])
+    return texts, sends, errors
+
+
+def cafe_cell(**changes):
+    return switch(cell_with(CAFE, "live_section("), **changes)
+
+
+# -- the café, in real kernels ----------------------------------------------------------------
+
+
+def test_offline_run_all_with_a_key_and_the_flag_sends_nothing(tmp_path):
+    cells = code_sources(CAFE)
+    texts, sends, errors = run_kernel(tmp_path, cells)
+    assert not errors and sends == 0
+    assert "Mode: OFFLINE" in texts[-1] and "not run (LIVE is False)" in texts[-1]
+
+
+def test_offline_with_send_true_still_sends_nothing(tmp_path):
+    texts, sends, errors = run_kernel(tmp_path, [cafe_cell(live=False, send=True)])
+    assert not errors and sends == 0
+    assert "Mode: OFFLINE" in texts[-1]
+
+
+def test_the_preview_sends_nothing_and_says_so(tmp_path):
+    texts, sends, errors = run_kernel(tmp_path, [cafe_cell(live=True, send=False)])
+    assert not errors and sends == 0
+    assert "Nothing was sent. Set SEND = True" in texts[-1]
+    assert "Live run (no request is sent by this preview)" in texts[-1]
+    assert "Jev live" not in texts[-1]
+
+
+def test_send_runs_once_and_prints_one_table_with_source_labels(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path, [cafe_cell(live=True, send=True, model="jev-1.14.0", cap=6)]
+    )
+    assert not errors and sends == 3
+    assert "requested jev-1.14.0, returned jev-1.14.0" in texts[-1]
+    assert "Attempts: 3 of 6 spent, 3 left." in texts[-1]
+    assert "scripted  Clarify the correction" in texts[-1]
+
+
+def test_switching_live_off_after_a_send_sends_nothing(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path,
+        [
+            cafe_cell(live=True, send=True, cap=6),
+            cafe_cell(live=False, send=True),
+        ],
+    )
+    assert not errors and sends == 3
+    assert "Mode: OFFLINE" in texts[-1]
+
+
+def test_a_lower_cap_for_a_started_run_is_refused_and_says_what_to_restore(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path,
+        [
+            cafe_cell(live=True, send=True, cap=6),
+            cafe_cell(live=True, send=True, cap=1),
+        ],
+    )
+    assert not errors and sends == 3
+    assert "started with model jev-1.14.0 and cap 6" in texts[-1]
+    assert "Put back those values" in texts[-1]
+
+
+def test_a_raised_cap_for_a_started_run_is_refused(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path,
+        [
+            cafe_cell(live=True, send=True, cap=6),
+            cafe_cell(live=True, send=True, cap=12),
+        ],
+    )
+    assert not errors and sends == 3
+    assert "Nothing was sent" in texts[-1]
+
+
+def test_a_changed_model_for_a_started_run_is_refused(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path,
+        [
+            cafe_cell(live=True, send=True, cap=6),
+            cafe_cell(live=True, send=True, cap=6, model="jev-1.13.0"),
+        ],
+    )
+    assert not errors and sends == 3
+    assert "started with model jev-1.14.0" in texts[-1]
+
+
+def test_running_again_says_so_and_stays_within_the_cap(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path,
+        [
+            cafe_cell(live=True, send=True, cap=4),
+            cafe_cell(live=True, send=True, cap=4),
+        ],
+    )
+    assert not errors and sends == 4
+    assert "Running again counts against the same cap of 4 attempts" in texts[-1]
+    assert "Attempts: 4 of 4 spent, 0 left." in texts[-1]
+
+
+def test_an_interrupt_during_a_request_reports_the_attempts_spent(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path, [cafe_cell(live=True, send=True, cap=6)], interrupt_at=2
+    )
+    assert not errors and sends == 2
+    assert "Interrupted." in texts[-1]
+    assert "no result recorded (interrupted)" in texts[-1]
+    assert "Attempts: 2 of 6 spent, 4 left." in texts[-1]
+
+
+def test_an_interrupt_before_the_first_request_reports_zero_attempts(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path, [cafe_cell(live=True, send=True, cap=6)], patch="before"
+    )
+    assert not errors and sends == 0
+    assert "Interrupted." in texts[-1] and "Attempts: 0 of 6 spent, 6 left." in texts[-1]
+
+
+def test_an_interrupt_after_the_last_request_reports_every_attempt(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path, [cafe_cell(live=True, send=True, cap=6)], patch="after"
+    )
+    assert not errors and sends == 3
+    assert "Interrupted." in texts[-1] and "no result recorded (interrupted)" in texts[-1]
+    assert "Attempts: 3 of 6 spent, 3 left." in texts[-1]
+
+
+def test_switches_that_are_not_true_or_false_are_refused(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path,
+        [
+            cafe_cell(live="yes", send=True),
+            cafe_cell(live=True, send=1),
+        ],
+    )
+    assert not errors and sends == 0
+    assert (
+        texts[-2].count("must each be True or False") == 1
+        and texts[-1].count("must each be True or False") == 1
+    )
+
+
+def test_a_pasted_key_as_model_or_cap_is_refused_and_never_printed(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path,
+        [
+            cafe_cell(live=True, send=True, model=DUMMY),
+            cafe_cell(live=True, send=True, cap=DUMMY),
+        ],
+    )
+    assert not errors and sends == 0
+    assert DUMMY not in "".join(texts)
+    assert "MODEL must be a pinned model name" in texts[-2]
+    assert "MAX_REQUESTS must be a whole number" in texts[-1]
+
+
+def test_without_the_environment_switch_a_send_is_refused_and_nothing_is_sent(tmp_path):
+    texts, sends, errors = run_kernel(
+        tmp_path, [cafe_cell(live=True, send=True, cap=6)], live_env=False
+    )
+    assert not errors and sends == 0
+    assert "Refused:" in texts[-1] and DUMMY not in "".join(texts)
+
+
+def test_without_a_key_a_send_is_refused_and_nothing_is_sent(tmp_path):
+    texts, sends, errors = run_kernel(tmp_path, [cafe_cell(live=True, send=True, cap=6)], key=False)
+    assert not errors and sends == 0
+    assert "Refused:" in texts[-1]
+
+
+# -- the workbook, in a real kernel -------------------------------------------------------------
+
+
+def test_the_workbook_sends_its_five_examples_within_the_cap(tmp_path):
+    source = switch(cell_with(WORKBOOK, "live_section("), live=True, send=True, cap=30)
+    setup = cell_with(WORKBOOK, "labs = {lab.slug")
+    texts, sends, errors = run_kernel(tmp_path, [setup, source])
+    assert not errors
+    assert 0 < sends <= 30
+    assert "Jev live" in texts[-1] and "Attempts:" in texts[-1]
+    assert DUMMY not in "".join(texts)
+
+
+def test_the_workbook_offline_run_all_sends_nothing(tmp_path):
+    texts, sends, errors = run_kernel(tmp_path, code_sources(WORKBOOK))
+    assert not errors and sends == 0
+    assert "0 correct in 0 attempts. 5 unanswered." in "".join(texts)
+
+
+# -- the helper, in process -----------------------------------------------------------------------
+
+
+def test_the_helper_builds_no_backend_for_a_refused_switch(monkeypatch):
+    def never(*args, **kwargs):
+        raise AssertionError("a backend was built")
+
+    monkeypatch.setattr(run_module, "LiveBackend", never)
+    monkeypatch.setenv("JEV_COOKBOOK_LIVE", "1")
     monkeypatch.setenv("TYPESAFE_API_KEY", DUMMY)
-    monkeypatch.setenv("JEV_COOKBOOK_LIVE", "1")
-    monkeypatch.delenv("TYPESAFE_BASE_URL", raising=False)
-    monkeypatch.setattr(run_module, "_RUNS", {})
-    monkeypatch.setattr(exercise, "_SHOWN", {})
-    monkeypatch.setattr(exercise, "_KEPT", {})
-    return monkeypatch
-
-
-class DrinkAskService(FakeService):
-    """Answers 'ask' to the café's drink question, so the lab clarifies the original order."""
-
-    def system_one(self, **kwargs):
-        resp = super().system_one(**kwargs)
-        if "drink" in kwargs["questions"]:
-            body = ChoiceAnswer.from_probabilities(
-                {"chai": 0.01, "cocoa": 0.01, "ask": 0.98}, Provenance.synthetic()
-            ).to_dict()
-            del body["provenance"]
-            resp._body["answers"]["drink"] = body
-        return resp
-
-
-class OtherModelService(FakeService):
-    """Answers as if the service had served another model than the one requested."""
-
-    def system_one(self, **kwargs):
-        resp = super().system_one(**kwargs)
-        resp._body["model"] = "jev-9.9.9"
-        return resp
-
-
-@pytest.fixture
-def fake(env):
-    """One counting fake client, injected wherever a live run builds its backend."""
-    service = FakeService()
-    real = run_module.LiveBackend
-
-    def build(model, *, client=None, **options):
-        return real(model, client=service, **options)
-
-    env.setattr(run_module, "LiveBackend", build)
-    return service
-
-
-def use_service(env, service):
-    real = run_module.LiveBackend
-
-    def build(model, *, client=None, **options):
-        return real(model, client=service, **options)
-
-    env.setattr(run_module, "LiveBackend", build)
-    return service
-
-
-def notebook_cells(path: Path) -> list[dict]:
-    return json.loads(path.read_text("utf-8"))["cells"]
-
-
-def execute(path, namespace, *, replace=None, only=None):
-    """Run code cells in order, as Run All does, in one namespace. Returns each cell's printed text.
-
-    ``replace`` maps an exact fragment to another (for the learner's switch); each must occur once.
-    ``only`` runs just the named cells, in notebook order, as a learner who re-runs them would.
-    """
-    texts = {}
-    for cell in notebook_cells(path):
-        if cell["cell_type"] != "code":
-            continue
-        if only is not None and cell["id"] not in only:
-            continue
-        source = "".join(cell["source"])
-        for old, new in (replace or {}).items():
-            if old in source:
-                assert source.count(old) == 1, old
-                source = source.replace(old, new)
-        buffer = io.StringIO()
-        with contextlib.redirect_stdout(buffer):
-            exec(compile(source, cell["id"], "exec"), namespace)  # noqa: S102
-        texts[cell["id"]] = buffer.getvalue()
-    return texts
-
-
-def everything_printed(texts) -> str:
-    return "\n".join(texts.values())
-
-
-def cafe_check():
-    return LiveComparison("cafe-test", [Scenario(LAB["cafe_cart"], True)])
-
-
-def wb_check():
-    return LiveComparison("wb-test", [Scenario(LAB["switchback"], True)], images=True)
-
-
-# -- the helper itself ------------------------------------------------------------------------
-
-
-def test_offline_comparison_sends_nothing_even_with_a_key_and_the_switch(fake):
-    check = cafe_check()
-    result = check.run(live=False, model=MODEL, max_requests=3)
-    assert fake.calls == []
-    assert result.status == "offline" and result.live_run is None
-    assert result.text().startswith("Mode: OFFLINE")
-    assert run_module._RUNS == {}
-
-
-def test_a_bad_setting_is_refused_before_anything_can_be_sent(fake):
-    check = cafe_check()
-    assert check.run(live=True, model=MODEL, max_requests=0).status == "refused"
-    assert check.run(live=True, model="", max_requests=3).status == "refused"
-    assert "Refused" in check.preview(live=True, model=MODEL, max_requests=0)
-    assert fake.calls == []
-
-
-def test_a_model_that_looks_like_a_key_is_refused_and_never_shown(fake):
-    check = cafe_check()
-    text = check.preview(live=True, model=DUMMY, max_requests=3)
-    result = check.run(live=True, model=DUMMY, max_requests=3)
-    assert "pinned model name" in text and DUMMY not in text
-    assert result.status == "refused" and DUMMY not in result.text()
-    assert fake.calls == []
-
-
-def test_live_without_the_switch_or_the_key_sends_nothing(fake, monkeypatch):
-    check = cafe_check()
-    check.preview(live=True, model=MODEL, max_requests=3)
-    monkeypatch.delenv("JEV_COOKBOOK_LIVE")
-    assert check.run(live=True, model=MODEL, max_requests=3).status == "refused"
-    monkeypatch.setenv("JEV_COOKBOOK_LIVE", "1")
-    monkeypatch.delenv("TYPESAFE_API_KEY")
-    assert check.run(live=True, model=MODEL, max_requests=3).status == "refused"
-    assert fake.calls == []
-
-
-def test_a_model_that_cannot_take_the_box_is_refused_in_the_preview(fake):
-    check = wb_check()
-    text = check.preview(live=True, model="jev-1.13.0", max_requests=30)
-    assert "Refused" in text and "Box" in text
-    assert check.run(live=True, model="jev-1.13.0", max_requests=30).status == "refused"
-    assert fake.calls == []
-
-
-def test_rerunning_the_comparison_continues_the_cap_and_a_stop_is_returned(fake):
-    check = cafe_check()
-    check.preview(live=True, model=MODEL, max_requests=2)
-    first = check.run(live=True, model=MODEL, max_requests=2)
-    assert first.stop is not None and first.stop.reason == "budget exhausted"
-    assert len(fake.calls) == 2
-    text = check.preview(live=True, model=MODEL, max_requests=2)
-    assert "2 of 2 attempts spent, 0 left" in text
-    second = check.run(live=True, model=MODEL, max_requests=2)
-    assert len(fake.calls) == 2  # nothing left, so nothing is sent and the cap is not refilled
-    assert second.stop is not None and second.stop.reason == "budget exhausted"
-
-
-def test_a_changed_cap_for_the_same_run_name_is_refused(fake):
-    check = cafe_check()
-    check.preview(live=True, model=MODEL, max_requests=4)
-    assert check.run(live=True, model=MODEL, max_requests=4).status == "live"
-    assert len(fake.calls) == 3
-    text = check.preview(live=True, model=MODEL, max_requests=9)
-    assert "started with model" in text and "cap 4" in text
-    result = check.run(live=True, model=MODEL, max_requests=9)
-    assert result.status == "refused" and "Nothing was sent" in result.text()
-    assert len(fake.calls) == 3
-
-
-def test_lowering_the_cap_without_a_matching_preview_sends_nothing(fake):
-    check = cafe_check()
-    check.preview(live=True, model=MODEL, max_requests=6)
-    check.run(live=True, model=MODEL, max_requests=6)
-    sent = len(fake.calls)
-    # The cell shows a lower cap than the last preview, so the run is refused before any send.
-    assert check.run(live=True, model=MODEL, max_requests=1).status == "refused"
-    assert len(fake.calls) == sent
-    # A preview of the lower cap is accepted as a preview, but the run still cannot go past the run's cap.
-    check.preview(live=True, model=MODEL, max_requests=1)
-    assert check.run(live=True, model=MODEL, max_requests=1).status == "refused"
-    assert len(fake.calls) == sent
-
-
-def test_raising_the_cap_or_changing_the_model_is_refused_and_says_what_to_restore(fake):
-    check = cafe_check()
-    check.preview(live=True, model=MODEL, max_requests=6)
-    check.run(live=True, model=MODEL, max_requests=6)
-    sent = len(fake.calls)
-    raised = check.preview(live=True, model=MODEL, max_requests=12)
-    assert "cap 6" in raised and "restart the kernel" in raised
-    assert check.run(live=True, model=MODEL, max_requests=12).status == "refused"
-    other = "jev-1.13.0"
-    changed = check.preview(live=True, model=other, max_requests=6)
-    assert f"model {MODEL}" in changed
-    assert check.run(live=True, model=other, max_requests=6).status == "refused"
-    assert len(fake.calls) == sent
-
-
-def test_a_run_without_a_preview_of_the_same_values_sends_nothing(fake):
-    check = cafe_check()
-    assert check.run(live=True, model=MODEL, max_requests=6).status == "refused"
-    check.preview(live=True, model=MODEL, max_requests=6)
-    assert check.run(live=True, model=MODEL, max_requests=5).status == "refused"
-    assert fake.calls == []
-
-
-def test_the_switch_turned_off_after_a_live_run_sends_nothing_without_a_preview(fake):
-    check = cafe_check()
-    check.preview(live=True, model=MODEL, max_requests=6)
-    check.run(live=True, model=MODEL, max_requests=6)
-    sent = len(fake.calls)
-    result = check.run(live=False, model=MODEL, max_requests=1)
-    assert result.status == "offline" and len(fake.calls) == sent
-
-
-def test_an_interrupt_keeps_the_finished_labs_and_reports_what_happened(env):
-    service = use_service(env, FakeService(None, None, None, KeyboardInterrupt()))
-    check = LiveComparison(
-        "pilot-interrupt",
-        [Scenario(LAB["cafe_cart"], True), Scenario(LAB["date_anchor"], True)],
+    scenario = [Scenario(LAB["cafe_cart"], True)]
+    result = live_section(
+        "pilot-refused", scenario, live="yes", send=True, model="jev-1.14.0", max_requests=3
     )
-    check.preview(live=True, model=MODEL, max_requests=10)
-    result = check.run(live=True, model=MODEL, max_requests=10)
-    assert result.status == "interrupted"
-    assert len(service.calls) == 4
-    assert result.evidence("cafe_cart/challenge") is not None
-    assert result.evidence("date_anchor/challenge") is None
-    assert "Interrupted." in result.text() and "not reached in this run" in result.text()
-    # Running again continues the cap: the café is not sent again, only the unfinished lab is.
-    check.preview(live=True, model=MODEL, max_requests=10)
-    again = check.run(live=True, model=MODEL, max_requests=10)
-    assert again.status == "live"
-    assert len(service.calls) == 5
-    assert again.evidence("cafe_cart/challenge") is not None
-    assert again.evidence("date_anchor/challenge") is not None
+    assert result["mode"] == "refused"
 
 
-def test_a_second_run_keeps_results_already_paid_for_and_names_the_returned_model(env):
-    service = use_service(env, OtherModelService())
-    check = LiveComparison("pilot-model", [Scenario(LAB["cafe_cart"], True)])
-    check.preview(live=True, model=MODEL, max_requests=3)
-    first = check.run(live=True, model=MODEL, max_requests=3)
-    assert "requested jev-1.14.0, returned jev-9.9.9" in first.source("cafe_cart/challenge")
-    check.preview(live=True, model=MODEL, max_requests=3)
-    second = check.run(live=True, model=MODEL, max_requests=3)
-    assert len(service.calls) == 3
-    assert second.evidence("cafe_cart/challenge") is not None
-    assert "kept from an earlier run" in second.source("cafe_cart/challenge")
-
-
-def test_the_requests_changing_after_the_preview_is_refused(fake, monkeypatch):
-    """An edit that changes the requests after the preview sends nothing: the run compares them."""
-    check = cafe_check()
-    check.preview(live=True, model=MODEL, max_requests=6)
-    monkeypatch.setitem(cafe_cart.BASE_CENTS, "tea", 200)  # a drink option the preview never showed
-    result = check.run(live=True, model=MODEL, max_requests=6)
-    assert result.status == "refused" and "changed since the preview" in result.text()
-    assert fake.calls == []
-
-
-# -- the café notebook ------------------------------------------------------------------------
-
-
-def test_cafe_offline_run_all_with_a_key_and_the_switch_sends_nothing(fake):
-    texts = execute(CAFE, {})
-    assert fake.calls == []
-    assert run_module._RUNS == {}
-    assert "Mode: OFFLINE" in texts["cafe-live-run"]
-    assert "scripted, from the lesson" in texts["cafe-live-table"]
-    assert "Jev live: not run (LIVE is False)" in texts["cafe-live-table"]
-    assert DUMMY not in everything_printed(texts)
-
-
-def test_cafe_explicit_live_adds_a_source_labelled_row_and_stays_within_the_cap(fake):
-    texts = execute(CAFE, {}, replace={"LIVE = False": "LIVE = True"})
-    assert "Mode: LIVE. Run 'cafe-pilot'" in texts["cafe-live-run"]
-    assert "Jev live, requested jev-1.14.0, returned jev-1.14.0" in texts["cafe-live-table"]
-    assert len(fake.calls) <= 6
-    assert "ask (1.00)" in texts["cafe-live-table"]  # the scripted row is still there, unchanged
-    assert DUMMY not in everything_printed(texts)
-
-
-def test_cafe_rerunning_the_live_cell_does_not_refill_the_cap(fake):
-    namespace: dict = {}
-    switch = {"LIVE = False": "LIVE = True", "MAX_REQUESTS = 6": "MAX_REQUESTS = 4"}
-    execute(CAFE, namespace, replace=switch)
-    assert len(fake.calls) == 3
-    texts = execute(CAFE, namespace, replace=switch, only={"cafe-live-run", "cafe-live-table"})
-    assert len(fake.calls) == 3  # the café is already paid for, so it is kept, not sent again
-    assert "kept from an earlier run" in texts["cafe-live-table"]
-
-
-def test_cafe_returning_to_offline_after_a_live_run_is_the_lesson_again(fake):
-    namespace: dict = {}
-    execute(CAFE, namespace, replace={"LIVE = False": "LIVE = True"})
-    sent = len(fake.calls)
-    texts = execute(CAFE, namespace, replace={"LIVE = True": "LIVE = False"})
-    assert len(fake.calls) == sent
-    assert "Mode: OFFLINE" in texts["cafe-live-run"]
-    assert "Jev live" not in texts["cafe-live-table"].replace("Jev live: not run", "")
-    assert "The reset matches the first reveal." in texts["cafe-reset"]
-
-
-def test_cafe_switch_off_with_only_the_switch_and_run_cells_sends_nothing(fake):
-    namespace: dict = {}
-    switch = {"LIVE = False": "LIVE = True"}
-    execute(CAFE, namespace, replace=switch)
-    sent = len(fake.calls)
-    texts = execute(
-        CAFE,
-        namespace,
-        replace={"LIVE = True": "LIVE = False"},
-        only={"cafe-live-switch", "cafe-live-run"},
-    )
-    assert len(fake.calls) == sent
-    assert "Mode: OFFLINE" in texts["cafe-live-run"]
-
-
-def test_cafe_a_clarification_before_any_cart_is_described_not_raised(env, monkeypatch):
-    def early(state, questions, rng):
-        return (
-            {"drink": "ask", "size": "regular"}
-            if "order" in state
-            else {"cup": "Blue", "size": "regular"}
-        )
-
-    stopped = cafe_cart.run(challenge=True, backend=ScriptedBackend(early))
-    assert stopped["outcome"] == "Clarify the original order"
-    original_run = cafe_cart.run
-
-    def fake_run(*, challenge=False, backend=None):
-        return stopped if challenge else original_run(challenge=challenge, backend=backend)
-
-    monkeypatch.setattr(cafe_cart, "run", fake_run)
-    texts = execute(CAFE, {})
-    printed = everything_printed(texts)
-    assert "The lab stopped before the correction, so there is no resize to score." in printed
-    assert "none: the lab stopped before a correction was read" in printed
-    assert "no price yet" in printed
-    assert "Traceback" not in printed
-
-
-def test_cafe_live_clarification_before_any_cart_is_described_through_the_real_lab(env):
-    use_service(env, DrinkAskService())
-    texts = execute(CAFE, {}, replace={"LIVE = False": "LIVE = True"})
-    table = texts["cafe-live-table"]
-    assert "not asked" in table and "no price yet" in table
-    assert "Traceback" not in everything_printed(texts)
-
-
-def test_cafe_a_default_case_that_stops_before_a_price_is_described(monkeypatch):
-    stopped = {
-        "mode": "scripted",
-        "calls": 1,
-        "trace": [],
-        "outcome": "Clarify the original order",
-        "details": {"cup": "Gold", "cart": {}, "total_cents": None},
-    }
-    original_run = cafe_cart.run
-
-    def fake_run(*, challenge=False, backend=None):
-        return original_run(challenge=challenge, backend=backend) if challenge else stopped
-
-    monkeypatch.setattr(cafe_cart, "run", fake_run)
-    texts = execute(CAFE, {})
-    assert "The default case stopped before a price" in texts["cafe-feedback"]
-    assert "Traceback" not in everything_printed(texts)
-
-
-def test_a_live_stop_in_the_café_is_printed_once(env):
-    service = use_service(env, FakeService(None, None))
-    texts = execute(
-        CAFE, {}, replace={"LIVE = False": "LIVE = True", "MAX_REQUESTS = 6": "MAX_REQUESTS = 2"}
-    )
-    assert len(service.calls) == 2
-    assert texts["cafe-live-run"].count("The live run stopped in") == 1
-
-
-# -- the workbook -----------------------------------------------------------------------------
-
-
-def test_workbook_offline_run_all_with_a_key_and_the_switch_sends_nothing(fake):
-    texts = execute(WORKBOOK, {})
-    assert fake.calls == []
-    assert run_module._RUNS == {}
-    assert "Mode: OFFLINE" in texts["wb-live-run"]
-    assert "0 correct in 0 attempts. 5 unanswered." in texts["run-28"]
-    assert DUMMY not in everything_printed(texts)
-
-
-def test_workbook_live_pass_is_capped_redacted_and_leaves_the_scoring_alone(fake):
-    offline = execute(WORKBOOK, {})
-    texts = execute(WORKBOOK, {}, replace={"LIVE = False": "LIVE = True"})
-    assert "Mode: LIVE. Run 'workbook'" in texts["wb-live-run"]
-    assert 0 < len(fake.calls) <= 30
-    assert "LIVE is False" not in texts["wb-live-compare"]
-    assert texts["run-28"] == offline["run-28"]
-    assert DUMMY not in everything_printed(texts)
-
-
-def test_workbook_reset_to_offline_shows_the_lesson_and_sends_nothing_more(fake):
-    namespace: dict = {}
-    execute(WORKBOOK, namespace, replace={"LIVE = False": "LIVE = True"})
-    sent = len(fake.calls)
-    texts = execute(WORKBOOK, namespace, replace={"LIVE = True": "LIVE = False"})
-    assert len(fake.calls) == sent
-    assert "LIVE is False" in texts["wb-live-compare"]
-
-
-def test_workbook_an_incompatible_model_is_refused_before_any_send(fake):
-    texts = execute(
-        WORKBOOK,
-        {},
-        replace={"LIVE = False": "LIVE = True", 'MODEL = "jev-1.14.0"': 'MODEL = "jev-1.13.0"'},
-    )
-    assert "Refused" in texts["wb-live-preview"]
-    assert "Refused" in texts["wb-live-run"]
-    assert fake.calls == []
-
-
-def test_workbook_a_cap_stop_through_the_real_labs_is_described(env):
-    use_service(env, FakeService())
-    texts = execute(
-        WORKBOOK,
-        {},
-        replace={"LIVE = False": "LIVE = True", "MAX_REQUESTS = 30": "MAX_REQUESTS = 2"},
-    )
-    assert "STOPPED" not in texts["wb-live-run"]
-    assert "The live run stopped in" in texts["wb-live-run"]
-    assert "not reached" in texts["wb-live-compare"]
-    assert "Traceback" not in everything_printed(texts)
-
-
-def _workbook_early(monkeypatch):
-    """Early stops in the workbook's own evidence, one for each KeyError the cells used to raise."""
-    evidence = {
-        ("ocr_check", True): {
-            "mode": "scripted",
-            "calls": 1,
-            "trace": [],
-            "outcome": "Review plate visibility",
-            "details": {"candidate": "4821"},
-        },
-        ("contact_tournament", True): {
-            "mode": "scripted",
-            "calls": 2,
-            "trace": [],
-            "outcome": "Review the final",
-            "details": {"finalists": [3, 7], "candidate": 7},
-        },
-    }
-    original = Lab.run
-
-    def fake_run(self, *, challenge=False, backend=None):
-        return evidence.get((self.slug, challenge)) or original(
-            self, challenge=challenge, backend=backend
-        )
-
-    monkeypatch.setattr(Lab, "run", fake_run)
-
-
-def test_workbook_early_stops_in_the_drawer_and_key_cells_are_described(monkeypatch):
-    _workbook_early(monkeypatch)
-    texts = execute(WORKBOOK, {})
-    assert "The drawer check did not reach a box: Review plate visibility" in texts["run-18"]
-    assert "Review the final" in texts["run-21"]
-    assert "No coordinates were released on this path" in texts["run-21"]
-    assert "released" in texts["run-28"]
-
-
-def test_workbook_early_stop_before_the_correction_is_described(monkeypatch):
-    original = Lab.run
-    stopped = {
-        "mode": "scripted",
-        "calls": 1,
-        "trace": [],
-        "outcome": "Clarify the original order",
-        "details": {"cup": "Gold", "cart": {}, "total_cents": None},
-    }
-
-    def fake_run(self, *, challenge=False, backend=None):
-        if self.slug == "cafe_cart" and challenge:
-            return stopped
-        return original(self, challenge=challenge, backend=backend)
-
-    monkeypatch.setattr(Lab, "run", fake_run)
-    texts = execute(WORKBOOK, {})
-    assert "The café stopped before it read a correction" in texts["run-03"]
-
-
-def test_workbook_early_stop_before_the_switchback_proposal_is_described(monkeypatch):
-    original_switchback = switchback.run
-
-    def early(*, challenge=False, backend=None):
-        if challenge:
-            return {
-                "mode": "scripted",
-                "calls": 1,
-                "trace": [],
-                "outcome": "Review the box",
-                "details": {"candidate": "seal"},
-            }
-        return original_switchback(challenge=challenge, backend=backend)
-
-    monkeypatch.setattr(switchback, "run", early)
-    texts = execute(WORKBOOK, {})
-    assert "the lab stopped before a tile, a proposed box and readings existed" in texts["run-26"]
-    assert "observed nothing: the lab stopped first" in texts["run-28"]
-    assert "Traceback" not in everything_printed(texts)
-
-
-def live_value_function():
-    """The workbook's live_value, read from its cell so the tests run the notebook's own code."""
-    cell = next(c for c in notebook_cells(WORKBOOK) if c["id"] == "wb-live-compare")
-    tree = ast.parse("".join(cell["source"]))
-    function = next(
-        n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "live_value"
-    )
-    namespace: dict = {}
-    exec(compile(ast.Module(body=[function], type_ignores=[]), "live_value", "exec"), namespace)  # noqa: S102
-    return namespace["live_value"]
-
-
-def test_live_value_says_not_reached_when_the_lab_did_not_get_there():
-    assert live_value_function()("booked", None) is None
-    assert live_value_function()("released", None) is None
-
-
-def test_live_value_is_none_without_readings_instead_of_false():
-    value = live_value_function()
-    assert value("removed", {"details": {}}) is None
-    assert value("removed", {"details": {"readings": [[0.9]]}}) is None
-    assert value("removed", {"details": {"readings": [[0.9, 0.1], [0.12, 0.1]]}}) is True
-
-
-def test_live_value_reads_bounds_and_pickup_with_get():
-    value = live_value_function()
-    assert value("released", {"details": {}}) is False
-    assert value("released", {"details": {"bounds": [1, 2, 3, 4]}}) is True
-    assert value("booked", {"details": {}}) is False
-    assert value("visits", {"details": {}}) == 0
-
-
-# -- the workbook and café text, and the lab CI switch rule -------------------------------------
-
-
-def test_the_notebooks_say_what_is_sent_and_what_a_restart_does():
-    for path in (CAFE, WORKBOOK):
-        text = path.read_text("utf-8")
-        assert "Restarting the kernel starts a new cap" in text
-        assert "sends again" in text
-    workbook = WORKBOOK.read_text("utf-8")
-    assert "Three of them draw" in workbook and "Two of them" not in workbook
-
-
-def test_a_saved_notebook_with_the_switch_on_is_refused_by_lab_ci(tmp_path):
-    sys.path.insert(0, str(ROOT / "tools"))
-    import lab_ci
-
-    def notebook(source):
-        path = tmp_path / "nb.ipynb"
-        path.write_text(
-            json.dumps(
-                {
-                    "cells": [
-                        {
-                            "cell_type": "code",
-                            "source": source,
-                            "outputs": [],
-                            "metadata": {},
-                            "execution_count": None,
-                            "id": "x",
-                        }
-                    ],
-                    "metadata": {},
-                    "nbformat": 4,
-                    "nbformat_minor": 5,
-                }
-            ),
-            "utf-8",
-        )
-        return path
-
-    assert lab_ci.live_switch_problems(notebook(["LIVE = False  # offline\n"]), "nb") == []
-    assert lab_ci.live_switch_problems(notebook(["LIVE = True\n"]), "nb")
-    assert lab_ci.live_switch_problems(notebook(["LIVE = False\nLIVE = True\n"]), "nb")
-    assert lab_ci.live_switch_problems(notebook(["print('no switch')\n"]), "nb") == []
-    assert lab_ci.live_switch_problems(WORKBOOK, "labs/notebook.ipynb") == []
-    assert lab_ci.live_switch_problems(CAFE, "labs/cafe_cart/notebook.ipynb") == []
-
-
-# -- secrets -----------------------------------------------------------------------------------
-
-
-def test_a_failure_that_repeats_the_key_is_redacted_in_the_cell_output(env):
-    use_service(env, FakeService(RuntimeError(f"the service echoed {DUMMY}")))
-    texts = execute(CAFE, {}, replace={"LIVE = False": "LIVE = True"})
-    assert "The live run stopped in" in texts["cafe-live-run"]
-    assert "the service echoed" in texts["cafe-live-run"]
-    assert DUMMY not in everything_printed(texts)
-    assert DUMMY not in CAFE.read_text("utf-8") and DUMMY not in WORKBOOK.read_text("utf-8")
-
-
-def test_the_committed_notebooks_keep_the_offline_outputs_and_no_key(fake):
-    for path in (CAFE, WORKBOOK):
-        text = path.read_text("utf-8")
-        assert DUMMY not in text
-        cells = notebook_cells(path)
-        live_outputs = [
-            o
-            for c in cells
-            if c["id"].startswith(("cafe-live", "wb-live"))
-            for o in c.get("outputs", [])
-        ]
-        streams = "".join("".join(o.get("text", [])) for o in live_outputs)
-        assert "Mode: OFFLINE" in streams
-        assert "Mode: LIVE" not in streams
-        assert not any(o.get("output_type") == "error" for c in cells for o in c.get("outputs", []))
-
-
-def test_a_preview_past_the_labs_bound_shows_no_bound(monkeypatch):
-    """The bound is for the unedited lab. Four cups make more requests than it, so none is shown."""
+def test_a_lab_past_its_bound_shows_no_bound(monkeypatch):
     monkeypatch.setattr(cafe_cart, "CUPS", ("Blue", "Gold", "Red", "Green"))
-    text = cafe_check().preview(live=False, model=MODEL, max_requests=6)
-    assert "No bound is shown." in text
-    assert "Upper bound: 3" not in text and "at most 3 decisions" not in text
+    plan = preview([Scenario(LAB["cafe_cart"], True)])
+    assert plan.decisions_at_most is None
+    assert plan.scenarios[0].decisions_at_most is None
+
+
+def test_the_notebooks_link_to_the_setup_once():
+    for path in (CAFE, WORKBOOK):
+        text = path.read_text("utf-8")
+        assert "docs/live.md#live-sections-in-notebooks" in text
+        assert "Restarting the kernel starts a new cap" in text
+    assert "## Live sections in notebooks" in (ROOT / "docs" / "live.md").read_text("utf-8")
+
+
+# -- tools/lab_ci.py's switch rule -----------------------------------------------------------------
+
+
+def notebook_with(tmp_path, sources):
+    path = tmp_path / "nb.ipynb"
+    cells = [
+        {
+            "cell_type": "code",
+            "source": s,
+            "outputs": [],
+            "metadata": {},
+            "execution_count": None,
+            "id": f"c{i}",
+        }
+        for i, s in enumerate(sources)
+    ]
+    path.write_text(
+        json.dumps({"cells": cells, "metadata": {}, "nbformat": 4, "nbformat_minor": 5}), "utf-8"
+    )
+    return path
+
+
+OK_SWITCH = "LIVE = False  # True: live\nSEND = False  # True: send\n"
+OK_CALL = "live_section('x', [], live=LIVE, send=SEND, model='jev-1.14.0', max_requests=3)\n"
+
+
+def test_lab_ci_accepts_the_two_switches_off(tmp_path):
+    assert lab_ci.live_switch_problems(notebook_with(tmp_path, [OK_SWITCH + OK_CALL]), "nb") == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "LIVE: bool = True\nSEND = False\n" + OK_CALL,
+        "LIVE = False\nSEND = False\nif True:\n    LIVE = True\n" + OK_CALL,
+        "LIVE = False\nSEND = False\nlive_section('x', [], live=True, send=SEND, model='m', max_requests=1)\n",
+        "LIVE = False\nSEND = False\nlive_section('x', [], live=LIVE, send=True, model='m', max_requests=1)\n",
+        "LIVE = False\n" + OK_CALL,
+        "LIVE = False\nLIVE = False\nSEND = False\n" + OK_CALL,
+        "LIVE = False\nSEND = False\nLIVE += True\n" + OK_CALL,
+    ],
+)
+def test_lab_ci_refuses_a_switch_that_is_on_or_missing_or_duplicated(tmp_path, source):
+    assert lab_ci.live_switch_problems(notebook_with(tmp_path, [source]), "nb")
+
+
+def test_the_committed_notebooks_pass_the_switch_rule():
+    assert lab_ci.live_switch_problems(CAFE, "labs/cafe_cart/notebook.ipynb") == []
+    assert lab_ci.live_switch_problems(WORKBOOK, "labs/notebook.ipynb") == []

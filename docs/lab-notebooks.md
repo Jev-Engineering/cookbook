@@ -89,105 +89,36 @@ human reader must read the notebook for those before it is merged.
 
 ## The optional live section
 
-A lesson can end with an optional live section that asks Jev the same question as the scripted
-lesson. It comes after the reflection and is off unless the reader sets one visible switch. The
-café (`labs/cafe_cart/notebook.ipynb`) and the workbook (`labs/notebook.ipynb`) use it. The helper
-is `LiveComparison` and `LivePass` in `jev_cookbook.labs.exercise`. It composes `labs/run.py`
-(`preview`, `open_run`, `run_selection`) and does not reimplement any of them.
+A lesson can end with a live section: one text cell, one code cell and a reflection, as the café and
+the workbook show. The code cell calls `live_section` from `jev_cookbook.labs.exercise` with the
+scenarios that carry the prediction. Setup, the two switches, the cap, interrupts, saving, and
+edits are described once in [live sections in notebooks](live.md#live-sections-in-notebooks).
 
-The cells, in order:
+The rules for a notebook's author:
 
-1. **Setup text (markdown).** Install the optional SDK with `python -m pip install -e ".[live]"`.
-   Set `TYPESAFE_API_KEY` and `JEV_COOKBOOK_LIVE=1` in the terminal before Jupyter starts. Say what
-   leaves the machine. Never ask for a key in a cell, widget, argument or output. Say that restarting
-   the kernel starts a new cap, and that a notebook saved with `LIVE = True` sends again on Restart
-   and Run All.
-2. **Switch (code).** `LIVE = False`, `MODEL = "..."` and `MAX_REQUESTS = ...`, one line each, with a
-   comment. There is no default model and no default cap in the helper. `tools/lab_ci.py check`
-   requires exactly one `LIVE = False` line in every committed notebook that has the switch.
-3. **Preview (code).** `check = LiveComparison(run_name, scenarios)` (add `images=True` for an image
-   lab), then `print(check.preview(live=LIVE, model=MODEL, max_requests=MAX_REQUESTS))`. It sends
-   nothing and needs neither the SDK nor a key. It shows the attempts spent and left in this run,
-   and the requests that a run would send. It refuses, in plain words, a model that is not a pinned
-   name, a cap below 1, a Box with the wrong model, and settings that differ from the run's.
-4. **Run (code).** `live_pass = None`, then `live_pass = check.run(live=LIVE, model=MODEL,
-   max_requests=MAX_REQUESTS)`, then `print(live_pass.text())`. The text prints each lab once,
-   the stop once when there is one, and the interruption if there was one.
-5. **Table and question (code, then markdown).** One row for the scripted lesson and one for the
-   live run, each with its source (the model requested and the model returned), and a question
-   about what changed and why. The scripted prediction and its feedback stay as they were.
-
-What the run does, and what it refuses:
-
-- **Offline by default.** With `LIVE = False` the run uses the scripted scenarios. It never reads the
-  key, never builds a client and never looks at `JEV_COOKBOOK_LIVE`, so Restart and Run All stays
-  offline even with a key and the switch set in the environment.
-- **Values the reader sees.** `run` takes the values in the switch cell at the moment it runs. It
-  sends only when those values equal the last live preview of the same run in this kernel. Any other
-  difference (a changed cap, a changed model, a run with no preview) is refused and sends nothing.
-  Turning `LIVE` back to `False` needs no preview at all.
-- **One cap per run name.** The first live run starts the cap. Running the cell again continues it,
-  and labs already paid for are kept and not sent again. A lower or higher cap, or another model, is
-  refused, because the run keeps the settings it started with. The refusal says what to put back.
-  Do not give the section a new run name to get around a cap: that starts a new one.
-- **Restarting the kernel starts a new cap.** The preview and the run both say so.
-- **Interrupts.** An interrupt keeps the results that finished, shows them, and says that an
-  interrupted request may still have been billed.
-- **Stops.** A budget exhaustion, service error or lab error stops the run and is printed once,
-  with what was sent for that lab. Nothing after the stop is sent.
-- **Live results never score.** The scripted prediction is scored only against the scripted lesson.
-  A valid different live answer is not a wrong prediction, and it may be wrong itself.
-
-Edits and what they can reach. The helper runs the lab's own code, with its module settings as they
-are when the run happens.
-
-- A setting changed with `temporary()` reaches the live section only if the preview and the run are
-  in the same cell and inside the same `with` block, because `temporary` changes the setting for the
-  whole process. The run refuses if the requests differ from the preview, so the preview and the run
-  must see the same edit. Put the edit, the preview and the run in one cell:
-
-  ```python
-  with temporary(SIZE_CENTS, large=LARGE_CENTS):
-      print(check.preview(live=LIVE, model=MODEL, max_requests=MAX_REQUESTS))
-      live_pass = check.run(live=LIVE, model=MODEL, max_requests=MAX_REQUESTS)
-  ```
-
-- An edit made through a scripted backend, or through a keyword argument of a lab's `run()`, cannot
-  reach the live section, because a `Scenario` holds only the default or the challenge case. Authors
-  of new notebooks must say so, or pick a different scenario.
-- The lab's bound on decisions (`MAX_DECISIONS`) is for the unedited lab. If the requests in the
-  preview are more than that bound, the preview shows no bound and says why. The cap still limits
-  what is sent, so an edit that adds loop steps can exceed the bound and still stop at the cap.
-
-Early stops: a lab can finish early without the result a cell expects. A café order can ask for a
-clarification before any cup, cart or price exists, so the cell must not read
-`trace[-1]["state"]["correction"]` or `details["total_cents"]` as if they were always there. The
-workbook's cells read optional keys (`details.get("bounds")`) and say what happened when a step is
-absent. The tests in `tests/test_live_pilot.py` run the real labs with a counting fake client to
-reach early stops.
-
-For an image lab, the same cells work. Pass `images=True` to `LiveComparison`, and use a model that
-accepts a Box when the lab asks one. The workbook does this for its feeder, key and seal examples.
-The preview reports the image copies each request sends; image bytes are never printed.
-
-For the other levels, choose the scenarios that carry the prediction. The helper is the same for every
-level, so an author of another notebook copies the cells and changes the run name, the scenarios and
-the table.
+- Put `LIVE = False` and `SEND = False` on the first lines of the code cell, and pass them as
+  `live=LIVE` and `send=SEND`. `tools/lab_ci.py` requires exactly these two top-level lines.
+- Set `MODEL` and `MAX_REQUESTS` in the same cell. Do not add a second cell that sends.
+- Give `run_name` one value per notebook. It names the run that owns the cap.
+- An edit made with `temporary()` goes in the same cell, around the call.
+- The text cell states what this lab sends, checked against the requests the preview prints, and
+  says that a different live answer does not make the learner's prediction wrong.
+- Image labs pass the same call. Their preview counts the image copies per request.
 
 ```python
-from jev_cookbook.labs.catalog import LABS
-from jev_cookbook.labs.exercise import LiveComparison
-from jev_cookbook.labs.run import Scenario
+LIVE = False  # True: use Jev instead of the scripted answers
+SEND = False  # with LIVE = True: False only previews; True sends
+MODEL = "jev-1.14.0"  # a pinned model name
+MAX_REQUESTS = 6  # the cap for the run, retries included
 
-LIVE = False  # True sends the requests below to Jev
-MODEL = "jev-1.14.0"  # a pinned name
-MAX_REQUESTS = 6  # the cap for the whole run, retries included
-
-lab = next(lab for lab in LABS if lab.slug == "cafe_cart")
-check = LiveComparison("cafe-pilot", [Scenario(lab, challenge=True)])
-print(check.preview(live=LIVE, model=MODEL, max_requests=MAX_REQUESTS))
-live_pass = check.run(live=LIVE, model=MODEL, max_requests=MAX_REQUESTS)
-print(live_pass.text())
+live_result = live_section(
+    "cafe-pilot",
+    [Scenario(lab, challenge=True)],
+    live=LIVE,
+    send=SEND,
+    model=MODEL,
+    max_requests=MAX_REQUESTS,
+)
 ```
 
 ## Three routes for the editable control

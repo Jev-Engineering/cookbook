@@ -81,26 +81,50 @@ def linked_notebooks(markdown: Path, root: Path) -> tuple[set[str], list[str]]:
     return targets, outside
 
 
-LIVE_SWITCH = re.compile(r"^LIVE\s*=.*$", re.MULTILINE)
-
-
 def live_switch_problems(path: Path, rel: str) -> list[str]:
-    """A committed notebook with a live switch must have exactly one switch, set to False.
-
-    A saved notebook with LIVE = True sends again on Restart and Run All, so it is never published.
-    """
+    """The live switches of a committed notebook: exactly one top-level ``LIVE = False`` and one
+    ``SEND = False``, no other assignment to either name, and no literal ``live=True`` or
+    ``send=True`` keyword. A saved notebook with either on sends again on Restart and Run All."""
     notebook = json.loads(path.read_text("utf-8"))
-    sources = [
-        "".join(cell.get("source", []))
-        for cell in notebook.get("cells", [])
-        if cell.get("cell_type") == "code"
-    ]
-    found = [line for source in sources for line in LIVE_SWITCH.findall(source)]
-    if not found:
-        return []
-    if len(found) == 1 and found[0].split("#", 1)[0].strip() == "LIVE = False":
-        return []
-    return [f"{rel}: the live switch must be exactly one line, 'LIVE = False' (found {len(found)})"]
+    trees = []
+    for cell in notebook.get("cells", []):
+        if cell.get("cell_type") == "code":
+            source = "".join(cell.get("source", []))
+            try:
+                trees.append(ast.parse(source))
+            except SyntaxError:
+                continue
+    problems: list[str] = []
+    top = {"LIVE": [], "SEND": []}
+    allowed: set[int] = set()
+    for tree in trees:
+        for node in tree.body:
+            if (
+                isinstance(node, ast.Assign)
+                and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id in top
+            ):
+                top[node.targets[0].id].append(node)
+                allowed.add(id(node.targets[0]))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Name) and node.id in top and isinstance(node.ctx, ast.Store):
+                if id(node) not in allowed:
+                    problems.append(
+                        f"{rel}: {node.id} is assigned other than as a top-level switch"
+                    )
+            if isinstance(node, ast.keyword) and node.arg in ("live", "send"):
+                if isinstance(node.value, ast.Constant) and node.value.value is True:
+                    problems.append(f"{rel}: a literal {node.arg}=True turns a live run on")
+    if not any(top.values()):
+        return problems
+    for name in ("LIVE", "SEND"):
+        values = [ast.unparse(node.value) for node in top[name]]
+        if values != ["False"]:
+            problems.append(
+                f"{rel}: needs exactly one top-level '{name} = False' (found {values or 'none'})"
+            )
+    return problems
 
 
 def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
