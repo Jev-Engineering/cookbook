@@ -28,11 +28,14 @@ def check_wording(draft: Choice) -> list[str]:
     """Require a written question and distinct descriptions for this editorial exercise."""
     if not isinstance(draft.instructions, str) or not draft.instructions.strip():
         return ["missing instructions"]
+    descriptions = set()
     for text in draft.criteria.values():
         if not isinstance(text, str) or not text.strip():
             return ["missing description"]
-    if duplicate_groups(draft):
-        return ["duplicate descriptions"]
+        normalized = normalize(text)
+        if normalized in descriptions:
+            return ["duplicate descriptions"]
+        descriptions.add(normalized)
     return []
 
 

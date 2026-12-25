@@ -70,7 +70,7 @@ PREDICTION_OPTIONS = ("1", "2", "3", "4")
 NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "teach_back" / "notebook.ipynb"
 LEARNER_CASES = [
     ("blank", "None", "No prediction yet"),
-    ("wrong", '"3"', "Not yet. Work out the median"),
+    ("wrong", '"3"', "Not yet. Find the line"),
     ("right", '"4"', "Right. The code gives this answer."),
 ]
 
@@ -101,3 +101,20 @@ def test_the_edited_passes_in_the_notebook_leave_line_four_unjudged(tmp_path):
     assert "Default: 3 calls, Both steps covered" in outputs["teach-feedback"]
     assert "Challenge: 3 calls, Both steps covered" in outputs["teach-feedback"]
     assert "Never judged: For 2, 4, 8, 10 I'd pick 4." in outputs["teach-feedback"]
+
+
+def test_the_one_pass_stop_comes_after_the_line_that_checks_off_the_last_point():
+    report = run(challenge=True)
+    assert report["details"]["first_pass_on"] == {"order": 1, "even": 3}
+    assert run(challenge=True, required_passes=1)["calls"] + 1 == 4
+    scores = [step["result"]["answers"]["even"]["score"] for step in report["trace"]]
+    assert scores == pytest.approx([0.1, 1.0, 1.9, 0.2])
+
+
+def test_the_shipped_two_pass_notebook_reveals_four_calls_and_the_one_pass_stop(tmp_path):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "shipped", guess="None")["outputs"]
+    assert (
+        "Score for 'even' on each call: [0.1, 1.0, 1.9, 0.2] | pass mark: 1.75"
+        in outputs["teach-reveal"]
+    )
+    assert "Never judged with one pass: For 2, 4, 8, 10 I'd pick 4." in outputs["teach-reveal"]

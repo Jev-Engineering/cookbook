@@ -121,3 +121,17 @@ def test_the_edited_profile_in_the_notebook_is_refused_with_its_normalized_text(
     assert "Status: revise" in outputs["lint-feedback"]
     assert "Calls: 0" in outputs["lint-feedback"]
     assert "{'announce a local change.': ['notice', 'profile']}" in outputs["lint-feedback"]
+
+
+def test_a_duplicate_before_a_blank_description_is_reported_as_a_duplicate():
+    draft = Choice(
+        instructions="Which section?",
+        criteria={"a": "Same text.", "b": "same  TEXT.", "c": " "},
+    )
+    trial = Trial(None, lambda state, questions, rng: {})
+    assert lint(trial, {}, draft) == {
+        "status": "revise",
+        "errors": ["duplicate descriptions"],
+        "review": [],
+    }
+    assert trial.calls == 0

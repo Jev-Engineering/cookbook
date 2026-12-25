@@ -78,7 +78,7 @@ def test_cannot_shadow_the_silence_option():
 
 # The answers this lab reveals, and the options its prediction question lists. tests/lab_checks.py
 # reads both from this file, and checks the notebook before its prediction cell against them.
-ANSWER_TERMS = ("silence", "comeback", "no line fits", "Timeout -> score")
+ANSWER_TERMS = ("silence", "no line fits", "Timeout -> score", "Timeout -> comeback")
 PREDICTION_OPTIONS = ("comeback", "score", "silence")
 
 NOTEBOOK = Path(__file__).resolve().parents[1] / "labs" / "quiet_cues" / "notebook.ipynb"
@@ -114,3 +114,12 @@ def test_the_edited_limit_in_the_notebook_changes_only_the_challenge(tmp_path):
     assert "Timeout: silence (no line fits)" in outputs["cue-feedback"]
     assert "Calls: 1, before the edit: 1" in outputs["cue-feedback"]
     assert "Challenge limit: 3 words" in outputs["cue-reveal"]
+
+
+def test_the_shipped_four_word_limit_offers_score_and_two_calls_in_the_notebook(tmp_path):
+    outputs = run_learner_path(NOTEBOOK, tmp_path / "shipped", guess="None")["outputs"]
+    assert "Score offered in the timeout: True" in outputs["cue-feedback"]
+    assert "Timeout: score (line selected)" in outputs["cue-feedback"]
+    assert "Calls: 2, before the edit: 1" in outputs["cue-feedback"]
+    assert "score: 4 words" in outputs["cue-reveal"]
+    assert "comeback: 8 words" in outputs["cue-reveal"]

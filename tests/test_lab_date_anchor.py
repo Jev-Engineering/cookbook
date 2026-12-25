@@ -113,3 +113,7 @@ def test_the_edited_receipt_in_the_notebook_gives_the_issue_numbers(tmp_path):
     assert "Edited confirmed note: Pickup on 2027-01-07" in outputs["date-feedback"]
     assert "Same mention as the default: True" in outputs["date-feedback"]
     assert "Edited ambiguous note: Confirm which day is pickup" in outputs["date-feedback"]
+
+
+def test_the_default_and_the_december_30_run_send_identical_requests():
+    assert run(received=date(2026, 12, 30))["trace"] == run()["trace"]
