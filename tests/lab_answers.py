@@ -24,6 +24,7 @@ Part 2 of #915 and #916 use the same helpers. Keep these names and shapes stable
 from __future__ import annotations
 
 import importlib.util
+import itertools
 import json
 import sys
 import types
@@ -40,6 +41,13 @@ MODEL = "jev-1.13.0"
 BOX_MODEL = "jev-1.14.0"
 SYN = Provenance.synthetic()
 LAB = {lab.slug: lab for lab in LABS}
+_RUN_IDS = itertools.count(1)
+
+
+def _run_name(slug: str, kind: str) -> str:
+    """A new name for each live run, so one test can run the same lab more than once."""
+    return f"{slug}-{kind}-{next(_RUN_IDS)}"
+
 
 Respond = Callable[[Any, Mapping[str, Any]], Mapping[str, Any]]
 
@@ -152,8 +160,13 @@ def route_capped(
     """
     service = TypedService(respond)
     cap = settings(max_requests=max_requests, **kwargs)
-    with LiveRun(f"{slug}-capped", cap, client=service, sleep=lambda s: None) as live:
+    with LiveRun(_run_name(slug, "capped"), cap, client=service, sleep=lambda s: None) as live:
         report = run_selection([Scenario(LAB[slug], challenge)], live=live)
+    # A mistyped answer also stops a run, with another reason. Only the budget may pass as a cap.
+    stop = report.stop
+    assert stop is not None and stop.reason == "budget exhausted", (
+        f"expected a stop at the request cap ('budget exhausted'), got {stop!r}"
+    )
     return report, service
 
 
@@ -165,7 +178,9 @@ def route_run(slug: str, respond: Respond, *, challenge: bool = False, **kwargs:
     use ``route_capped`` to test a stop.
     """
     service = TypedService(respond)
-    with LiveRun(f"{slug}-typed", settings(**kwargs), client=service, sleep=lambda s: None) as live:
+    with LiveRun(
+        _run_name(slug, "typed"), settings(**kwargs), client=service, sleep=lambda s: None
+    ) as live:
         report = run_selection([Scenario(LAB[slug], challenge)], live=live)
     assert report.stop is None, report.stop
     result = report.results[0]
@@ -188,6 +203,6 @@ def live_lab(
     """
     service = TypedService(respond)
     cap = settings(**(live_settings or {}))
-    with LiveRun(f"{slug}-direct", cap, client=service, sleep=lambda s: None) as live:
+    with LiveRun(_run_name(slug, "direct"), cap, client=service, sleep=lambda s: None) as live:
         evidence = lab_run(backend=live.backend, **lab_kwargs)
     return evidence, service

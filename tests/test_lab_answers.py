@@ -15,6 +15,7 @@ from tests.lab_answers import (
     fixed,
     live_lab,
     route_capped,
+    route_run,
 )
 
 BOX = ((dict(top=0.1, bottom=0.9, left=0.2, right=0.8)), 0.9)
@@ -75,3 +76,37 @@ def test_a_request_cap_stops_the_run_and_sends_no_request_past_it(typed_live):
     assert report.stop.reason == "budget exhausted"
     assert len(service.calls) == 2
     assert report.results == ()
+
+
+def test_one_test_can_run_the_same_lab_more_than_once_on_the_live_route(typed_live):
+    pick = fixed(pickup={"day_1": 0.94, "day_2": 0.04, "ask": 0.02})
+    tie = fixed(pickup={"day_1": 0.45, "day_2": 0.45, "ask": 0.10})
+    booked, _, _ = route_run("date_anchor", pick)
+    unsure, _, _ = route_run("date_anchor", tie, challenge=True)
+    assert booked["outcome"] == "Pickup on 2027-01-07"
+    assert unsure["outcome"] == "Confirm which day is pickup"
+
+    chai = {"chai": 0.96, "cocoa": 0.02, "ask": 0.02}
+    regular = {"regular": 0.96, "large": 0.04}
+
+    def cafe(state, questions):
+        if "order" in state:
+            return {"drink": chai, "size": regular}
+        return {"cup": {"Blue": 0.95, "Gold": 0.05}, "size": {"large": 0.98, "regular": 0.02}}
+
+    for _ in range(2):
+        report, _ = route_capped("cafe_cart", cafe, max_requests=2)
+        assert report.stop.reason == "budget exhausted"
+
+    clean = fixed(bundled=0.04, unsupported=0.08, overlap=0.06)
+    first, _ = live_lab("question_lint", clean, lint_run)
+    second, _ = live_lab("question_lint", clean, lint_run)
+    assert first["details"]["status"] == second["details"]["status"] == "pass"
+
+
+def test_a_mistyped_answer_is_not_mistaken_for_a_stop_at_the_cap(typed_live):
+    def mistyped(state, questions):
+        return {"pickup": {"day_1": 0.94, "day_2": 0.04, "ask": 0.02}, "extra": 0.5}
+
+    with pytest.raises(AssertionError, match="budget exhausted"):
+        route_capped("date_anchor", mistyped, max_requests=1)
