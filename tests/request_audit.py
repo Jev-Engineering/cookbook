@@ -702,6 +702,19 @@ IMAGES_ON = re.compile(
     r"images=True|images header|images option|images flag|experimental images", re.IGNORECASE
 )
 REFUSAL = re.compile(r"refus|reject", re.IGNORECASE)
+# A clause that refuses a model is exempt only when it does not also tell the reader to use it:
+# "jev-1.13.0 is refused" is exempt, "use jev-1.13.0, which is refused" is a setting.
+SETTING_VERB = re.compile(
+    r"\b(use|set|pass|request|run|pin|choose|send|export|call|switch|keep)\w*\b", re.IGNORECASE
+)
+# A sentence that says the images option is off does not state that it is on.
+# Words before a model name that say the reader must not use it.
+# A negation directly before a setting verb: "Do not use", "never set", "avoid running".
+NEGATED_LEAD = re.compile(
+    r"\b(not|never|avoid|don't|won't|cannot|can't)\s+(use|set|pass|run|request|send|choose|pin|switch|call)\w*\W*$",
+    re.IGNORECASE,
+)
+IMAGES_OFF = re.compile(r"\b(off|disabled|unset|not on|is not|are not|left off)\b", re.IGNORECASE)
 NOT_USED = re.compile(r"not used|takes precedence|precedence over|ignored", re.IGNORECASE)
 
 
@@ -850,9 +863,14 @@ def switch_problems(facts: SwitchFacts, readme: str) -> list[str]:
     # A sentence that refuses a model names it only to say it is refused; that is not a setting.
     named = set()
     for sentence in sentences:
-        for clause in re.split(r"[:;]", sentence):
-            if not REFUSAL.search(clause):
-                named |= set(MODEL_REF.findall(clause))
+        for clause in re.split(r"[:;,]", sentence):
+            for match in MODEL_REF.finditer(clause):
+                # Only the words just before the name decide: "Use X, which is refused" sets X, and
+                # "Do not use X" or "Never use X" does not.
+                lead = clause[max(0, match.start() - 30) : match.start()]
+                refused_here = REFUSAL.search(clause) and not SETTING_VERB.search(lead)
+                if not (refused_here or NEGATED_LEAD.search(lead)):
+                    named.add(match.group(0))
     if facts.box:
         for ref in sorted(named - BOX_MODELS):
             problems.append(
@@ -868,7 +886,14 @@ def switch_problems(facts: SwitchFacts, readme: str) -> list[str]:
         problems.append(
             f"the notebook asks a Box question, which needs one of {sorted(BOX_MODELS)}, and the section names none"
         )
-    if facts.images and not IMAGES_ON.search(section):
+    sentences_of_section = [t for t in re.split(r"(?<=[.!?])\s+|\n\s*\n", section) if t.strip()]
+    # The clause that names the option decides: "with it off the call is refused" says nothing about it.
+    images_stated_on = any(
+        IMAGES_ON.search(clause) and not IMAGES_OFF.search(clause)
+        for sentence in sentences_of_section
+        for clause in re.split(r"[;,:]", sentence)
+    )
+    if facts.images and not images_stated_on:
         problems.append(
             "images=True is passed, but the section never says the images option is switched on"
         )

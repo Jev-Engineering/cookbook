@@ -6,11 +6,93 @@ writes the responses into a recipe's fixtures. Nothing here runs in CI: **CI nev
 call and needs no key.** Every test mocks the HTTP layer (a fake client, and
 `httpx2.MockTransport` under the real SDK types when the SDK is installed).
 
+## Two ways to run a lab
+
+Every lab and the workbook run without a key. A live run is a separate choice you make on purpose.
+This section covers the labs command; recipes are at the end of it. Each lab notebook and the guided workbook has one live section,
+switched off in the saved file; see [Live sections in notebooks](#live-sections-in-notebooks).
+
+**Without a key (the default).** Nothing is sent, and the SDK is not needed:
+
+```sh
+python -m jev_cookbook.labs cafe_cart --compare
+```
+
+**A deliberate live run.** Install the SDK from a checkout of the repository, enter your key without
+it reaching the shell history (`read -rs` in bash or zsh), set the switch, and preview the same
+selection first. The preview sends nothing:
+
+```sh
+python -m pip install -e ".[live]"
+read -rs TYPESAFE_API_KEY && export TYPESAFE_API_KEY
+export JEV_COOKBOOK_LIVE=1
+python -m jev_cookbook.labs cafe_cart --compare --preview --live --model jev-1.13.0 --max-requests 18
+python -m jev_cookbook.labs cafe_cart --compare --live --model jev-1.13.0 --max-requests 18 --trace
+```
+
+The preview of `cafe_cart --compare` plans 6 requests (3 per scenario) and at most 18 attempts,
+retries included, so the cap of 18 is the most the run can spend.
+
+- **What leaves the machine.** Each request sends the lab's typed questions and the state each
+  question needs (for example the order text or a transcript). Image labs also send their images.
+  Requests go only to the official host, `https://api.typesafe.ai`; a different `TYPESAFE_BASE_URL`
+  is refused. See [What a call does](#what-a-call-does).
+- **It may be billed.** Each attempt counts, retries included, and the service may charge for it.
+  Token counts appear only when the service returns them.
+- **Cap the attempts.** `--max-requests` is required, has no default, and is one cap for the whole
+  run: every lab, both scenarios and every retry draw on it. A run that reaches the cap stops, keeps
+  its partial results and exits with 1. A new command starts a new cap.
+- **Switch back.** Run `unset JEV_COOKBOOK_LIVE TYPESAFE_API_KEY`, then the offline command, which has
+  no `--live`, `--model` or `--max-requests`:
+
+  ```sh
+  unset JEV_COOKBOOK_LIVE TYPESAFE_API_KEY
+  python -m jev_cookbook.labs cafe_cart --compare
+  ```
+
+  With the switch unset, a command that still has `--live` is refused and sends nothing. A key alone
+  or the switch alone sends nothing either.
+
+**Recipes do not take these flags.** A recipe goes live through the environment instead:
+`JEV_COOKBOOK_LIVE=1`, `JEV_COOKBOOK_LIVE_MODEL` and `JEV_COOKBOOK_LIVE_MAX_REQUESTS`. Its cap is per
+backend, not per run, and defaults to 25; see [Choosing a cap](#choosing-a-cap) and the recipe's
+**Switch to live** section. **Warning:** a key and the switch exported for a lab stay in the shell.
+A recipe notebook opened from that shell then sends billed requests without you choosing to. Run
+`unset JEV_COOKBOOK_LIVE TYPESAFE_API_KEY` before you open a recipe.
+
+**Verified and not verified.** Every live path on this page is exercised with a fake service in the
+test suite, and those tests send no request: see [Verified coverage](#verified-coverage). No real call
+succeeded while these lab runs and live sections were built: the only attempt used an invented key and
+ended in a service error. The model name the service returns for a pinned ID is not known yet, so the
+model check has not run against the real service. Billing, token counts, and the image and Box paths
+have also not been checked against the real service. A bounded smoke test against the real service is
+planned outside CI.
+
+## Verified coverage
+
+Each row names the tests that prove it, and each was checked by breaking its guard and seeing a named
+test fail. `tests/test_both_modes.py::test_the_coverage_table_names_tests_that_exist` checks that each
+named test exists.
+
+| Item | Proved by |
+| --- | --- |
+| Explicit selection: a live run needs `--live`, a model and a cap; the switch alone sends nothing | `tests/test_labs.py::test_live_needs_an_explicit_model_and_cap`; `tests/test_labs.py::test_key_alone_and_flag_alone_stay_scripted` |
+| Preview: sends nothing; needs neither the SDK nor a key | `tests/test_lab_run.py::test_preview_needs_neither_sdk_nor_key_and_builds_no_client`; `tests/test_both_modes.py::test_the_documented_preview_sends_nothing_even_with_a_key_and_the_switch_on` |
+| Evidence: the run reports its mode, model, attempts and source | `tests/test_both_modes.py::test_a_live_selection_reports_live_mode_with_its_ledger`; `tests/test_lab_run.py::test_live_run_reports_decisions_attempts_model_and_source`; `tests/test_labs.py::test_explicit_live_run_one_lab_reports_live_not_scripted`; `tests/test_labs.py::test_alias_models_skip_the_mismatch_check` |
+| Other answers: an unclear answer keeps the original cart | `tests/test_lab_cafe_cart.py::test_ambiguous_cup_keeps_the_original_cart_even_with_a_clear_size`; `tests/test_lab_cafe_cart.py::test_live_unclear_first_cup_stops_the_order_before_any_total` |
+| Early review: an ask stops before any date is chosen | `tests/test_lab_date_anchor.py::test_live_early_stop_on_ask_keeps_the_note_and_no_date` |
+| Invalid configuration: refused before any request | `tests/test_both_modes.py::test_invalid_live_options_are_refused_before_any_client_exists`; `tests/test_labs.py::test_every_validation_failure_sends_zero_requests`; `tests/test_lab_run.py::test_disallowed_endpoint_is_refused_with_zero_requests`; `tests/test_labs.py::test_bulk_live_needs_confirmation_and_shares_one_cap` |
+| Incompatible model: a pinned model that answers differently stops the run | `tests/test_labs.py::test_model_mismatch_stops_without_using_the_answer`; `tests/test_labs.py::test_alias_models_skip_the_mismatch_check` |
+| Interrupted comparison: keeps the completed, paid results and ends the run; exits 130 | `tests/test_lab_run.py::test_ctrl_c_keeps_the_completed_paid_results_and_still_ends_the_run`; `tests/test_labs.py::test_ctrl_c_reports_completed_results_and_exits_130` |
+| Exhausted requests: keeps the scenarios that finished, partial results and the labelled stop; exits 1 | `tests/test_both_modes.py::test_a_budget_exhaustion_keeps_the_scenario_that_finished`; `tests/test_labs.py::test_depleted_budget_keeps_partial_results_and_exits_nonzero`; `tests/test_lab_run.py::test_partial_progress_is_kept_with_a_labelled_stop` |
+| Replay-only controls: scripted commands ignore the key and the switch | `tests/test_labs.py::test_offline_commands_ignore_the_key_and_the_live_switch`; `tests/test_labs.py::test_live_only_flags_without_live_say_what_to_do` |
+| No key in any artifact: output, errors, traces, the ledger, logs and tracebacks | `tests/test_lab_run.py::test_the_key_appears_in_no_output_repr_json_trace_log_or_traceback`; `tests/test_lab_run.py::test_stop_message_is_scrubbed_of_the_key`; `tests/test_lab_run.py::test_a_stopped_lab_keeps_its_partial_trace_and_retry_count`; `tests/test_both_modes.py::test_the_run_report_and_ledger_never_contain_the_key`; `tests/test_both_modes.py::test_redaction_replaces_the_key_in_error_text`; `tests/test_both_modes.py::test_the_documented_live_command_runs_with_a_fake_service`; `tests/test_labs.py::test_a_typed_key_is_never_printed_through_any_flag` |
+
 ## Opt in
 
 Three things are needed, and each missing one gives an error that says what to do:
 
-1. The optional SDK: `pip install 'jev_cookbook[live]'` (this pins `typesafe-sdk>=0.7.5,<0.8`).
+1. The optional SDK: `python -m pip install -e ".[live]"` from a checkout (this pins `typesafe-sdk>=0.7.5,<0.8`). The package is not on PyPI, so `jev_cookbook[live]` does not install.
    Importing `jev_cookbook` never imports it; only building a live client does.
 2. `JEV_COOKBOOK_LIVE=1` in the environment. Any other value than unset, empty, `0` or `1` is an
    error; `1` never falls back to replay.
@@ -53,12 +135,15 @@ harness.
 ### Model
 
 **Recordings must pin a versioned model: use `jev-1.13.0`, not an alias.** The model is passed
-explicitly for every run, never defaulted. The documentation lists the pinned
-IDs `jev-1.13.0`, `jev-1.14.0` and the aliases `jev-latest` and `jev-preview`. The list above is the cookbook's supported setting, not a statement about what upstream supports. The upstream models page (<https://docs.typesafe.ai/models>, read on 2026-12-24) also lists `jev-1.16.0` and says Box needs Jev 1.14 or later; the cookbook has not verified `jev-1.16.0`, so for Box it still accepts only `jev-1.14.0`. An alias moves when a release
+explicitly for every run, never defaulted. The documentation lists the pinned IDs `jev-1.13.0`,
+`jev-1.14.0` and the aliases `jev-latest` and `jev-preview`. The list above is what this cookbook
+supports, not what upstream supports. The upstream models page (<https://docs.typesafe.ai/models>,
+read on 2026-12-24) also lists `jev-1.16.0` and says Box needs Jev 1.14 or later. The cookbook has
+not verified `jev-1.16.0`, so for Box it accepts only `jev-1.14.0`. An alias moves when a release
 ships, so a recording made through an alias may not be reproducible later; the response's `model`
 field reports the versioned ID that answered. `backend.model` is the requested string until the
-first response and the returned string afterwards (`backend.requested_model` keeps what was
-sent). The returned string is what goes on `DecisionResult.model` and into every answer's
+first response and the returned string afterwards (`backend.requested_model` keeps what was sent).
+The returned string is what goes on `DecisionResult.model` and into every answer's
 `Provenance.recorded(model, date)`, with the UTC date of the call.
 
 ### Experimental images and long context
@@ -91,13 +176,13 @@ under `superseded` without inventing metadata. A missing field on an old entry m
 were not recorded, rather than proving none were sent.
 
 Pass raw image dictionaries using `decide(state, questions, assets=assets)` as described in
-[backends.md](backends.md#images-and-box). Before spending a request, the backend checks the
-assets, requires the images flag, and for a Box requires the pinned `jev-1.14.0`.
-The moving aliases `jev-latest` and `jev-preview` are refused for Box, as is `jev-1.13.0`, even
-though TypeSafe's SDK examples use `jev-preview`: the cookbook pins the version it verified. An
-unknown future version is refused for Box until support is verified; the text-only model behavior is unchanged. The API replaces references in
-string values; cookbook passes those strings through and converts assets into SDK `Image`
-objects for multipart upload. SDK 0.7.5 introduced this support
+[backends.md](backends.md#images-and-box). Before spending a request, the backend checks the assets,
+requires the images flag, and for a Box requires the pinned `jev-1.14.0`. The moving aliases
+`jev-latest` and `jev-preview` are refused for Box, as is `jev-1.13.0`, even though TypeSafe's SDK
+examples use `jev-preview`: the cookbook pins the version it verified. An unknown future version is
+refused for Box until support is verified; the text-only model behavior is unchanged. The API
+replaces references in string values; cookbook passes those strings through and converts assets into
+SDK `Image` objects for multipart upload. SDK 0.7.5 introduced this support
 ([changelog](https://docs.typesafe.ai/sdk/python/changelog)).
 
 These features remain experimental. The model context and server-side request limits still
@@ -625,7 +710,8 @@ of its own. Nothing is sent unless the reader sets two switches to `True` in tha
 
 1. Install the optional SDK: `python -m pip install -e ".[live]"` in the repository.
 2. Put the key and the environment switch in your terminal, before you start Jupyter:
-   `export TYPESAFE_API_KEY=...` and `export JEV_COOKBOOK_LIVE=1`. Never paste a key into a cell,
+   `read -rs TYPESAFE_API_KEY && export TYPESAFE_API_KEY`, which keeps the key out of the shell
+   history, and `export JEV_COOKBOOK_LIVE=1`. Never paste a key into a cell,
    a widget, a command argument or an output. A cell never asks for one.
 3. Choose `MODEL`, a pinned name such as `jev-1.14.0`. A notebook accepts only pinned names, so each
    labelled result is for a fixed model and the answer can be checked against it. An alias such as
@@ -665,9 +751,9 @@ after a restart. Set `SEND` back to `False` before you save.
 in the same cell. An edit reaches the call whether it was made in that cell or in an earlier one. The
 preview shows it only when it changes what is asked, for example a new drink option. A price or a
 threshold, such as the café's surcharge, is in no request, so the preview is the same; it changes only
-what Python does with the answers. Here the surcharge is 125 cents. In the lesson's default case,
-the quote becomes `$7.40` where the code had `$6.90`. This cell runs the challenge, where the change
-shows only if Jev names a cup:
+what Python does with the answers. With the surcharge at 125 cents, the scripted default quote is
+`$7.40` where the code had `$6.90`. The cell below runs only the challenge, so it shows the change
+only if Jev names a cup:
 
 ```python
 with temporary(SIZE_CENTS, large=LARGE_CENTS):
@@ -676,9 +762,9 @@ with temporary(SIZE_CENTS, large=LARGE_CENTS):
     )
 ```
 
-Only a `temporary()` block that has already ended is gone. An edit made through a scripted backend, or through a keyword
-argument of a lab's `run()`, cannot reach the call, because a scenario holds only the default or the
-challenge case.
+Only a `temporary()` block that has already ended is gone. An edit made through a scripted backend,
+or through a keyword argument of a lab's `run()`, cannot reach the call, because a scenario holds
+only the default or the challenge case.
 
 **Bounds.** A lab's decision bound (`MAX_DECISIONS`) is for its unedited code. When the requests the
 preview plans are more than that bound, the preview shows "no fixed bound" for that lab and prints

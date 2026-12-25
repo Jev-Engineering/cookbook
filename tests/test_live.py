@@ -423,7 +423,7 @@ def test_missing_sdk_names_the_extra(clean_env):
     clean_env.setitem(sys.modules, "typesafe_sdk", None)  # makes `import typesafe_sdk` fail
     with pytest.raises(LiveConfigError) as err:
         LiveBackend("jev-latest")
-    assert "jev_cookbook[live]" in str(err.value) and SECRET not in str(err.value)
+    assert "pip install -e '.[live]'" in str(err.value) and SECRET not in str(err.value)
 
 
 def test_builds_the_sdk_client_with_retries_off_and_never_leaks_the_key(clean_env):
@@ -496,7 +496,7 @@ os.environ["TYPESAFE_API_KEY"] = "-".join(["placeholder", "value"])
 try:
     LiveBackend("m")
 except LiveConfigError as exc:
-    assert "jev_cookbook[live]" in str(exc)
+    assert "pip install -e '.[live]'" in str(exc)
 else:
     raise SystemExit("expected LiveConfigError")
 """

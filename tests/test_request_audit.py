@@ -1179,3 +1179,40 @@ def test_the_replay_lane_branch_requires_the_offline_statement():
     stated = _section("Set `JEV_COOKBOOK_LIVE_MODEL`. The saved lane replays its own file.")
     assert audit_guard.switch_problems(facts, stated) == []
     assert audit_guard.switch_problems(_facts(), BARE) == []
+
+
+def test_a_refusal_clause_that_still_tells_the_reader_to_use_a_wrong_model_is_flagged():
+    facts = _facts(box=True, pinned_model=None)
+    body = "Use `jev-1.13.0`, which is refused for Box, and `jev-1.14.0` for Box."
+    problems = audit_guard.switch_problems(facts, _section(body))
+    assert any("jev-1.13.0" in p for p in problems), problems
+
+
+def test_a_sentence_that_only_says_the_refused_model_is_refused_is_not_flagged():
+    facts = _facts(box=True)
+    body = "`jev-1.13.0` is refused for Box. Use `jev-1.14.0` for Box."
+    assert not [p for p in audit_guard.switch_problems(facts, _section(body)) if "jev-1.13.0" in p]
+
+
+def test_an_images_option_stated_as_off_does_not_pass():
+    facts = _facts(images=True)
+    body = "The images option is off. Set `JEV_COOKBOOK_LIVE=1` to go live."
+    assert any("images" in p for p in audit_guard.switch_problems(facts, _section(body)))
+
+
+def test_a_sentence_that_says_not_to_use_the_model_is_accepted():
+    facts = _facts(box=True)
+    body = "Do not use `jev-1.13.0`, which is refused for Box. Use `jev-1.14.0` for Box."
+    assert not [p for p in audit_guard.switch_problems(facts, _section(body)) if "jev-1.13.0" in p]
+
+
+def test_an_images_sentence_that_mentions_off_only_for_the_refusal_is_accepted():
+    facts = _facts(images=True)
+    body = "The images option is on; with it off the call is refused."
+    assert not [p for p in audit_guard.switch_problems(facts, _section(body)) if "images" in p]
+
+
+def test_a_setting_that_says_an_alias_is_refused_still_names_the_model():
+    facts = _facts(box=True)
+    body = "Select `jev-1.13.0`, since aliases are refused. Use `jev-1.14.0` for Box."
+    assert any("jev-1.13.0" in p for p in audit_guard.switch_problems(facts, _section(body)))

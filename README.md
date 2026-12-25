@@ -64,6 +64,8 @@ Add `--trace` to see why the second order stops. Python knows the size, but the 
 
 The mast of the second boat sits exactly where a square crop would cut it in half. In the [sailboat lab](labs/seam_shift.md), shifting the grid reveals the whole boat. Change one scripted score and the lookalike wins instead.
 
+Run any lab with no key: `python -m jev_cookbook.labs cafe_cart --compare`. A deliberate live run sends its questions to Jev and may be billed; [two ways to run a lab](docs/live.md#two-ways-to-run-a-lab) explains the cap and how to switch back.
+
 Each [decision lab](labs/README.md) pairs a default case with a challenge and has its own notebook. Try five labs per level, or open the [illustrated workbook](labs/notebook.ipynb) to compare two cases and predict a third.
 
 | Level | Try a different problem |

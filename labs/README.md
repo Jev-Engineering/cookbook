@@ -47,8 +47,9 @@ on independent data before using a similar policy in an application.
 
 ### Preview, live and back to offline
 
-Three commands go beyond the scripted runs above. Only `--live` can send
-requests, and it always needs an explicit model and attempt cap.
+Three commands go beyond the scripted runs above. Only `--live` can send requests, and it
+always needs an explicit model and attempt cap. For what a live run sends, its billing, the cap
+and how to switch back, read [two ways to run a lab](../docs/live.md#two-ways-to-run-a-lab).
 
 ```sh
 # Preview: prints the requests the selection would make. Sends nothing; needs no key or SDK.
@@ -62,7 +63,7 @@ python -m jev_cookbook.labs cafe_cart --live --model jev-1.13.0 --max-requests 8
 # Bulk live: a whole level or every lab needs --confirm-bulk, and shares one cap.
 python -m jev_cookbook.labs --level Beginner --live --model jev-1.13.0 --max-requests 40 --confirm-bulk
 
-# Back to offline: the default. The same command without --live.
+# Back to offline: the default. Leave out --live, --model and --max-requests.
 python -m jev_cookbook.labs cafe_cart --compare
 ```
 

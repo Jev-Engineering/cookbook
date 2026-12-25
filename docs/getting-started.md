@@ -115,8 +115,12 @@ For a new contribution, read the [recipe contract](../CONTRIBUTING.md) and
 
 ## 6. Switch to live
 
-This step is optional. Check the recipe’s **Switch to live** section for supported
-models and request counts before sending any data. The labs command stays scripted unless you add `--live` (see [lab runs](live.md#lab-runs)).
+This step is optional and sends data. For a lab, the flags on
+[Two ways to run a lab](live.md#two-ways-to-run-a-lab) cover what leaves the machine, billing, one
+attempt cap and switching back. A recipe takes no flags: it goes live through the environment
+variables below, with a cap per backend (default 25). Before you open a recipe, unset the key and the
+switch that a lab run left in your shell. Check the recipe’s **Switch to live** section for supported
+models and request counts before sending any data.
 In a comparison notebook, a backend built for replay stays offline even when
 another backend sends live requests.
 

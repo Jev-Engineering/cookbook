@@ -78,12 +78,11 @@ newly encoded bytes, and the replay keys change with them.
 
 ## Switch to live
 
-
-The notebook passes `images=True`, so image assets are sent with the experimental images header; that needs no setting of its own.
-
 <!-- request-budget:begin -->
 In live mode this notebook makes exactly **42** requests, each decided once. Set `JEV_COOKBOOK_LIVE_MAX_REQUESTS=42` or higher before running it live (the default cap is 25); retries count against it. [Choosing a cap](../../docs/live.md#choosing-a-cap) explains how to set it and what a deliberate early stop looks like.
 <!-- request-budget:end -->
+
+The notebook passes `images=True`, so image assets are sent with the experimental images header; that needs no setting of its own.
 
 Live calls are opt-in and change nothing but the backend. Install the SDK
 (`pip install -e ".[live]"`) and set `TYPESAFE_API_KEY` and `JEV_COOKBOOK_LIVE=1`; then open
