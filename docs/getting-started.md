@@ -15,6 +15,9 @@ python -m venv .venv
 ```
 
 If your system calls Python 3 `python3`, use that name to create the environment.
+On Debian or Ubuntu, `python3 -m venv .venv` can stop with “ensurepip is not available”.
+Install the venv package with `sudo apt install python3-venv`, then run it again. Or, with
+[uv](https://docs.astral.sh/uv/), run `uv venv --seed .venv`, which also installs `pip`.
 Activate it with the command for your shell.
 
 - **Linux or macOS** in Bash or Zsh — `. .venv/bin/activate`

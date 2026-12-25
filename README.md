@@ -12,7 +12,7 @@
 
 # Jev Cookbook
 
-**[100 recipes](#the-recipes) · [25 lab notebooks](labs/README.md) · [50 lab scenarios](labs/README.md#run-a-comparison)**
+**[100 recipes](#the-recipes) · [25 labs](labs/README.md) · [50 lab scenarios](labs/README.md#run-a-comparison)**
 
 Ask Jev about text and images. Use its answers to guide your Python code.
 
