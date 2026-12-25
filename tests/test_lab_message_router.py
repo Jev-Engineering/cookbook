@@ -279,7 +279,7 @@ def test_interrupt_needs_a_stop_score_of_at_least_0_90_on_the_live_route(
     assert len(service.calls) == 4
 
 
-def test_early_stop_under_a_small_cap_holds_the_queue_and_sends_no_extra_request(monkeypatch):
+def test_request_cap_of_two_stops_before_the_third_message_and_sends_nothing_more(monkeypatch):
     enable_live(monkeypatch)
     report, service = scenario_stop("message_router", routed(), challenge=False, max_requests=2)
     assert report.stop is not None and report.stop.decisions == 2
