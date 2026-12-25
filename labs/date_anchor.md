@@ -33,6 +33,22 @@ The desk defines “next” as the first occurrence **after** receipt. Python
 counts forward to the chosen weekday. When both weekdays are Thursday,
 the offset is zero, so the desk adds seven days. Python handles the year change.
 
+## When Jev chooses differently
+
+The two cases differ in the note. The confirmed note names one pickup day,
+and the ambiguous note names two days that both look like pickup. Only the
+input changes. The script never changes what the code asks.
+
+Python reads Jev's probability for each mention and for `ask`. It books a
+date only when one mention reaches 0.75. A higher chance for `ask`, or a
+near tie, sends the note back for confirmation with no date. The date comes
+from counting forward, not from Jev.
+
+If Jev picks the other mention, read the note and check whether it really
+commits the customer to that day. If Jev asks about a clear note, compare
+its wording with the rule. A tie on the ambiguous note is the answer the
+rule should give.
+
 ## Try it
 
 In `run`, change the receipt date to `date(2026, 12, 30)`. The same Thursday

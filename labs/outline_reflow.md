@@ -48,6 +48,21 @@ Look for herons near the jetty.
 The challenge needs seven block decisions. Check `details.review_lines` to
 find the doubtful break in the original note, before Markdown adds spacing.
 
+## When Jev joins a different pair
+
+The two cases differ in the text. The default joins “Look for herons” and
+“near the jetty.” The challenge has “Morning watch” and “Cove at dawn,” which
+may stand alone. Only the input varies.
+
+Python joins a pair at 0.80 or higher, keeps it apart at 0.20 or lower, and
+sends the rest to review. A block whose role is below 0.80 becomes
+ordinary text, and its line number appears in `review_lines`.
+
+If Jev joins two lines that look like separate items, read them in context.
+A list item can sit beside a heading in the original. Check `review_lines`
+before the Markdown, because the Markdown shows the decision after it has
+been made.
+
 ## Try it
 
 Call `run(challenge=True, pair_join=0.8)`, which sets the scripted join

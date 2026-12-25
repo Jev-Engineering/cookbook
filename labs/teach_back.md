@@ -35,6 +35,20 @@ question on update 3. A single passing score would have checked off both
 steps by then. Waiting one more update leaves `even` open in the challenge,
 so the tutor knows what to ask about next.
 
+## When Jev judges a line differently
+
+The two explanations differ in the learner's words. In the challenge the
+learner asks whether to average and then says “pick 4.” Everything before
+that is the same. What varies is the learner's reasoning, which is the input.
+
+Python passes a point at 1.75 or above on a 0 to 2 scale, and confirms it
+only after passing twice in a row. Python does not check the arithmetic. The
+score describes how clearly the reasoning is explained.
+
+If Jev scores a wrong answer as clearly explained, the rule accepts that
+score. Read what the learner actually claimed. A pass for a wrong answer is
+a finding about the judgment, and it is worth noting in your own review.
+
 ## Try it
 
 Change `streak[name] == 2` to `streak[name] == 1`. Both runs now stop after

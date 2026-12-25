@@ -33,6 +33,21 @@ The challenge adds a question about the photographer's fee. That calls for
 a second answer, and the pitch gives no price. The result changes to
 `revise` with both `bundled` and `unsupported` listed.
 
+## When Jev flags a different defect
+
+The two drafts differ in one input: the challenge's question also asks for
+the photographer's charge. The duplicate-description cases differ only in
+the second description. Only the draft varies, and the pitch stays the same.
+
+Python checks the wording first. Blank instructions, a blank description, or
+two descriptions that match after normalizing stop the draft at zero
+requests. Otherwise a `Noul` at 0.80 or higher is an error, and one above
+0.20 is kept for review.
+
+If Jev flags a defect the draft does not have, read the question as Jev
+saw it: the state is the pitch and the draft, nothing else. If Jev flags
+nothing, remember that these three questions test only the named defects.
+
 ## Try it
 
 Set the `profile` description to the same text as `notice` in `run`. Both runs

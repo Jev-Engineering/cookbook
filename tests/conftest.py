@@ -20,6 +20,10 @@ from collections.abc import Callable, Mapping
 from types import ModuleType
 from typing import Any
 
+# The live-route fixture for the decision labs (tests/lab_answers.py). Imported here, once, so every
+# test module can request it by name without importing it.
+from tests.lab_answers import typed_live  # noqa: F401
+
 LIVE_SDK_MODULES = ("typesafe_sdk", "httpx2")
 LIVE_SDK_MARKER = "live_sdk"
 INSTALL_HINT = 'pip install -e ".[live]"'

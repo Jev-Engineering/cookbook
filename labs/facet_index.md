@@ -32,6 +32,22 @@ tags in one transaction.
 | Default | 3 | 0 calls | refillable | A, B |
 | Challenge | 3 | 1 call for A | erasable | B |
 
+## When Jev sorts a changed listing differently
+
+The two imports differ in one input: the supplier replaces listing A with a
+single-use erasable pen. The other two listings are the same. Only the
+listing text varies.
+
+Python keeps a shelf only when its probability is at least 0.80, and a tag
+only at 0.80 or above. An uncertain shelf, or a tag between 0.20 and 0.80,
+sends the whole item to review and clears its tags. The outcome names the
+items still waiting, so a count of zero is never read as a clean result.
+
+If Jev puts an item on another shelf, check the listing. The shelf should
+follow what the product is, and the tags should follow its ink and refills.
+If every item waits, the match count tells you nothing, so read the review
+list instead.
+
 ## Try it
 
 Call `run(policy="v2")`. Both runs now make six calls. The

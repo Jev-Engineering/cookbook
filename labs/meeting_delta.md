@@ -30,6 +30,20 @@ with scripted probabilities of 0.96 and 0.92. In the challenge Cy says
 “I might have time.” Turn 4 scores 0.42 and goes to review. Both runs skip
 three repeats and make four calls.
 
+## When Jev hears a tentative reply
+
+The two transcripts differ in one input: turn 4 is “I will.” in the default
+and “I might have time.” in the challenge. The rest is the same, so only
+Jev's reading of that reply changes.
+
+Python records a commitment at 0.85 or above, sends a score above 0.15 but
+below 0.85 to review, and ignores the rest. A replayed turn is recognized by
+its number and costs no request.
+
+If a reply goes to review, read the turn in context. The words may promise
+nothing, or the earlier turns may settle it. The capture count alone does
+not show what is waiting, so keep the review list next to it.
+
 ## Try it
 
 Call `run(replay_last=2)`, which replays the last two turns as one more

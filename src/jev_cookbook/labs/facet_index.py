@@ -101,12 +101,22 @@ def run(*, challenge: bool = False, backend: Backend | None = None, policy: str 
         tags = {sku: [] for sku in products}
         for sku, tag in db.execute("SELECT sku, tag FROM tags ORDER BY sku, tag"):
             tags[sku].append(tag)
-        review = db.execute("SELECT sku FROM facets WHERE shelf = 'review' ORDER BY sku")
+        review = [
+            sku
+            for (sku,) in db.execute("SELECT sku FROM facets WHERE shelf = 'review' ORDER BY sku")
+        ]
+        outcome = f"Found {len(matches)} refillable writing tool{'s' if len(matches) != 1 else ''}"
+        if review:
+            # Items in review are unresolved, not absent: say so rather than report a clean count.
+            n = len(review)
+            outcome += (
+                f"; {n} item{'s' if n != 1 else ''} {'waits' if n == 1 else 'wait'} for review"
+            )
         return trial.finish(
-            f"Found {len(matches)} refillable writing tool{'s' if len(matches) != 1 else ''}",
+            outcome,
             initial=initial,
             refreshed=refreshed,
             matches=matches,
             tags=tags,
-            review=[sku for (sku,) in review],
+            review=review,
         )
