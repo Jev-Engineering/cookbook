@@ -143,7 +143,6 @@ REFUSED_NAMES = frozenset(
         "locals",
         "vars",
         "setattr",
-        "system",
         "popen",
         "runpy",
     }
@@ -243,6 +242,15 @@ def live_switch_problems(path: Path, rel: str) -> list[str]:
                 problems.append(f"{rel}: {node.id} is not used in a published notebook")
             if isinstance(node, ast.Attribute) and node.attr in REFUSED_NAMES:
                 problems.append(f"{rel}: {node.attr} is not used in a published notebook")
+            if (
+                isinstance(node, ast.Attribute)
+                and node.attr == "system"
+                and _is_name(node.value, "os")
+            ):
+                problems.append(f"{rel}: os.system is not used in a published notebook")
+            if isinstance(node, ast.ImportFrom) and node.module == "os":
+                if any(alias.name == "system" for alias in node.names):
+                    problems.append(f"{rel}: os.system is not used in a published notebook")
             if _names_live_section(node) and id(node) not in live_section_funcs:
                 problems.append(
                     f"{rel}: live_section may only be called directly, not used as a value"

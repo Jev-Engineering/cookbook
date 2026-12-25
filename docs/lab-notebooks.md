@@ -106,33 +106,52 @@ The rules for a notebook's author:
   predicted case. The live cell always runs the challenge, so a prediction about another case (the
   confirmed note, a replayed turn, an edited description) would read as wrong beside the row. Where
   the prediction is shown, read it with `try: ... except NameError`, so a cell run before the
-  prediction cell prints no traceback. Read every detail with `(details.get("x") or {})` (or
-  `or []`): an early stop returns `None` for a key, and the description must not raise. If it raises
-  anyway, the cell shows the outcome and says the description failed.
+  prediction cell prints no traceback. An early stop returns `None` for a key, so read each detail
+  with a default. For a list use `or []`, and for a nested mapping `or {}`. For a number or a yes/no
+  value test `is None` instead: `0.0` and `False` are real answers, and `or` would turn them into
+  "none". The description must not raise. If it raises anyway, the cell shows the outcome and says
+  the description failed.
 - An edit made with `temporary()` goes in the same cell, around the call.
 - Image labs pass the same call. Their preview counts the image copies per request.
 
 ### The three cells, in brief
 
 - **Text cell.** The heading, then one sentence that names the case: "This runs the challenge: ...",
-  saying what it is and, if it is not the predicted case, that the prediction is about another one.
-  Then what this lab sends (checked against the preview's requests), "No images are sent." when it
-  is true, billing and the cap, restarts, saving with `SEND` back to `False`, returning to offline
-  with `LIVE` back to `False`, and which edits reach the call. A change to a module setting reaches
-  the call when it is in place for the live cell (a plain assignment earlier, or `temporary()` around
-  the call). A control such as `RECEIVED` is passed to `run()` as `received`, and the live section
-  passes no arguments to `run()`, so it cannot reach the call. Then
-  "A different live answer does not make your prediction wrong." Do not write "the same question"
-  unless the challenge sends the same first request (`SAME_INPUT_CHALLENGES`); then say so.
+  saying what it is. If it is not the predicted case, say that the prediction is about another one.
+  Then what this lab sends (checked against the preview's requests), "No images are sent." when it is
+  true, billing and the cap, restarts, saving with `SEND` back to `False`, returning to offline with
+  `LIVE` back to `False`, and which edits reach the call. A control passed to `run()` as a keyword
+  argument, such as `RECEIVED` passed as `received`, cannot reach the call, because the live section
+  passes no arguments to `run()`. A change to a module setting reaches the call when it is in place
+  for the live cell. Then "A different live answer does not make your prediction wrong." Do not write
+  "the same question" unless the lab's data allows it (see Test below).
 - **Code cell.** `LIVE = False`, `SEND = False`, `MODEL = "jev-1.14.0"`, `MAX_REQUESTS` set to twice
   the challenge's scripted requests, the `show_row` description and one `live_section` call.
 - **Reflection.** One bold `**Reflection.**` sentence, with no heading, asking one question that the
   printed row answers and that Jev's answer can change. Do not ask about a count that every answer
   gives the same way.
-- **Test.** Add one line to `LIVE_ROWS` in `tests/test_live_notebooks.py`: the expected challenge
-  row, whether it shows the prediction, and the word the reflection uses. The shared test then runs
-  the section in one kernel, with the scripted answers, with flipped answers, and with the switches,
-  interrupts, caps and a missing key.
+- **Kinds of lab.** Say what applies, in one line each:
+  - *Same request as the default* (the challenge's first request equals the default's, as in
+    `teach_back`, `facet_index`, `meeting_delta` and `outline_reflow`, as well as `SAME_INPUT_CHALLENGES`):
+    say which requests are shared and that the rest can differ.
+  - *Scripted-only challenge* (`seam_shift`, `mask_test`, `reading_load`, `contact_tournament`,
+    `switchback`): the challenge changes only the scripted answers. Say that only the scripted row has
+    that twist, and Jev is not given it.
+  - *Python-only challenge* (`circuit_breaker`, `end_of_turn`, `repeatability`, `complaint_map`): the
+    challenge changes timing, a cutoff or repeated reports in Python. Say that.
+  - *Images:* name each image sent and how many copies each request carries, checked against the
+    preview (`switchback` sends up to 37 copies). Box questions need `jev-1.14.0`, and say why.
+  - *Made-up times* (`end_of_turn`, `circuit_breaker`): say they are the lab's own made-up times, not
+    the service's response time.
+  - *The lab's own budget* (`plan_compiler`, `reading_load`): name it, and say that it is not
+    `MAX_REQUESTS`.
+  - *Scripted-answer controls* (`mask_test`, `plan_compiler`, `message_router`, `switchback`): a
+    control that edits a scripted answer does not reach a live run, because Jev's answer replaces it.
+- **Test.** The shared test requires, for every lab: `show_row` as the description; the three cells
+  last; exactly one question mark in the reflection; `LIVE_ROWS` with the full expected challenge row,
+  whether it shows the prediction, and the word the reflection uses; and a flipped run that reaches a
+  different row. Adding a lab means one line in `LIVE_ROWS` and removing it from `WAITING`. A lab may
+  say "the same question" or "can reach this call" only if its line in `TEXT_MAY_SAY` allows it.
 
 ### A copy-ready example
 
