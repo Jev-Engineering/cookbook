@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from PIL import Image, ImageDraw
+from collections.abc import Sequence
+
+from PIL import Image, ImageDraw, ImageFont
 
 from jev_cookbook import Backend, Score
 from jev_cookbook.labs.trial import Trial, picture
@@ -72,8 +74,13 @@ def evaluate(scores: dict[int, float]) -> dict:
     }
 
 
-def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
-    """Compare a fixed grid with the same grid plus two views across its seams."""
+def run(
+    *, challenge: bool = False, backend: Backend | None = None, offset_grid: bool = True
+) -> dict:
+    """Compare a fixed grid with the same grid plus two views across its seams.
+
+    ``offset_grid=False`` skips the half-tile pass, so only the fixed grid is scored.
+    """
 
     def script(state, questions, rng):
         weights = {
@@ -88,8 +95,66 @@ def run(*, challenge: bool = False, backend: Backend | None = None) -> dict:
     trial = Trial(backend, script)
     image = scene()
     fixed = score_tiles(trial, image, grid(image.width, TILE))
-    extra = [x for x in grid(image.width, TILE // 2) if x not in fixed]
+    extra = [x for x in grid(image.width, TILE // 2) if x not in fixed] if offset_grid else []
     shifted = score_tiles(trial, image, extra) if extra else {}
     augmented = evaluate(fixed | shifted)
     outcome = f"Winning crop covers {augmented['coverage']:.0%} of the target width"
     return trial.finish(outcome, fixed=evaluate(fixed), augmented=augmented)
+
+
+def _font(size: int) -> ImageFont.FreeTypeFont:
+    return ImageFont.load_default(size=size)
+
+
+def overlay(winners: Sequence[tuple[str, int]]) -> Image.Image:
+    """The scene with the seam at column 320, the boat's columns outlined, and one bar per crop.
+
+    ``winners`` is a list of (label, start) pairs. Each bar spans the crop's columns and carries its label.
+    """
+    picture = scene()
+    strip, top = 66, 54
+    canvas = Image.new(
+        "RGB", (picture.width, top + picture.height + strip * len(winners) + 8), "white"
+    )
+    canvas.paste(picture, (0, top))
+    draw = ImageDraw.Draw(canvas)
+    draw.text((8, 8), "Seam at column 320; boat columns outlined", fill="black", font=_font(34))
+    draw.rectangle(
+        (TARGET_SPAN[0], top, TARGET_SPAN[1] - 1, top + picture.height - 1),
+        outline="black",
+        width=4,
+    )
+    draw.line((320, top, 320, top + picture.height), fill="black", width=6)
+    for row, (label, start) in enumerate(winners):
+        y = top + picture.height + 8 + row * strip
+        draw.rectangle((start, y, start + TILE - 1, y + strip - 8), fill="#444444")
+        draw.text(
+            (start + 8, y + 6), f"{label}: {start} to {start + TILE}", fill="white", font=_font(24)
+        )
+    return canvas
+
+
+def crop_panel(start: int, title: str) -> Image.Image:
+    """One crop at twice its size. The captions say which seam and boat edges fall inside it."""
+    tile = scene().crop((start, 0, start + TILE, scene().height))
+    tile = tile.resize((tile.width * 2, tile.height * 2), Image.Resampling.NEAREST)
+    head = 136
+    panel = Image.new("RGB", (tile.width, tile.height + head), "white")
+    panel.paste(tile, (0, head))
+    draw = ImageDraw.Draw(panel)
+    font = _font(28)
+    draw.text((8, 8), title, fill="black", font=font)
+    seam_in = start <= 320 <= start + TILE
+    draw.text(
+        (8, 46),
+        "Seam at 320: " + ("thick line" if seam_in else "outside this crop"),
+        fill="black",
+        font=font,
+    )
+    edges = {x: start <= x <= start + TILE for x in TARGET_SPAN}
+    edge_text = ", ".join(f"{x} " + ("thin line" if edges[x] else "outside") for x in TARGET_SPAN)
+    draw.text((8, 90), "Boat edges: " + edge_text, fill="black", font=font)
+    for x in ([320] if seam_in else []) + [x for x, inside in edges.items() if inside]:
+        px = min((x - start) * 2, tile.width - 3)
+        draw.line((px, head, px, panel.height), fill="black", width=6 if x == 320 else 3)
+    return panel
